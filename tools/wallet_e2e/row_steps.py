@@ -4,11 +4,10 @@
 """The keys of each case of cases.CASES on the test image, with no person
 asked, and how row.py judges what the case left (row.py: judge).
 
-The wallet logs nothing of its screens; only its network probe reaches
-the serial log ([wallet] rpc probe over, net/step/probe_report.rs). So
-the keys are counted from the focus walk of the wallet (event/focus_key.rs):
-a Tab with nothing focused lands on the first press of the last paint, and
-each more Tab on the next; Enter presses it and clears the focus; Left
+The wallet logs nothing of its screens, so the keys are counted
+from the focus walk of the wallet (event/focus_key.rs): a Tab with
+nothing focused lands on the first press of the last paint, and each more
+Tab on the next; Enter presses it and clears the focus; Left
 from the first wraps to the last. The left column comes first on every
 screen (look/sidebar.rs): on the Private side 0 Private, 1 Ethereum,
 2 Home, 3 Receive, 4 Send, 5 Notes, 6 Activity, 7 Settings; on the
@@ -22,7 +21,12 @@ their receipts, read from the fork (row_node.sent_from), and the lines a
 program run in the Terminal prints on serial, as `cpython` prints the
 clipboard pasted into it ([ROW-CLIP]). A step `row:mark` takes a mark
 of what was heard, so a proof can tell what came after the wipe from
-what came before it.
+what came before it; `row:read:S` waits until the wallet has read an
+account since the last mark, and `row:quiet:S` until no job of the shield
+runs, as a job holds the buttons of Notes and the removal of a wallet.
+The keys are played on the wallet's own screens by wallet_screen_proofs
+(tests/screens/row_walk.rs) from row_keys.txt, which
+`python3 tools/wallet_e2e/row_steps.py` prints.
 
 The phrases typed are the published test phrases whose accounts
 nonos_hd/tests/lonewolf_accounts.rs pins. Every payment goes to anvil
@@ -43,6 +47,8 @@ PAYEE = "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
 PASSWORD = "walletrow123"
 LOCK = "walletlock1"
 MARK = "row:mark"
+READ = "row:read:300"
+QUIET = "row:quiet:900"
 RESTART = "row:restart"
 CLIP = re.compile(r"\[ROW-CLIP\] (\S+) (\d+)")
 TRANSFER = "a9059cbb"
@@ -104,9 +110,10 @@ AGAIN = ["until:name=desktop_shell:1800", "then:[SHELL] lock screen up:900", f"t
 # Local dev chain, the chip after Mainnet and Sepolia in Settings
 # (chain_nets.rs), from any screen of the Private side: Esc first clears
 # a failure said, whose Dismiss would come before the chips. A choice of
-# it is not kept across boots (state/network.rs).
-DEV_CHAIN = ["key:esc", "wait:2", *press(0), *press(7), *press(10), "key:r",
-             "then:[wallet] rpc probe over:120", "wait:20"]
+# it is not kept across boots (state/network.rs). Settings reads nothing
+# (live_view.rs), so the account is read on Home.
+DEV_CHAIN = ["key:esc", "wait:2", *press(0), *press(7), *press(10), *press(2), "key:r",
+             READ, "wait:20", QUIET]
 
 
 def clip():
@@ -121,20 +128,30 @@ def clip():
             "type:wallet", "key:ret", "wait:10"]
 
 
-def pay_form(to, amount, asset=None):
-    """The Send form of the Ethereum side, filled and reviewed and signed:
-    the asset picked first (F6 then Tab to Asset(n), send_keys.rs)."""
-    pick = [] if asset is None else ["key:f6"] + ["key:tab"] * (9 + asset) + ["key:ret", "wait:2"]
-    return [*press(4), *pick, f"type:{to}", "key:tab", f"type:{amount}", "key:ret",
-            "wait:30", *held()]
+# What a form still holds of the last amount goes before the next is typed.
+EMPTY = ["key:backspace"] * 12
+
+
+def pay_form(to, amount, asset=0):
+    """The Send form of the Ethereum side, filled and reviewed and signed.
+    Esc leaves the Sent screen of the last payment for Home. In the form
+    Tab moves between its fields, so F6 begins the way to a press: the
+    asset, then the address, which is focused no more once a payment was
+    typed (send_keys.rs)."""
+    pick = [["key:f6"] + ["key:tab"] * n + ["key:ret", "wait:2"] for n in (9 + asset, 7)]
+    return ["key:esc", "wait:2", *press(4), *pick[0], *pick[1], f"type:{to}", "key:tab", *EMPTY,
+            f"type:{amount}", "key:ret", "wait:30", *held()]
 
 
 # Removing the wallet once its backup password proves it (remove/press.rs):
 # Settings row 8 is the last press; on Remove, the press that takes the
 # backup password comes just before Go back, and once proved the hold
-# comes just before Go back.
-REMOVE = [*press(7), "key:pgdn", "wait:2", *last(), *last(1), f"type:{PASSWORD}", "key:ret",
-          "wait:150", "key:tab", "key:left", "key:left", *held(), "wait:10"]
+# comes just before Go back. One node cannot say whether the pool keeps a
+# payout, so the first hold is answered by what could not be checked and
+# the second removes it (remove/act.rs); with nothing left to ask, the
+# second falls on the first screen, which takes no Enter.
+REMOVE = [QUIET, *press(7), "key:pgdn", "wait:2", *last(), *last(1), f"type:{PASSWORD}",
+          "key:ret", "wait:150", "key:tab", "key:left", "key:left", *held(), *held(), "wait:10"]
 
 
 def read_after(walk, at):
@@ -240,8 +257,8 @@ def proof_stuck(walk, mark, block, text):
 # reading of the pool has ended: each of its presses is off while a job
 # runs (button_flow.rs), so a press waits for the job before it.
 PRIVATE = [*press(2), "wait:3", *press(0), "wait:5"]
-NOTES = [*press(5), "wait:60", *press(10), "then:job pool sync: done:900"]
-CONFIRMED = ["then:job pool sync: starting:600", "then:job pool sync: done:900"]
+NOTES = [*press(5), QUIET, *press(10), "then:job pool sync: done:900", QUIET]
+CONFIRMED = ["then:job pool sync: starting:600", "then:job pool sync: done:900", QUIET, *press(5)]
 
 
 def pool_calls(walk, account, block, selector):
@@ -286,7 +303,7 @@ STEPS = {
         "proof": proof_create,
     },
     "save an encrypted backup of the words": {
-        "steps": ["key:pgdn", "wait:2", *last(2), f"type:{PASSWORD}", "key:tab", "key:left",
+        "steps": [*press(7), "key:pgdn", "wait:2", *last(2), f"type:{PASSWORD}", "key:tab", "key:left",
                   "key:ret", "wait:1", f"type:{PASSWORD}", "key:ret", "wait:150", "key:esc",
                   "wait:2"],
         "proof": proof_saved,
@@ -308,12 +325,12 @@ STEPS = {
     },
     "send ETH, NOX and USDC": {
         "node": "fund",
-        "steps": ["key:r", "wait:20", *pay_form(PAYEE, "0.01"), *pay_form(PAYEE, "1", asset=1),
+        "steps": [*press(2), MARK, "key:r", READ, "wait:20", *pay_form(PAYEE, "0.01"), *pay_form(PAYEE, "1", asset=1),
                   *pay_form(PAYEE, "1", asset=2)],
         "proof": proof_send,
     },
     "deposit into the pool": {
-        "steps": [*PRIVATE, *NOTES, *press(8), "type:0.005", "key:ret",
+        "steps": [*PRIVATE, *NOTES, *press(8), *EMPTY, "type:0.005", "key:ret",
                   "then:job pool deposit: done:600", *held(), *CONFIRMED,
                   *press(8), "then:job pool prove: done:900", *held(), *CONFIRMED],
         "proof": proof_deposit,
@@ -322,7 +339,7 @@ STEPS = {
     "the second wallet receives it": {"cannot": SECOND_WALLET},
     "withdraw": {
         "steps": ["key:esc", "wait:2", *NOTES, *press(9), f"type:{THIRD}", "key:tab",
-                  "type:0.001", "key:ret", "then:job pool prove: done:900", *held(),
+                  *EMPTY, "type:0.001", "key:ret", "then:job pool prove: done:900", *held(),
                   *CONFIRMED],
         "proof": proof_withdraw,
     },
@@ -339,7 +356,7 @@ STEPS = {
     "two nodes that disagree": {"not_here": "the development image reaches one node (dev_chain.py)"},
     "slow node": {
         "node": "slow",
-        "steps": ["key:r", "wait:60", *pay_form(PAYEE, "0.001"), "wait:120"],
+        "steps": [*press(2), "key:r", "wait:60", *pay_form(PAYEE, "0.001"), "wait:120"],
         "proof": proof_slow,
     },
     "stuck payment and its replacement": {
@@ -351,3 +368,16 @@ STEPS = {
     "the keyring stops answering or restarts": {"not_here": NOT_HERE},
     "app closed at each step": {"not_here": NOT_HERE},
 }
+
+
+def keys_text():
+    """The steps of every case that has some, a line each, under its name."""
+    out = []
+    for name, step in STEPS.items():
+        if step.get("steps"):
+            out += [f"# {name}", *step["steps"]]
+    return "\n".join(out) + "\n"
+
+
+if __name__ == "__main__":
+    print(keys_text(), end="")

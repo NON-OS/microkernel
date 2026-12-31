@@ -1,0 +1,35 @@
+[
+ {
+  "name": "read-before-the-mark",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "        if w.heard.mark()[0] > since:",
+  "new": "        if w.heard.mark()[0]:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "quiet-between-two-jobs",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "        if still > QUIET_S:",
+  "new": "        if still > 0:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "quiet-while-a-job-runs",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "if not said or said[-1][1] != \"starting\" else 0",
+  "new": "if True else 0",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ }
+]

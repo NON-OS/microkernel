@@ -32,6 +32,7 @@ the published test phrases of nonos_hd/tests/lonewolf_accounts.rs, the
 fork is stopped at the end, and every call goes to 127.0.0.1."""
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
@@ -54,6 +55,7 @@ FRONT, BACK = image.FRONT, image.BACK
 NET_LANE = ("--lane", "iommu=intel")
 INSTALL_STEPS = ROOT / "tools/nonos_test_image/kept/install.steps"
 OFF_WAIT_S = 180
+QUIET_S = 15
 # Payments from outside the wallet, made on the fork with anvil methods.
 FUND_ETH = 10**18
 FUND_NOX = 10 * 10**18
@@ -73,15 +75,42 @@ class Walk:
 
 
 def segments(steps):
-    """The steps of a case cut at each row_steps.MARK: a mark is taken
-    before each segment but the first."""
-    out = [[]]
+    """The steps of a case cut at each step the row takes itself: (steps
+    for the drive, the row's step after them or None)."""
+    out, seg = [], []
     for s in steps:
-        if s == row_steps.MARK:
-            out.append([])
+        if s.startswith("row:") and s != row_steps.RESTART:
+            out.append((seg, s))
+            seg = []
         else:
-            out[-1].append(s)
-    return out
+            seg.append(s)
+    return [*out, (seg, None)]
+
+
+def was_read(w, since, wait_s, rest=None):
+    """Whether the wallet reads an account past the first `since` within
+    `wait_s`."""
+    for _ in range(wait_s):
+        if w.heard.mark()[0] > since:
+            return True
+        (rest or time.sleep)(1)
+    return False
+
+
+JOB = re.compile(r"\] job ([^:\n]+): (starting|done|failed|no thread)\n")
+
+
+def quiet(drive, wait_s, rest=None):
+    """Whether the shield stays QUIET_S without a job within `wait_s`: one
+    that ended is often followed by the next."""
+    still = 0
+    for _ in range(wait_s):
+        said = JOB.findall(drive([])[1])
+        still = still + 1 if not said or said[-1][1] != "starting" else 0
+        if still > QUIET_S:
+            return True
+        (rest or time.sleep)(1)
+    return False
 
 
 def lines_md(lines):
@@ -123,6 +152,10 @@ def ready(port=BACK):
     return None
 
 
+def say_own(step, done):
+    print(f"  {step}: {'so' if done else 'NOT SO'}", flush=True)
+
+
 def one_case(i, name, step, w, drive):
     """The verdict of one case and why, once its steps are done and the
     node is as it was."""
@@ -138,11 +171,18 @@ def one_case(i, name, step, w, drive):
         _, text = drive([])
         w.serial_at = 0 if step["steps"][:1] == [row_steps.RESTART] else len(text)
         done = True
-        for n, seg in enumerate(segments(step["steps"] + [f"shot:case-{i:02}"])):
-            if n:
-                w.marks.append(w.heard.mark())
+        for seg, own in segments(step["steps"] + [f"shot:case-{i:02}"]):
             if seg:
                 done, text = drive(seg)
+                if not done:
+                    break
+            if own == row_steps.MARK:
+                w.marks.append(w.heard.mark())
+            elif own:
+                kind, wait_s = own.split(":")[1], int(own.rpartition(":")[2])
+                since = (w.marks[-1] if w.marks else mark)[0]
+                done = quiet(drive, wait_s) if kind == "quiet" else was_read(w, since, wait_s)
+                say_own(own, done)
                 if not done:
                     break
         if undo:

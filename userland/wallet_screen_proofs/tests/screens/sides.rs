@@ -150,6 +150,10 @@ pub fn check_only(only: &str) {
     if only == "rules" {
         return rules();
     }
+    #[cfg(feature = "dev-chain")]
+    if only == "row" {
+        return crate::row_walk::the_row_presses_what_it_means_to();
+    }
     for (name, state) in screens().iter().filter(|(n, _)| n.contains(only)) {
         on_its_network(name);
         check(name, &shot(state, 4, USUAL));

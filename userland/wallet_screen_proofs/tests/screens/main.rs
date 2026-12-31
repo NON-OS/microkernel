@@ -46,6 +46,8 @@ mod purchase;
 mod receive_states;
 mod remove_states;
 mod restore_states;
+#[cfg(feature = "dev-chain")]
+mod row_walk;
 mod scan_states;
 mod scroll_rules;
 mod send_keys;

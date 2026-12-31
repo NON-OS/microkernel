@@ -108,7 +108,7 @@ class Mined(unittest.TestCase):
             self.assertEqual(row_node.mined(1, "0xab", 3, rested.append), {})
         finally:
             row_node.rpc = real
-        self.assertEqual(rested, [1] * 5)
+        self.assertEqual(rested, [1, 2] * 2)
 
 
 class Streams(unittest.TestCase):

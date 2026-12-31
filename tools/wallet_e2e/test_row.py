@@ -29,7 +29,7 @@ import row_steps as rs  # noqa: E402
 KINDS = {"within", "then", "rounds", "upto", "ends", "after", "until", "desktop", "logged",
          "none", "wait", "pause", "say", "shot", "key", "hold", "type"}
 KEYS = {"tab", "ret", "esc", "left", "pgdn", "f6", "r", "power", "ctrl", "alt", "shift", "t", "v",
-        "grave_accent"}
+        "grave_accent", "backspace"}
 CREATED = "0x" + "12" * 20
 
 
@@ -54,9 +54,12 @@ class Machine:
                     return False, self.text
         return True, self.text
 
-    def leave(self, case, w):
-        reads = {1: [CREATED], 3: [CREATED], 4: [rs.DEPOSIT, rs.SETTLE], 11: [rs.DEPOSIT]}
+    def read(self, case):
+        reads = {1: [CREATED], 3: [CREATED], 4: [rs.DEPOSIT, rs.SETTLE], 6: [rs.DEPOSIT],
+                 11: [rs.DEPOSIT]}
         self.heard.reads.extend(reads.get(case, []))
+
+    def leave(self, case, w):
         if case == 5:
             self.text += f"[ROW-CLIP] nox1qqqqqqqq 2004\n[ROW-CLIP] {rs.DEPOSIT} 42\n"
 
@@ -80,7 +83,7 @@ class Steps(unittest.TestCase):
         for step in rs.STEPS.values():
             every += step.get("steps", [])
         for s in every:
-            if s in (rs.MARK, rs.RESTART):
+            if s in (rs.MARK, rs.RESTART, rs.READ, rs.QUIET):
                 continue
             kind, _, arg = s.partition(":")
             self.assertIn(kind, KINDS, s)
@@ -98,8 +101,46 @@ class Steps(unittest.TestCase):
         self.assertEqual(rs.press(2), ["key:tab"] * 3 + ["key:ret", "wait:3"])
         self.assertEqual(rs.last(1)[:3], ["key:tab", "key:left", "key:left"])
 
-    def test_the_marks_cut_a_case(self):
-        self.assertEqual(row.segments([rs.MARK, "a", rs.MARK, rs.MARK, "b"]), [[], ["a"], [], ["b"]])
+    def test_the_steps_of_the_row_cut_a_case(self):
+        self.assertEqual(row.segments([rs.MARK, "a", rs.MARK, rs.QUIET, "b"]),
+                         [([], rs.MARK), (["a"], rs.MARK), ([], rs.QUIET), (["b"], None)])
+        self.assertEqual(row.segments([rs.RESTART, "a"]), [([rs.RESTART, "a"], None)],
+                         "a restart is the drive's")
+
+    def test_the_keys_the_screens_are_played_with_are_these(self):
+        kept = Path(rs.__file__).with_name("row_keys.txt").read_text()
+        self.assertEqual(kept, rs.keys_text(),
+                         "python3 tools/wallet_e2e/row_steps.py > tools/wallet_e2e/row_keys.txt")
+
+
+class Waits(unittest.TestCase):
+    def test_a_read_counts_only_past_the_mark(self):
+        w, slept = row.Walk(row_node.Heard()), []
+        w.heard.reads.append(CREATED)
+        self.assertFalse(row.was_read(w, 1, 3, slept.append))
+        self.assertEqual(slept, [1, 1, 1])
+        self.assertTrue(row.was_read(w, 0, 3, slept.append))
+
+    def test_the_shield_is_quiet_once_no_job_follows_the_last(self):
+        sync = "[shield 1 ms] job pool sync: starting\n[shield 2 ms] job pool sync: done\n"
+        owed = "[shield 3 ms] job pool owed: starting\n"
+        logs = [sync] * 5 + [sync + owed] * 5 + [sync + owed + "[shield 4 ms] job pool owed: failed\n"] * 90
+        asked = []
+
+        def drive(steps):
+            asked.append(steps)
+            return True, logs[len(asked) - 1]
+        self.assertTrue(row.quiet(drive, 100, lambda s: None))
+        self.assertEqual(len(asked), 10 + row.QUIET_S + 1, "the job that followed is waited for")
+        self.assertFalse(row.quiet(lambda s: (True, sync + owed), 50, lambda s: None))
+
+    def test_a_receipt_not_there_yet_is_asked_for_less_and_less(self):
+        asked, slept = [], []
+        with mock.patch.object(row_node, "rpc", lambda *a: asked.append(a)):
+            self.assertEqual(row_node.mined(1, "0x1", 60, slept.append), {})
+        self.assertEqual(slept, [1, 2, 4, 8, 15, 15, 15])
+        with mock.patch.object(row_node, "rpc", lambda *a: {"status": "0x1"}):
+            self.assertEqual(row_node.mined(1, "0x1", 60, slept.append), {"status": "0x1"})
 
 
 class Walking(unittest.TestCase):
@@ -113,6 +154,8 @@ class Walking(unittest.TestCase):
 
         def drive(steps):
             done, text = m(steps)
+            if "key:r" in steps:
+                m.read(int(order[-1][:2]))
             if steps and steps[-1].startswith("shot:case-"):
                 m.leave(m.case, w)
             return done, m.text
@@ -121,6 +164,7 @@ class Walking(unittest.TestCase):
         with tempfile.TemporaryDirectory() as out, \
                 mock.patch.object(row_node, "head", lambda port: m.block), \
                 mock.patch.object(row_node, "sent_from", mined(m)), \
+                mock.patch.object(row.time, "sleep", lambda s: None), \
                 mock.patch.object(row.image, "rpc", lambda *a, **k: rpc_calls.append(a[0]) or (
                     {"status": "0x1"} if a[0] == "eth_getTransactionReceipt" else "0x1")):
             lines = row.walk(w, drive, Path(out), say=order.append)

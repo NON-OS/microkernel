@@ -24,10 +24,10 @@ import fork
 # Public mainnet nodes that serve the fork block and the logs of the pool
 # without a key, in the order they are tried.
 NODES = (
-    "https://ethereum-rpc.polkachu.com",
     "https://eth.api.pocket.network",
     "https://mainnet.rpc.buidlguidl.com",
     "https://rpc.mevblocker.io",
+    "https://ethereum-rpc.polkachu.com",
 )
 NOX = "0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA"
 USDC = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
@@ -91,13 +91,15 @@ def logs_of_pool(port, ask=fork.post):
 def mined(port, sent, wait_s=FIRST_READ_S, rest=time.sleep):
     """The receipt of `sent` once the fork has mined it, or {} when it has
     not in `wait_s`: a transaction that reads state for the first time waits
-    on the node behind the fork."""
-    for _ in range(wait_s):
+    on the node behind the fork, which every question about a receipt not
+    there yet reaches too, so each is asked later than the last."""
+    waited, step = 0, 1
+    while True:
         receipt = rpc(port, "eth_getTransactionReceipt", sent)
-        if receipt:
-            return receipt
-        rest(1)
-    return {}
+        if receipt or waited >= wait_s:
+            return receipt or {}
+        rest(step)
+        waited, step = waited + step, min(step * 2, 15)
 
 
 class Heard:
