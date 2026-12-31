@@ -22,7 +22,7 @@ use crate::path::{Family, Flags, Relay};
 use crate::trace;
 
 use super::super::state::Manager;
-use super::circuits::{drop_circuit, open, start};
+use super::circuits::{drop_circuit, open, start, Unstarted};
 use super::intro_cell::send_introduce;
 use super::job::{OnionJob, Stage};
 use super::pow;
@@ -56,12 +56,19 @@ pub(super) fn introduce(state: &mut Manager, job: &mut OnionJob, now: u64) -> Re
 
 fn next_intro(state: &mut Manager, job: &mut OnionJob, now: u64) -> Result<(), u8> {
     while let Some(point) = job.intro_points.pop() {
-        if let Some(id) = start(state, &as_relay(&point)) {
-            job.circuit = Some(id);
-            job.introduced = Some(point);
-            job.sent = false;
-            job.step_deadline = now.saturating_add(STEP_SECONDS);
-            return Ok(());
+        match start(state, &as_relay(&point)) {
+            Ok(id) => {
+                job.circuit = Some(id);
+                job.introduced = Some(point);
+                job.sent = false;
+                job.step_deadline = now.saturating_add(STEP_SECONDS);
+                return Ok(());
+            }
+            Err(Unstarted::Link) => {
+                job.intro_points.push(point);
+                return Ok(());
+            }
+            Err(Unstarted::Path) => {}
         }
     }
     if job.from_cache {

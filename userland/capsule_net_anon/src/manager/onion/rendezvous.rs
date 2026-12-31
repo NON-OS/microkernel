@@ -23,7 +23,7 @@ use crate::trace;
 
 use super::super::out::send_relay;
 use super::super::state::Manager;
-use super::circuits::{drop_circuit, open, start};
+use super::circuits::{drop_circuit, open, start, Unstarted};
 use super::introduce::{give_up_intro, introduce};
 use super::job::{OnionJob, Stage};
 
@@ -53,7 +53,11 @@ fn rendezvous(state: &mut Manager, job: &mut OnionJob, now: u64) -> Result<(), u
         let guard = state.guard.as_ref().ok_or(REASON_CONNECTREFUSED)?.relay.clone();
         let point =
             draw_middle(&state.relays, &state.weights, &[&guard]).ok_or(REASON_CONNECTREFUSED)?;
-        job.rend = Some(start(state, &point).ok_or(REASON_CONNECTREFUSED)?);
+        job.rend = match start(state, &point) {
+            Ok(id) => Some(id),
+            Err(Unstarted::Link) => return Ok(()),
+            Err(Unstarted::Path) => return Err(REASON_CONNECTREFUSED),
+        };
         job.rendezvous_point = Some(point);
         job.sent = false;
         job.step_deadline = now.saturating_add(STEP_SECONDS);

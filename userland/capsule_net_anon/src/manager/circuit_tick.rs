@@ -28,9 +28,12 @@ use super::state::Manager;
 /// Start one circuit if there is room and a link, or time out the one being
 /// built. Replies are finished by the pump as they arrive, never waited for.
 pub fn tick(state: &mut Manager, now: u64) {
+    if let Some(index) = silent_guard(state) {
+        return failed(state, index, BuildError::Timeout);
+    }
     let want = super::out::waiting(state, now);
-    /* Onion circuits are built, timed and torn down by their lookup, so only
-     * general ones are counted or timed here. */
+    /* Onion circuits are built, timed and torn down by their lookup, once the
+     * guard has answered, so only general ones are counted or timed here. */
     let building = state
         .circuits
         .iter()
@@ -66,4 +69,16 @@ pub fn tick(state: &mut Manager, now: u64) {
             failed(state, index, why);
         }
     }
+}
+
+/// The onion circuit whose first hop, the guard, has said nothing in its
+/// time: the link is at fault, not the relay the lookup asked for.
+fn silent_guard(state: &Manager) -> Option<usize> {
+    let now = mk_uptime_ms();
+    state.circuits.iter().position(|c| {
+        c.purpose == Purpose::Onion
+            && c.stage == CircuitStage::Handshaking
+            && c.hops.is_empty()
+            && c.pending.as_ref().is_some_and(|p| now >= p.deadline)
+    })
 }

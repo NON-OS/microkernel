@@ -66,13 +66,16 @@ pub fn arrived(state: &mut Manager, index: usize, mut cell: Cell, now: u64) {
  *
  * An onion circuit ends at a relay the service chose, or at one picked for
  * one lookup, and those fail far more often than a general path: its lookup
- * tries another, and the link always stays.
+ * tries another. A guard that says nothing to it, or a link that takes no
+ * write, is no fault of that relay, and the link is opened anew for it too.
  */
 pub fn failed(state: &mut Manager, index: usize, why: BuildError) {
     let circuit = &state.circuits[index];
     trace::say_num(why.said(), circuit.id as u64);
     let guard_answers = why != BuildError::Link && !circuit.hops.is_empty();
-    if circuit.purpose == Purpose::Onion || guard_answers {
+    let onion = circuit.purpose == Purpose::Onion;
+    let refused = onion && !matches!(why, BuildError::Link | BuildError::Timeout);
+    if refused || guard_answers {
         return end_alone(state, index);
     }
     lost(state);

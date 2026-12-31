@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A caller that gives up, a link that goes, and the limits.
+//! A caller that gives up, and the limits.
 
 use super::world::{net, Faults};
 use crate::manager::send_data;
@@ -38,20 +38,6 @@ fn a_stream_closed_mid_lookup_takes_its_circuits_with_it() {
         assert!(n.world.destroyed.contains(&c), "circuit {c} was destroyed at the relays");
     }
     assert!(n.log().iter().any(|l| l.contains("onion lookup abandoned with its stream")));
-}
-
-#[test]
-fn a_lost_link_ends_the_lookup() {
-    let mut n = net(Faults::default(), |_| {});
-    let id = n.open(n.address().as_bytes(), 80).unwrap();
-    n.run(3);
-    /* What link_lost::lost does. */
-    n.state.link = None;
-    n.state.circuits.clear();
-    n.state.streams.clear();
-    crate::manager::onion_tick(&mut n.state, n.now);
-    assert!(n.state.onion.is_empty());
-    assert_eq!(n.stream(id).0, "gone");
 }
 
 #[test]
