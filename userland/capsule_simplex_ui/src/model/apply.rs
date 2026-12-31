@@ -116,6 +116,16 @@ impl Model {
                 self.routed();
                 self.notice = String::from(CONNECTING);
             }
+            Resp::NotConnected { group } => {
+                self.notice = String::from(if group {
+                    super::says::GROUP_SHUT
+                } else {
+                    super::says::HAVE_THEM
+                });
+            }
+            Resp::Error(e) if self.notice == CONNECTING && e.ends_with("AUTH") => {
+                self.notice = String::from(super::says::USED_LINK);
+            }
             Resp::Error(e) if no_route(&e) => {
                 self.route_down = true;
                 self.notice = String::from(NO_ROUTE);

@@ -82,7 +82,9 @@ pub enum Cmd {
     Timer(i64, Option<u32>),
     /// `/_read chat @<id>`: mark the chat read.
     Read(ChatRef),
-    /// `/_connect 1 <link>`: connect through someone's link.
+    /// `/connect <link>`: connect through someone's link, long or short. The
+    /// core's `/_connect 1 <link>` reads the long form alone, and every link
+    /// it makes is given out in its short one.
     Connect(String),
     /// `/_connect 1`: make a one-time invitation link.
     Invite,
@@ -134,7 +136,7 @@ impl Cmd {
                 None => format!("/_set prefs @{contact} {{\"timedMessages\":{{\"allow\":\"no\"}}}}"),
             },
             Cmd::Read(c) => format!("/_read chat {}", c.text()),
-            Cmd::Connect(link) => format!("/_connect {USER_ID} {link}"),
+            Cmd::Connect(link) => format!("/connect {link}"),
             Cmd::Invite => format!("/_connect {USER_ID}"),
             Cmd::FilesFolder => format!("/_files_folder {FOLDER}"),
             Cmd::NewGroup(name) => {

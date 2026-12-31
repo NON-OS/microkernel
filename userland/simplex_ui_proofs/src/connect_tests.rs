@@ -141,6 +141,46 @@ fn a_link_the_core_cannot_read_says_to_ask_for_it_again() {
     assert!(BAD_LINK.contains("ask them to send it again") && BAD_LINK.contains("Ctrl+L"));
 }
 
+/// The answers of the pinned core to a link it opens nothing for, as it gave
+/// them on the host: a link given twice, one spent, the address of a contact.
+#[test]
+fn a_link_that_opens_nothing_says_why_and_never_stays_connecting() {
+    use crate::fixture::event;
+    use crate::model::says::{GROUP_SHUT, HAVE_THEM, USED_LINK};
+    let given = || {
+        let mut m = ready();
+        m.on_key(Key::Connect);
+        m.insert(LINK);
+        m.on_key(Key::Enter);
+        assert_eq!(m.notice, CONNECTING);
+        m
+    };
+    let auth = r#"{"type":"chatCmdError","chatError":{"type":"errorAgent","agentError":{"type":"SMP","serverAddress":"smp://k@smp4.simplex.im","smpErr":{"type":"AUTH"}},"agentConnId":""}}"#;
+    for (answer, words) in [
+        (
+            r#"{"type":"connectionPlan","connectionPlan":{"type":"invitationLink","invitationLinkPlan":{"type":"connecting"}}}"#,
+            HAVE_THEM,
+        ),
+        (
+            r#"{"type":"connectionPlan","connectionPlan":{"type":"contactAddress","contactAddressPlan":{"type":"known","contact":{"contactId":4}}}}"#,
+            HAVE_THEM,
+        ),
+        (r#"{"type":"contactAlreadyExists","contact":{"contactId":4}}"#, HAVE_THEM),
+        (
+            r#"{"type":"connectionPlan","connectionPlan":{"type":"groupLink","groupLinkPlan":{"type":"known"}}}"#,
+            GROUP_SHUT,
+        ),
+        (auth, USED_LINK),
+    ] {
+        let mut m = given();
+        assert!(m.apply(event(answer)), "{answer}");
+        assert_eq!(m.notice, words, "{answer}");
+    }
+    let mut m = ready();
+    m.apply(event(auth));
+    assert_ne!(m.notice, USED_LINK, "no link was given: the answer is to something else");
+}
+
 /// `/connect` typed on the message line reads the link as Ctrl+L does: a
 /// scheme a phone capitalised is mended, and what is no link is refused in
 /// words, never sent to the contact of the open chat as a message.

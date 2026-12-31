@@ -1,0 +1,34 @@
+[
+ {
+  "name": "connect-long-links-alone",
+  "file": "userland/capsule_simplex_ui/src/proto/cmd.rs",
+  "old": "format!(\"/connect {link}\")",
+  "new": "format!(\"/_connect {USER_ID} {link}\")",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "commands_read"
+ },
+ {
+  "name": "plan-not-read",
+  "file": "userland/capsule_simplex_ui/src/proto/resp_read.rs",
+  "old": "        \"connectionPlan\" =>",
+  "new": "        \"connectionPlans\" =>",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "opens_nothing"
+ },
+ {
+  "name": "group-said-as-person",
+  "file": "userland/capsule_simplex_ui/src/proto/resp_read.rs",
+  "old": "== Some(\"groupLink\")",
+  "new": "== Some(\"contactAddress\")",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "opens_nothing"
+ },
+ {
+  "name": "used-link-said-of-anything",
+  "file": "userland/capsule_simplex_ui/src/model/apply.rs",
+  "old": "self.notice == CONNECTING && e.ends_with(\"AUTH\")",
+  "new": "e.ends_with(\"AUTH\")",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "opens_nothing"
+ }
+]

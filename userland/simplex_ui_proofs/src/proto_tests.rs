@@ -32,7 +32,7 @@ fn commands_read_as_the_api_writes_them() {
     assert_eq!(Cmd::Chats.text(), "/_get chats 1 pcc=on");
     assert_eq!(Cmd::Chat(ChatRef::direct(2)).text(), "/_get chat @2 count=50");
     assert_eq!(Cmd::Read(group).text(), "/_read chat #3");
-    assert_eq!(Cmd::Connect("https://x/a#b".into()).text(), "/_connect 1 https://x/a#b");
+    assert_eq!(Cmd::Connect("https://x/a#b".into()).text(), "/connect https://x/a#b");
     assert_eq!(Cmd::Invite.text(), "/_connect 1");
     assert_eq!(Cmd::ShowAddress.text(), "/_show_address 1");
     assert_eq!(Cmd::MakeAddress.text(), "/_address 1");
