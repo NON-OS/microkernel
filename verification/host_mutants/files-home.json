@@ -34,7 +34,7 @@
  {
   "name": "home-quota-dropped",
   "file": "userland/capsule_linux/src/linux/file/system/space/quota/allow.rs",
-  "old": "    held_to(now, then, home, HOME_NAMES)?;\n",
+  "old": "    held_to(now, then, home.bytes, home.names)?;\n",
   "new": "",
   "crate": "userland/capsule_linux_proofs",
   "test": "home"
@@ -42,7 +42,7 @@
  {
   "name": "all-homes-quota-dropped",
   "file": "userland/capsule_linux/src/linux/file/system/space/quota/allow.rs",
-  "old": "    held_to(Kept { bytes: all.0, names: 0 }, Kept { bytes: all.1, names: 0 }, HOMES, 0)",
+  "old": "    held_to(Kept { bytes: all.0, names: 0 }, Kept { bytes: all.1, names: 0 }, every, 0)",
   "new": "    Ok(())",
   "crate": "userland/capsule_linux_proofs",
   "test": "home"

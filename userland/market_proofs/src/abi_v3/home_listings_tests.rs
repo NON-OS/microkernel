@@ -104,3 +104,46 @@ fn only_these_three_keep_more() {
     ];
     assert_eq!(home_listings::LARGER, &want[..], "three listings, 64 MiB each");
 }
+
+/// The toolchain images, each listed by the same publisher under its own
+/// name, and the program its box names.
+const IMAGES: [(&str, &str); 6] = [
+    (
+        "linux.nonos-image-gcc",
+        include_str!("../../../../nonos-data/market/images/linux.nonos-image-gcc.json"),
+    ),
+    (
+        "linux.nonos-image-clang23",
+        include_str!("../../../../nonos-data/market/images/linux.nonos-image-clang23.json"),
+    ),
+    (
+        "linux.nonos-image-rust",
+        include_str!("../../../../nonos-data/market/images/linux.nonos-image-rust.json"),
+    ),
+    (
+        "linux.nonos-image-go",
+        include_str!("../../../../nonos-data/market/images/linux.nonos-image-go.json"),
+    ),
+    (
+        "linux.nonos-image-nodejs",
+        include_str!("../../../../nonos-data/market/images/linux.nonos-image-nodejs.json"),
+    ),
+    (
+        "linux.nonos-image-python3",
+        include_str!("../../../../nonos-data/market/images/linux.nonos-image-python3.json"),
+    ),
+];
+
+#[test]
+fn the_build_homes_are_the_toolchain_images_own() {
+    let publisher: [u8; 32] = hex(field(TELEGRAM, "publisher_pubkey")).try_into().unwrap();
+    let want: Vec<([u8; 32], [u8; 32])> = IMAGES
+        .iter()
+        .map(|&(name, image)| {
+            assert_eq!(field(image, "listing_id"), name);
+            let program: [u8; 32] = hex(field(image, "program_blake3")).try_into().unwrap();
+            (listing_id(&Host, &publisher, name), program)
+        })
+        .collect();
+    assert_eq!(home_listings::BUILDS, &want[..], "the six toolchain images, by key and program");
+}

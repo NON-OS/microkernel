@@ -17,9 +17,11 @@
 //! One file a family writes may fill its app's home and no more: a synced
 //! wallet's cache passed the old 8 MiB and its save failed with nothing said
 //! (docs/release-evidence/0.9.3/kvm-guest-gate). The bound is the home quota
-//! itself, and passing it is said once a run.
+//! itself, and passing it is said once a run. A build home can hold a linked
+//! program larger than any listed home, so one file may be as large as the
+//! store keeps one (declared::FILE_MOST); a smaller home is full first.
 
-use crate::calls::loadavg::declared::{HOME, HOME_MOST};
+use crate::calls::loadavg::declared::{FILE_MOST, HOME, HOME_MOST};
 
 const TABLE: &str = include_str!("../../../../../capsule_linux/src/linux/file/held/cache/table.rs");
 const TOLD: &str =
@@ -27,8 +29,12 @@ const TOLD: &str =
 
 #[test]
 fn one_file_may_fill_its_home() {
-    assert_eq!((HOME, HOME_MOST), (16 << 20, 64 << 20));
-    assert!(TABLE.contains("pub const MAX_FILE: usize = HOME_MOST as usize;"), "the largest home");
+    assert_eq!((HOME, HOME_MOST, FILE_MOST), (16 << 20, 64 << 20, 256 << 20));
+    assert!(
+        TABLE.contains("pub const MAX_FILE: usize = FILE_MOST as usize;"),
+        "the most of the store"
+    );
+    assert!(TOLD.contains("past 256 MiB, the most one file may hold"), "said as it is");
 }
 
 #[test]
@@ -47,9 +53,14 @@ fn the_home_is_sized_for_its_listing_before_it_opens() {
     assert!(chose < start.find("super::file::open_home(key)").expect("opened"));
     let room =
         include_str!("../../../../../capsule_linux/src/linux/file/system/space/home_room.rs");
-    assert_eq!(room.matches(", most),").count(), 2, "both arms held to the run's home");
+    assert_eq!(
+        room.matches(", most, homes()),").count(),
+        2,
+        "both arms held to the home of the run"
+    );
     let statfs = include_str!("../../../../../capsule_linux/src/linux/file/system/space/room.rs");
     assert!(statfs.contains("blocks: home_bytes() / BSIZE,"), "statfs says the run's home");
+    assert!(statfs.contains("files: home_names(),"), "and its names");
 }
 
 /// A synced wallet saves its 21 MB cache beside the last: the copies it is

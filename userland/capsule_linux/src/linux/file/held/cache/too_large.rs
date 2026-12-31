@@ -24,8 +24,10 @@ use crate::linux::abi::errno;
 
 static TOLD: AtomicBool = AtomicBool::new(false);
 
-const LINE: &[u8] = b"linux: this app wrote a file past 64 MiB, the most one file may hold \
+const LINE: &[u8] = b"linux: this app wrote a file past 256 MiB, the most one file may hold \
     here; that write was refused.\n";
+// The line says the most there is (table.rs MAX_FILE).
+const _: () = assert!(super::table::MAX_FILE == 256 << 20);
 
 /// EFBIG, said once a run.
 pub(super) fn too_large() -> i64 {

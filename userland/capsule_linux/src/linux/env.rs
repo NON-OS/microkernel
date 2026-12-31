@@ -52,6 +52,16 @@ fn base() -> Vec<Vec<u8>> {
         b"QT_QUICK_BACKEND=software".to_vec(),
         b"NO_AT_BRIDGE=1".to_vec(),
         b"EGL_PLATFORM=wayland".to_vec(),
+        // A build keeps its work where it has room: /tmp is the scratch of
+        // 16 MiB (declared::PRIVATE), and go build holds as much work there
+        // as it caches, 31 MB for a program that prints and 92 MB for one
+        // that serves HTTP; the home of a toolchain image is sized for both
+        // (declared::build_home). A first build in a new box has nothing to
+        // reuse, and the incremental state of cargo took 1513 names where the
+        // same build without it took 469. A setting of either by the person
+        // replaces this one.
+        b"GOTMPDIR=/root".to_vec(),
+        b"CARGO_INCREMENTAL=0".to_vec(),
     ]
 }
 

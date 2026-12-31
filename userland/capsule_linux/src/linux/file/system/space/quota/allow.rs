@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `allows`, `home_allows` and `copies_allow`: ENOSPC only when a change grows bytes or
+//! `allows`, `home_allows_in` and `copies_allow`: ENOSPC only when a change grows bytes or
 //! names past the ceiling, so shrinking or removing is always taken.
 
 /* Which changes the quota takes, to the store and to the copies of the family. */
 
-use super::super::super::declared::{HOMES, HOME_NAMES, PRIVATE, PRIVATE_NAMES};
+use super::super::super::declared::{PRIVATE, PRIVATE_NAMES};
 use super::kept::Kept;
 use crate::linux::abi::errno;
 
@@ -35,13 +35,21 @@ pub fn allows(now: Kept, then: Kept) -> Result<(), i64> {
 }
 
 /*
- * The same for the home of the family, of `home` bytes (space/home_size.rs),
- * `all` the bytes every home keeps before and after: past its own ceiling,
- * or past what all homes may keep.
+ * The same for the home of the family, of `home` bytes and names
+ * (space/home_size.rs: declared::HOME and HOME_NAMES, that of a listed app, or a
+ * build home), `all` the bytes every home keeps before and after, held to
+ * `every` (declared::HOMES, or the share of the store homes_for gives): past its
+ * own ceiling, or past what all homes may keep.
  */
-pub fn home_allows(now: Kept, then: Kept, all: (u64, u64), home: u64) -> Result<(), i64> {
-    held_to(now, then, home, HOME_NAMES)?;
-    held_to(Kept { bytes: all.0, names: 0 }, Kept { bytes: all.1, names: 0 }, HOMES, 0)
+pub fn home_allows_in(
+    now: Kept,
+    then: Kept,
+    all: (u64, u64),
+    home: Kept,
+    every: u64,
+) -> Result<(), i64> {
+    held_to(now, then, home.bytes, home.names)?;
+    held_to(Kept { bytes: all.0, names: 0 }, Kept { bytes: all.1, names: 0 }, every, 0)
 }
 
 fn held_to(now: Kept, then: Kept, bytes: u64, names: u64) -> Result<(), i64> {

@@ -23,6 +23,7 @@
 //! and the copies it writes into, held in this capsule's memory until they
 //! reach the store, stop at the same ceiling.
 
+mod build;
 mod ceiling;
 mod growth;
 mod home;

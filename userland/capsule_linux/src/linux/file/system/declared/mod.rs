@@ -29,7 +29,10 @@ mod home;
 mod names;
 mod sizes;
 
-pub use home::{HOME, HOMES, HOME_MOST, HOME_NAMES};
+pub use home::{
+    build_home, build_names, homes_for, FILE_MOST, HOME, HOMES, HOME_MOST, HOME_NAMES, STORE_FLOOR,
+    STORE_NAMES_FLOOR,
+};
 
 pub use names::{DOMAIN, HOSTNAME, MACHINE, OSTYPE, RELEASE, VERSION};
 pub use sizes::{

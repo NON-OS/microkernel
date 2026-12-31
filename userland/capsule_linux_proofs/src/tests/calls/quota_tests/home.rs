@@ -20,11 +20,17 @@
 //! store carries beside every family's scratch.
 
 use crate::calls::loadavg::declared::{HOME, HOMES, HOME_MOST, HOME_NAMES, PRIVATE};
-use crate::calls::loadavg::space::quota::{allows, home_allows, Kept};
+use crate::calls::loadavg::space::quota::{allows, home_allows_in, Kept};
 use crate::linux::abi::errno::ENOSPC;
 
 fn k(bytes: u64, names: u64) -> Kept {
     Kept { bytes, names }
+}
+
+/// A home of `home` bytes and the ordinary names, every home held to HOMES,
+/// as home_size.rs chooses for any listing but that of a toolchain image.
+fn home_allows(now: Kept, then: Kept, all: (u64, u64), home: u64) -> Result<(), i64> {
+    home_allows_in(now, then, all, k(home, HOME_NAMES), HOMES)
 }
 
 #[test]

@@ -105,7 +105,7 @@ and in high contrast ([`userland/simplex_screen_proofs/tests/large_contrast/main
   ([`userland/capsule_simplex_ui/src/model/keep.rs:38-46`](../../userland/capsule_simplex_ui/src/model/keep.rs#L38-L46 "keep_word")), and `/room` asks how much room is
   left ([`userland/capsule_simplex_ui/src/model/keep.rs:168-181`](../../userland/capsule_simplex_ui/src/model/keep.rs#L168-L181 "ask_room")).
 - **The size limit.** A kept home holds 16 MiB and 128 names
-  ([`userland/capsule_linux/src/linux/file/system/declared/home.rs:32-34`](../../userland/capsule_linux/src/linux/file/system/declared/home.rs#L32-L34 "HOME")); only the Monero and
+  ([`userland/capsule_linux/src/linux/file/system/declared/home.rs:35-37`](../../userland/capsule_linux/src/linux/file/system/declared/home.rs#L35-L37 "HOME")); only the Monero and
   Telegram homes are allowed 64 MiB
   ([`userland/capsule_linux/src/linux/app/home_listings.rs:76-81`](../../userland/capsule_linux/src/linux/app/home_listings.rs#L76-L81 "LARGER")). Save large files with
   `/saveas`.

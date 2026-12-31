@@ -7,6 +7,7 @@ What files a Linux program sees, how to share files with it, and how it reaches 
 - The Linux tree is read-only to a program, and a write to it is answered with `read-only file system` ([`store_err.rs:32`](../../userland/capsule_linux/src/linux/file/held/store_err.rs#L32 "EROFS")).
 - Each run gets its own `/tmp`, `/dev/shm`, `/home`, `/root`, `/run` and `/var/tmp`. They are made when the program starts and removed when it ends ([`rule.rs:23`](../../userland/capsule_linux/src/linux/file/private/rule.rs#L23 "PRIVATE")).
 - Those directories hold at most 16 MiB and 1536 names together. Past either, a write fails with ENOSPC ([`sizes.rs:74-75`](../../userland/capsule_linux/src/linux/file/system/declared/sizes.rs#L74-L75 "PRIVATE")).
+- A program whose box grants a home keeps `/home` and `/root` as its home for the boot instead, held to its own size: 16 MiB, more for a few listed apps, and for a toolchain image a size made for a build from what the file store holds ([files and persistence](files-persistence.md#the-home-of-a-linux-app)).
 
 So a file a program writes is gone when it exits. Move data between NONOS and a program with the redirects of the Terminal:
 
