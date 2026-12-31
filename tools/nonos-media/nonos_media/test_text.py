@@ -13,7 +13,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from . import captions, leaks, sound
+import numpy as np
+
+from . import captions, leaks, song, sound
 
 
 class LeakTest(unittest.TestCase):
@@ -80,7 +82,6 @@ class CaptionTest(unittest.TestCase):
 
 class SoundTest(unittest.TestCase):
     def test_the_boot_sound_is_the_website_one(self):
-        import numpy as np
         self.assertEqual(sound.WEB["tones"]["fifth"], 329.63)
         chime = sound.chime()[:, 0]
         # The fifth enters 120 ms after the root.
@@ -103,6 +104,17 @@ class SoundTest(unittest.TestCase):
                 sound.write(b, sig())
                 self.assertEqual(hashlib.sha256(a.read_bytes()).digest(), hashlib.sha256(b.read_bytes()).digest())
                 self.assertIn(name, sound.LICENCES)
+
+    def test_the_song_drops_on_its_bar_out_of_silence(self):
+        s = song.song(1, 1, 3, 2, 1)
+        self.assertIn("song", sound.LICENCES)
+        self.assertTrue(np.array_equal(s, song.song(1, 1, 3, 2, 1)))
+        self.assertEqual(len(s), round((8 * song.BAR + song.TAIL_S) * song.RATE))
+        self.assertLessEqual(np.abs(s).max(), 1.0)
+        drop = round(5 * song.BAR * song.RATE)
+        loud = lambda a, b: float(np.sqrt((s[drop + round(a * song.RATE):drop + round(b * song.RATE)] ** 2).mean()))
+        self.assertLess(loud(-0.05, 0), loud(0, 0.3) / 20)
+        self.assertLess(loud(-3, -1), loud(0, 2))
 
 
 if __name__ == "__main__":

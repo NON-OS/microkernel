@@ -8,6 +8,7 @@
     media capture --image IMG --scene NAME --raster 1080p60|2160p60 --out DIR
     media cards   FILM.toml --out DIR [--raster WxH]      every card as a still
     media sound   chime|bed|pulse|tick --seconds N --out FILE.wav
+    media sound   song --bars INTRO,GROOVE,BREAK,DROP,OUTRO --out FILE.wav
     media build   FILM.toml --out EDIT.mkv                the cut, byte for byte
     media encode  FILM.toml EDIT.mkv --out DIR [--i18n DIR]
     media check   FILE ...                                fields and text leaks
@@ -28,7 +29,7 @@ HERE = Path(__file__).resolve().parent
 FONTS = HERE.parents[1] / "userland/assets/fonts"
 sys.path.insert(0, str(HERE))
 
-from nonos_media import captions, capture, cards, edl, encode, leaks, manifest, meta, sound, storyboard  # noqa: E402
+from nonos_media import captions, capture, cards, edl, encode, leaks, manifest, meta, song, sound, storyboard  # noqa: E402
 
 
 def steps_of(scene, values=None):
@@ -86,7 +87,7 @@ def do_cards(a):
 
 def do_sound(a):
     sig = {"chime": lambda: sound.chime(), "refusal": lambda: sound.refusal(), "check": lambda: sound.check(), "tick": lambda: sound.tick(),
-           "bed": lambda: sound.bed(a.seconds), "pulse": lambda: sound.pulse(a.seconds)}[a.kind]()
+           "bed": lambda: sound.bed(a.seconds), "pulse": lambda: sound.pulse(a.seconds), "song": lambda: song.song(*a.bars)}[a.kind]()
     sound.write(a.out, sig)
     print(f"media: {a.out} {capture.sha256(a.out)} {sound.LICENCE} ({sound.LICENCES[a.kind]})")
     return 0
@@ -191,6 +192,8 @@ def main():
     c = sub.add_parser("sound")
     c.add_argument("kind", choices=sorted(sound.LICENCES))
     c.add_argument("--seconds", type=float, default=30)
+    c.add_argument("--bars", type=lambda v: [int(x) for x in v.split(",")], default=[4, 8, 4, 8, 3],
+                   help="song: the bars of its intro, groove, break, drop and outro, two seconds each")
     c.add_argument("--out", required=True)
     c = sub.add_parser("build")
     c.add_argument("film")

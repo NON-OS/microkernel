@@ -14,7 +14,8 @@ call writes the same bytes (48 kHz, 24-bit stereo WAV, integer rounding).
   (root and minor second), tick is ui.tick (the fifth, quiet and short).
 - bed: a low pad under a film, three detuned partials of the root and
   its fifth breathing on a slow envelope, faded in and out.
-- pulse: the bed with a soft beat at the film tempo, for the cuts."""
+- pulse: the bed with a soft beat at the film tempo, for the cuts.
+- song: a whole track with a drop (song.py), for a film cut on the bar."""
 
 import json
 import wave
@@ -36,6 +37,7 @@ LICENCES = {
     "bed": "original, synthesised by nonos_media.sound.bed",
     "tick": "original, synthesised by nonos_media.sound.tick",
     "pulse": "original, synthesised by nonos_media.sound.pulse",
+    "song": "original, synthesised by nonos_media.song.song",
 }
 
 
