@@ -25,6 +25,7 @@ use nonos_app_skeleton::runner::half_fit::{named_least, takes_half};
 use nonos_app_skeleton::runner::snap_rule::{half, Side};
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::decorations::content_rect_at;
+use wallet_screen_proofs::wallet::chain::NETWORKS;
 use wallet_screen_proofs::wallet::paint::paint;
 use wallet_screen_proofs::wallet::state::State;
 use wallet_screen_proofs::wallet::theme::LEAST;
@@ -60,6 +61,13 @@ pub fn check_halves() {
         check("wallet_half_01_home_private", &shot(screen, &private_home()));
         check("wallet_half_02_home_public", &shot(screen, &public_home()));
         check("wallet_half_03_send_filled", &shot(screen, &crate::send_states::filled()));
+        // The golden holds the networks of a release, as the full windows do.
+        let settings = shot(screen, &crate::settings_states::settings());
+        if NETWORKS.len() == 2 {
+            check("wallet_half_04_settings", &settings);
+        }
+        check("wallet_half_05_receive_public", &shot(screen, &crate::receive_states::public()));
+        check("wallet_half_06_receive_private", &shot(screen, &crate::receive_states::private()));
     }
 }
 

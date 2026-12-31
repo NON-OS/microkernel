@@ -44,6 +44,8 @@ const PRIVATE: &str = "Nobody can see that you were paid here, or what you hold.
 /// The QR's side: a nox1 is 177 modules, two pixels each at the least.
 const QR_PRIVATE: u32 = 400;
 const QR_PUBLIC: u32 = 240;
+/// The narrowest column the address and what is known of it read well in.
+const COLUMN: u32 = 180;
 
 /// Whether the open account has sent a payment, as its nonce was read:
 /// then a fresh account keeps new payments apart from it.
@@ -83,7 +85,7 @@ pub fn receive(state: &State, fb: &mut PaintBuffer) {
     };
     let mut side = 0;
     if let Some(v) = &value {
-        side = px(if private { QR_PRIVATE } else { QR_PUBLIC }).min(room);
+        side = px(if private { QR_PRIVATE } else { QR_PUBLIC }).min(room).min(c.w);
         /* Scrolled, a QR is drawn whole or not at all. */
         let s = crate::wallet::look::scroll::shift();
         crate::wallet::look::scroll::note(y + side);
@@ -92,7 +94,12 @@ pub fn receive(state: &State, fb: &mut PaintBuffer) {
         }
     }
     let gap = if side > 0 { side + px(32) } else { 0 };
-    let col = Rect::new(c.x + gap, y, c.w.saturating_sub(gap), room);
+    /* Beside the QR where a line of the address has room, else under it. */
+    let col = if gap == 0 || c.w >= gap + px(COLUMN) {
+        Rect::new(c.x + gap, y, c.w.saturating_sub(gap), room)
+    } else {
+        Rect::new(c.x, y + side + px(24), c.w, room)
+    };
     match (private, off) {
         (true, None) => private_col(state, fb, col),
         (false, _) => public_col(state, fb, col),

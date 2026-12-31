@@ -21,7 +21,7 @@
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
 
-use super::chips::{chip_h, chips};
+use super::chips::{chip_h, chips, chips_w};
 use super::frame::begin;
 use super::notice::notice;
 use super::settings_rows::{facts, rows};
@@ -50,7 +50,11 @@ pub fn settings(state: &State, fb: &mut PaintBuffer) {
     let top = y + line(Kind::Label) + px(10);
     let names = chain::NETWORKS.map(|n| n.name);
     chips(fb, c.x, top, &names, Some(chain::picked()), true, Press::Network);
-    facts(state, fb, Rect::new(c.x, top + chip_h() + px(28), left, 0));
+    let under = top + chip_h() + px(28);
+    facts(state, fb, Rect::new(c.x, under, left, 0));
     let x = c.x + left + gap;
-    rows(state, fb, Rect::new(x, y, c.w.saturating_sub(left + gap), 0));
+    /* In a narrow window the names of the networks take the whole width, and
+     * the second column starts under them. */
+    let beside = if chips_w(&names) <= left { y } else { under };
+    rows(state, fb, Rect::new(x, beside, c.w.saturating_sub(left + gap), 0));
 }
