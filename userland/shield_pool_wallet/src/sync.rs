@@ -19,7 +19,7 @@
 
 use nonos_eth_rpc::{block_pages, LOG_PAGE_BLOCKS};
 
-use crate::pages::{counts, head, page};
+use crate::pages::{counts, head, page, PAGE_LEAST};
 use crate::{Chain, Session, Stop};
 
 /// How often a read is extended when the chain grew while it ran.
@@ -55,9 +55,17 @@ impl Session {
         seen: &dyn Fn(u64, u64),
     ) -> Result<Synced, Stop> {
         let (mut top, mut events) = (head(chain)?, 0u64);
+        let mut width = LOG_PAGE_BLOCKS;
         for _ in 0..ROUNDS {
-            for (from, to) in block_pages(self.next, top, LOG_PAGE_BLOCKS) {
-                let read = page(chain, &self.pool.address, (from, to))?;
+            while let Some((from, to)) = block_pages(self.next, top, width).next() {
+                let read = match page(chain, &self.pool.address, (from, to)) {
+                    // Nodes cap the blocks of a page, each at its own width.
+                    Err(Stop::Refused) if width > PAGE_LEAST => {
+                        width = PAGE_LEAST;
+                        continue;
+                    }
+                    read => read?,
+                };
                 events = events.saturating_add(self.read(&read)?);
                 self.next = to.saturating_add(1);
                 seen(to, top);

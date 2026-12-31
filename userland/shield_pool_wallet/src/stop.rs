@@ -25,6 +25,8 @@ pub enum Stop {
     Chain(String),
     /// The node answered something that is not the reply asked for.
     Reply,
+    /// The node refused the request with an error of its own.
+    Refused,
     /// A log of the pool address is not one the pool emits.
     Log(Refused),
     /// The logs are not the history of the pool: one is missing, repeated
@@ -50,6 +52,9 @@ impl core::fmt::Display for Stop {
         match self {
             Stop::Chain(why) => write!(f, "The node did not answer: {why}"),
             Stop::Reply => f.write_str("The node answered something else than what was asked."),
+            Stop::Refused => {
+                f.write_str("No node would serve what was asked. Try again in a few minutes.")
+            }
             Stop::Log(_) => f.write_str("The node returned a log the pool does not emit."),
             Stop::History => f.write_str("The node returned a history that is not the pool."),
             Stop::Keys => f.write_str("These are not recovery words."),
