@@ -9,11 +9,14 @@
 # (profile_verdicts.agent_live): a sealed test red in the box before any code,
 # the same test green after the coder wrote, and the file shipped. The last
 # wait also ends on a run that did not ship or did not start, so the walk
-# goes on to power off and the verdict says which.
+# goes on to power off and the verdict says which. The goal waits for
+# engine.tide to end what it measures at start in a development image
+# (userland/capsule_tide/src/gate.rs): it answers no program before.
 key:ctrl+alt+t
 upto:[APP] Terminal: window open at|[APP] Terminal: window raised:120
 key:esc
 wait:2
+logged:[TIDE-FIT] done:1800
 type:agent --model coder-1.5b add two numbers
 key:ret
 upto:run: type yes to have the coder write|run: not started:|agent: :3600
