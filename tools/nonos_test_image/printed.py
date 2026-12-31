@@ -99,6 +99,9 @@ BUILT = {
         (BOX_LOG, "if !hold.net_lines().into_iter().chain([l]).all(to_log) {"),
         (BOX, 'let _ = writeln!(s, " started={started} exit={} source=capsule_linux", e.exit);'),
         ("tools/nonos_boot_lanes/coherence.steps", "type:linux --box offline perl -e")],
+    "[TIDE-FIT] done": [
+        ("userland/capsule_tide/Capsule.mk", "CAPSULE_DEV_CARGO_FEATURES := gate"),
+        ("userland/capsule_tide/src/gate_fit.rs", 'note(b"[TIDE-FIT] done\\n");')],
     "SDIST 7": [
         ("userland/nonos_cpython/test/pip-sdist.steps", "write('VALUE = 7')"),
         ("userland/nonos_cpython/test/pip-sdist.steps", "print('SDIST', nonos_sdist.VALUE)")],

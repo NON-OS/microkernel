@@ -4,7 +4,10 @@
 # Models: coder-1.5b
 # Setup, the unlock, the Terminal and its console are the steps of
 # userland/nonos_musl/test/libc-test.steps, with the same throwaway
-# passphrase that only this disposable image ever sees. The console then
+# passphrase that only this disposable image ever sees. A development image
+# has engine.tide measure its models first (userland/capsule_tide/src/gate.rs),
+# and it answers no program before that ends, so the goal is typed once it
+# has said so. The console then
 # runs the goal; yes is typed once the planner has shown its sealed tests
 # and asked, only then: a run that ended before it asked gets nothing typed
 # after it, and the last wait reads from where the run began (reply in
@@ -72,6 +75,7 @@ key:ret
 wait:40
 key:ctrl+c
 wait:5
+logged:[TIDE-FIT] done:1800
 type:agent --model coder-1.5b add two numbers
 key:ret
 upto:run: type yes to have the coder write|run: not started:|agent: :3600
