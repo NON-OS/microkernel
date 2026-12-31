@@ -89,6 +89,14 @@ def taken_after_handoff(serial):
 
 
 class KernelFit(unittest.TestCase):
+    def setUp(self):
+        # The stack measure reads a built ELF (test_kernel_stack.py); here
+        # the kernel is a stand-in, so the measure is one that passes.
+        for name, value in (("read", None), ("stack_of", 64 * 1024), ("say", []), ("refusal", None)):
+            patcher = mock.patch.object(kernel_fit.kernel_stack, name, return_value=value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
     def test_the_limit_is_the_one_of_the_bootloader(self):
         self.assertEqual(kernel_fit.loader_limit(ROOT), 512 * MIB)
 
@@ -192,6 +200,11 @@ class KernelFit(unittest.TestCase):
         build.assert_called_once_with("nix", "build", ".#qemu-dev.kernel", "--out-link",
                                       kernel_fit.paths.gcroot("qemu-dev.kernel"),
                                       "--print-out-paths", capture=True)
+
+    def test_a_kernel_short_of_stack_stops_the_build(self):
+        sh, limit, read = self.built(elf((0, 0x100000, 400 * MIB)))
+        with sh, limit, read, mock.patch.object(kernel_fit.kernel_stack, "refusal", return_value="short"):
+            self.assertRaises(SystemExit, kernel_fit.check, "qemu-dev")
 
     def test_the_seal_runs_before_the_kernel_is_measured(self):
         sh, limit, read = self.built(elf((0, 0x100000, 400 * MIB)))

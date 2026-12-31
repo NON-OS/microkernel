@@ -1,0 +1,266 @@
+[
+ {
+  "name": "stack-no-reserve",
+  "file": "tools/nonos_dev_image/kernel_stack.py",
+  "old": "        rows.append((stack - depth - extra, depth, root, into[1][:-1] + tail))",
+  "new": "        rows.append((stack - depth, depth, root, into[1][:-1] + tail))",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "stack-nothing-left",
+  "file": "tools/nonos_dev_image/kernel_stack.py",
+  "old": "    short = [r for r in rows if r[0] < LEFT]",
+  "new": "    short = [r for r in rows if r[0] < 0]",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "stack-ist-gates-counted",
+  "file": "tools/nonos_dev_image/kernel_stack.py",
+  "old": "OWN_STACK = re.compile(r\"^(nmi|mc|df|db|page_fault|gpf)_trampoline$\")",
+  "new": "OWN_STACK = re.compile(r\"^(nmi|mc|df|db)_trampoline$\")",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "stack-user-exit-counted",
+  "file": "tools/nonos_dev_image/kernel_stack.py",
+  "old": "    stop = lambda n: bool(ENDS.search(n) or USER_ONLY.search(n))  # noqa: E731",
+  "new": "    stop = lambda n: bool(ENDS.search(n))  # noqa: E731",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "stack-probes-uncounted",
+  "file": "tools/nonos_dev_image/kernel_stack.py",
+  "old": "                subs[f] += int(args[1:-5], 16)",
+  "new": "                subs[f] = max(subs[f], int(args[1:-5], 16))",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "stack-no-hw-frame",
+  "file": "tools/nonos_dev_image/kernel_stack.py",
+  "old": "    return HW_FRAME + depth, gate",
+  "new": "    return depth, gate",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "stack-llvm-suffix-unread",
+  "file": "tools/nonos_dev_image/kernel_stack.py",
+  "old": "        addr, op = int(m.group(1), 16), SUFFIXED.get(m.group(2), m.group(2))",
+  "new": "        addr, op = int(m.group(1), 16), m.group(2)",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "stack-panic-followed",
+  "file": "tools/nonos_dev_image/kernel_stack.py",
+  "old": "ENDS = re.compile(r\"panic|oom|",
+  "new": "ENDS = re.compile(r\"oom|",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "stack-unreached-unsaid",
+  "file": "tools/nonos_dev_image/kernel_stack.py",
+  "old": "    lines += [f\"unbounded {root}: no direct call reaches it\" for root in unreached]\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "stack-indirect-unseen",
+  "file": "tools/nonos_dev_image/kernel_stack.py",
+  "old": "        if op.startswith(\"call\") and args.startswith(\"*\"):\n            blind.add(f)\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "stack-recursion-unseen",
+  "file": "tools/nonos_dev_image/kernel_stack.py",
+  "old": "            found[\"recursion\"] = found[\"recursion\"] or f\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "stack-fixed-size",
+  "file": "tools/nonos_dev_image/kernel_stack.py",
+  "old": "    return value\n",
+  "new": "    return 64 * 1024\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "stack-aarch64-branch-read",
+  "file": "tools/nonos_dev_image/kernel_stack.py",
+  "old": "                  r\"(?:if cfg!\\(target_arch = \\\"aarch64\\\"\\) \\{ [^}]* \\} else \\{ ([^}]*) \\}|([^;]*));\")",
+  "new": "                  r\"(?:if cfg!\\(target_arch = \\\"aarch64\\\"\\) \\{ ([^}]*) \\} else \\{ [^}]* \\}|([^;]*));\")",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "stack-unwired",
+  "file": "tools/nonos_dev_image/kernel_fit.py",
+  "old": "    why = kernel_stack.refusal(kernel, stack)\n",
+  "new": "    why = None\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "task-stack-small",
+  "file": "src/process/userspace/constants.rs",
+  "old": "{ 32 * 1024 } else { 64 * 1024 };",
+  "new": "{ 32 * 1024 } else { 32 * 1024 };",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "spin-span-small",
+  "file": "src/smp/spin_watch.rs",
+  "old": "{ 32 * 1024 } else { 64 * 1024 };",
+  "new": "{ 32 * 1024 } else { 32 * 1024 };",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "vmap-small",
+  "file": "src/memory/layout/constants/mmio.rs",
+  "old": "pub const VMAP_SIZE: u64 = 0x0000_0000_2000_0000;",
+  "new": "pub const VMAP_SIZE: u64 = 0x0000_0000_1000_0000;",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "vmap-unasserted",
+  "file": "src/kernel_core/process_spawn/kernel_stack.rs",
+  "old": "        crate::process::core::table::MAX_TASKS * block <= crate::memory::layout::VMAP_SIZE as usize",
+  "new": "        true",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "live-writer-inline",
+  "file": "src/fs/blockfs_volume/import_feed/live.rs",
+  "old": "    pub(super) stream: Box<FileStream>,\n",
+  "new": "    pub(super) stream: FileStream,\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "resume-inlined",
+  "file": "src/fs/blockfs_volume/import_feed/resume.rs",
+  "old": "#[inline(never)]\npub(super) fn resume(",
+  "new": "pub(super) fn resume(",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "decode-inlined",
+  "file": "src/fs/blockfs_volume/import_feed/mark_codec.rs",
+  "old": "#[inline(never)]\npub(super) fn decode(",
+  "new": "pub(super) fn decode(",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "boxed-unchecked",
+  "file": "src/fs/blockfs/file_stream.rs",
+  "old": "        if p.is_null() {\n            return None;\n        }\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "close-takes-tree",
+  "file": "src/fs/blockfs/file_close.rs",
+  "old": "    tree: &mut TreeWriter,\n",
+  "new": "    mut tree: TreeWriter,\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ },
+ {
+  "name": "import-one-on-stack",
+  "file": "src/fs/blockfs_volume/import_one.rs",
+  "old": "    let mut stream = FileStream::new_boxed().ok_or(VolumeError::NoMemory)?;\n",
+  "new": "    let mut stream = FileStream::new();\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "python3 -m unittest discover -s tools/nonos_dev_image_tests -p 'test_kernel_*.py'"
+  ]
+ }
+]

@@ -28,7 +28,7 @@ import struct
 import sys
 from pathlib import Path
 
-from . import paths
+from . import kernel_stack, paths
 
 PT_LOAD = 1
 LIMIT_SOURCE = "nonos-bootloader/src/loader/types/constants.rs"
@@ -192,3 +192,10 @@ def check(attr):
     why = refusal((Path(out) / "nonos-kernel").read_bytes(), loader_limit(paths.TREE))
     if why:
         sys.exit(f"nonos-dev-image: {why}; carry fewer features, or split them over two images")
+    # Every syscall against the task's kernel stack, with the
+    # deepest interrupt on top (kernel_stack.py).
+    kernel, stack = kernel_stack.read(Path(out) / "nonos-kernel"), kernel_stack.stack_of(paths.TREE)
+    print("\n".join("nonos-dev-image: " + line for line in kernel_stack.say(kernel, stack)))
+    why = kernel_stack.refusal(kernel, stack)
+    if why:
+        sys.exit(f"nonos-dev-image: {why}; take its large values off the kernel stack")
