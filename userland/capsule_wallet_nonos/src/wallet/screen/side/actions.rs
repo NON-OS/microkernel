@@ -59,7 +59,8 @@ pub fn actions(
 
 /// The same, with an amber notice held in the foot right above the buttons,
 /// as they are held: never scrolled away while they are on show. The first
-/// button goes on only while each notice of the screen is in sight whole.
+/// button, where it goes on, does so only while each notice of the screen
+/// is in sight whole; a plain one, which leaves, always works.
 pub fn actions_noted(
     fb: &mut PaintBuffer,
     c: Rect,
@@ -77,7 +78,8 @@ pub fn actions_noted(
         super::notice::notice(fb, c.x, note_top, c.w, head, body);
     }
     let whole = crate::wallet::look::scroll::notices_whole();
-    let off = |i: usize, s: Style| if i == 0 && !whole { Style::Off } else { s };
+    let off =
+        |i: usize, s: Style| if i == 0 && !whole && s != Style::Plain { Style::Off } else { s };
     let buttons: Vec<_> =
         buttons.iter().enumerate().map(|(i, &(l, s, p))| (l, off(i, s), p)).collect();
     let buttons = buttons.as_slice();
