@@ -17,7 +17,7 @@
 //! On a development image alone, the one-time link the core made, as one
 //! serial line, so a test rig on another machine can connect to it, and a
 //! fixed line for each step of a chat a two-machine walk waits on: the
-//! core ready, an address made, a contact joined, a message sent or
+//! core ready, the person's own server set, an address made, a contact joined, a message sent or
 //! received, a file received whole, a message deleted by the contact, the
 //! chats kept by the box and a save of them whole, the window asking for
 //! the name of a core with no profile yet, and the window stopped on
@@ -49,6 +49,7 @@ pub fn invitation_line(_link: &str) -> Option<String> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
     CoreReady,
+    ServerSet,
     AddressMade,
     Joined,
     Sent,
@@ -66,6 +67,7 @@ pub enum Step {
 pub fn step_line(step: Step) -> Option<String> {
     Some(String::from(match step {
         Step::CoreReady => "[SIMPLEX] core ready",
+        Step::ServerSet => "[SIMPLEX] server set",
         Step::AddressMade => "[SIMPLEX] address made",
         Step::Joined => "[SIMPLEX] contact joined",
         Step::Sent => "[SIMPLEX] message sent",

@@ -94,6 +94,7 @@ fn a_development_build_says_the_link_on_one_line() {
 fn a_build_without_the_feature_says_no_step_of_a_chat() {
     let all = [
         Step::CoreReady,
+        Step::ServerSet,
         Step::AddressMade,
         Step::Joined,
         Step::Sent,
@@ -117,6 +118,18 @@ fn a_build_without_the_feature_says_no_step_of_a_chat() {
     assert!(m.asked_name());
     assert_eq!(m.notice, crate::model::says::NO_PROFILE, "the window still asks");
     assert!(m.serial.is_empty(), "{:?}", m.serial);
+}
+
+#[cfg(feature = "invitation-line")]
+#[test]
+fn a_development_build_says_a_server_is_set_once_the_core_took_it() {
+    let mut m = ready();
+    m.serial.clear();
+    m.server = Some(crate::model::servers::Server::Testing("smp://k@smp.example.org".into()));
+    m.apply(event(r#"{"type":"serverTestResult","testFailure":null}"#));
+    assert!(m.serial.is_empty(), "passed its test, not set yet: {:?}", m.serial);
+    m.apply(event(r#"{"type":"cmdOk"}"#));
+    assert_eq!(m.serial, ["[SIMPLEX] server set"]);
 }
 
 #[cfg(feature = "invitation-line")]

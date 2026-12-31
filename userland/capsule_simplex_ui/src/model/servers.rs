@@ -108,6 +108,7 @@ impl Model {
         let Some(Server::Setting(address)) = &self.server else { return false };
         self.notice = format!("new chats use your server at {}", smp_host(address).unwrap_or(""));
         self.server = None;
+        self.say_step(super::dev_line::Step::ServerSet);
         true
     }
 
