@@ -27,7 +27,7 @@ use nonos_lock::verify::{derive, Opened};
 use nonos_lock::wire::{E_INVAL, E_WRONG, OK};
 use nonos_lock::{record::PARAMS, Record};
 
-use crate::server::home::answer::{answer, may_ask, RUN_ROLE};
+use crate::server::home::answer::{answer, may_ask, past_homes, RUN_ROLE};
 use crate::server::home::homes::Opened as HomesOpened;
 use crate::server::home::seal::{kek, open_key, open_master, seal_key, MASTER_SEALED_LEN};
 use crate::server::home::Homes;
@@ -288,6 +288,23 @@ fn only_the_run_role_is_answered_by_the_sender_the_kernel_names() {
     }
     assert!(!may_ask(OP_HOME_NEW, 0, |_| Some(0)), "pid 0 is no one");
     assert!(!may_ask(OP_HOME_NEW, 30, |_| None), "a role no one holds admits no one");
+}
+
+/// The run role runs a program no one verified, so the keyring answers it
+/// for its homes and for nothing else, whatever op it names; every other
+/// sender is left to the rule of the op it asks.
+#[test]
+fn the_run_role_is_refused_every_op_but_the_two() {
+    for op in 0..=u16::MAX {
+        let home = [OP_HOME_NEW, OP_HOME_OPEN].contains(&op);
+        assert_eq!(past_homes(op, 30, registry), !home, "op {op}");
+        assert!(!past_homes(op, 10, registry), "op {op} of the shell");
+    }
+    assert!(!past_homes(1, 30, |_| None));
+    let d = include_str!("../../capsule_keyring/src/server/dispatch.rs");
+    let body = &d[d.find("pub fn dispatch(").unwrap()..];
+    let gate = body.find("if crate::home::past_homes(req.op, sender_pid,").expect("asked");
+    assert!(gate < body.find("adopt(store").unwrap(), "before anything is done for the sender");
 }
 
 /// Dispatch sends a home op to the home handler before it looks at any

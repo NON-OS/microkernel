@@ -52,9 +52,11 @@ CAPSULE_REQUIRED_CAPS    := 0x104001979
 # model fetcher, which holds StreamImport, within its own capabilities; the
 # run.net role asks for Network alone. No run holds LocalSign or
 # StreamImport, so a guest that escapes into the personality cannot sign a
-# policy for itself or feed the data volume.
-CAPSULE_OPTIONAL_CAPS    := 0x600000004
-CAPSULE_CAPS_CEILING     := 0x70400197D
+# policy for itself or feed the data volume. Keyring (bit 28) is the run
+# role's alone: the key of a kept home is had from the keyring, which answers
+# that role its two home operations and no other.
+CAPSULE_OPTIONAL_CAPS    := 0x610000004
+CAPSULE_CAPS_CEILING     := 0x71400197D
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_linux
 # Development images only (tools/nix/capsules-dev.json): The mirror of Alpine is
 # the relay of the host at 10.0.2.2:8080, dialled directly (docs/build/dev-mirror.md).

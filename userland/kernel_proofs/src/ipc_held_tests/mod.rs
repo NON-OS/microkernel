@@ -55,6 +55,9 @@ pub(super) mod peers;
 #[path = "../../../../src/services/registry/send_rule.rs"]
 mod send_rule;
 use crate::service_policy::caps_admit;
+// What each role of the Linux personality asks for beyond its floor.
+#[path = "../../../../src/userspace/capsule_linux/roles.rs"]
+mod linux_roles;
 
 mod acpi_tests;
 mod addressed;
@@ -77,6 +80,7 @@ mod foreign_fronts;
 mod gates;
 mod held_to;
 mod host_band;
+mod kept_home_keys;
 mod names;
 mod power_off;
 mod radio_tests;

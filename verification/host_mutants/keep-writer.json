@@ -114,8 +114,8 @@
   {
     "name": "keep-run-role-gets-stream-import",
     "file": "src/userspace/capsule_linux/roles.rs",
-    "old": "    // A guest's own sockets are the socket model's to grant, not this.\n    extra_caps: 0,\n",
-    "new": "    extra_caps: Capability::StreamImport.bit(),\n",
+    "old": "    extra_caps: Capability::Keyring.bit(),\n",
+    "new": "    extra_caps: Capability::Keyring.bit() | Capability::StreamImport.bit(),\n",
     "crate": "userland/spawn_bound_proofs",
     "test": "linux_roles"
   },

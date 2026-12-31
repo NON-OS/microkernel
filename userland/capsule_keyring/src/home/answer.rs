@@ -39,6 +39,13 @@ pub fn may_ask(op: u16, sender_pid: u32, owner_of: impl Fn(&[u8]) -> Option<u32>
         && owner_of(RUN_ROLE) == Some(sender_pid)
 }
 
+/// Whether `op` is refused `sender_pid` for being the run role's and no home
+/// op: a process that runs a program no one verified is answered for the
+/// homes it keeps, and nothing else here.
+pub fn past_homes(op: u16, sender_pid: u32, owner_of: impl Fn(&[u8]) -> Option<u32>) -> bool {
+    !matches!(op, OP_HOME_NEW | OP_HOME_OPEN) && owner_of(RUN_ROLE) == Some(sender_pid)
+}
+
 /// Why no key is had: the screen is locked (a master is kept and not open),
 /// or this machine keeps none.
 fn closed(homes: &Homes, held: bool) -> i32 {

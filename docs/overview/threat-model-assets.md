@@ -69,7 +69,7 @@ syscall it tries except `MkTtyQuery`, which only describes its own streams
 (`MkTtyQuery` in [`src/syscall/contract/cap_table/mk_surface.rs:65`](../../src/syscall/contract/cap_table/mk_surface.rs#L65 "MkTtyQuery")). The
 run and terminal roles of the personality hold no Network, and every network service
 requires it (`RUN` and `TERMINAL` in
-[`src/userspace/capsule_linux/roles.rs:65-72`](../../src/userspace/capsule_linux/roles.rs#L65-L72 "TERMINAL")). The personality is itself a
+[`src/userspace/capsule_linux/roles.rs:79-86`](../../src/userspace/capsule_linux/roles.rs#L79-L86 "TERMINAL")). The personality is itself a
 capsule, so a program that subverts it gets the bits of the personality and no more:
 CoreExec, IPC, Memory, Crypto, FileSystem, Debug, two display bits, StoreWrite,
 ForeignExec and LocalSign, and Network as well in the install role

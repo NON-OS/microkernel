@@ -11,14 +11,16 @@ From `Capsule.mk`:
 #   | Debug 0x100 | GfxQuery 0x800 | GfxCreate 0x1000 | StoreWrite 0x4000000
 #   | ForeignExec 0x100000000 = 0x104001979
 CAPSULE_REQUIRED_CAPS    := 0x104001979
-CAPSULE_OPTIONAL_CAPS    := 0x600000004
+CAPSULE_OPTIONAL_CAPS    := 0x610000004
 ```
 
 The comment says no other capsule holds ForeignExec, and that Network (0x4), LocalSign
-(0x200000000) and StreamImport (0x400000000) are optional: the install role asks for all three,
-StreamImport so it may start the model fetcher within its own capabilities. No other role asks
-for any of them, so no run of a guest holds Network, the right to vouch or the right to feed the
-data volume. Extra instance endpoints for the install, run and terminal roles are listed in
+(0x200000000), StreamImport (0x400000000) and Keyring (0x10000000) are optional. The install role
+asks for the first three, StreamImport so it may start the model fetcher within its own
+capabilities. The keep role asks for StreamImport, to feed a kept home to the data volume. The run
+role asks for Keyring, to have the key of a kept home: the keyring answers that role its two home
+operations and nothing else. So no run of a guest holds Network, the right to vouch or the right
+to feed the data volume. Extra instance endpoints for the install, run and terminal roles are listed in
 `CAPSULE_INSTANCE_ENDPOINTS`.
 
 ## Interface

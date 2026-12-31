@@ -25,6 +25,6 @@ mod homes;
 pub mod rule;
 pub mod seal;
 
-pub use answer::may_ask;
+pub use answer::{may_ask, past_homes};
 pub use handlers::handle;
 pub use homes::Homes;

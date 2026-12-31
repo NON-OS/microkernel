@@ -27,7 +27,7 @@ All but `linux sqlite3` come from the tour the image carries at `/usr/share/nono
 - A bare name is looked for along the guest PATH; a name with a slash is a path in the Linux tree. `linux` alone prints `usage: linux [--box strict|offline|learn|allow:<folder|net:host:port>,...] <program> [arguments]`. To run a program in a sealed box and get a report of what it tried, see [Run a program in a box](linux-box.md).
 - The output of the program appears in the Terminal and the keyboard is its input. `Ctrl+C` sends it SIGINT, which a program may catch or ignore, as on Linux. Pressed three times within 2 seconds, it ends the program with SIGKILL, which no program can catch; after the second press the Terminal says `linux: press Ctrl+C once more within 2 seconds to end the program`. A program ended this way exits with status 137.
 - One Linux program runs at a time. A second one is refused with `linux: a Linux program is already running in a terminal; one runs at a time, so end it (Ctrl-C) first`.
-- A name that is an installed Marketplace package, such as `linux monero` or `linux gcc` for the GCC app image, runs the program that package was installed as, with the options its listing gives and those you type ([`launch.rs:39`](../../userland/capsule_linux/src/linux/terminal_launch/launch.rs#L39 "image_word")). An app image's word is checked before the PATH; see [Programming languages](languages.md).
+- A name that is an installed Marketplace package, such as `linux monero` or `linux gcc` for the GCC app image, runs the program that package was installed as, with the options its listing gives and those you type ([`userland/capsule_linux/src/linux/terminal_launch/launch.rs:43`](../../userland/capsule_linux/src/linux/terminal_launch/launch.rs#L43 "image_word")). An app image's word is checked before the PATH; see [Programming languages](languages.md).
 - A name nothing holds is answered with `command not found`, and the line says where it looked.
 
 The program runs under the [Linux personality](../overview/glossary-linux-personality.md#linux-personality), the [capsule](../overview/glossary-boot-root-record.md#capsule) `capsule_linux`, which answers every Linux system call the program makes. The kernel itself knows nothing of Linux.
@@ -97,7 +97,7 @@ The source behind the facts above, at the commit in the footer.
   - Output kept up to 1 MiB: `finish` in [`userland/capsule_terminal/src/jobs/capture_end.rs:28-50`](../../userland/capsule_terminal/src/jobs/capture_end.rs#L28-L50 "finish").
   - A pipe is refused: `admit` in [`userland/nonos_shell/src/tool_admit.rs:32-43`](../../userland/nonos_shell/src/tool_admit.rs#L32-L43 "admit").
 - Network
-  - The terminal role asks for no optional capability: `TERMINAL` in [`src/userspace/capsule_linux/roles.rs:65-72`](../../src/userspace/capsule_linux/roles.rs#L65-L72 "TERMINAL").
+  - The terminal role asks for no optional capability: `TERMINAL` in [`src/userspace/capsule_linux/roles.rs:79-86`](../../src/userspace/capsule_linux/roles.rs#L79-L86 "TERMINAL").
   - Loopback only: `not_loopback` in [`userland/capsule_linux/src/linux/net/policy.rs:33-41`](../../userland/capsule_linux/src/linux/net/policy.rs#L33-L41 "not_loopback").
   - No internet once a model is open: `refuse_inet` in [`userland/capsule_linux/src/linux/net/offline.rs:40-42`](../../userland/capsule_linux/src/linux/net/offline.rs#L40-L42 "refuse_inet").
 - What does not work

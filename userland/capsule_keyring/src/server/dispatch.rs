@@ -37,6 +37,9 @@ pub fn dispatch(
     req: Request<'_>,
     sender_pid: u32,
 ) -> Vec<u8> {
+    if crate::home::past_homes(req.op, sender_pid, super::registry::owner_of) {
+        return encode_response(req.seq, EACCES, &[]);
+    }
     // Records kept for a name go to whoever holds it now, before any check.
     super::bond_gate::adopt(store, sender_pid);
     if let Some(refused) = crate::protocol::retired(&req) {

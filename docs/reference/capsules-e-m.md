@@ -38,7 +38,7 @@ Part of the [generated reference](README.md).
 | `lab-probe` | `userland/capsule_lab_probe` | CORE_EXEC, IPC, MEMORY, RAW_NET_INJECT, RAW_NET_CAPTURE | DEBUG | `service:4454:lab.probe` | yes |
 | `libc-test` | `userland/capsule_libc_test` | CORE_EXEC, NETWORK, IPC, MEMORY, FILE_SYSTEM | DEBUG, PROCESS_SPAWN | `service:5214:tool.libc-test` | no |
 | `libcxx-test` | `userland/capsule_libcxx_test` | CORE_EXEC, IPC, MEMORY, FILE_SYSTEM | DEBUG | `service:5222:tool.libcxx-test` | yes |
-| `linux` | `userland/capsule_linux` | CORE_EXEC, IPC, MEMORY, CRYPTO, FILE_SYSTEM, DEBUG, GRAPHICS_DISPLAY_QUERY, GRAPHICS_SURFACE_CREATE, STORE_WRITE, FOREIGN_EXEC | NETWORK, LOCAL_SIGN, STREAM_IMPORT | `service:4936:app.linux` | no |
+| `linux` | `userland/capsule_linux` | CORE_EXEC, IPC, MEMORY, CRYPTO, FILE_SYSTEM, DEBUG, GRAPHICS_DISPLAY_QUERY, GRAPHICS_SURFACE_CREATE, STORE_WRITE, FOREIGN_EXEC | NETWORK, KEYRING, LOCAL_SIGN, STREAM_IMPORT | `service:4936:app.linux` | no |
 | `linux-userland-fd` | `userland/linux_userland` | none | none | `service:5176:linux.userland.fd` | no |
 | `linux-userland-gojq` | `userland/linux_userland` | none | none | `service:5178:linux.userland.gojq` | no |
 | `linux-userland-john` | `userland/linux_userland` | none | none | `service:5162:linux.userland.john` | no |
