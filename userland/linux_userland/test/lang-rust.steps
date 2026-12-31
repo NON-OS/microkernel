@@ -66,33 +66,35 @@ key:esc
 wait:3
 key:ctrl+grave_accent
 then:[WORLD] stepped: the shell in front:60
+# Each program is waited for by the line of its own end, read since the key
+# that started it: a line typed while one still runs goes to that program.
 type:cargo --version
 key:ret
-until:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:2400
+then:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:2400
 type:cargo new --vcs none hi
 key:ret
-until:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:600
+then:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:600
 type:cargo build --offline --manifest-path hi/Cargo.toml
 key:ret
-until:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:1800
+then:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:1800
 type:linux --in rust hi/target/debug/hi > /home/lang-rust.txt
 key:ret
-wait:20
+then:[TERM-JOB] the job in front ended with status 0:180
 type:cpython -c "print('lang-rust'+' built and ran:', open('/home/lang-rust.txt').read().strip())"
 key:ret
 until:lang-rust built and ran::180
 type:cargo build --offline --locked --manifest-path /usr/src/ripgrep-15.2.0/Cargo.toml --config /usr/src/ripgrep-15.2.0/.cargo/config.toml --target-dir rgt
 key:ret
-until:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:5400
+then:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:5400
 type:linux --in rust sh -c "printf 'one\nlang needle 7\nthree\n' > needle.txt"
 key:ret
-wait:20
+then:[TERM-JOB] the job in front ended with status 0:180
 type:linux --in rust rgt/debug/rg -n needle needle.txt > /home/lang-rg.txt
 key:ret
-wait:20
+then:[TERM-JOB] the job in front ended with status 0:180
 type:linux --in rust rgt/debug/rg --version > /home/lang-rgv.txt
 key:ret
-wait:20
+then:[TERM-JOB] the job in front ended with status 0:180
 type:cpython -c "print('lang-rg'+' found:', open('/home/lang-rg.txt').read().strip(), '|', open('/home/lang-rgv.txt').readline().strip())"
 key:ret
 until:lang-rg found::180
