@@ -1,0 +1,18 @@
+[
+ {
+  "name": "weights-taken-whatever-the-heap-has",
+  "file": "userland/capsule_tide/src/host/weights.rs",
+  "old": "    file.try_reserve_exact(span).map_err(|_| errno::ENOMEM)?;\n",
+  "new": "    file.try_reserve_exact(span).map_err(|_| errno::EIO)?;\n",
+  "crate": "userland/capsule_tide_proofs",
+  "test": "weights_tests"
+ },
+ {
+  "name": "gate-runs-on-the-host-that-serves",
+  "file": "userland/capsule_tide/src/server.rs",
+  "old": "crate::gate::run(&mut TideHost::new(sized.budget, sized.class), &mut Service::started(start));",
+  "new": "crate::gate::run(&mut host, &mut service);",
+  "crate": "userland/capsule_tide_proofs",
+  "test": "weights_tests"
+ }
+]

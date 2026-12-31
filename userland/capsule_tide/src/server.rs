@@ -31,12 +31,15 @@ const WAVE_WIDTH: usize = 32;
 
 pub fn run(sized: crate::memory::Sized) -> ! {
     crate::stats::workers(crate::workers::hire());
-    let mut host = TideHost::new(sized.budget, sized.class);
     // Its handles and sessions are named by this start, its pid, so those
     // of an engine.tide that ended are refused, never taken for its own.
-    let mut service = Service::started(nonos_libc::mk_getpid());
+    let start = nonos_libc::mk_getpid();
+    // The gate has a host and a service of its own, dropped once it has
+    // run: the heap of a class has room for its models once.
     #[cfg(feature = "gate")]
-    crate::gate::run(&mut host, &mut service);
+    crate::gate::run(&mut TideHost::new(sized.budget, sized.class), &mut Service::started(start));
+    let mut host = TideHost::new(sized.budget, sized.class);
+    let mut service = Service::started(start);
     let (mut inbox, mut outbox) = (vec![0u8; MAX_FRAME_BYTES], vec![0u8; MAX_FRAME_BYTES]);
     loop {
         // Idle, the receive waits IDLE_MS, and a night runs if nothing came.

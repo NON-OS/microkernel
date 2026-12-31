@@ -49,6 +49,8 @@ mod source;
 mod text;
 #[path = "../../capsule_tide/src/vault/read.rs"]
 mod vault_read;
+#[path = "../../capsule_tide/src/host/weights.rs"]
+mod weights;
 
 mod back_order_tests;
 mod crew_bed;
@@ -71,3 +73,4 @@ mod tests;
 mod tier_tests;
 mod tune_tests;
 mod vault_read_tests;
+mod weights_tests;

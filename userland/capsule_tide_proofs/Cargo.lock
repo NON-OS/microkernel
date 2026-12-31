@@ -28,6 +28,7 @@ dependencies = [
  "blake3",
  "nonos_hash",
  "nonos_pkg_drive",
+ "tide_abi",
  "tide_bench",
  "tide_engine",
 ]
