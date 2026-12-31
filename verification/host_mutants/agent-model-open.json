@@ -1,0 +1,42 @@
+[
+ {
+  "name": "text-found-by-its-head",
+  "file": "userland/agent_tokens/src/texts.rs",
+  "old": "(self.order(at, &parts) == Ordering::Equal).then_some(at)",
+  "new": "(self.order(at, &parts) != Ordering::Greater).then_some(at)",
+  "crate": "userland/agent_tokens_proofs",
+  "test": "texts_tests"
+ },
+ {
+  "name": "equal-texts-in-any-order",
+  "file": "userland/agent_tokens/src/texts.rs",
+  "old": ".then(a.cmp(&b))",
+  "new": ".then(b.cmp(&a))",
+  "crate": "userland/agent_tokens_proofs",
+  "test": "texts_tests"
+ },
+ {
+  "name": "first-text-not-found",
+  "file": "userland/agent_tokens/src/texts.rs",
+  "old": "i.checked_sub(1).map_or(0,",
+  "new": "i.checked_sub(1).map_or(1,",
+  "crate": "userland/agent_tokens_proofs",
+  "test": "texts_tests"
+ },
+ {
+  "name": "open-as-short-as-any-call",
+  "file": "userland/agent_run/src/tide.rs",
+  "old": "Op::OpenModel, &open, &[], OPEN_MS",
+  "new": "Op::OpenModel, &open, &[], CALL_MS",
+  "crate": "userland/agent_run",
+  "test": "a_model_of_gigabytes"
+ },
+ {
+  "name": "every-call-as-long-as-an-open",
+  "file": "userland/agent_run/src/tide.rs",
+  "old": "const CALL_MS: u32 = 10_000;",
+  "new": "const CALL_MS: u32 = OPEN_MS;",
+  "crate": "userland/agent_run",
+  "test": "a_model_of_gigabytes"
+ }
+]

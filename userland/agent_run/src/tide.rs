@@ -72,6 +72,10 @@ pub trait Clock {
 
 /// How long one call to engine.tide may take, and one poll at most.
 const CALL_MS: u32 = 10_000;
+/// How long the open of a model may take: engine.tide reads every byte of
+/// its file and checks it, and a file of gigabytes on a slow stick is
+/// minutes of reading.
+const OPEN_MS: u32 = 10 * 60 * 1000;
 const POLL_MS: u32 = 1_000;
 const POLL_TOKENS: u32 = 256;
 
@@ -179,7 +183,7 @@ impl<W: Wire, T: Tokenizer, C: Clock> Tide<W, T, C> {
             flags: 0,
         };
         let mut info = None;
-        call(&mut self.wire, Op::OpenModel, &open, &[], CALL_MS, buf, |m: ModelInfo, _| {
+        call(&mut self.wire, Op::OpenModel, &open, &[], OPEN_MS, buf, |m: ModelInfo, _| {
             info = Some(m);
             Ok(())
         })?;
