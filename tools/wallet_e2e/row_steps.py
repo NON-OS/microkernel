@@ -112,11 +112,12 @@ DEV_CHAIN = ["key:esc", "wait:2", *press(0), *press(7), *press(10), "key:r",
 def clip():
     """What the clipboard holds, printed on serial by a program run in the
     Terminal, then the wallet in front again: a nox1 text is longer than
-    a command line takes, so it is pasted into the program."""
+    a command line takes, so it is pasted into the program, by the keys the
+    Terminal keeps for itself while one runs (event/clip.rs)."""
     return ["key:ctrl+alt+t", "then:[APP] Terminal: window raised:60",
             "type:cpython -c \"import sys; t = sys.stdin.readline().strip(); "
             "print('[ROW-CLIP]', t if t.startswith('0x') else t[:12], len(t))\"",
-            "key:ret", "wait:8", "key:ctrl+v", "key:ret", "then:[ROW-CLIP]:120",
+            "key:ret", "wait:8", "key:ctrl+shift+v", "key:ret", "then:[ROW-CLIP]:120",
             "type:wallet", "key:ret", "wait:10"]
 
 

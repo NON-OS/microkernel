@@ -213,7 +213,7 @@ def pay(token, holder, to, units, port):
     data = "0x" + image.TRANSFER + to[2:].lower().rjust(64, "0") + format(units, "064x")
     h = image.rpc("eth_sendTransaction", {"from": holder, "to": token, "data": data}, port=port)
     image.rpc("anvil_stopImpersonatingAccount", holder, port=port)
-    receipt = image.rpc("eth_getTransactionReceipt", h, port=port) or {}
+    receipt = row_node.mined(port, h)
     if receipt.get("status") != "0x1":
         raise fork.Down(f"the fund payment of {units} units from {holder} did not run on the fork")
 

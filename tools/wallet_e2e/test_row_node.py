@@ -54,7 +54,9 @@ class ForkFrom(unittest.TestCase):
             self.url = url
             return nodes[url]
 
-        node, url = row_node.fork_from(list(nodes), 8555, start, lambda *a, **k: answers[self.url])
+        node, url = row_node.fork_from(list(nodes), 8555, start, 
+                                       lambda to, method, *a, **k: [] if method == "eth_getLogs"
+                                       else answers[self.url])
         self.assertEqual(url, "https://c.example")
         self.assertEqual(tried, list(nodes))
         self.assertEqual(len(self.stopped), 1, "the node that served no code is stopped")
@@ -75,6 +77,38 @@ class ForkFrom(unittest.TestCase):
     def test_no_nodes_is_red_too(self):
         with self.assertRaises(row_node.NoNode):
             row_node.fork_from([], 8555, lambda *a: (Node(), None), lambda *a, **k: "0x60")
+
+
+    def test_a_node_that_serves_no_logs_of_the_pool_is_passed_over(self):
+        def ask(to, method, *a, **k):
+            if method != "eth_getLogs":
+                return "0x6080"
+            if self.url == "https://a.example":
+                raise fork.Down("eth_getLogs: up to a 10 block range")
+            self.assertEqual(int(a[0]["fromBlock"], 16), row_node.pool_pin()[1])
+            return []
+
+        def start(url, port):
+            self.url = url
+            return Node(), None
+
+        urls = ["https://a.example", "https://b.example"]
+        self.assertEqual(row_node.fork_from(urls, 8555, start, ask)[1], urls[1])
+        with self.assertRaisesRegex(row_node.NoNode, "a.example: it serves no logs of the pool"):
+            row_node.fork_from(urls[:1], 8555, start, ask)
+
+
+class Mined(unittest.TestCase):
+    def test_a_receipt_is_waited_for_and_none_in_time_is_none(self):
+        answers = [None, None, {"status": "0x1"}]
+        rested = []
+        real, row_node.rpc = row_node.rpc, lambda *a: answers.pop(0) if answers else None
+        try:
+            self.assertEqual(row_node.mined(1, "0xab", 5, rested.append), {"status": "0x1"})
+            self.assertEqual(row_node.mined(1, "0xab", 3, rested.append), {})
+        finally:
+            row_node.rpc = real
+        self.assertEqual(rested, [1] * 5)
 
 
 class Streams(unittest.TestCase):

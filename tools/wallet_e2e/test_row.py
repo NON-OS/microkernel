@@ -28,7 +28,7 @@ import row_steps as rs  # noqa: E402
 # The kinds tools/nonos_drive/step.py takes, and the keys these steps name.
 KINDS = {"within", "then", "rounds", "upto", "ends", "after", "until", "desktop", "logged",
          "none", "wait", "pause", "say", "shot", "key", "hold", "type"}
-KEYS = {"tab", "ret", "esc", "left", "pgdn", "f6", "r", "power", "ctrl", "alt", "t", "v",
+KEYS = {"tab", "ret", "esc", "left", "pgdn", "f6", "r", "power", "ctrl", "alt", "shift", "t", "v",
         "grave_accent"}
 CREATED = "0x" + "12" * 20
 
@@ -265,7 +265,8 @@ class Pool(unittest.TestCase):
     def test_a_fund_payment_that_does_not_run_is_said_as_the_forks(self):
         def rpc(method, *params, port=None):
             return {"status": "0x0"} if method == "eth_getTransactionReceipt" else "0xab"
-        with mock.patch.object(row.image, "rpc", rpc):
+        with mock.patch.object(row.image, "rpc", rpc), \
+                mock.patch.object(row_node, "mined", lambda port, h: {"status": "0x0"}):
             with self.assertRaisesRegex(row.fork.Down, "did not run on the fork"):
                 row.pay(row.image.NOX, row.image.NOX_HOLDER, rs.DEPOSIT, 1, 8555)
 
@@ -303,6 +304,12 @@ class Clip(unittest.TestCase):
         steps = rs.clip()
         self.assertEqual(steps[:2], ["key:ctrl+alt+t", "then:[APP] Terminal: window raised:60"])
         self.assertTrue(steps[2].startswith("type:cpython"))
+
+    def test_the_paste_is_the_one_the_terminal_takes_while_a_program_runs(self):
+        keys = (Path(row.__file__).parents[2] / "userland/capsule_terminal/src/event/clip.rs").read_text()
+        self.assertIn("'v' if state.fg_running", keys)
+        self.assertIn("MOD_CTRL | MOD_SHIFT", keys)
+        self.assertIn("key:ctrl+shift+v", rs.clip())
 
 if __name__ == "__main__":
     unittest.main()
