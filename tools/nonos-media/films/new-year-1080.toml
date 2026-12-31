@@ -8,100 +8,107 @@ fps = 60
 grade = "neutral"
 style = "plate"
 deliver = ["h264:1920x1080"]
-poster_frame = 4740
+poster_frame = 4380
 
 [masters]
 new-year = { take = "../takes/new-year-1080p60", sha256 = "pending" }
+new-year-menu = { take = "../takes/new-year-menu-1080p60", sha256 = "pending" }
+
+[[shot]]
+master = "new-year-menu"
+in = 1216
+out = 1456
 
 [[shot]]
 master = "new-year"
-in = "@key:spc+60"
-out = "@key:spc+300"
-
-[[shot]]
-master = "new-year"
-in = "@logged:[SETUP] keyboard held-420"
-out = "@logged:[SETUP] keyboard held-60"
+in = "@logged:[SETUP] keyboard held-303"
+out = "@logged:[SETUP] keyboard held-183"
 
 [[shot]]
 master = "new-year"
 in = "@read:8"
-out = "@read:8+120"
+out = "@read:8+60"
 
 [[shot]]
 master = "new-year"
 in = "@read:20"
-out = "@read:20+120"
-
-[[shot]]
-master = "new-year"
-in = "@read:12#2"
-out = "@read:12#2+120"
+out = "@read:20+60"
 
 [[shot]]
 master = "new-year"
 in = "@read:12#3"
-out = "@read:12#3+120"
-
-[[shot]]
-master = "new-year"
-in = "@read:12#4"
-out = "@read:12#4+120"
+out = "@read:12#3+60"
 
 [[shot]]
 master = "new-year"
 in = "@read:10#2"
-out = "@read:10#2+120"
+out = "@read:10#2+60"
 
 [[shot]]
 master = "new-year"
 in = "@read:15"
-out = "@read:15+240"
+out = "@read:15+120"
 
 [[shot]]
 master = "new-year"
-in = "@typed:ps"
-out = "@typed:ps+240"
+in = "@read:24#2"
+out = "@read:24#2+120"
 
 [[shot]]
 master = "new-year"
-in = "@typed:receipt"
-out = "@typed:receipt+240"
-
-[[shot]]
-master = "new-year"
-in = "@wait:7"
-out = "@wait:7+120"
+in = "@read:30"
+out = "@read:30+120"
 
 [[shot]]
 master = "new-year"
 in = "@wait:8"
-out = "@wait:8+360"
+out = "@wait:8+120"
 
 [[shot]]
 master = "new-year"
-in = "@wait:9"
-out = "@wait:9+360"
+in = "@wait:9+60"
+out = "@wait:9+180"
 
 [[shot]]
 master = "new-year"
-in = "@wrote:FONT = dict(zip(\"AEHNPRWY027\", ["
-out = "@wrote:FONT = dict(zip(\"AEHNPRWY027\", [+240"
+in = "@typed:/home/nonos/newyear.py+110"
+out = "@typed:/home/nonos/newyear.py+350"
+crop = [0, 540, 960, 540]
 
 [[shot]]
 master = "new-year"
-in = "@wrote:def fly(n, home, turn, far, t):"
-out = "@wrote:def fly(n, home, turn, far, t):+240"
+in = "@wrote:import math"
+out = "@wrote:import math+480"
+crop = [0, 60, 1280, 720]
 
 [[shot]]
 master = "new-year"
-in = "@wrote:sky = {}"
-out = "@wrote:sky = {}+240"
+in = "@wrote:for n, word"
+out = "@wrote:for n, word+480"
+crop = [0, 360, 1280, 720]
 
 [[shot]]
 master = "new-year"
-in = "@wait:40-120"
-out = "@wait:40+1560"
+in = "@wrote:def fly"
+out = "@wrote:def fly+240"
+crop = [0, 360, 1280, 720]
+
+[[shot]]
+master = "new-year"
+in = "@wrote:for up, text"
+out = "@wrote:for up, text+480"
+crop = [0, 360, 1280, 720]
+
+[[shot]]
+master = "new-year"
+in = "@wrote:time.sleep(12)"
+out = "@wrote:time.sleep(12)+120"
+crop = [0, 360, 1280, 720]
+
+[[shot]]
+master = "new-year"
+in = "@wait:40-159"
+out = "@wait:40+1161"
 
 [[audio]]
 file = "../sound/new-year.wav"
@@ -109,4 +116,4 @@ sha256 = "pending"
 at = 0
 gain_db = 0
 licence = "CC0-1.0"
-origin = "media sound song --bars 5,19,8,9,3"
+origin = "media sound song --bars 5,16,8,7,2"

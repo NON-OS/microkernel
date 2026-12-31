@@ -1,0 +1,10 @@
+# The boot menu of the New Year greeting: a key on the quiet screen while
+# the loader checks, then the menu, its mark down a row and back.
+wait:5
+key:spc
+wait:7
+read:12
+key:down
+wait:1
+key:up
+wait:4

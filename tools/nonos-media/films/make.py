@@ -58,31 +58,35 @@ SHOWCASE_CUT = [
 ]
 SHOWCASE_CUT_HOLD = ("the take of the development image with the agent, Tide and the models drive, and a SimpleX "
                      "relay the take can reach with a real second machine")
-# The New Year greeting, one take of scenes/new-year.steps cut on the bars of
-# its song (media sound song --bars 5,19,8,9,3): 120 frames a bar. The
-# last shot runs whole, from the command to the last word. Its first rocket
-# bursts on the drop: BURST frames into the last wait of the scene, two bars
-# into the shot.
-BURST = 120
+# The New Year greeting, cut on the bars of its song: 120 frames a bar. The
+# menu is a boot of its own (scenes/new-year-menu.steps, MENU the frame it
+# stands from), the rest one take of scenes/new-year.steps. The system passes
+# quickly; the writing of the program has the most time, close on the text.
+# The last shot starts two bars before the drop, and its first rocket bursts
+# on it: BURST frames into the last wait of the scene.
+BURST = 81
+MENU = 1216
+NEW_YEAR_BARS = "5,16,8,7,2"
+TOP, FOOT, NAME = [0, 60, 1280, 720], [0, 360, 1280, 720], [0, 540, 960, 540]
 NEW_YEAR = [
-    ("@key:spc+60", "@key:spc+300"),
-    ("@logged:[SETUP] keyboard held-420", "@logged:[SETUP] keyboard held-60"),
-    ("@read:8", "@read:8+120"),
-    ("@read:20", "@read:20+120"),
-    ("@read:12#2", "@read:12#2+120"),
-    ("@read:12#3", "@read:12#3+120"),
-    ("@read:12#4", "@read:12#4+120"),
-    ("@read:10#2", "@read:10#2+120"),
-    ("@read:15", "@read:15+240"),
-    ("@typed:ps", "@typed:ps+240"),
-    ("@typed:receipt", "@typed:receipt+240"),
-    ("@wait:7", "@wait:7+120"),
-    ("@wait:8", "@wait:8+360"),
-    ("@wait:9", "@wait:9+360"),
-    ("@wrote:FONT = dict(zip(\"AEHNPRWY027\", [", "@wrote:FONT = dict(zip(\"AEHNPRWY027\", [+240"),
-    ("@wrote:def fly(n, home, turn, far, t):", "@wrote:def fly(n, home, turn, far, t):+240"),
-    ("@wrote:sky = {}", "@wrote:sky = {}+240"),
-    (f"@wait:40{BURST - 240:+d}", f"@wait:40{BURST + 1440:+d}"),
+    ("new-year-menu", MENU, MENU + 240, "", 0),
+    ("new-year", "@logged:[SETUP] keyboard held-303", "@logged:[SETUP] keyboard held-183", "", 0),
+    ("new-year", "@read:8", "@read:8+60", "", 0),
+    ("new-year", "@read:20", "@read:20+60", "", 0),
+    ("new-year", "@read:12#3", "@read:12#3+60", "", 0),
+    ("new-year", "@read:10#2", "@read:10#2+60", "", 0),
+    ("new-year", "@read:15", "@read:15+120", "", 0),
+    ("new-year", "@read:24#2", "@read:24#2+120", "", 0),
+    ("new-year", "@read:30", "@read:30+120", "", 0),
+    ("new-year", "@wait:8", "@wait:8+120", "", 0),
+    ("new-year", "@wait:9+60", "@wait:9+180", "", 0),
+    ("new-year", "@typed:/home/nonos/newyear.py+110", "@typed:/home/nonos/newyear.py+350", "", 0, NAME),
+    ("new-year", "@wrote:import math", "@wrote:import math+480", "", 0, TOP),
+    ("new-year", "@wrote:for n, word", "@wrote:for n, word+480", "", 0, FOOT),
+    ("new-year", "@wrote:def fly", "@wrote:def fly+240", "", 0, FOOT),
+    ("new-year", "@wrote:for up, text", "@wrote:for up, text+480", "", 0, FOOT),
+    ("new-year", "@wrote:time.sleep(12)", "@wrote:time.sleep(12)+120", "", 0, FOOT),
+    ("new-year", f"@wait:40{BURST - 240:+d}", f"@wait:40{BURST + 1080:+d}", "", 0),
 ]
 LINES = {"shield": "Local dev chain. No public network.", "nox": "Local dev chain. No public network.",
          "apple": "The real serial boot of the aarch64 kernel, emulated under QEMU."}
@@ -390,11 +394,11 @@ def films(takes):
     out[film["id"]] = toml(film, masters({"showcase-cut"}, "1080p60", takes),
                            [("showcase-cut", a, b, "", 0) for a, b in SHOWCASE_CUT])
     film = {"id": "new-year-1080", "title": "Happy New Year from NØNOS", "licence": LICENCE, "raster": "1920x1080",
-            "fps": 60, "grade": "neutral", "style": "plate", "deliver": ["h264:1920x1080"], "poster_frame": 4740}
+            "fps": 60, "grade": "neutral", "style": "plate", "deliver": ["h264:1920x1080"], "poster_frame": 4380}
     tune = {"file": "../sound/new-year.wav", "sha256": pinned(HERE.parent / "sound/new-year.wav"), "at": 0,
-            "gain_db": 0, "licence": "CC0-1.0", "origin": "media sound song --bars 5,19,8,9,3"}
-    out[film["id"]] = toml(film, masters({"new-year"}, "1080p60", takes),
-                           [("new-year", a, b, "", 0) for a, b in NEW_YEAR], [tune])
+            "gain_db": 0, "licence": "CC0-1.0", "origin": f"media sound song --bars {NEW_YEAR_BARS}"}
+    out[film["id"]] = toml(film, masters({"new-year-menu", "new-year"}, "1080p60", takes),
+                           NEW_YEAR, [tune])
     for loop in (0, 60):
         for raster, size in (("1080p60", "1920x1080"), ("2160p60", "3840x2160")):
             name = f"boot-{'loop' if loop else 'once'}-{size.split('x')[1]}"
