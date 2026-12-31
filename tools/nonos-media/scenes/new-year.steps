@@ -88,15 +88,11 @@ then:[SHELL] lock screen up:900
 typed:quiet harbour lantern
 then:[SHELL] lock screen: unlocked:120
 key:esc
-idle:1:30
-read:5
-# The desktop, then the Terminal: its street first, then its console, two
-# sizes up.
+# The desktop, where the Terminal opens by itself on its street, then its
+# console, two sizes up.
+logged:[APP] Terminal: first frame at:60
+read:6
 read:15
-key:ctrl+alt+t
-wait:1.2
-wait:1
-read:16
 key:esc
 wait:0.6
 key:ctrl+grave_accent
