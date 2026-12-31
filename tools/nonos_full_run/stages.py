@@ -129,7 +129,10 @@ def item_blocks(stage_name, all_items=None):
 
 def boot_of(name, cores, all_items=None):
     """The boot of a boot stage."""
-    net = ("--net", "off", "--smp", str(cores))
+    # With an IOMMU, as the walks of the profiles boot: with none the kernel
+    # refuses DMA to all but one storage and one display controller, so USB,
+    # sound and the random source would not start.
+    net = ("--net", "off", "--smp", str(cores), "--lane", "iommu=intel")
     # A full image carries its toolchains in NONOS-TOOLS, which only a stick
     # boots (nonos_qemu/x86.py), so the image is booted as a stick.
     live = ("--stick", *net)

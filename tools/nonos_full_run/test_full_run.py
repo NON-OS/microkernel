@@ -277,6 +277,10 @@ class Limits(unittest.TestCase):
             self.assertIn("--installed", st.boot_of(name, 8).machine, name)
             self.assertTrue(st.boot_of(name, 8).held, name)
 
+    def test_every_boot_has_an_iommu(self):
+        for name in ("boot", "terminal", "apps", "install", "installed", "again"):
+            self.assertIn("iommu=intel", st.boot_of(name, 8).machine, name)
+
     def test_the_installed_disk_boots_on_virtio_blk(self):
         for name in ("installed", "again"):
             m = st.boot_of(name, 8).machine
