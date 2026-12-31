@@ -66,7 +66,7 @@ const IN_USE_LINE: &str =
     "It is open in a running app; close the app to update or remove it, then retry";
 
 const NOT_RUN_LINE: &str =
-    "This machine runs only NONOS software, as setup's Installed software step chose; nothing was installed";
+    "This machine runs only NONOS software, so nothing was installed; to allow it, open Settings, Security, Installed software, then start again";
 
 const NOT_ON_MIRROR_LINE: &str =
     "The NØNOS mirror does not have this app yet. Nothing is wrong with this machine; try again later";
