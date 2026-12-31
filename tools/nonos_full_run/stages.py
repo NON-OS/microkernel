@@ -140,7 +140,7 @@ def boot_of(name, cores, all_items=None):
     # the NVMe disk --install-target gives.
     off = ("--installed", "--lane", "target=virtio-blk", *net, "--lane", "hold-at-off")
     if name == "boot":
-        return Boot(live, (made_of("boot.steps"),), "boot/state", True,
+        return Boot(live, (made_of("setup.steps", "boot.steps"),), "boot/state", True,
                     never=("[INIT] capsule spawn incomplete",))
     if name in ("terminal", "apps"):
         blocks, absent = item_blocks(name, all_items)
