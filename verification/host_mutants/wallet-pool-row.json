@@ -75,5 +75,16 @@
    "-c",
    "cd tools/wallet_e2e && python3 -m unittest -q test_row"
   ]
+ },
+ {
+  "name": "a-wallet-never-removed-passes",
+  "file": "tools/wallet_e2e/row_steps.py",
+  "old": "    if OPENED not in text[walk.serial_marks[1]:]:",
+  "new": "    if False:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
  }
 ]

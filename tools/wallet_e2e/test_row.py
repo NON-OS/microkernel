@@ -60,6 +60,8 @@ class Machine:
         self.heard.reads.extend(reads.get(case, []))
 
     def leave(self, case, w):
+        if case == 3:
+            self.text += "[shield 9 ms] job pool sync: starting\n[shield 10 ms] job pool sync: done\n"
         if case == 5:
             self.text += f"[ROW-CLIP] nox1qqqqqqqq 2004\n[ROW-CLIP] {rs.DEPOSIT} 42\n"
 
@@ -234,10 +236,27 @@ class Walking(unittest.TestCase):
         w = row.Walk(heard)
         w.created = CREATED
         heard.reads[:] = [CREATED, CREATED]
-        w.marks = [(1, 0), (2, 0)]
-        verdict, why = rs.proof_file(w, (0, 0), 0, "")
+        w.marks, w.serial_marks = [(1, 0), (2, 0)], [0, 0]
+        verdict, why = rs.proof_file(w, (0, 0), 0, rs.OPENED)
         self.assertEqual(verdict, "FAIL")
         self.assertIn("still read", why)
+
+    def test_a_wallet_that_was_never_removed_is_not_restored(self):
+        w = row.Walk(row_node.Heard())
+        w.created = CREATED
+        w.heard.reads[:] = [CREATED, CREATED]
+        before = "[shield 1 ms" + rs.OPENED
+        w.marks, w.serial_marks = [(1, 0), (1, 0)], [0, len(before)]
+        verdict, why = rs.proof_file(w, (0, 0), 0, before)
+        self.assertEqual(verdict, "FAIL")
+        self.assertIn("never removed", why)
+        self.assertEqual(rs.proof_file(w, (0, 0), 0, before + before)[0], "PASS")
+
+    def test_enter_holds_the_removal_with_its_button_focused(self):
+        at = [i for i, s in enumerate(rs.REMOVE) if s.startswith("hold:")]
+        self.assertEqual(len(at), 2)
+        for i in at:
+            self.assertEqual(rs.REMOVE[i - 4:i], ["key:tab", "key:left", "key:left", "wait:3"])
 
     def test_a_copy_of_another_account_fails_receive(self):
         w = row.Walk(row_node.Heard())
