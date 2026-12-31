@@ -75,5 +75,16 @@
    "-c",
    "cd userland/capsule_linux_proofs && cargo test -q --offline -- made_here_tests"
   ]
+ },
+ {
+  "name": "image-file-shown-as-no-program",
+  "file": "userland/capsule_linux/src/linux/file/held/modes.rs",
+  "old": "        (false, _) => SHARED,\n",
+  "new": "        (false, true) => SHARED,\n        (false, false) => FILE,\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- modes_tests"
+  ]
  }
 ]
