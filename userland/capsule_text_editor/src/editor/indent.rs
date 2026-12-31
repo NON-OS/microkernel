@@ -69,8 +69,18 @@ impl State {
         }
 
         let new_len = out.len();
+        // With nothing selected the caret keeps its place in the text: a line
+        // left selected would be replaced by the next key.
+        let caret = self
+            .sel_range()
+            .is_none()
+            .then(|| (self.caret + new_len).saturating_sub(end - start).max(start));
         if !self.apply_edit(start, end - start, &out) {
             return false;
+        }
+        if let Some(caret) = caret {
+            self.caret = caret;
+            return true;
         }
         self.sel_anchor = Some(start);
         self.caret = start + new_len;

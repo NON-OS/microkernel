@@ -70,6 +70,26 @@ fn dedent_removes_spaces_or_a_tab() {
 }
 
 #[test]
+fn text_typed_behind_a_dedent_keeps_the_indent_that_is_left() {
+    let mut s = doc("if a:\n        ");
+    s.caret = s.len;
+    assert!(s.dedent_selection());
+    assert!(s.type_bytes(b"b"));
+    assert_eq!(text(&s), "if a:\n    b");
+}
+
+#[test]
+fn a_dedent_keeps_the_caret_beside_its_letter() {
+    let mut s = doc("        one");
+    s.caret = 9;
+    assert!(s.dedent_selection());
+    assert_eq!((s.caret, s.sel_range()), (5, None));
+    s.caret = 2;
+    assert!(s.dedent_selection());
+    assert_eq!((s.caret, text(&s)), (0, "one"));
+}
+
+#[test]
 fn selection_is_multiline_gates_tab_behavior() {
     let mut s = doc("one\ntwo");
     s.sel_anchor = Some(0);
