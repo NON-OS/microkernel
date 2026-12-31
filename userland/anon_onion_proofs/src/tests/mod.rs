@@ -20,6 +20,7 @@ mod world;
 
 mod abandon_limit_tests;
 mod abandon_tests;
+mod build_alone_tests;
 mod cache_failed_tests;
 mod cache_tests;
 mod client_auth_tests;
