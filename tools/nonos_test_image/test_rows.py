@@ -358,6 +358,7 @@ class TreeRegistry(unittest.TestCase):
         with self.assertRaisesRegex(ti.StampError, "needs 4200 MiB, more than the class-4g guest"):
             ti.machine_args(row.machine, 4200, 60)
         self.assertIn("nonos-capsule-agent", row.features)
+        self.assertIn("nonos-capsule-linux-box", row.features, "the box its sealed tests run in")
         self.assertIn("nonos-capsule-agent", ti.features(self.rows))
         self.assertIn("--tide", ti.build_args(self.rows))
         self.assertEqual(ti.models.tiers(self.rows), ["coder-1.5b"])

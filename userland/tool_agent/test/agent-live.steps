@@ -1,6 +1,7 @@
 # agent-live, the agent of a development image built with
-# nonos-capsule-agent and Tide (tools/nonos-test-image), on the coder the
-# models drive holds, driven with tools/nonos-drive.
+# nonos-capsule-agent, nonos-capsule-linux-box, the box its tests run in, and
+# Tide (tools/nonos-test-image), on the coder the models drive holds, driven
+# with tools/nonos-drive.
 # Models: coder-1.5b
 # Setup, the unlock, the Terminal and its console are the steps of
 # userland/nonos_musl/test/libc-test.steps, with the same throwaway
