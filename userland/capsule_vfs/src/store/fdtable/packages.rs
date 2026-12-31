@@ -17,7 +17,8 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use super::types::{File, Store, MAX_FILES};
+use super::budget_size::names;
+use super::types::{File, Store};
 use crate::blk::store::StoreEntry;
 use crate::blk::streamed::Extent;
 use crate::server::never_staged;
@@ -55,7 +56,7 @@ impl Store {
         // A record under /toolchains, persisted before the gate refused it,
         // would stand where a bundle mounts; it stays on disk, never loaded.
         // So does one in any other read-only tree but /capsules and /pkg.
-        if self.files.len() >= MAX_FILES
+        if self.files.len() >= names()
             || self.files.iter().any(|f| f.name == name)
             || self.link_on_way(&name)
             || self.links_at_or_below(&name)
@@ -69,6 +70,6 @@ impl Store {
             file.mode = MODE_STREAMED;
             file.streamed = streamed;
         }
-        self.files.push(file);
+        self.add(file);
     }
 }

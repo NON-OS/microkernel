@@ -19,7 +19,8 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::budget::copy_of;
-use super::types::{File, Store, StoreError, StoreResult, MAX_FILES};
+use super::budget_size::names;
+use super::types::{File, Store, StoreError, StoreResult};
 
 impl Store {
     /*
@@ -50,11 +51,11 @@ impl Store {
             return Err(StoreError::Inval);
         }
         if !self.files[src_idx].is_dir {
-            if self.files.len() >= MAX_FILES || !self.may_name(owner, 1) {
+            if self.files.len() >= names() || !self.may_name(owner, 1) {
                 return Err(StoreError::Full);
             }
             let data = copy_of(&self.files[src_idx].data, self.held_except(None))?;
-            self.files.push(File::new(String::from(dst), data, false, owner));
+            self.add(File::new(String::from(dst), data, false, owner));
             return Ok(1);
         }
         if recursive {
@@ -84,12 +85,11 @@ impl Store {
                 additions.push(File::new(new_name, data, f.is_dir, owner));
             }
         }
-        if self.files.len() + additions.len() > MAX_FILES || !self.may_name(owner, additions.len())
-        {
+        if self.files.len() + additions.len() > names() || !self.may_name(owner, additions.len()) {
             return Err(StoreError::Full);
         }
         let count = additions.len() as u32;
-        self.files.append(&mut additions);
+        additions.into_iter().for_each(|f| self.add(f));
         Ok(count)
     }
 }

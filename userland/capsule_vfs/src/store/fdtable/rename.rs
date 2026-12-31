@@ -100,6 +100,7 @@ impl Store {
                 f.name = renamed;
             }
         }
+        self.reorder();
         let moved: Vec<String> = self
             .links
             .keys()

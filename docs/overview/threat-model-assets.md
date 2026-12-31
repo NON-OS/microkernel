@@ -32,7 +32,7 @@ FileSystem (`CAP_FILE_SYSTEM` in
 [`userland/capsule_vfs/src/server/fs_gate/refuse.rs:28-53`](../../userland/capsule_vfs/src/server/fs_gate/refuse.rs#L28-L53 "CAP_FILE_SYSTEM")), and with FileSystem it can
 open any file there, those of another capsule included, since `open` checks the
 mode of the file and not who made it
-([`userland/capsule_vfs/src/store/fdtable/open.rs:27-52`](../../userland/capsule_vfs/src/store/fdtable/open.rs#L27-L52 "open")). It cannot read raw
+([`userland/capsule_vfs/src/store/fdtable/open.rs:28-53`](../../userland/capsule_vfs/src/store/fdtable/open.rs#L28-L53 "open")). It cannot read raw
 sectors from the NVMe, AHCI or virtio-blk driver without StoreWrite (`permits`
 in [`userland/capsule_driver_nvme/src/server/medium.rs:28-31`](../../userland/capsule_driver_nvme/src/server/medium.rs#L28-L31 "permits")). It cannot have
 the keyring open the wallet sealed record unless the service registry names it

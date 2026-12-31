@@ -9,7 +9,7 @@ Where your files live on NONOS, how to work with them in Files, and exactly what
 
 ## The short version
 
-- Every file you see lives in the [file store](../overview/glossary-dma-pool.md#file-store), `vfs_pool`, which holds it in memory ([`seed.rs:27`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L27 "seed")). At power off it is gone, unless it was written to the disk.
+- Every file you see lives in the [file store](../overview/glossary-dma-pool.md#file-store), `vfs_pool`, which holds it in memory ([`seed.rs:28`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L28 "seed")). At power off it is gone, unless it was written to the disk.
 - NONOS forgets by default. The first mode setup offers is `Amnesic`, the default: RAM only, nothing written to any disk ([`mode.rs:20`](../../userland/capsule_setup_wizard/src/render/screens/mode.rs#L20 "Amnesic")). This is an [amnesic boot](../overview/glossary-amnesic-boot.md#amnesic-boot).
 - Even on a system installed to a disk, Files and Editor do not write your files to the disk in this release. The Terminal command `keep` is the one way to keep a file you made ([`userland/capsule_terminal/src/command/builtin/nox/keep.rs:33`](../../userland/capsule_terminal/src/command/builtin/nox/keep.rs#L33 "persisted")). See [What is kept after power off](files-persistence.md#what-is-kept-after-power-off).
 
@@ -26,11 +26,11 @@ What a fresh boot holds:
 
 | Path | What is there |
 |---|---|
-| `/home/nonos` | Your home folder. The desktop icons are its entries. It starts with `readme.txt`, `documents` and `workspace`. ([`seed.rs:39-46`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L39-L46 "workspace")) |
+| `/home/nonos` | Your home folder. The desktop icons are its entries. It starts with `readme.txt`, `documents` and `workspace`. ([`seed.rs:40-47`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L40-L47 "workspace")) |
 | `/home/nonos/music` | The Music library. Music creates it when it is missing. ([`name.rs:27`](../../userland/capsule_audio_player/src/fetch/name.rs#L27 "MUSIC_DIR")) |
-| `/docs` | `about.txt` and `demo.txt`. ([`seed.rs:47-48`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L47-L48 "about")) |
-| `/images` | Four sample pictures. ([`seed.rs:49-52`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L49-L52 "images")) |
-| `/tmp` | Scratch space. ([`seed.rs:32`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L32 "tmp")) |
+| `/docs` | `about.txt` and `demo.txt`. ([`seed.rs:48-49`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L48-L49 "about")) |
+| `/images` | Four sample pictures. ([`seed.rs:50-53`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L50-L53 "images")) |
+| `/tmp` | Scratch space. ([`seed.rs:33`](../../userland/capsule_vfs/src/store/fdtable/seed.rs#L33 "tmp")) |
 | `/capsules` | Signed programs from the disk store. Ordinary writes are refused there. ([`store_rules.rs:29`](../../userland/capsule_vfs/src/blk/store_rules.rs#L29 "CAPSULE_TREE")) |
 | `/Movies` | The sample film, `test-pattern.avi`, on an image built with the media store (`store.media`). |
 
@@ -85,9 +85,9 @@ Files works with the mouse and with single keys. Press `?` for the key list; Spa
 
 The file store refuses a write with "no room" (`ENOSPC`) past these limits, instead of failing as a whole ([`budget.rs:28`](../../userland/capsule_vfs/src/store/fdtable/budget.rs#L28 "ENOSPC")):
 
-- 8192 names in all, and one program may create at most a quarter of them ([`types.rs:20`](../../userland/capsule_vfs/src/store/fdtable/types.rs#L20 "MAX_FILES"), [`budget.rs:40`](../../userland/capsule_vfs/src/store/fdtable/budget.rs#L40 "NAMES_PER_OWNER")).
-- 256 MiB for one file ([`types.rs:26`](../../userland/capsule_vfs/src/store/fdtable/types.rs#L26 "MAX_FILE_BYTES")).
-- A quarter of the machine memory for all programs' files together, at least 160 MiB and at most 4 GiB ([`userland/capsule_vfs/src/store/fdtable/budget_size.rs:49-50`](../../userland/capsule_vfs/src/store/fdtable/budget_size.rs#L49-L50 "for_ram"), [`budget_size.rs:31`](../../userland/capsule_vfs/src/store/fdtable/budget_size.rs#L31 "DATA_BYTES_CEIL")). The packages NØNOS itself staged at boot do not count against it ([`budget.rs:29-31`](../../userland/capsule_vfs/src/store/fdtable/budget.rs#L29-L31 "Owner")).
+- 8192 names in all on the smallest machine, and one for every 32 KiB of the budget below on a larger one, at most 32768: 16384 at 2 GiB of memory, 32768 from 4 GiB ([`types.rs:22`](../../userland/capsule_vfs/src/store/fdtable/types.rs#L22 "MAX_FILES"), [`budget_size.rs:65-67`](../../userland/capsule_vfs/src/store/fdtable/budget_size.rs#L65-L67 "names_for")). One program may create at most a quarter of them, never fewer than 2048 ([`budget.rs:46-48`](../../userland/capsule_vfs/src/store/fdtable/budget.rs#L46-L48 "owner_share"), [`budget.rs:68-71`](../../userland/capsule_vfs/src/store/fdtable/budget.rs#L68-L71 "NAMES_PER_OWNER")).
+- 256 MiB for one file ([`types.rs:28`](../../userland/capsule_vfs/src/store/fdtable/types.rs#L28 "MAX_FILE_BYTES")).
+- A quarter of the machine memory for all programs' files together, at least 160 MiB and at most 4 GiB ([`userland/capsule_vfs/src/store/fdtable/budget_size.rs:57-58`](../../userland/capsule_vfs/src/store/fdtable/budget_size.rs#L57-L58 "for_ram"), [`budget_size.rs:32`](../../userland/capsule_vfs/src/store/fdtable/budget_size.rs#L32 "DATA_BYTES_CEIL")). The packages NØNOS itself staged at boot do not count against it ([`budget.rs:30-32`](../../userland/capsule_vfs/src/store/fdtable/budget.rs#L30-L32 "owner")).
 
 ## See also
 

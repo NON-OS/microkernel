@@ -31,10 +31,14 @@ data volume is the kernel (`src/fs/blockfs_volume`), those of not this capsule.
 
 ## Operating rules
 
-- hold one owner to `PER_OWNER_FDS` (128, half of `MAX_OPEN_FDS` 256) open
+- hold one owner to `PER_OWNER_FDS` (512, half of `MAX_OPEN_FDS` 1024) open
   handles, so no client can refuse every other open on the machine.
-- hold one owner to `NAMES_PER_OWNER` (512, a quarter of `MAX_FILES` 2048)
-  names, one file to `MAX_FILE_BYTES` (64 MiB), and every file together to
+- hold one owner to a quarter of the names the store holds (`owner_share`),
+  never fewer than `NAMES_PER_OWNER` (2048, a quarter of `MAX_FILES` 8192);
+  a larger budget holds a name for each 32 KiB of it, at most `NAMES_CEIL`
+  (32768, `names_for`), and a name is found by a search of their sorted order, not by a walk
+  of every entry ([`src/store/fdtable/lookup.rs`](../src/store/fdtable/lookup.rs));
+  one file to `MAX_FILE_BYTES` (256 MiB), and every file together to
   a quarter of memory, at least `DATA_BYTES_MAX` (160 MiB) and at most 4 GiB
   ([`src/store/fdtable/budget_size.rs`](../src/store/fdtable/budget_size.rs)), reserved fallibly so a large write is refused
   with `ENOSPC` instead of aborting the store ([`src/store/fdtable/budget.rs`](../src/store/fdtable/budget.rs)).

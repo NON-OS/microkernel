@@ -86,5 +86,6 @@ impl Store {
             i += 1;
             keep
         });
+        self.reorder();
     }
 }

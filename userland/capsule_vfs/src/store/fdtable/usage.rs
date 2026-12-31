@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::budget_size::limit;
-use super::types::{Store, MAX_FILES};
+use super::budget_size::{limit, names};
+use super::types::Store;
 
 /// The steps a caller other than the hidden trees' own sees their share
 /// rounded up to: never less than they hold, so free space reads low, never
@@ -38,7 +38,7 @@ impl Store {
     // must; `usage_seen` is what any other caller is told.
     pub fn usage(&self) -> (u32, u64, u32) {
         let bytes = self.files.iter().map(|f| f.data.len() as u64).sum();
-        (self.files.len() as u32, bytes, MAX_FILES as u32)
+        (self.files.len() as u32, bytes, names() as u32)
     }
 
     // Occupancy as a caller outside the hidden trees sees it: the visible
@@ -59,9 +59,9 @@ impl Store {
             }
         }
         let up = |n: u64, step: u64| n.div_ceil(step).saturating_mul(step);
-        let max = MAX_FILES as u64;
+        let max = names() as u64;
         let seen = (files + up(h_files, HIDDEN_FILES_STEP)).min(max).max(files + h_files);
-        (seen as u32, bytes.saturating_add(up(h_bytes, HIDDEN_BYTES_STEP)), MAX_FILES as u32)
+        (seen as u32, bytes.saturating_add(up(h_bytes, HIDDEN_BYTES_STEP)), names() as u32)
     }
 
     // The clients' byte budget and how much of it is free, which statvfs

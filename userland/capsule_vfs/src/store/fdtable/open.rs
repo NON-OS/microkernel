@@ -17,11 +17,10 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
+use super::budget_size::names;
 use super::lock::Lock;
 use super::open_mode::OpenMode;
-use super::types::{
-    File, OpenFd, Store, StoreError, StoreResult, MAX_FILES, MODE_WRITE, PER_OWNER_FDS,
-};
+use super::types::{File, OpenFd, Store, StoreError, StoreResult, MODE_WRITE, PER_OWNER_FDS};
 
 impl Store {
     pub fn open(&mut self, path: &str, owner_pid: u32, mode: OpenMode) -> Result<u32, StoreError> {
@@ -105,10 +104,10 @@ impl Store {
         }
         // As open(2): no file is made in a directory that is not there.
         self.parent_ready(path)?;
-        if self.files.len() >= MAX_FILES || !self.may_name(owner, 1) {
+        if self.files.len() >= names() || !self.may_name(owner, 1) {
             return Err(StoreError::Full);
         }
-        self.files.push(File::new(String::from(path), Vec::new(), false, owner));
+        self.add(File::new(String::from(path), Vec::new(), false, owner));
         Ok(self.files.len() - 1)
     }
 }

@@ -1,0 +1,50 @@
+[
+ {
+  "name": "another-name-found",
+  "file": "userland/capsule_vfs/src/store/fdtable/lookup.rs",
+  "old": "(self.files[place].name == path).then_some(place)",
+  "new": "Some(place)",
+  "crate": "userland/fs_proofs",
+  "test": "vfs_index_tests"
+ },
+ {
+  "name": "added-at-the-end-of-the-order",
+  "file": "userland/capsule_vfs/src/store/fdtable/lookup.rs",
+  "old": "self.order.insert(at, self.files.len() as u32);",
+  "new": "let _ = at;\n        self.order.push(self.files.len() as u32);",
+  "crate": "userland/fs_proofs",
+  "test": "vfs_index_tests"
+ },
+ {
+  "name": "places-after-a-removed-one-stay",
+  "file": "userland/capsule_vfs/src/store/fdtable/lookup.rs",
+  "old": "for_each(|i| *i -= 1)",
+  "new": "for_each(|_| ())",
+  "crate": "userland/fs_proofs",
+  "test": "vfs_index_tests"
+ },
+ {
+  "name": "removed-place-kept",
+  "file": "userland/capsule_vfs/src/store/fdtable/lookup.rs",
+  "old": "self.order.retain(|&i| i != place);",
+  "new": "self.order.pop();",
+  "crate": "userland/fs_proofs",
+  "test": "vfs_index_tests"
+ },
+ {
+  "name": "rename-leaves-the-order",
+  "file": "userland/capsule_vfs/src/store/fdtable/rename.rs",
+  "old": "        self.reorder();\n",
+  "new": "",
+  "crate": "userland/fs_proofs",
+  "test": "vfs_index_tests"
+ },
+ {
+  "name": "tree-removal-leaves-the-order",
+  "file": "userland/capsule_vfs/src/store/fdtable/rmdir.rs",
+  "old": "        self.reorder();\n",
+  "new": "",
+  "crate": "userland/fs_proofs",
+  "test": "vfs_index_tests"
+ }
+]

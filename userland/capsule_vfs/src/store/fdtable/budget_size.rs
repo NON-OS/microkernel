@@ -26,6 +26,7 @@
 use core::sync::atomic::{AtomicUsize, Ordering};
 
 pub(crate) use super::budget::DATA_BYTES_MAX;
+use super::types::MAX_FILES;
 
 /// The most the clients' files hold, on any machine.
 pub const DATA_BYTES_CEIL: usize = 4 << 30;
@@ -33,7 +34,14 @@ pub const DATA_BYTES_CEIL: usize = 4 << 30;
 /// the names, handles and journal, and the request buffers.
 pub const HEAP_BESIDE: usize = 160 << 20;
 
+/// The most names the store holds, on any machine: a walk of all of them
+/// stays within what dirstat counts (DIRSTAT_MAX_NODES).
+pub const NAMES_CEIL: usize = 32768;
+/// The budget behind each name past the floor: a name for every 32 KiB.
+pub const NAME_BYTES: usize = 32 << 10;
+
 static LIMIT: AtomicUsize = AtomicUsize::new(DATA_BYTES_MAX);
+static NAMES: AtomicUsize = AtomicUsize::new(MAX_FILES);
 
 /// The most one growth of the heap maps on a machine of `total` bytes: a
 /// 256th of its memory, a power of two from 4 to 64 MiB. Past it the heap
@@ -48,6 +56,14 @@ pub fn step_for_ram(total: u64) -> usize {
 /// The budget for a machine with `total` bytes of memory.
 pub fn for_ram(total: u64) -> usize {
     usize::try_from(total / 4).unwrap_or(usize::MAX).clamp(DATA_BYTES_MAX, DATA_BYTES_CEIL)
+}
+
+/// The names the store holds with a budget of `budget` bytes: one for each
+/// NAME_BYTES, never fewer than MAX_FILES, the floor every machine has, and
+/// never more than NAMES_CEIL. A build makes names by the thousand; the
+/// smallest machine keeps the 8192 it had.
+pub fn names_for(budget: usize) -> usize {
+    (budget / NAME_BYTES).clamp(MAX_FILES, NAMES_CEIL)
 }
 
 /// The client budgets vfs may start on, largest first: the share of this
@@ -67,9 +83,16 @@ pub fn limit() -> usize {
     LIMIT.load(Ordering::Relaxed)
 }
 
-/// Make `budget` the one in force, once a heap that holds it is mapped.
+/// The names in force: MAX_FILES until `set`.
+pub fn names() -> usize {
+    NAMES.load(Ordering::Relaxed)
+}
+
+/// Make `budget` the one in force, once a heap that holds it is mapped,
+/// and the names it carries (names_for).
 pub fn set(budget: usize) {
     LIMIT.store(budget, Ordering::Relaxed);
+    NAMES.store(names_for(budget), Ordering::Relaxed);
 }
 
 #[cfg(test)]
@@ -80,6 +103,12 @@ mod tests {
     fn a_growth_step_is_a_256th_of_memory_as_a_power_of_two() {
         let at = |g: u64| step_for_ram(g << 30) >> 20;
         assert_eq!([1, 2, 3, 4, 6, 8, 16, 64].map(at), [4, 8, 8, 16, 16, 32, 64, 64]);
+    }
+
+    #[test]
+    fn the_names_follow_the_budget_within_their_bounds() {
+        let at = |g: u64| names_for(for_ram(g << 30));
+        assert_eq!([0, 1, 2, 3, 4, 8].map(at), [8192, 8192, 16384, 24576, 32768, 32768]);
     }
 
     #[test]
