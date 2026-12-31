@@ -46,3 +46,16 @@ fn the_older_pool_is_in_no_release_and_staking_on_mainnet_alone() {
     assert_ne!(MAINNET.nox, SEPOLIA.nox);
     assert_ne!(MAINNET.usdc, SEPOLIA.usdc);
 }
+
+/// The hosts that read an account at its 0x address and those that read the
+/// pool are never the same, so none can set the two side by side.
+#[test]
+fn no_host_reads_both_an_account_and_the_pool() {
+    let chains = include_str!("../../shield_core/src/evm/network_chains.rs");
+    let list = chains.split("    rpcs: &[").nth(1).and_then(|r| r.split(']').next());
+    let pool = list.expect("the hosts that read the pool on mainnet, listed first");
+    assert!(pool.matches("\",").count() > 1, "{pool}");
+    for host in MAINNET.rpcs {
+        assert!(!pool.contains(host), "{host} reads the pool as well");
+    }
+}

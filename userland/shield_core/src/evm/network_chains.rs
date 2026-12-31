@@ -10,10 +10,10 @@ use crate::net::tor::Purpose;
 pub const MAINNET: Chain = Chain {
     chain_id: 1,
     rpcs: &[
-        "ethereum-rpc.publicnode.com",
+        "ethereum-rpc.polkachu.com",
+        "eth.api.pocket.network",
+        "public-eth.nownodes.io",
         "1.rpc.thirdweb.com",
-        "eth.rpc.blxrbdn.com",
-        "eth-mainnet.public.blastapi.io",
     ],
     send_rpcs: &["rpc.flashbots.net", "rpc.mevblocker.io"],
     nox_token: hex20("0a26c80be4e060e688d7c23addb92cbb5d2c9eca"),

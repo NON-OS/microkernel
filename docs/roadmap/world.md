@@ -58,7 +58,7 @@ count is per publisher key.
 4. `NoxMachineBond.isActive(machineId)` is true. The machine reads it with
    `eth_call` through the chain read of the wallet, over Nym, from the
    fixed RPC hosts of the wallet (`ethereum-rpc.publicnode.com`,
-   `mainnet.gateway.tenderly.co`, `rpc.mevblocker.io`; those of Sepolia for test
+   `mainnet.rpc.buidlguidl.com`, `rpc.mevblocker.io`; those of Sepolia for test
    images; `userland/capsule_wallet_nonos/src/wallet/chain.rs`). The answer is
    cached for one hour per `machineId`.
 
