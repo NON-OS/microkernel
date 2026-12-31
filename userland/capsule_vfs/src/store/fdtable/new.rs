@@ -27,6 +27,7 @@ impl Store {
         let (journal, pkg, bundles) = (Vec::new(), Default::default(), Default::default());
         Self {
             files: Vec::new(),
+            order: Vec::new(),
             fds,
             fd_gens: alloc::vec![0; MAX_OPEN_FDS],
             opens: 0,

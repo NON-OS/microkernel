@@ -17,7 +17,8 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use super::types::{File, Store, MAX_FILES};
+use super::budget_size::names;
+use super::types::{File, Store};
 
 const README: &[u8] = "Welcome to NØNOS.\n\nThis file lives in the vfs capsule.\nTry: ls, cat /docs/demo.txt, write /hello.txt hi, mkdir /tmp\nThe file manager and text editor see the same filesystem.\n".as_bytes();
 const ABOUT: &[u8] = "NØNOS is a RAM-resident x86_64 microkernel.\nEvery app is a signed capsule running at CPL=3 behind a\ncapability boundary; this filesystem is itself a userspace\nservice reached over IPC.\n".as_bytes();
@@ -101,8 +102,8 @@ impl Store {
     }
 
     fn seed_file(&mut self, name: &str, data: &[u8]) {
-        if self.files.len() < MAX_FILES && self.find(name).is_none() {
-            self.files.push(File::new(String::from(name), Vec::from(data), false, 0));
+        if self.files.len() < names() && self.find(name).is_none() {
+            self.add(File::new(String::from(name), Vec::from(data), false, 0));
         }
     }
 }

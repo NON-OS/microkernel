@@ -61,7 +61,7 @@ fn handle_opened_under_toolchains_cannot_write() {
 fn record_on_disk_under_toolchains_is_never_staged() {
     let stage = &PACKAGES[PACKAGES.find("fn stage(").expect("stage")..];
     let skip = stage.find("|| under_toolchains(&name)").expect("skip");
-    assert!(skip < stage.find("self.files.push(file)").expect("push"));
+    assert!(skip < stage.find("self.add(file)").expect("add"));
     assert!(PACKAGES.contains("use crate::store::toolchains::under as under_toolchains;"));
     let adopt = &PACKAGES[PACKAGES.find("fn adopt_staged(").expect("adopt")..];
     assert!(

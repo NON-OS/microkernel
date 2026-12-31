@@ -4,7 +4,7 @@ Findings: NKA-2026-015 (low), NKA-2026-049 (low). Both are A1 findings: a hostil
 
 ## Current state
 
-`userland/capsule_vfs` (6,666 lines) serves every file a capsule keeps, from one store. The store is three flat vectors: every file in the system, every open descriptor and the recent-files journal ([`userland/capsule_vfs/src/store/fdtable/types.rs:103-107`](../../../userland/capsule_vfs/src/store/fdtable/types.rs#L103-L107 "Store")), up to 8,192 files ([`userland/capsule_vfs/src/store/fdtable/types.rs:20`](../../../userland/capsule_vfs/src/store/fdtable/types.rs#L20 "MAX_FILES")). Paths are global; there is no per-client root.
+`userland/capsule_vfs` (6,666 lines) serves every file a capsule keeps, from one store. The store is three flat vectors: every file in the system, every open descriptor and the recent-files journal ([`userland/capsule_vfs/src/store/fdtable/types.rs:105-112`](../../../userland/capsule_vfs/src/store/fdtable/types.rs#L105-L112 "Store")), up to 8,192 files ([`userland/capsule_vfs/src/store/fdtable/types.rs:22`](../../../userland/capsule_vfs/src/store/fdtable/types.rs#L22 "MAX_FILES")). Paths are global; there is no per-client root.
 
 Three gates decide whether a request is served:
 

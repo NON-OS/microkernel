@@ -17,6 +17,8 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
+/// The names the store holds on the smallest machine; a larger budget
+/// carries more (budget_size.rs names_for).
 pub(super) const MAX_FILES: usize = 8192;
 pub(super) const MAX_OPEN_FDS: usize = 1024;
 /// The most handles one owner holds open at once, so no one client takes them
@@ -104,6 +106,9 @@ pub(super) struct OpenFd {
 
 pub struct Store {
     pub(super) files: Vec<File>,
+    /// The places in `files`, sorted by name, kept beside it by every
+    /// change (lookup.rs).
+    pub(super) order: Vec<u32>,
     pub(super) fds: Vec<Option<OpenFd>>,
     /// The generation each slot was last opened in (fd_gen.rs).
     pub(super) fd_gens: Vec<u16>,

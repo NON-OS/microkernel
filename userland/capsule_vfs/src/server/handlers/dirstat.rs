@@ -23,8 +23,10 @@ use crate::protocol::{encode_response, Request, EINVAL, MAX_PATH_BYTES, OP_DIRST
 use crate::store::Store;
 
 // Bounds the recursive walk so a large store cannot stall the synchronous
-// reply; the caller is told when the numbers are a lower bound.
-const DIRSTAT_MAX_NODES: usize = 20_000;
+// reply; the caller is told when the numbers are a lower bound. It is the
+// most names any store holds, so a quota that counts a tree by this walk
+// counts every name in it.
+const DIRSTAT_MAX_NODES: usize = crate::store::budget_size::NAMES_CEIL;
 
 pub fn dirstat(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let (_pid, rest) = match split_caller(req.payload, sender_pid) {

@@ -23,21 +23,30 @@
  * the machine. The 2048 names were shared with no limit per client either,
  * so one client could leave nobody able to create a file.
  *
- * Now every byte a request adds is reserved fallibly and counted against the
- * the budget of the machine (budget_size.rs), leaving the rest of the heap to the server; past it,
- * or when the heap refuses, the request is Full (ENOSPC) and the store goes
- * on. One owner creates at most NAMES_PER_OWNER names. The files of Owner 0 (the
- those of * kernel, the seed, the packages staged from disk at boot) are held to
- * neither and not counted: clients share the whole budget beside them.
+ * Now every byte a request adds is reserved fallibly and counted against
+ * the budget of the machine (budget_size.rs), leaving the rest of the heap
+ * to the server; past it, or when the heap refuses, the request is Full
+ * (ENOSPC) and the store goes on. One owner creates at most a quarter of the names the store holds
+ * (owner_share), never fewer than NAMES_PER_OWNER. The files of owner 0 (those
+ * of the kernel, the seed, the packages staged from disk at boot) are held
+ * to neither and not counted: clients share the whole budget beside them.
  */
 
+use super::budget_size::names;
 pub(super) use super::grow::{copy_of, grow, trim};
 use super::types::{Store, MAX_FILES};
 
 /// The least every machine gives client files together (budget_size.rs).
 pub const DATA_BYTES_MAX: usize = 160 << 20;
-/// The names one owner may hold.
-pub const NAMES_PER_OWNER: usize = MAX_FILES / 4;
+/// The names one owner may hold on the smallest machine.
+pub const NAMES_PER_OWNER: usize = owner_share(MAX_FILES);
+
+/// The names one owner may hold of a store of `names`: a quarter, so no
+/// client leaves the others without one.
+pub const fn owner_share(names: usize) -> usize {
+    names / 4
+}
+
 const KERNEL: u32 = 0;
 
 impl Store {
@@ -57,6 +66,7 @@ impl Store {
 
     /// Whether `owner` may create `more` names.
     pub(super) fn may_name(&self, owner: u32, more: usize) -> bool {
-        owner == KERNEL || self.names_of(owner).saturating_add(more) <= NAMES_PER_OWNER
+        let share = owner_share(names()).max(NAMES_PER_OWNER);
+        owner == KERNEL || self.names_of(owner).saturating_add(more) <= share
     }
 }

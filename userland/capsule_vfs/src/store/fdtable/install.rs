@@ -18,7 +18,8 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use super::budget::{copy_of, grow};
-use super::types::{File, Store, StoreError, StoreResult, MAX_FILES, MAX_FILE_BYTES};
+use super::budget_size::names;
+use super::types::{File, Store, StoreError, StoreResult, MAX_FILE_BYTES};
 
 /// The bytes of an install not yet whole: readers see the file as it was
 /// until the last chunk swaps these in.
@@ -84,7 +85,7 @@ impl Store {
         let owner = self.staged[at].owner;
         let old = self.find(path);
         let new_name = old.is_none_or(|i| self.files[i].owner != owner);
-        let room = old.is_some() || self.files.len() < MAX_FILES;
+        let room = old.is_some() || self.files.len() < names();
         if !room || (new_name && !self.may_name(owner, 1)) {
             self.staged.remove(at);
             return Err(StoreError::Full);
@@ -93,7 +94,7 @@ impl Store {
         if old.is_some() {
             self.unlink(path)?;
         }
-        self.files.push(File::new(staged.path, staged.data, false, owner));
+        self.add(File::new(staged.path, staged.data, false, owner));
         Ok(())
     }
 

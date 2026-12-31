@@ -17,7 +17,8 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use super::types::{File, Store, StoreError, StoreResult, MAX_FILES};
+use super::budget_size::names;
+use super::types::{File, Store, StoreError, StoreResult};
 
 impl Store {
     /// Create the directory `path`, as mkdir(2): its parent must be a
@@ -76,10 +77,10 @@ impl Store {
     }
 
     fn push_dir(&mut self, path: &str, owner: u32) -> StoreResult<()> {
-        if self.files.len() >= MAX_FILES || !self.may_name(owner, 1) {
+        if self.files.len() >= names() || !self.may_name(owner, 1) {
             return Err(StoreError::Full);
         }
-        self.files.push(File::new(String::from(path), Vec::new(), true, owner));
+        self.add(File::new(String::from(path), Vec::new(), true, owner));
         Ok(())
     }
 }

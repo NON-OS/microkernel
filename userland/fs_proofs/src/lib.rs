@@ -79,6 +79,8 @@ mod tests;
 #[cfg(test)]
 mod vfs_budget_tests;
 #[cfg(test)]
+mod vfs_index_tests;
+#[cfg(test)]
 mod vfs_install_staged_tests;
 #[cfg(test)]
 mod vfs_pkg_tests;

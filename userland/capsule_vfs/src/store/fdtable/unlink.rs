@@ -50,5 +50,6 @@ impl Store {
         }
         super::zeroize::zeroize(&mut self.files[idx].data);
         self.files.remove(idx);
+        self.forget(idx);
     }
 }

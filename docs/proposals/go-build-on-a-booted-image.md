@@ -103,7 +103,7 @@ port has no local form, so `go run` and `go test` build and then fail to start. 
   needs a bounded wait and a second try, or the check runs with `-p 2` on an image where nothing
   else spawns.
 - The store lets one process make 2048 names and all clients together keep 160 MiB
-  ([`budget.rs:38`](../../userland/capsule_vfs/src/store/fdtable/budget.rs#L38 "DATA_BYTES_MAX")). The
+  ([`budget.rs:40`](../../userland/capsule_vfs/src/store/fdtable/budget.rs#L40 "DATA_BYTES_MAX")). The
   go tool makes every cache entry itself. The probe keeps the same counts: the build with an empty
   cache, with patch 0023, had one process make at most 572 names and reached 63.8 MB in client
   files, by the length of each file, where the service counts what it allocated.
