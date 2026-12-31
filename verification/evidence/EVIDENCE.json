@@ -6409,7 +6409,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSmpSpinVerdict/Funs.lean",
-          "sha256": "dd36519a80ee99101eb758967b5fa52c241f47f737a8dbe84a1854d611264ffc"
+          "sha256": "89997903bdfc1cf47757af1402b23bc9ab8a2310c97b63f30aac6b929df158d9"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSmpSpinVerdict/FunsExternal.lean",
@@ -6421,7 +6421,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSmpSpinWatch/Funs.lean",
-          "sha256": "02f08f715ee9c0c622e6fa5fec001d1c308ff4d53a682103ed43c777560d85b2"
+          "sha256": "5990f54dd3b8df0c5837e9e9d7f3609953b95220c0b2b818e050116d52d18932"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/ModSmpSpinWatch/Types.lean",
@@ -7185,7 +7185,7 @@
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/SmpSpinWatch.lean",
-          "sha256": "71b903f2d820ba455b7cdf8229f10bcb53eeef517a36ca146347630677bfb1ca"
+          "sha256": "433e1d85bc00a33ae21f5b0935b58e26653c48e33fcdae3df394555130bc243e"
         },
         {
           "path": "verification/extraction/lean/NonosExtraction/SpectreCores.lean",
