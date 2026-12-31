@@ -351,11 +351,11 @@ fn a_frame_reads_back_and_one_that_does_not_is_refused() {
 
 #[test]
 fn a_keep_role_is_named_its_listing_and_nothing_more() {
-    const CORE: &[u8] = b"linux.kali.nonos-simplex-core";
-    assert_eq!(home_of(b"keep\0linux.kali.nonos-simplex-core"), Some(home_id(CORE)));
-    assert_ne!(home_id(CORE), home_id(b"linux.kali.nonos-simplex-chat"));
-    assert_eq!(home_of(b"run\0linux.kali.nonos-simplex-core"), None);
-    assert_eq!(home_of(b"keep\0Linux.Kali"), None, "lowercase only");
+    const CORE: &[u8] = b"deb:nonos-simplex-core";
+    assert_eq!(home_of(b"keep\0deb:nonos-simplex-core"), Some(home_id(CORE)));
+    assert_ne!(home_id(CORE), home_id(b"deb:nonos-simplex-chat"));
+    assert_eq!(home_of(b"run\0deb:nonos-simplex-core"), None);
+    assert_eq!(home_of(b"keep\0Deb:Core"), None, "lowercase only");
     assert_eq!(home_of(b"keep\0a/b"), None);
     assert_eq!(home_of(b"keep\0core\0more"), None);
     assert_eq!(home_of(b"keep"), None);

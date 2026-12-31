@@ -1,0 +1,26 @@
+[
+ {
+  "name": "run-kept-by-its-listing-name",
+  "file": "src/userspace/capsule_linux/keep_rule.rs",
+  "old": "\"deb:nonos-simplex-core\"",
+  "new": "\"linux.kali.nonos-simplex-core\"",
+  "crate": "userland/kernel_proofs",
+  "test": "keep_tests"
+ },
+ {
+  "name": "keep-role-refuses-a-family",
+  "file": "userland/capsule_linux/src/linux/keep/wire.rs",
+  "old": "b'.' | b'-' | b'_' | b':'",
+  "new": "b'.' | b'-' | b'_'",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "keep_tests"
+ },
+ {
+  "name": "keyring-refuses-a-family",
+  "file": "userland/nonos_lock/src/home_wire.rs",
+  "old": "b\"._-:\"",
+  "new": "b\"._-\"",
+  "crate": "userland/wallet_proofs",
+  "test": "keyring_home"
+ }
+]

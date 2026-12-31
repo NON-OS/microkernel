@@ -17,13 +17,18 @@
 //! The listings whose run gets a keep role beside it
 //! (src/userspace/capsule_linux/keep_rule.rs): the SimpleX core alone.
 
+use super::family::package_arg;
 use super::keep_rule::{keeps, KEEPING};
 
 #[test]
 fn only_the_simplex_core_keeps_a_home() {
-    assert!(keeps("linux.kali.nonos-simplex-core"));
-    assert!(!keeps("linux.kali.nonos-simplex-chat"), "the Terminal client keeps nothing");
-    assert!(!keeps("linux.kali.nonos-simplex-core.x"));
+    // What init is given for a listing: the name behind `linux.`, by family.
+    let run_keeps = |tail: &str| keeps(&package_arg(tail).unwrap());
+    assert!(run_keeps("kali.nonos-simplex-core"));
+    assert!(!run_keeps("kali.nonos-simplex-chat"), "the Terminal client keeps nothing");
+    assert!(!run_keeps("kali.nonos-simplex-core.x"));
+    assert!(!run_keeps("nonos-simplex-core"), "an Alpine package of that name is another");
+    assert!(!run_keeps("blackarch.nonos-simplex-core"));
     assert!(!keeps(""));
     assert_eq!(KEEPING.len(), 1);
 }

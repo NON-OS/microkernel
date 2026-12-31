@@ -25,6 +25,9 @@ pub mod rule;
 mod tests;
 
 #[cfg(test)]
+#[path = "../../../../src/userspace/capsule_linux/family.rs"]
+mod family;
+#[cfg(test)]
 #[path = "../../../../src/userspace/capsule_linux/keep_rule.rs"]
 mod keep_rule;
 #[cfg(test)]

@@ -37,7 +37,7 @@ const SALT: [u8; 16] = [0x33; 16];
 const PASS: &[u8] = b"lantern orchard 42";
 const OTHER: &[u8] = b"brand new words here";
 const ROOT: [u8; 32] = [0x71; 32];
-const LISTING: &[u8] = b"linux.kali.nonos-simplex-core";
+const LISTING: &[u8] = b"deb:nonos-simplex-core";
 /// Every answer below is asked at NOW, the shell heard at NOW.
 const NOW: i64 = 1_000_000;
 
@@ -201,6 +201,7 @@ fn a_listing_key_opens_for_its_listing_and_master_alone() {
     let sealed = seal_key(&master, LISTING, &key, &[3u8; 12]).unwrap();
     assert!(!sealed.windows(32).any(|w| w == key));
     assert_eq!(open_key(&master, LISTING, &sealed), Ok(key));
+    assert!(open_key(&master, b"deb:nonos-simplex-chat", &sealed).is_err(), "one as long");
     assert!(open_key(&master, b"linux.kali.nonos-simplex-chat", &sealed).is_err());
     assert!(open_key(&other, LISTING, &sealed).is_err());
     assert!(seal_key(&master, b"Linux/../x", &key, &[3u8; 12]).is_err());
