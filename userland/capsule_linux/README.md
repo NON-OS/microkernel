@@ -20,8 +20,9 @@ the image (`src/linux/image/`), and enters the serve loop. Main modules under `s
 - `net/`: family-local sockets, and streams carried through `net.socks5` or `net.anon` (`net/routed/`).
 - `unix/`, `wayland/`: the display connection and a Wayland server for guest windows.
 - `console/`, `terminal*.rs`: terminal runs. `install/`: fetch, authenticate, unpack.
-- `attest*.rs`, `origin.rs`: proving a program before it runs. `app/`: the policy it is
-  bound to: the vendor (`policies.txt`, compiled into `nonos_linux_policy::vendor`), a
+- `attest*.rs`, `origin.rs`: proving a program before it runs. The one program that runs with
+  no proof is one a toolchain image made in its own folders, in the box that made it
+  (`app/made_here.rs`). `app/`: the policy a program is bound to: the vendor (`policies.txt`, compiled into `nonos_linux_policy::vendor`), a
   vouched file beside it, or the default of the project.
 
 ## How a guest syscall is served

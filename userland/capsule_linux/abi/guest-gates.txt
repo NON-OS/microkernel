@@ -21,6 +21,8 @@ gate call/spawn/exec.rs | mask::EXEC | execve without EXEC
 gate call/mem/map_anon.rs | granted(guest, JIT) | executable anonymous memory without JIT
 gate call/mem/prot.rs | mask::JIT | mprotect +x without JIT
 gate call/mem/prot.rs | guest.span_unproven(start, span) | +x on file bytes never proved
+gate attest.rs | if crate::linux::app::made_here(path) { | an unproved program, but one a toolchain image's run made in its own folders
+gate app/made_here.rs | && mask & APART == 0 | running what it made to a box with a network, a window, a model or the person's folders
 gate call/mem/map_file.rs | proven(guest, req.fd) | an executable file mapping never proved
 gate call/mem/prot_args.rs | if wx_refused(prot) | a page writable and executable
 gate call/mem/map_args/args.rs | wx_refused(prot) | a mapping writable and executable
@@ -30,7 +32,7 @@ gate file/private/names.rs | crate::linux::app::home() | a private home without 
 gate file/private/rule.rs | (!HOMES.contains(p) || home) | /home and /root private only with FILES_HOME
 gate file/user/place.rs | if !crate::linux::app::granted(guest, FILES_USER) { | the person's folders without FILES_USER
 gate file/user/place_rule.rs | FOLDERS.contains(&top).then_some(rest) | any home path but the person's folders to the broker
-gate start_guest.rs | app::grant(&guest.app) | the family's tree, from the program's policy
+gate start_guest.rs | app::grant(&guest.app, super::boxed::armed_hash().is_some()) | the family's tree, from the program's policy
 gate file/root.rs | !super::private::shared_writes_allowed() | the shared tree is read-only to a guest
 gate call/io.rs | Some(Kind::Stdin) if !crate::linux::app::granted(guest, TTY) | typed input without TTY
 gate call/ioctl.rs | mask::TTY | terminal control without TTY

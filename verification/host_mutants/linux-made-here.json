@@ -1,0 +1,79 @@
+[
+ {
+  "name": "made-here-any-listing",
+  "file": "userland/capsule_linux/src/linux/app/made_here.rs",
+  "old": "        && toolchain\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- made_here_tests"
+  ]
+ },
+ {
+  "name": "made-here-unlisted",
+  "file": "userland/capsule_linux/src/linux/app/made_here.rs",
+  "old": "        && *listing != [0; 32]\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- made_here_tests"
+  ]
+ },
+ {
+  "name": "made-here-with-a-network",
+  "file": "userland/capsule_linux/src/linux/app/made_here.rs",
+  "old": "        && mask & APART == 0\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- made_here_tests"
+  ]
+ },
+ {
+  "name": "made-here-reaches-the-persons-folders",
+  "file": "userland/capsule_linux/src/linux/app/made_here.rs",
+  "old": "NET_LISTEN_LO | FILES_USER | MODELS_RO",
+  "new": "NET_LISTEN_LO | MODELS_RO",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- made_here_tests"
+  ]
+ },
+ {
+  "name": "made-here-in-a-box-of-its-own",
+  "file": "userland/capsule_linux/src/linux/app/made_here.rs",
+  "old": "    !boxed\n",
+  "new": "    true\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- made_here_tests"
+  ]
+ },
+ {
+  "name": "made-here-anywhere",
+  "file": "userland/capsule_linux/src/linux/app/family.rs",
+  "old": "MAKES.load(Ordering::Relaxed) && crate::linux::file::is_private(path)",
+  "new": "MAKES.load(Ordering::Relaxed)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- made_here_tests"
+  ]
+ },
+ {
+  "name": "named-program-wider-than-its-image",
+  "file": "userland/capsule_linux/src/linux/terminal_launch/within.rs",
+  "old": "guest.app = guest.app.exec(&crate::linux::boxed::exec_program(app));",
+  "new": "guest.app = app;",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- made_here_tests"
+  ]
+ }
+]

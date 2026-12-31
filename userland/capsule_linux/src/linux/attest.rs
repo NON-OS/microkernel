@@ -16,6 +16,8 @@
 
 //! Proving a program before running it. A proof this family has had the
 //! kernel accept is answered from attest_seen.rs instead of hashed again.
+//! One file runs with no proof: what a toolchain image's run made in its
+//! own folders, in the box that made it.
 
 use alloc::vec::Vec;
 
@@ -39,6 +41,11 @@ pub fn verify(path: &[u8], image: &[u8]) -> Result<CapsuleVerifySummary, &'stati
     // itself; nothing beside it is asked for.
     if crate::linux::file::is_pkg(path) {
         return attest_drive::verify(path, image);
+    }
+    // What a toolchain image's run made in its own folders runs there: no
+    // proof is asked, for the box is what holds it (app/made_here.rs).
+    if crate::linux::app::made_here(path) {
+        return Ok(CapsuleVerifySummary::zeroed());
     }
     let trailer = fetch(path, b".zk_trailer.bin").ok_or(words::NO_TRAILER)?;
     let publisher = match fetch(path, b".nonos_id_cert.bin") {

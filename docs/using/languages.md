@@ -26,7 +26,7 @@ linux python3 --version
 
 The word after `linux` is the name of the package without
 `nonos-image-`, and it runs the program the image was installed as,
-with the arguments you type after it ([named.rs:21](../../userland/capsule_linux/src/linux/install/image/named.rs#L21 "of_word"), [launch.rs:39](../../userland/capsule_linux/src/linux/terminal_launch/launch.rs#L39 "image_word")).
+with the arguments you type after it ([`userland/capsule_linux/src/linux/install/image/named.rs:22`](../../userland/capsule_linux/src/linux/install/image/named.rs#L22 "of_word"), [`userland/capsule_linux/src/linux/terminal_launch/launch.rs:43`](../../userland/capsule_linux/src/linux/terminal_launch/launch.rs#L43 "image_word")).
 The Marketplace's Open types the same command into the Terminal. The
 programs are listed by the signed catalogue only once the release seal
 has signed them; when `market info linux.nonos-image-gcc` finds no
@@ -82,8 +82,28 @@ and as much again of work while it builds.
 
 ```
 cargo build --offline --locked --manifest-path /usr/src/ripgrep-15.2.0/Cargo.toml --config /usr/src/ripgrep-15.2.0/.cargo/config.toml --target-dir rgt
-linux rust rgt/debug/rg --version
+linux --in rust rgt/debug/rg --version
 ```
+
+## Running what you built
+
+`linux --in IMAGE PROGRAM` starts a program in the box and the home of that
+image: a path without a leading `/` is in the home, and a bare name is
+looked for along the PATH, `sh` among them ([within.rs](../../userland/capsule_linux/src/linux/terminal_launch/within.rs#L99 "step_in")).
+
+```
+linux --in gcc ./hello
+linux --in gcc sh
+```
+
+Every other program on NONOS carries a proof before it runs. A program a
+compiler has just written has none, so the boxes of these six images alone
+start one without it, and only from the folders of their own run: the home,
+`/tmp` and the other private folders ([made_here.rs](../../userland/capsule_linux/src/linux/app/made_here.rs#L41 "runs_what_it_makes")).
+It runs in the box that made it, which has no network, no window, no model and
+none of your folders, and a build script of cargo runs the same way. A run you
+hold in a box of your own with `--box` starts proved programs alone. The image
+installs only after setup allows "Also software installed here".
 
 What a program in a box prints stays in the Terminal; `> file` keeps it in
 a NONOS file ([Linux programs: files and network](linux-programs-files-and-network.md)).
