@@ -27,8 +27,10 @@ pub(crate) const REPORT_MS: u64 = 1000;
 /// Slots in the table of who took each lock last.
 pub(crate) const SLOTS: usize = 64;
 
-/// A process's kernel stack, 32 KiB: the span a call chain can cover.
-pub(crate) const CHAIN_SPAN: usize = 32 * 1024;
+/// A process's kernel stack, 64 KiB (32 KiB on aarch64): the span a call
+/// chain can cover.
+pub(crate) const CHAIN_SPAN: usize =
+    if cfg!(target_arch = "aarch64") { 32 * 1024 } else { 64 * 1024 };
 
 /// The table slot for the lock at `addr`. Locks are at least 8-byte aligned,
 /// so the low three bits say nothing.

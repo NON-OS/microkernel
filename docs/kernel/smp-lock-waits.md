@@ -4,7 +4,7 @@ Part of [scheduler and SMP](scheduler-and-smp.md).
 
 Kernel code takes its scheduler, paging and registry locks with interrupts masked, through `lock_responsive` ([`src/smp/responsive.rs:53-55`](../../src/smp/responsive.rs#L53-L55 "lock_responsive"), [`src/smp/responsive.rs:19-22`](../../src/smp/responsive.rs#L19-L22 "interrupts")). A wait for one of them that never ends stops its CPU without a sound: no tick arrives to say so, and on a machine with one CPU nothing at all runs again. A lock taken twice on one exit path stops the boot at the first process to exit.
 
-So every wait through `lock_responsive` that lasts `REPORT_MS`, 1000 ms, prints two short lines on serial, and a third for a re-take, and keeps waiting ([`src/smp/spin_watch.rs:25`](../../src/smp/spin_watch.rs#L25 "REPORT_MS"), [`src/smp/spin_wait.rs:46-66`](../../src/smp/spin_wait.rs#L46-L66 "wait")). It is printed once per wait, never once per spin ([`src/smp/spin_watch.rs:40-41`](../../src/smp/spin_watch.rs#L40-L41 "due")):
+So every wait through `lock_responsive` that lasts `REPORT_MS`, 1000 ms, prints two short lines on serial, and a third for a re-take, and keeps waiting ([`src/smp/spin_watch.rs:25`](../../src/smp/spin_watch.rs#L25 "REPORT_MS"), [`src/smp/spin_wait.rs:46-66`](../../src/smp/spin_wait.rs#L46-L66 "wait")). It is printed once per wait, never once per spin ([`src/smp/spin_watch.rs:41-42`](../../src/smp/spin_watch.rs#L41-L42 "due")):
 
 ```text
 [LOCK] cpu=0 waiting ms=1000 pid=0x0000000000000008 at src/kernel_core/surface_registry/pin/dma_held.rs:34

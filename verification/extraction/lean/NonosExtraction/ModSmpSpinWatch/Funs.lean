@@ -24,18 +24,18 @@ namespace nonos_m_smp_spin_watch
 @[global_simps, irreducible] def smp.spin_watch.SLOTS : Std.Usize := 64#usize
 
 /-- [nonos_m_smp_spin_watch::smp::spin_watch::CHAIN_SPAN]
-    Source: 'src/smp/../../../../../../src/smp/spin_watch.rs', lines 31:0-31:47 -/
+    Source: 'src/smp/../../../../../../src/smp/spin_watch.rs', lines 32:0-33:70 -/
 @[global_simps, irreducible]
-def smp.spin_watch.CHAIN_SPAN : Result Std.Usize := 32#usize * 1024#usize
+def smp.spin_watch.CHAIN_SPAN : Result Std.Usize := 64#usize * 1024#usize
 
 /-- [nonos_m_smp_spin_watch::smp::spin_watch::slot_of]:
-    Source: 'src/smp/../../../../../../src/smp/spin_watch.rs', lines 35:0-37:1 -/
+    Source: 'src/smp/../../../../../../src/smp/spin_watch.rs', lines 37:0-39:1 -/
 def smp.spin_watch.slot_of (addr : Std.Usize) : Result Std.Usize := do
   let i ← addr >>> 3#i32
   i % smp.spin_watch.SLOTS
 
 /-- [nonos_m_smp_spin_watch::smp::spin_watch::due]:
-    Source: 'src/smp/../../../../../../src/smp/spin_watch.rs', lines 40:0-42:1 -/
+    Source: 'src/smp/../../../../../../src/smp/spin_watch.rs', lines 42:0-44:1 -/
 def smp.spin_watch.due
   (start : Std.U64) (now : Std.U64) (reported : Bool) : Result Bool := do
   if reported

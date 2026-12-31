@@ -23,13 +23,13 @@ namespace nonos_x_smp_spin_watch
 @[global_simps, irreducible] def spin_watch.SLOTS : Std.Usize := 64#usize
 
 /-- [nonos_x_smp_spin_watch::spin_watch::slot_of]:
-    Source: 'src/../../../../../src/smp/spin_watch.rs', lines 35:0-37:1 -/
+    Source: 'src/../../../../../src/smp/spin_watch.rs', lines 37:0-39:1 -/
 def spin_watch.slot_of (addr : Std.Usize) : Result Std.Usize := do
   let i ← addr >>> 3#i32
   i % spin_watch.SLOTS
 
 /-- [nonos_x_smp_spin_watch::spin_watch::due]:
-    Source: 'src/../../../../../src/smp/spin_watch.rs', lines 40:0-42:1 -/
+    Source: 'src/../../../../../src/smp/spin_watch.rs', lines 42:0-44:1 -/
 def spin_watch.due
   (start : Std.U64) (now : Std.U64) (reported : Bool) : Result Bool := do
   if reported

@@ -109,9 +109,9 @@ def smp.spin_verdict.Holder.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [nonos_m_smp_spin_verdict::smp::spin_watch::CHAIN_SPAN]
-    Source: 'src/smp/../../../../../../src/smp/spin_watch.rs', lines 31:0-31:47 -/
+    Source: 'src/smp/../../../../../../src/smp/spin_watch.rs', lines 32:0-33:70 -/
 @[global_simps, irreducible]
-def smp.spin_watch.CHAIN_SPAN : Result Std.Usize := 32#usize * 1024#usize
+def smp.spin_watch.CHAIN_SPAN : Result Std.Usize := 64#usize * 1024#usize
 
 /-- [nonos_m_smp_spin_verdict::smp::spin_verdict::judge]:
     Source: 'src/smp/../../../../../../src/smp/spin_verdict.rs', lines 43:0-63:1 -/
