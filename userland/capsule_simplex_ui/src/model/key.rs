@@ -23,6 +23,7 @@ impl Model {
     /// Takes one key; true when the window must repaint.
     pub fn on_key(&mut self, key: Key) -> bool {
         let f = self.focus;
+        self.joining = false;
         match (key, f) {
             /* The name is asked for alone: no other field takes the keys. */
             (Key::Enter, Focus::Name) => self.focus = Focus::Named,
@@ -36,6 +37,12 @@ impl Model {
             (_, _) if self.confirm.is_some() => return false,
             /* A file moving through Files is stopped by Esc first. */
             (Key::Esc, _) if self.transfer.is_some() => return self.cancel_transfer(),
+            /* A link shown whole stands over the open chat: no letter goes
+             * to a chat the person does not see. */
+            (
+                Key::Char(_) | Key::Enter | Key::Tab | Key::Backspace | Key::Delete | Key::Timer,
+                Focus::List | Focus::Compose,
+            ) if self.panel.is_some() => return false,
             (Key::Delete, Focus::List) => return self.ask_delete(true),
             (Key::Delete, Focus::Compose) => return self.ask_delete(false),
             (Key::Timer, _) => return self.step_timer(),

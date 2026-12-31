@@ -1,18 +1,86 @@
 [
  {
   "name": "first-chat-stays-shut",
-  "file": "userland/capsule_simplex_ui/src/model/apply.rs",
-  "old": "                if self.selected.is_none() {\n                    self.selected = Some(chat);",
-  "new": "                if false {\n                    self.selected = Some(chat);",
+  "file": "userland/capsule_simplex_ui/src/model/connect.rs",
+  "old": "if self.selected.is_none() || (waited",
+  "new": "if (waited",
   "crate": "userland/simplex_ui_proofs",
   "test": "first_contact"
  },
  {
   "name": "new-contact-steals-the-chat",
-  "file": "userland/capsule_simplex_ui/src/model/apply.rs",
-  "old": "                if self.selected.is_none() {\n                    self.selected = Some(chat);",
-  "new": "                if true {\n                    self.selected = Some(chat);",
+  "file": "userland/capsule_simplex_ui/src/model/connect.rs",
+  "old": "(waited && idle)",
+  "new": "idle",
   "crate": "userland/simplex_ui_proofs",
   "test": "first_contact"
+ },
+ {
+  "name": "joined-takes-a-draft",
+  "file": "userland/capsule_simplex_ui/src/model/connect.rs",
+  "old": "(waited && idle)",
+  "new": "waited",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "joined_tests"
+ },
+ {
+  "name": "used-link-stays-shown",
+  "file": "userland/capsule_simplex_ui/src/model/connect.rs",
+  "old": "        if shown {\n            self.panel = None;",
+  "new": "        if false {\n            self.panel = None;",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "joined_tests"
+ },
+ {
+  "name": "join-not-waited-for",
+  "file": "userland/capsule_simplex_ui/src/model/connect.rs",
+  "old": "self.joining = true;",
+  "new": "self.joining = false;",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "joined_tests"
+ },
+ {
+  "name": "join-waits-past-a-key",
+  "file": "userland/capsule_simplex_ui/src/model/key.rs",
+  "old": "        self.joining = false;\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "joined_tests"
+ },
+ {
+  "name": "letters-under-a-link",
+  "file": "userland/capsule_simplex_ui/src/model/key.rs",
+  "old": ") if self.panel.is_some() => return false",
+  "new": ") if false => return false",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "joined_tests"
+ },
+ {
+  "name": "feature-line-is-a-message",
+  "file": "userland/capsule_simplex_ui/src/model/items.rs",
+  "old": "if ci.item.said {",
+  "new": "if true {",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "joined_tests",
+  "args": [
+   "--features",
+   "invitation-line"
+  ]
+ },
+ {
+  "name": "banner-is-an-item",
+  "file": "userland/capsule_simplex_ui/src/proto/item.rs",
+  "old": "if item.at(&[\"content\", \"type\"]).str() == Some(BANNER) {",
+  "new": "if false {",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "joined_tests"
+ },
+ {
+  "name": "feature-line-is-yours",
+  "file": "userland/capsule_simplex_ui/src/model/chat.rs",
+  "old": "if i.sent && i.said {",
+  "new": "if i.sent {",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "joined_tests"
  }
 ]

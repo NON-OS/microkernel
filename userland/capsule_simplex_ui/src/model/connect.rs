@@ -16,13 +16,16 @@
 
 //! Connecting through someone else's link: Ctrl+L opens a field the link is
 //! pasted or typed into, and Enter hands it to the core once it reads as a
-//! SimpleX link; anything else is refused there, in words.
+//! SimpleX link; anything else is refused there, in words. Once the contact
+//! connects, their chat opens when it is what the person waits for.
 
 use alloc::string::String;
 
 use super::focus::Focus;
+use super::panel::PanelKind;
 use super::says::{CONNECTING, NOT_A_LINK};
 use super::state::Model;
+use crate::proto::chat_ref::ChatRef;
 use crate::proto::clean;
 use crate::proto::cmd::Cmd;
 
@@ -66,10 +69,32 @@ impl Model {
             Some(link) => {
                 self.outbox.push(Cmd::Connect(link));
                 self.link.clear();
+                self.joining = true;
                 self.focus = Focus::List;
                 self.notice = String::from(CONNECTING);
             }
             None => self.notice = String::from(NOT_A_LINK),
+        }
+    }
+
+    /// `chat` connected. Its chat opens for the first message when none is
+    /// open, when the one-time link is still shown (it is used now, and it
+    /// stood over the open chat), or when a link was given and nothing was
+    /// pressed since. With words on the line, or another field open, the
+    /// chat they are for stays.
+    pub(super) fn open_joined(&mut self, chat: ChatRef) {
+        let shown = self.panel.as_ref().is_some_and(|p| p.kind == PanelKind::Invitation);
+        if shown {
+            self.panel = None;
+        }
+        let waited = core::mem::take(&mut self.joining) || shown;
+        let idle = self.compose.is_empty()
+            && self.confirm.is_none()
+            && matches!(self.focus, Focus::List | Focus::Compose);
+        if self.selected.is_none() || (waited && idle) {
+            self.selected = Some(chat);
+            self.picked = None;
+            self.open_selected();
         }
     }
 }

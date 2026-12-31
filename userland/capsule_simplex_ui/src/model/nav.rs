@@ -83,6 +83,7 @@ impl Model {
 
     pub fn select(&mut self, at: usize) {
         self.selected = self.chats.get(at).map(|c| c.chat);
+        (self.panel, self.joining) = (None, false);
         (self.picked, self.confirm) = (None, None);
         self.open_selected();
     }
