@@ -71,7 +71,7 @@ class Walk:
     def __init__(self, heard, relay=None, port=BACK):
         self.heard, self.relay, self.port = heard, relay, port
         self.created = None
-        self.marks = []
+        self.marks, self.serial_marks = [], []
         self.serial_at = 0
 
 
@@ -168,7 +168,7 @@ def one_case(i, name, step, w, drive):
     try:
         undo = node_before(step.get("node"), w)
         block = row_node.head(w.port)
-        w.marks, mark = [], w.heard.mark()
+        w.marks, w.serial_marks, mark = [], [], w.heard.mark()
         _, text = drive([])
         w.serial_at = 0 if step["steps"][:1] == [row_steps.RESTART] else len(text)
         done = True
@@ -179,6 +179,7 @@ def one_case(i, name, step, w, drive):
                     break
             if own == row_steps.MARK:
                 w.marks.append(w.heard.mark())
+                w.serial_marks.append(len(text))
             elif own:
                 kind, wait_s = own.split(":")[1], int(own.rpartition(":")[2])
                 since = (w.marks[-1] if w.marks else mark)[0]

@@ -148,10 +148,14 @@ def pay_form(to, amount, asset=0):
 # backup password comes just before Go back, and once proved the hold
 # comes just before Go back. One node cannot say whether the pool keeps a
 # payout, so the first hold is answered by what could not be checked and
-# the second removes it (remove/act.rs); with nothing left to ask, the
-# second falls on the first screen, which takes no Enter.
+# the second removes it (remove/act.rs). Enter holds this button only while
+# it is focused (arm/moves.rs), and a scroll takes the focus (focus_key.rs),
+# so the page is scrolled before the button is reached. With nothing left
+# to ask, the second falls on the first screen, whose form Esc leaves.
+HOLD_REMOVE = ["key:pgdn", "wait:2", "key:tab", "key:left", "key:left", "wait:3",
+               "hold:ret:2500", "wait:20"]
 REMOVE = [QUIET, *press(7), "key:pgdn", "wait:2", *last(), *last(1), f"type:{PASSWORD}",
-          "key:ret", "wait:150", "key:tab", "key:left", "key:left", *held(), *held(), "wait:10"]
+          "key:ret", "wait:150", *HOLD_REMOVE, *HOLD_REMOVE, "key:esc", "wait:10"]
 
 
 def read_after(walk, at):
@@ -173,12 +177,19 @@ def proof_saved(walk, mark, block, text):
     return "LATER", "held by the restore from the file"
 
 
+# A wallet reads the pool once when it opens: one that was never removed
+# has read it and starts no job (shield/open_ensure.rs).
+OPENED = "] job pool sync: starting\n"
+
+
 def proof_file(walk, mark, block, text):
     if walk.created is None:
         return "FAIL", "no wallet was created to restore"
     between, after = walk.heard.reads[walk.marks[0][0]:walk.marks[1][0]], read_after(walk, 1)
     if between:
         return "FAIL", f"the removed wallet still read {between[0]}"
+    if OPENED not in text[walk.serial_marks[1]:]:
+        return "FAIL", "no wallet opened the pool after the wipe, so the first one was never removed"
     if walk.created not in after:
         return "FAIL", f"after the restore the wallet read {after[:1] or 'no account'}, not {walk.created}"
     return "PASS", f"{walk.created} read again after the wipe and the restore from the file"

@@ -23,7 +23,10 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_app_skeleton::{KEY_BACKSPACE, KEY_ENTER, KEY_ESC, KEY_F6, KEY_LEFT};
 use nonos_app_skeleton::{KEY_PAGE_DOWN, KEY_TAB};
 use wallet_screen_proofs::wallet::paint::paint;
-use wallet_screen_proofs::wallet::screen::hits::Press::{self, *};
+use wallet_screen_proofs::wallet::screen::hits::{
+    self,
+    Press::{self, *},
+};
 use wallet_screen_proofs::wallet::send::{STAGE_FORM, STAGE_SENT};
 use wallet_screen_proofs::wallet::state::shield_ui::{SHIELD_DEPOSIT, SHIELD_WITHDRAW};
 use wallet_screen_proofs::wallet::state::side::Side::{self, Ethereum, Private};
@@ -134,17 +137,21 @@ fn remove(w: &mut Walk) {
     assert_eq!(w.s.view, VIEW_REMOVE);
     w.on(remove_states::asking());
     assert_eq!(w.to("wait:150"), [Some(Footer(2)), None]);
+    use wallet_screen_proofs::wallet::arm::{moves::moves, on_show::on_show};
     w.on(remove_states::unread());
-    assert_eq!(w.to("hold:ret:2500"), [None]);
-    assert_eq!(w.to("hold:ret:2500"), [None]);
+    let shown = on_show(&w.s).expect("its button waits to be held");
+    assert!(!moves(shown, None), "Enter alone holds nothing here");
+    assert_eq!(w.to("hold:ret:2500"), [Some(Footer(0))]);
+    assert!(hits::placed(Footer(1)), "Keep it works with the notice scrolled away");
+    let after_one = w.steps.clone();
     w.on(remove_states::unread());
-    w.draw();
-    use wallet_screen_proofs::wallet::arm::on_show::{enter, on_show};
-    assert_eq!(on_show(&w.s).map(|shown| enter(&w.s, shown)), Some(Footer(0)));
-    /* A second hold on the first screen, the wallet gone by the first. */
-    let mut gone = side_states::welcome();
-    crate::input::key(&mut gone, KEY_ENTER);
-    assert!(gone.view == side_states::welcome().view && gone.vault.making.is_none());
+    assert_eq!(w.to("hold:ret:2500"), [Some(Footer(0))]);
+    /* The wallet gone by the first hold: the second falls on the first
+     * screen and makes nothing there, and Esc comes back to it. */
+    let mut gone = Walk { steps: after_one, s: side_states::welcome(), pressed: Vec::new() };
+    gone.to("key:esc");
+    assert!(gone.s.view == side_states::welcome().view && gone.s.vault.making.is_none());
+    w.to("key:esc");
 }
 
 /// Every case, called from the one test of views.rs, which holds the scale.
