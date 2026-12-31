@@ -54,7 +54,7 @@ pub(super) fn start(guest: &mut Guest, launch: Launch) -> Result<(), &'static [u
     guest.app = super::boxed::narrow(guest.app);
     super::terminal_hand::to_terminal(guest)?;
     super::seal_note::seal_app(&guest.app.app_id);
-    super::app::grant(&guest.app);
+    super::app::grant(&guest.app, super::boxed::armed_hash().is_some());
     let policy = guest.app.policy;
     let key = super::app::home_key(&policy.listing_id, &policy.program_blake3);
     super::start_home::open(guest, key)?;

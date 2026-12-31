@@ -105,6 +105,12 @@ pub mod home_rule;
 #[path = "../../capsule_linux/src/linux/start_words.rs"]
 pub mod start_words;
 
+/// The toolchain images, and whether a run of one starts what it makes.
+#[path = "../../capsule_linux/src/linux/app/home_listings.rs"]
+pub mod home_listings;
+#[path = "../../capsule_linux/src/linux/app/made_here.rs"]
+pub mod made_here;
+
 /// Why a program was not proved, a sentence for each refusal.
 #[path = "../../capsule_linux/src/linux/attest_words.rs"]
 pub mod attest_words;

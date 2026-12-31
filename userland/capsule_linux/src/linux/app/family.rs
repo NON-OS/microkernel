@@ -19,7 +19,8 @@
 //! FILES_HOME; otherwise they are the shared tree's, read-only. /models is
 //! there only when it grants MODELS_RO. A program exec'd later runs inside
 //! the first one's box, so the first one's grant bounds the family. Its
-//! listing is the one SERVE_ONE names to the kernel (listing()).
+//! listing is the one SERVE_ONE names to the kernel (listing()). Whether the
+//! family runs the programs it makes is decided here too (made_here.rs).
 
 use core::cell::Cell;
 use core::sync::atomic::{AtomicBool, Ordering};
@@ -27,10 +28,12 @@ use core::sync::atomic::{AtomicBool, Ordering};
 use nonos_linux_policy::mask::{grants, FILES_HOME, MODELS_RO};
 
 use super::identity::AppIdentity;
+use super::made_here::runs_what_it_makes;
 
 /// Nothing is granted until a program is proved into the family.
 static HOME: AtomicBool = AtomicBool::new(false);
 static MODELS: AtomicBool = AtomicBool::new(false);
+static MAKES: AtomicBool = AtomicBool::new(false);
 
 struct Listing(Cell<[u8; 32]>);
 
@@ -42,8 +45,12 @@ unsafe impl Sync for Listing {}
 
 static LISTING: Listing = Listing(Cell::new([0; 32]));
 
-/// The tree the family started for `app` sees, and the listing it was bound to.
-pub fn grant(app: &AppIdentity) {
+/// The tree the family started for `app` sees, the listing it was bound to,
+/// and whether it runs what it makes, `boxed` when a box of its own holds it.
+pub fn grant(app: &AppIdentity, boxed: bool) {
+    let (listing, program) = (&app.policy.listing_id, &app.policy.program_blake3);
+    let makes = runs_what_it_makes(listing, program, app.mask, boxed);
+    MAKES.store(makes, Ordering::Relaxed);
     HOME.store(grants(app.mask, FILES_HOME), Ordering::Relaxed);
     MODELS.store(grants(app.mask, MODELS_RO), Ordering::Relaxed);
     LISTING.0.set(app.policy.listing_id);
@@ -64,4 +71,10 @@ pub fn home() -> bool {
 /// Whether /models is there at all.
 pub fn models() -> bool {
     MODELS.load(Ordering::Relaxed)
+}
+
+/// Whether the file at `path` is in the folders of the family alone, where
+/// only its own programs write, and the family runs what it makes.
+pub fn made_here(path: &[u8]) -> bool {
+    MAKES.load(Ordering::Relaxed) && crate::linux::file::is_private(path)
 }

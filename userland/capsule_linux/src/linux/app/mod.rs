@@ -29,13 +29,14 @@ mod identity;
 mod identity_box;
 mod identity_exec;
 mod listed;
+mod made_here;
 mod reach;
 mod rules;
 mod serve_rule;
 
 pub use bind::{bind, bind_built_in};
 pub use calls::{outside, undeclared};
-pub use family::{grant, home, listing, models};
+pub use family::{grant, home, listing, made_here, models};
 pub use gate::{granted, inet, may_bind, may_dial, refuse, serve_at};
 pub use home_key::home_key;
 pub use home_listings::BUILDS as BUILD_HOMES;
