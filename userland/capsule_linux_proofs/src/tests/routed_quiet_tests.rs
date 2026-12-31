@@ -27,6 +27,11 @@ mod quiet;
 
 use quiet::{Quiet, QUIET_GAP_MS, QUIET_MAX_MS};
 
+/// pass.rs keeps one flag for the one serve loop of the capsule; the tests that
+/// use it, here and in routed_opening_tests, take turns with it, as the passes
+/// of the loop do.
+pub(super) static LOOP: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 fn free() -> bool {
     true
 }
@@ -79,6 +84,7 @@ fn a_clock_that_steps_back_does_not_ask_early() {
 // One test holds the pass, since it is the process's one.
 #[test]
 fn a_pass_lends_one_quiet_wait_and_none_once_input_went() {
+    let _loop = LOOP.lock().unwrap_or_else(|e| e.into_inner());
     let streams: Vec<Quiet> = (0..4)
         .map(|_| {
             let mut q = Quiet::default();
