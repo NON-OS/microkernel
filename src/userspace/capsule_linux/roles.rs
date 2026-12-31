@@ -54,8 +54,10 @@ pub(super) const RUN: Role = Role {
     inbox: "endpoint.app.linux.run.reply",
     reply_port: 4943,
     tag: b"[LINUX-RUN] elf error:",
-    // A guest's own sockets are the socket model's to grant, not this.
-    extra_caps: 0,
+    // A guest's own sockets are the socket model's to grant, not this. The
+    // keyring is where a kept home's key is had (keep/ring.rs), and it
+    // answers this role its two home operations alone; no other role holds it.
+    extra_caps: Capability::Keyring.bit(),
 };
 
 /// The personality the terminal's `linux` command starts, parented to the
@@ -70,7 +72,7 @@ pub(super) const KEEP: Role = Role {
     tag: b"[LINUX-KEEP] elf error:",
     // It feeds a kept home's sealed files to the data volume for the run
     // role beside it, and holds no other right the run role lacks: no
-    // Network, no LocalSign, and never a key to what it writes.
+    // Network, no LocalSign, no Keyring, so never a key to what it writes.
     extra_caps: Capability::StreamImport.bit(),
 };
 

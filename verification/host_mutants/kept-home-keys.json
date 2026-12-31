@@ -26,8 +26,8 @@
   {
     "name": "home-any-caller",
     "file": "userland/capsule_keyring/src/home/answer.rs",
-    "old": " && owner_of(RUN_ROLE) == Some(sender_pid)",
-    "new": "",
+    "old": "sender_pid != 0\n        && owner_of(RUN_ROLE) == Some(sender_pid)",
+    "new": "sender_pid != 0",
     "crate": "userland/wallet_proofs",
     "test": "keyring_home_tests"
   },
@@ -230,5 +230,29 @@
     "new": "                Chosen::GiveUp\n",
     "crate": "userland/desktop_proofs",
     "test": "prompt_tests"
+  },
+  {
+    "name": "run-role-asks-past-its-homes",
+    "file": "userland/capsule_keyring/src/home/answer.rs",
+    "old": "    !matches!(op, OP_HOME_NEW | OP_HOME_OPEN) && owner_of(RUN_ROLE)",
+    "new": "    false && owner_of(RUN_ROLE)",
+    "crate": "userland/wallet_proofs",
+    "test": "keyring_home_tests"
+  },
+  {
+    "name": "run-role-without-keyring",
+    "file": "src/userspace/capsule_linux/roles.rs",
+    "old": "    extra_caps: Capability::Keyring.bit(),",
+    "new": "    extra_caps: 0,",
+    "crate": "userland/kernel_proofs",
+    "test": "kept_home_keys"
+  },
+  {
+    "name": "keep-role-with-keyring",
+    "file": "src/userspace/capsule_linux/roles.rs",
+    "old": "    extra_caps: Capability::StreamImport.bit(),",
+    "new": "    extra_caps: Capability::StreamImport.bit() | Capability::Keyring.bit(),",
+    "crate": "userland/kernel_proofs",
+    "test": "kept_home_keys"
   }
 ]

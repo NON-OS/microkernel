@@ -9,7 +9,7 @@ programs as guests and answers the Linux system calls the kernel hands it. It is
 the only capsule that holds ForeignExec, and it runs a program from the store
 only when the proof kept beside it verifies. Explained in [The Linux
 personality](../userland/linux-personality.md). Code:
-[`userland/capsule_linux/Capsule.mk:56`](../../userland/capsule_linux/Capsule.mk#L56 "CAPSULE_OPTIONAL_CAPS").
+[`userland/capsule_linux/Capsule.mk:58`](../../userland/capsule_linux/Capsule.mk#L58 "CAPSULE_OPTIONAL_CAPS").
 
 ## Loader policy
 

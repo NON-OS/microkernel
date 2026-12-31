@@ -17,7 +17,7 @@
 //! No Linux role but install holds Network. The guests of a run reach the
 //! anonymity network on the grant a front makes for their family
 //! (userland/capsule_linux/design/network-grant.md), so the run and terminal
-//! roles ask for nothing beyond LINUX_CAPS, and there is no role, tool or
+//! roles ask for no network beyond LINUX_CAPS, and there is no role, tool or
 //! ticket that starts the personality again with Network.
 
 use super::source::code_of;
@@ -42,10 +42,15 @@ fn only_the_install_role_asks_for_network() {
     assert_eq!(roles.matches("Capability::Network").count(), 1, "named once in roles.rs");
     let named = roles.find("Capability::Network").unwrap();
     assert!(install < named && named < end, "and that once, in INSTALL");
-    for role in ["constRUN:Role", "constTERMINAL:Role"] {
+    // The run role asks the keyring for the key of a home it keeps, and for
+    // nothing else.
+    for (role, asks) in [
+        ("constRUN:Role", "extra_caps:Capability::Keyring.bit(),"),
+        ("constTERMINAL:Role", "extra_caps:0,"),
+    ] {
         let at = roles.find(role).expect(role);
         let body = &roles[at..at + roles[at..].find("};").unwrap()];
-        assert!(body.contains("extra_caps:0,"), "{role} asks for nothing more");
+        assert!(body.contains(asks), "{role} asks for nothing more");
     }
     assert!(!flat(SLOTS).contains("Capability::Network"), "no tier slot holds Network");
 }
