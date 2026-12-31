@@ -92,8 +92,8 @@
   {
     "name": "pair-steps-server-after-link",
     "file": "userland/capsule_simplex_ui/test/pair.steps",
-    "old": "a:type:/server {SMP}\na:key:ret\nb:type:/server {SMP}\nb:key:ret\na:wait:30\na:key:ctrl+n\n",
-    "new": "a:key:ctrl+n\na:type:/server {SMP}\na:key:ret\nb:type:/server {SMP}\nb:key:ret\na:wait:30\n",
+    "old": "a:type:/server {SMP}\na:key:ret\nb:type:/server {SMP}\nb:key:ret\na:then:[SIMPLEX] server set:600\nb:then:[SIMPLEX] server set:600\na:key:ctrl+n\n",
+    "new": "a:key:ctrl+n\na:type:/server {SMP}\na:key:ret\nb:type:/server {SMP}\nb:key:ret\na:then:[SIMPLEX] server set:600\nb:then:[SIMPLEX] server set:600\n",
     "crate": "tools",
     "cmd": [
       "python3",

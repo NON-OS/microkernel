@@ -14,12 +14,14 @@
 # happened and carries no name, no message text and no address, but the
 # invitation line, which carries the one-time link so b can take it; the
 # drive keeps it and prints only its length (tools/nonos_drive/pair.py).
-# /server sets the person's own SMP server, here the rig's; the window says
-# so in its header and nothing on serial, so the walk gives both cores time
-# to test and set it before the link is made. The rig's server is an onion
-# service reached over live Tor, so the link, the join and the first message
-# each wait for the machine's own Tor to come up and its first circuit to
-# the onion, minutes on an emulated machine.
+# /server sets the person's own SMP server, here the rig's: each core tests
+# it and then sets it, and both have said so before the link is made, since
+# a link made sooner names a server of SimpleX instead. Auto-lock is turned
+# off in Settings first (kept/first.steps): a machine that waits longer than
+# its 5 minutes would take the next message at its lock screen. The rig's
+# server is an onion service reached over live Tor, so the link, the join
+# and the first message each wait for the machine's own Tor to come up and
+# its first circuit to the onion, minutes on an emulated machine.
 #
 # Still to come, each once the window has it: a picture and a file through
 # the Files app's pick, and blocking the contact.
@@ -80,6 +82,37 @@ key:esc
 wait:3
 key:ctrl+grave_accent
 then:[WORLD] stepped: the shell in front:60
+type:run settings
+key:ret
+until:Settings: first frame at:60
+wait:5
+key:tab
+wait:2
+key:tab
+wait:2
+key:tab
+wait:2
+key:tab
+wait:2
+key:home
+wait:2
+key:down
+wait:2
+key:left
+wait:1
+key:left
+wait:1
+key:left
+wait:1
+key:left
+wait:1
+key:left
+wait:1
+key:left
+wait:1
+logged:[SETTINGS] auto-lock never:30
+key:esc
+wait:10
 type:simplex
 key:ret
 until:[TERM-OPEN] SimpleX opened:60
@@ -96,7 +129,8 @@ a:type:/server {SMP}
 a:key:ret
 b:type:/server {SMP}
 b:key:ret
-a:wait:30
+a:then:[SIMPLEX] server set:600
+b:then:[SIMPLEX] server set:600
 a:key:ctrl+n
 a:grab:LINK:\[SIMPLEX\] invitation: (\S+):900
 b:key:ctrl+l
