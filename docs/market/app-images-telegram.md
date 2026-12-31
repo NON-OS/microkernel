@@ -39,5 +39,5 @@ release the catalogue reads, and keeps its own larger home.
 
 The test image carries this image on its stick, and its row
 `telegram-start` installs it from there by the market's install and opens it
-from the Marketplace, waiting on the name Telegram gives its window
+from the Marketplace, waiting until its window is on the screen
 ([telegram-start.steps](../../userland/capsule_linux/test/telegram-start.steps)).

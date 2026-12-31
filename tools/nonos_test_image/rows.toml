@@ -525,11 +525,11 @@ pass = ["line:[LOG] [ACPI] power battery=no"]
 [[row]]
 # Telegram Desktop installed from the app image the stick carries, by the
 # market's install, then opened from the Marketplace in its own window,
-# which it names, a line without the name (userland/capsule_linux/test/telegram-start.steps).
+# which the kernel says is shown (userland/capsule_linux/test/telegram-start.steps).
 id = "telegram-start"
 steps = "userland/capsule_linux/test/telegram-start.steps"
 pass = ["line:[LINUX] image: all 40 chunks already here: nothing fetched", "line:[LINUX] installed",
-        "line:[LINUX] the program named its window",
+        'regex:\[LINUX\] a window \d+x\d+ is shown',
         "none:[LINUX] install failed", "none:did not read:", "none:panicked at"]
 alone = true
 

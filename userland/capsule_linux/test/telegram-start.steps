@@ -12,9 +12,11 @@
 # there, so `linux telegram-desktop` could not be judged. The Marketplace
 # lists Telegram twice, the catalogue's package and the app image, under one
 # name: `o` opens the one installed and refuses the other, so it is pressed
-# on both. The row waits on the name Telegram gives its window
-# (wayland/toplevel/title_line.rs), a line only the program can make. Its
-# own boot: Telegram is left running.
+# on both. The row waits on the window itself, which the kernel says as the
+# window of a Linux program gets its surface
+# (src/syscall/dispatch/router/surface_handlers/linux_window.rs). Its name is
+# no sign: Telegram gives its window none before a sign-in. Its own boot:
+# Telegram is left running.
 # Setup allows software installed here, which an app from the store needs
 # to run; its default is NONOS software alone.
 #
@@ -89,6 +91,6 @@ key:o
 wait:5
 key:down
 key:o
-until:[LINUX] the program named its window:600
+until:[LINUX] a window :600
 wait:20
 shot:telegram
