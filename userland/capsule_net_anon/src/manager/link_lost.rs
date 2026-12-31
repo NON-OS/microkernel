@@ -21,11 +21,13 @@ use crate::trace;
 
 use super::state::Manager;
 
-/// Drop the link and every circuit on it, keeping the guard.
+/// Drop the link and every circuit on it, keeping the guard. A stream whose
+/// onion service is still being looked up waits for the next link.
 pub fn lost(state: &mut Manager) {
     state.link = None;
     state.circuits.clear();
-    state.streams.clear();
+    let waiting = super::onion::link_gone(state);
+    state.streams.retain(|s| waiting.contains(&s.id));
     trace::say(b"link lost, circuits dropped");
 }
 

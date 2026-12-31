@@ -39,6 +39,8 @@ pub struct Link {
     pub sent: Vec<Vec<u8>>,
     /// Frames waiting for the pump.
     pub inbound: VecDeque<Frame>,
+    /// The far end closed it: it takes no write and gives no cell.
+    pub closed: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -54,11 +56,17 @@ pub enum LinkError {
 
 impl Link {
     pub fn send(&mut self, bytes: &[u8]) -> Result<(), LinkError> {
+        if self.closed {
+            return Err(LinkError::Tls);
+        }
         self.sent.push(bytes.to_vec());
         Ok(())
     }
 
     pub fn recv(&mut self, _wait_ms: i64) -> Result<Option<Frame>, LinkError> {
+        if self.closed {
+            return Err(LinkError::Closed);
+        }
         Ok(self.inbound.pop_front())
     }
 
@@ -70,5 +78,5 @@ impl Link {
 /// Every dial succeeds: the guard the manager drew is the one the simulated
 /// network answers as.
 pub fn open(_tcp_port: u32, _relay: &Relay, _now: u64) -> Result<Link, LinkError> {
-    Ok(Link { sent: Vec::new(), inbound: VecDeque::new() })
+    Ok(Link { sent: Vec::new(), inbound: VecDeque::new(), closed: false })
 }

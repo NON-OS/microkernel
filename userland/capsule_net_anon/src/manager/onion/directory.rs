@@ -26,7 +26,7 @@ use crate::trace;
 use super::super::out::{free_id, send_data, send_relay};
 use super::super::ring_rule::ring_whole;
 use super::super::state::Manager;
-use super::circuits::{drop_circuit, open, start};
+use super::circuits::{drop_circuit, open, start, Unstarted};
 use super::hsdirs::hsdirs_now;
 use super::job::OnionJob;
 
@@ -88,12 +88,20 @@ pub(super) fn step(state: &mut Manager, job: &mut OnionJob, now: u64) -> Result<
 
 fn next_hsdir(state: &mut Manager, job: &mut OnionJob, now: u64) -> Result<(), u8> {
     while let Some(hsdir) = job.hsdirs.pop() {
-        if let Some(id) = start(state, &hsdir) {
-            job.circuit = Some(id);
-            job.dir_stream = None;
-            job.sent = false;
-            job.step_deadline = now.saturating_add(HSDIR_SECONDS);
-            return Ok(());
+        match start(state, &hsdir) {
+            Ok(id) => {
+                job.circuit = Some(id);
+                job.dir_stream = None;
+                job.sent = false;
+                job.step_deadline = now.saturating_add(HSDIR_SECONDS);
+                return Ok(());
+            }
+            // Nothing was asked of it: it is asked once there is a link.
+            Err(Unstarted::Link) => {
+                job.hsdirs.push(hsdir);
+                return Ok(());
+            }
+            Err(Unstarted::Path) => {}
         }
     }
     trace::say(b"onion descriptor not found at any responsible hsdir");

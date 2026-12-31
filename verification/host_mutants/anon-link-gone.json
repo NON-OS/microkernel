@@ -1,0 +1,50 @@
+[
+ {
+  "name": "silent-guard-not-seen",
+  "file": "userland/capsule_net_anon/src/manager/circuit_tick.rs",
+  "old": "now >= p.deadline)\n    })\n}",
+  "new": "now < p.deadline)\n    })\n}",
+  "crate": "userland/anon_onion_proofs",
+  "test": "link_gone"
+ },
+ {
+  "name": "no-write-passes-an-hsdir-over",
+  "file": "userland/capsule_net_anon/src/manager/onion/directory.rs",
+  "old": "                job.hsdirs.push(hsdir);\n",
+  "new": "",
+  "crate": "userland/anon_onion_proofs",
+  "test": "link_gone"
+ },
+ {
+  "name": "lookup-ends-with-the-link",
+  "file": "userland/capsule_net_anon/src/manager/link_lost.rs",
+  "old": "    state.streams.retain(|s| waiting.contains(&s.id));\n",
+  "new": "    let _ = waiting;\n    state.streams.clear();\n",
+  "crate": "userland/anon_onion_proofs",
+  "test": "link_gone"
+ },
+ {
+  "name": "kept-hsdirs-not-asked-anew",
+  "file": "userland/capsule_net_anon/src/manager/onion/link_gone.rs",
+  "old": "    job.ring_waits = true;\n",
+  "new": "",
+  "crate": "userland/anon_onion_proofs",
+  "test": "link_gone"
+ },
+ {
+  "name": "lookup-goes-on-where-it-was",
+  "file": "userland/capsule_net_anon/src/manager/onion/link_gone.rs",
+  "old": "    job.stage = Stage::Directory;\n",
+  "new": "",
+  "crate": "userland/anon_onion_proofs",
+  "test": "link_gone"
+ },
+ {
+  "name": "silent-guard-ends-the-circuit-alone",
+  "file": "userland/capsule_net_anon/src/manager/circuit_answer.rs",
+  "old": "BuildError::Link | BuildError::Timeout",
+  "new": "BuildError::Link",
+  "crate": "userland/anon_onion_proofs",
+  "test": "link_gone"
+ }
+]
