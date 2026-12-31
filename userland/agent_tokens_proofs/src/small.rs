@@ -17,9 +17,8 @@
 //! A byte-level vocabulary of a few tokens: every byte, three merges, and
 //! the ChatML specials, laid out as a GGUF file would give them.
 
-use std::collections::BTreeMap;
-
 use agent_tokens::bytes::to_char;
+use agent_tokens::texts::Texts;
 use agent_tokens::Vocab;
 
 pub const IM_START: u32 = 256;
@@ -33,16 +32,12 @@ pub fn small(arch: &str) -> Vocab {
     let mut tokens: Vec<String> = (0..=255u8).map(|b| to_char(b).to_string()).collect();
     tokens.extend(["<|im_start|>", "<|im_end|>", "<|endoftext|>"].map(String::from));
     tokens.extend(MERGES.iter().map(|(a, b)| format!("{a}{b}")));
-    let ids = tokens.iter().enumerate().map(|(i, t)| (t.clone(), i as u32)).collect();
-    let ranks: BTreeMap<(String, String), u32> = MERGES
-        .iter()
-        .enumerate()
-        .map(|(r, (a, b))| ((a.to_string(), b.to_string()), r as u32))
-        .collect();
+    let texts = |list: Vec<String>| Texts::of(list.iter()).unwrap_or_else(|| panic!("few texts"));
+    let merges = texts(MERGES.iter().map(|(a, b)| format!("{a} {b}")).collect());
     let special = vec![
         ("<|endoftext|>".into(), EOS),
         ("<|im_start|>".into(), IM_START),
         ("<|im_end|>".into(), IM_END),
     ];
-    Vocab { tokens, ids, ranks, special, eos: EOS, arch: arch.into() }
+    Vocab { tokens: texts(tokens), merges, special, eos: EOS, arch: arch.into() }
 }

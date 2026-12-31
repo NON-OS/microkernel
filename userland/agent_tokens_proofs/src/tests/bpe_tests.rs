@@ -16,14 +16,20 @@
 
 //! Merging by rank, special tokens matched whole, and decoding back.
 
+use agent_tokens::Vocab;
+
 use crate::small::{small, EOS, IM_END, IM_START};
+
+fn token(v: &Vocab, text: &str) -> u32 {
+    v.id(text).unwrap_or_else(|| panic!("no token {text:?}"))
+}
 
 #[test]
 fn pieces_merge_lowest_rank_first() {
     let v = small("qwen2");
-    let he = v.ids["he"];
-    let hel = v.ids["hel"];
-    let space_w = v.ids["Ġw"];
+    let he = token(&v, "he");
+    let hel = token(&v, "hel");
+    let space_w = token(&v, "Ġw");
     assert_eq!(v.encode("hel"), [hel]);
     assert_eq!(v.encode("help"), [hel, u32::from(b'p')]);
     assert_eq!(v.encode("he"), [he]);
@@ -48,7 +54,7 @@ fn special_tokens_are_matched_whole() {
     let v = small("qwen2");
     assert_eq!(
         v.encode("<|im_start|>he<|im_end|><|endoftext|>"),
-        [IM_START, v.ids["he"], IM_END, EOS]
+        [IM_START, token(&v, "he"), IM_END, EOS]
     );
     assert_eq!(v.encode("<|im_sta"), "<|im_sta".bytes().map(u32::from).collect::<Vec<_>>());
 }

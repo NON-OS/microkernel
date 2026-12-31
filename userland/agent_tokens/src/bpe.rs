@@ -73,20 +73,20 @@ impl Vocab {
             let best = parts
                 .windows(2)
                 .enumerate()
-                .filter_map(|(i, w)| self.ranks.get(&(w[0].clone(), w[1].clone())).map(|r| (*r, i)))
+                .filter_map(|(i, w)| self.rank(&w[0], &w[1]).map(|r| (r, i)))
                 .min();
             let Some((_, i)) = best else { break };
             let joined = [parts[i].as_str(), parts[i + 1].as_str()].concat();
             parts.splice(i..i + 2, [joined]);
         }
-        parts.iter().filter_map(|p| self.ids.get(p).copied()).collect()
+        parts.iter().filter_map(|p| self.id(p)).collect()
     }
 
     /// The bytes a run of ids stands for; a special token is its own text.
     pub fn decode(&self, ids: &[u32]) -> Vec<u8> {
         let mut out = Vec::new();
         for id in ids {
-            let Some(t) = self.tokens.get(*id as usize) else { continue };
+            let Some(t) = self.token(*id) else { continue };
             match self.is_special(*id) {
                 true => out.extend_from_slice(t.as_bytes()),
                 false => out.extend(bytes::decode(t)),
