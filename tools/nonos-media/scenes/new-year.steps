@@ -95,27 +95,27 @@ read:5
 read:15
 key:ctrl+alt+t
 wait:1.2
-idle:1:30
+wait:1
 read:16
 key:esc
 wait:0.6
 key:ctrl+grave_accent
 then:[WORLD] stepped: the shell in front:60
 key:meta_l+up
-idle:1:30
+read:4
 keyed:ctrl+equal
 keyed:ctrl+equal
-idle:1:30
+read:4
 typed:ps
-idle:1:30
+wait:1
 read:24
 typed:clear
-idle:1:30
+read:4
 typed:receipt
-idle:1:30
+wait:1
 read:30
 typed:clear
-idle:1:30
+read:4
 # The City over the whole screen. A development image opens it on its load
 # fixture, which Esc leaves for the live city of this machine; only that one
 # is in the cut: in letters, as the neon city, then down on its street.
@@ -133,20 +133,21 @@ wait:9
 glide:1893,80
 wait:0.4
 click:left
-idle:1:30
+read:4
 # The program, saved under its name first, so the Editor knows the language.
 typed:run editor
-idle:1:30
+then:[TERM-OPEN] Editor opened:60
+read:4
 key:meta_l+up
-idle:1:30
+read:4
 keyed:ctrl+s
-idle:1:30
+read:4
 typed:/home/nonos/newyear.py
-idle:1:30
+read:4
 keyed:ctrl+b
 keyed:ctrl+equal
 keyed:ctrl+equal
-idle:1:30
+read:4
 wrote:import math, os, random, time
 key:ret
 wrote:FONT = dict(zip("AEHNPRWY027", [
@@ -284,11 +285,11 @@ keyed:shift+tab
 keyed:end
 wrote:time.sleep(12)
 keyed:ctrl+s
-idle:1:30
+wait:1
 read:12
 glide:1893,80
 wait:0.4
 click:left
-idle:1:30
+read:4
 typed:linux python3 < newyear.py
 wait:40
