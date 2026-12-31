@@ -19,8 +19,9 @@ pub enum Network {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Chain {
     pub chain_id: u64,
-    /// HTTPS read RPCs, tried in turn over Tor, each checked to answer a Tor exit and take a full
-    /// batch. Tenderly refuses Tor, and dRPC and Nodies cap batches, so none is listed.
+    /// HTTPS read RPCs, tried in turn over Nym or Tor, each checked to take a full batch.
+    /// Tenderly refuses Tor, and dRPC and Nodies cap batches, so none is listed. On mainnet each
+    /// also serves the logs of the pool from its first block, in pages of 1000 blocks or more.
     pub rpcs: &'static [&'static str],
     /// Where signed sends go: on mainnet, private relays, so a sale is not sandwiched. Each is
     /// also asked about waiting sends, so a host that refuses some Tor exits serves reads only.

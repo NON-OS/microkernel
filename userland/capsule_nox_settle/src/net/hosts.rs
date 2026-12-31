@@ -27,7 +27,7 @@ use nonos_route_link::DEVNET_RPC_HOST;
 use nonos_settle_proto::EINVAL;
 
 const MAINNET_HOSTS: [&str; 3] =
-    ["ethereum-rpc.publicnode.com", "mainnet.gateway.tenderly.co", "rpc.mevblocker.io"];
+    ["ethereum-rpc.publicnode.com", "mainnet.rpc.buidlguidl.com", "rpc.mevblocker.io"];
 const SEPOLIA_HOSTS: [&str; 3] = [
     "ethereum-sepolia-rpc.publicnode.com",
     "sepolia.gateway.tenderly.co",

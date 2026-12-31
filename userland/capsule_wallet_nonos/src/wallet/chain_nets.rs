@@ -52,7 +52,7 @@ pub struct Chain {
 pub const MAINNET: Chain = Chain {
     id: 1,
     name: "Ethereum mainnet",
-    rpcs: &["ethereum-rpc.publicnode.com", "mainnet.gateway.tenderly.co", "rpc.mevblocker.io"],
+    rpcs: &["ethereum-rpc.publicnode.com", "mainnet.rpc.buidlguidl.com", "rpc.mevblocker.io"],
     nox: nox_of(1),
     usdc: hex20("a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"),
     staking: Some(hex20("a94d6009790ba13597a1e1b7cf4e1531ea513613")),
