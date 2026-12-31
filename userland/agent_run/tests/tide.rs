@@ -42,6 +42,8 @@ enum Say {
 struct Service {
     script: VecDeque<(Op, Say)>,
     seen: Vec<Op>,
+    /// The longest each call of `seen` was given.
+    given: Vec<u32>,
 }
 
 impl Wire for Service {
@@ -49,10 +51,11 @@ impl Wire for Service {
         &mut self,
         request: &[u8],
         reply: &mut [u8],
-        _timeout_ms: u32,
+        timeout_ms: u32,
     ) -> Result<usize, &'static str> {
         let op = read(request).expect("the client sends frames engine.tide reads").frame.op;
         self.seen.push(op);
+        self.given.push(timeout_ms);
         let say = match self.script.front() {
             Some((o, s)) if *o == op => {
                 let s = s.clone();
@@ -160,11 +163,32 @@ impl Clock for Tick {
 }
 
 fn tide(script: Vec<(Op, Say)>) -> Tide<Service, Bytes, Tick> {
-    Tide::new(Service { script: script.into(), seen: vec![] }, Bytes, Tick(0), [5; 32], 60_000)
+    Tide::new(
+        Service { script: script.into(), seen: vec![], given: vec![] },
+        Bytes,
+        Tick(0),
+        [5; 32],
+        60_000,
+    )
 }
 
 fn ids(s: &str) -> Vec<u32> {
     s.bytes().map(u32::from).collect()
+}
+
+#[test]
+fn a_model_of_gigabytes_has_minutes_to_open_and_no_other_call_has() {
+    let mut t = tide(vec![(Op::Poll, Say::Tokens(EndState::Stop, ids("done")))]);
+    assert!(t.ask("add", 32).is_ok());
+    let wire = &t.wire;
+    for (op, ms) in wire.seen.iter().zip(&wire.given) {
+        let slow_stick = 5_000_000 / 30; // 5 GB at 30 MB a second, in ms
+        match op {
+            Op::OpenModel => assert!(*ms > slow_stick, "{ms} ms"),
+            _ => assert!(*ms <= 20_000, "{op:?}: {ms} ms"),
+        }
+    }
+    assert!(wire.seen.contains(&Op::OpenModel));
 }
 
 #[test]
@@ -288,7 +312,7 @@ fn an_agent_with_no_vocabulary_has_engine_tide_tokenize_for_it() {
         (Op::Poll, Say::Tokens(EndState::Stop, [ids("f()"), vec![302]].concat())),
     ];
     let mut t = Tide::new(
-        Service { script: script.into(), seen: vec![] },
+        Service { script: script.into(), seen: vec![], given: vec![] },
         OnEngine,
         Tick(0),
         [5; 32],
@@ -310,7 +334,7 @@ fn an_agent_with_no_vocabulary_has_engine_tide_tokenize_for_it() {
 fn an_engine_that_reads_no_vocabulary_is_said_so() {
     let script = vec![(Op::Tokenize, Say::Fail(errno::ENOSYS))];
     let mut t = Tide::new(
-        Service { script: script.into(), seen: vec![] },
+        Service { script: script.into(), seen: vec![], given: vec![] },
         OnEngine,
         Tick(0),
         [5; 32],
