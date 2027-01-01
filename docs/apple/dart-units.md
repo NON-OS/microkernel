@@ -109,7 +109,7 @@ rollback cannot be flushed is [`src/arch/aarch64/iommu/dart/set_map.rs:58`](../.
 stream on the space is flushed, in every DART ([`dart_set_tests.rs:101`](../../userland/apple_proofs/src/dart_set_tests.rs#L101 "an_unmapped_page_is_flushed_before_unmap_returns")). Freeing a domain turns its streams off
 before its tables go; a stream that does not go off keeps both. A flush
 that sticks turns every stream of the domain off, in every DART, and the
-domain takes no more maps
+domain takes no more maps. A later unmap ends that flush first, or fails ([test](../../userland/apple_proofs/src/dart_stuck_tests.rs#L27 "a_page_whose_flush_stuck_is_not_said_to_be_out_before_a_flush_is_done"))
 ([`dart_pair_tests.rs:91`](../../userland/apple_proofs/src/dart_pair_tests.rs#L91 "a_flush_stuck_in_either_dart_turns_the_device_off_in_both")). A stream whose attach flush stuck is off at once
 ([`dart_set_tests.rs:118`](../../userland/apple_proofs/src/dart_set_tests.rs#L118 "freeing_turns_every_stream_off_then_frees_every_table_or_keeps_both"), [`:137`](../../userland/apple_proofs/src/dart_set_tests.rs#L137 "a_stream_whose_attach_flush_stuck_is_off_at_once_and_its_tables_wait")).
 
