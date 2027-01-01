@@ -58,7 +58,7 @@ class Machine:
         return True, self.text
 
     def read(self, case):
-        reads = {1: [CREATED], 3: [CREATED], 4: [rs.DEPOSIT, rs.SETTLE], 6: [rs.DEPOSIT],
+        reads = {1: [CREATED], 3: [CREATED], 4: [rs.DEPOSIT], 6: [rs.DEPOSIT],
                  11: [rs.DEPOSIT]}
         self.heard.reads.extend(reads.get(case, []))
 
@@ -97,6 +97,17 @@ class Steps(unittest.TestCase):
                 self.assertTrue(set(names.split("+")) <= KEYS, s)
             if kind == "hold":
                 self.assertGreater(int(arg.rpartition(":")[2]), 1500, "past the 1.5 s of send/hold.rs")
+
+    def test_the_words_case_reads_the_settle_account_by_a_look_on_the_dev_chain(self):
+        steps = rs.STEPS["restore from the words, same addresses on both sides"]["steps"]
+        self.assertEqual(steps[-len(rs.LOOK):], rs.LOOK, "after the dev chain is picked")
+        at = rs.LOOK.index(rs.MARK)
+        self.assertEqual(rs.LOOK[at + 1:at + 1 + len(rs.last())], rs.last(), "the look, then")
+        self.assertEqual(rs.LOOK[at + 1 + len(rs.last())], rs.READ, "a read past its mark")
+        w = row.Walk(row_node.Heard())
+        w.marks = [(0, 0), (0, 0), (1, 0)]
+        w.heard.reads[:] = [rs.DEPOSIT]
+        self.assertIn(rs.SETTLE, rs.proof_words(w, (0, 0), 0, "")[1], "still asked for")
 
     def test_a_restart_comes_only_first(self):
         for name, step in rs.STEPS.items():
@@ -182,6 +193,9 @@ class Walking(unittest.TestCase):
             done, text = m(steps)
             if "key:r" in steps:
                 m.read(int(order[-1][:2]))
+            # The look for further accounts reads the settle account.
+            if steps[:len(rs.last())] == rs.last() and order[-1].startswith("04"):
+                heard.reads.append(rs.SETTLE)
             if steps and steps[-1].startswith("shot:case-"):
                 m.leave(m.case, w)
             return done, m.text

@@ -22,6 +22,7 @@
 use nonos_app_skeleton::PaintBuffer;
 use nonos_app_skeleton::{KEY_BACKSPACE, KEY_ENTER, KEY_ESC, KEY_F6, KEY_LEFT};
 use nonos_app_skeleton::{KEY_PAGE_DOWN, KEY_TAB};
+use wallet_screen_proofs::wallet::accounts::scan_run::Phase;
 use wallet_screen_proofs::wallet::paint::paint;
 use wallet_screen_proofs::wallet::screen::hits::{
     self,
@@ -211,6 +212,16 @@ fn from_the_words() {
     assert_eq!(w.s.view, VIEW_RECOVER);
     assert_eq!(w.to("wait:15"), [None]);
     dev_chain(w.on(side_states::private_home()));
+    /* The look for further accounts, on the dev chain, reads the settle
+     * account: a restore's own look was made on another network. */
+    assert_eq!(w.to("wait:3"), [Some(Side(1))]);
+    assert_eq!(w.at(), (VIEW_HOME, Ethereum));
+    assert_eq!(w.to("wait:5"), [Some(Accounts)]);
+    assert_eq!(w.s.view, VIEW_ACCOUNTS);
+    w.on(crate::scan_states::unread());
+    assert_eq!(w.to("wait:3"), [Some(Footer(1))]);
+    let scan = w.s.acct.scan.as_ref().expect("a look");
+    assert_eq!(scan.phase, Phase::Running, "a look that could not read is asked again");
 }
 
 fn received() {

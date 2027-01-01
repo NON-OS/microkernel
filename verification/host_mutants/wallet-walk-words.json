@@ -26,5 +26,27 @@
    "-q",
    "test_image"
   ]
+ },
+ {
+  "name": "words-case-looks-on-no-network",
+  "file": "tools/wallet_e2e/row_steps.py",
+  "old": "\"wait:15\", *DEV_CHAIN, *LOOK],",
+  "new": "\"wait:15\", *DEV_CHAIN],",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "look-with-no-read-after",
+  "file": "tools/wallet_e2e/row_steps.py",
+  "old": "MARK, *last(), READ, \"wait:90\"]",
+  "new": "MARK, *last(), \"wait:90\"]",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
  }
 ]

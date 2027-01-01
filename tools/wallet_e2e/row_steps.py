@@ -121,6 +121,14 @@ DEV_CHAIN = ["key:esc", "wait:2", *press(0), *press(7), *press(10), *press(2), "
              READ, "wait:20", QUIET]
 
 
+# The look for further accounts of the words (accounts/scan_run.rs), on the
+# dev chain: Accounts from the Ethereum side's Home, the look its last press.
+# A restore begins one on the network it was made on, Mainnet here, and one
+# that could not read there is not asked again on another; the settle
+# account is the old path's second address, read with the third batch.
+LOOK = [*press(1), "wait:3", *press(9), "wait:5", MARK, *last(), READ, "wait:90"]
+
+
 def clip():
     """What the clipboard holds, printed on serial by a program run in the
     Terminal, then the wallet in front again: a nox1 text is longer than
@@ -331,7 +339,7 @@ STEPS = {
     },
     "restore from the words, same addresses on both sides": {
         "steps": [*REMOVE, MARK, "wait:10", MARK, *press(1), f"type:{WORDS}", "key:ret",
-                  "wait:15", *DEV_CHAIN],
+                  "wait:15", *DEV_CHAIN, *LOOK],
         "proof": proof_words,
     },
     "receive on both sides": {
