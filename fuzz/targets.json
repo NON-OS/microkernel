@@ -482,6 +482,10 @@
       "target": "link_rx"
     },
     {
+      "crate": "userland/nonos_wifi_core",
+      "target": "mgmt_mic"
+    },
+    {
       "crate": "userland/mt7921_proofs",
       "target": "mt7921_rx"
     },

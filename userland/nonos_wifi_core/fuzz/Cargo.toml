@@ -57,3 +57,10 @@ path = "fuzz_targets/link_rx.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "mgmt_mic"
+path = "fuzz_targets/mgmt_mic.rs"
+test = false
+doc = false
+bench = false

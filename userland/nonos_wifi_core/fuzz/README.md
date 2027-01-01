@@ -11,6 +11,7 @@ Wi-Fi driver ([`Cargo.toml:32`](Cargo.toml#L32 "nonos_wifi_core")).
 | [`dot11_mgmt`](fuzz_targets/dot11_mgmt.rs#L114 "fuzz_target!(") | No reader panics, and every slice handed out lies inside its input. | nightly ([list](../../../fuzz/targets.json)) |
 | [`sae_rx`](fuzz_targets/sae_rx.rs#L74 "fuzz_target!(") | A WPA3 exchange is accepted on the confirm of the access point only, with the key it holds, and its answers are bounded. | nightly ([list](../../../fuzz/targets.json)) |
 | [`link_rx`](fuzz_targets/link_rx.rs#L73 "fuzz_target!(") | On a joined link only a frame sealed by the access point reaches the stack, whole and once. | nightly ([list](../../../fuzz/targets.json)) |
+| [`mgmt_mic`](fuzz_targets/mgmt_mic.rs#L74 "fuzz_target!(") | A signed management frame verifies, a changed or unsigned one does not. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## How it works
 
@@ -47,6 +48,8 @@ The other targets sign and seal with keys of their own, since random bytes never
   token requests into the frames of the input ([`sae_rx.rs:86`](fuzz_targets/sae_rx.rs#L86 "match what % 6")).
 - **`link_rx`** seals the frames the input picks under the pairwise or the group key, in CCMP-128 or
   GCMP-256 ([`link_rx.rs:39`](fuzz_targets/link_rx.rs#L39 "fn seal")).
+- **`mgmt_mic`** signs the input, then changes one covered byte of it
+  ([`mgmt_mic.rs:39`](fuzz_targets/mgmt_mic.rs#L39 "fn spoil")).
 
 ## Limits
 
