@@ -73,13 +73,21 @@ fn sign_holder_is_written_in_tool_finish_alone_from_the_start() {
 }
 
 #[test]
-fn a_holder_kind_is_built_by_the_token_and_read_by_tool_parent_alone() {
+fn a_holder_kind_is_built_by_the_token_and_gives_a_right_in_tool_parent_alone() {
     for v in ["LinuxInstall", "Terminal", "SpawnProof"] {
         let named = lines_with(&format!("HolderKind::{v}"));
         let where_ = |f: &str| f == "userspace/sign_holder.rs" || f.ends_with("holder_kind.rs");
         assert!(named.iter().all(|(f, _)| where_(f)), "{v}: {named:?}");
     }
-    assert!(KIND.contains("matches!(kind, Some(HolderKind::Terminal))"));
+    for asks in ["starts_tools(", "types_for_person("] {
+        let rule = body(KIND, &format!("pub fn {asks}"));
+        assert!(rule.contains("matches!(kind, Some(HolderKind::Terminal))"), "{asks}");
+    }
+    /* The second gives no right: one reader, the wait of a stdin for its person. */
+    let waits: Vec<_> =
+        lines_with("types_for_person(").into_iter().filter(|(_, l)| !l.contains("fn ")).collect();
+    assert_eq!(waits.len(), 1, "{waits:?}");
+    assert!(waits[0].0.ends_with("tool_capsules/runs.rs"));
     let asked: Vec<_> =
         lines_with("starts_tools(").into_iter().filter(|(_, l)| !l.contains("fn ")).collect();
     assert_eq!(asked.len(), 1, "{asked:?}");

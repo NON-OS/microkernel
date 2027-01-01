@@ -17,7 +17,7 @@
 use super::rule::{ended_with, holder, stdin_ended, Run, UNFED_STDIN_MS};
 
 fn run(name: &'static str, pid: u32, parent: u32, started_ms: u64, fed: bool) -> Run {
-    Run { name, pid, parent, started_ms, fed }
+    Run { name, pid, parent, started_ms, by_person: false, fed }
 }
 
 /// The squat the finding describes: a run nobody feeds held its slot for
@@ -38,6 +38,15 @@ fn an_unfed_stdin_ends_at_the_bound_and_not_before() {
 fn a_fed_stdin_never_ends_by_the_clock() {
     for (start, now) in [(0, 0), (0, UNFED_STDIN_MS), (5, u64::MAX), (u64::MAX, 0)] {
         assert!(!stdin_ended(&run("tool.rg", 41, 30, start, true), now));
+    }
+}
+
+/// The agent of the Terminal plans for a minute, then asks for a yes.
+#[test]
+fn a_run_of_the_person_waits_for_them_however_late_it_asks() {
+    for now in [0, UNFED_STDIN_MS, 10 * UNFED_STDIN_MS, u64::MAX] {
+        let asked = Run { by_person: true, ..run("tool.agent", 40, 30, 0, false) };
+        assert!(!stdin_ended(&asked, now));
     }
 }
 

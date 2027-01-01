@@ -11,13 +11,16 @@ use spin::Mutex;
 
 use super::runs_rule::{self, Run};
 use crate::process::signal::SIGKILL;
+use crate::security::local_build::holder_kind::types_for_person;
 
 static RUNS: Mutex<Vec<Run>> = Mutex::new(Vec::new());
 
-/// `pid` is a run of tool `name` that `parent` started just now.
+/// `pid` is a run of tool `name` that `parent` started just now. The Terminal
+/// is known by the site that spawned it, never by a name.
 pub(super) fn record(name: &'static str, pid: u32, parent: u32) {
     let started_ms = crate::time::timestamp_millis();
-    RUNS.lock().push(Run { name, pid, parent, started_ms, fed: false });
+    let by_person = types_for_person(crate::process::sign_holder(parent));
+    RUNS.lock().push(Run { name, pid, parent, started_ms, by_person, fed: false });
 }
 
 /// A run of `name` was refused as already running: say who holds it, so the

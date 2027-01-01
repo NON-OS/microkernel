@@ -36,3 +36,10 @@ pub enum HolderKind {
 pub fn starts_tools(kind: Option<HolderKind>) -> bool {
     matches!(kind, Some(HolderKind::Terminal))
 }
+
+/// Whether the person types to what a process installed with `kind` starts:
+/// the Terminal, by spawn site. It gives no right; the stdin of such a run
+/// waits for them (tool_capsules/runs.rs).
+pub fn types_for_person(kind: Option<HolderKind>) -> bool {
+    matches!(kind, Some(HolderKind::Terminal))
+}

@@ -1,0 +1,26 @@
+[
+ {
+  "name": "the-person-is-timed-out",
+  "file": "src/userspace/tool_capsules/runs_rule.rs",
+  "old": "!run.by_person && !run.fed",
+  "new": "!run.fed",
+  "crate": "userland/kernel_proofs",
+  "test": "tool_slot"
+ },
+ {
+  "name": "an-unfed-tool-keeps-its-slot",
+  "file": "src/userspace/tool_capsules/runs_rule.rs",
+  "old": "!run.by_person && !run.fed &&",
+  "new": "!run.by_person && run.fed &&",
+  "crate": "userland/kernel_proofs",
+  "test": "tool_slot"
+ },
+ {
+  "name": "any-parent-counts-as-the-person",
+  "file": "src/userspace/tool_capsules/runs.rs",
+  "old": "types_for_person(crate::process::sign_holder(parent))",
+  "new": "crate::process::sign_holder(parent).is_some()",
+  "crate": "userland/kernel_proofs",
+  "test": "tool_slot"
+ }
+]
