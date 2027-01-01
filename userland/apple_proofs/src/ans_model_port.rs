@@ -17,6 +17,7 @@ impl AnsPort for Dev<'_> {
         let (m, offset) = (self.up(), r.offset());
         match offset {
             0x14 => m.reg(0x14) as u32,
+            0x1c if m.is(Break::DeadStatus) => u32::MAX,
             0x1c => {
                 let on = m.ready.get() || m.is(Break::Enabled);
                 let shut = m.reg(0x14) >> 14 & 3 == 1 && !m.is(Break::NeverShut);
@@ -62,6 +63,9 @@ impl AnsPort for Dev<'_> {
     fn read64(&self, r: AnsReg) -> u64 {
         assert_eq!(r.offset(), 0);
         let m = self.up();
+        if m.is(Break::DeadCap) {
+            return u64::MAX;
+        }
         let depth = if m.is(Break::ShallowQueue) { 62 } else { 63 };
         let nvm = u64::from(!m.is(Break::NoNvm)) << 37;
         depth | 2 << 24 | nvm | u64::from(m.is(Break::BigPages)) << 48

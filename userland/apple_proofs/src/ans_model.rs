@@ -28,6 +28,11 @@ pub enum Break {
     CrashQuiet,
     NoBootStatus,
     Enabled,
+    /// CAP or CSTS reads all ones, as from a window that went away.
+    DeadCap,
+    DeadStatus,
+    /// The SART keeps the size of an entry and not its address.
+    SartSticks,
     ShallowQueue,
     BigPages,
     NoNvm,

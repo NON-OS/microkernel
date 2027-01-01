@@ -86,6 +86,8 @@ mod ans_read_tests;
 #[cfg(test)]
 mod ans_ring_tests;
 #[cfg(test)]
+mod ans_sart_tests;
+#[cfg(test)]
 mod ans_start_tests;
 #[cfg(test)]
 mod ans_stop_tests;

@@ -34,6 +34,8 @@ fn a_fault_at_any_step_of_the_start_leaves_nothing_mapped() {
         (OwnAddress, Why::Rtkit(SessionError::NoBuffer(1)), 0, false),
         (NoBootStatus, Why::Timeout(Step::BootStatus), 0, false),
         (Enabled, Why::AlreadyEnabled, 0, false),
+        (DeadCap, Why::NoDevice, 0, false),
+        (DeadStatus, Why::NoDevice, 0, false),
         (ShallowQueue, Why::Capability, 0, false),
         (BigPages, Why::Capability, 0, false),
         (NoNvm, Why::Capability, 0, false),

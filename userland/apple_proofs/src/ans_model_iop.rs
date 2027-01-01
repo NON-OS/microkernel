@@ -106,6 +106,9 @@ impl Regs for Dev<'_> {
 
     fn write(&self, offset: u32, value: u32) {
         assert!(offset < 0xc0 && offset.is_multiple_of(4));
-        self.0.sart.borrow_mut().insert(offset, value);
+        let sticks = self.0.is(Break::SartSticks);
+        if !sticks || offset >= 0x80 && value != 0 {
+            self.0.sart.borrow_mut().insert(offset, value);
+        }
     }
 }
