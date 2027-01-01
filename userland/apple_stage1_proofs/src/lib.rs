@@ -109,6 +109,8 @@ pub mod relocate;
 pub mod slots;
 #[path = "../../../nonos-apple-stage1/src/slots_write.rs"]
 pub mod slots_write;
+#[path = "../../../nonos-apple-stage1/src/stage/split_plan.rs"]
+pub mod split_plan;
 #[path = "../../../nonos-apple-stage1/src/spmi_read.rs"]
 pub mod spmi_read;
 #[path = "../../../nonos-apple-stage1/src/start.rs"]

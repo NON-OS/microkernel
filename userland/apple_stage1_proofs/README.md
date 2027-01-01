@@ -28,6 +28,9 @@ for Apple silicon, mounted by `#[path]`:
   or past the tables refused; and TCR_EL2 in both layouts HCR_EL2.E2H
   selects, the address size capped at 48 bits.
 
+- `stage/split_plan.rs`: the blocks of the map cut finer at the Apple range
+  bounds, and the bounds still inside a block counted.
+
 - `normal_ram.rs`: the RAM mapped Normal, to the last whole gigabyte, and
   the arena and the kernel kept inside it.
 

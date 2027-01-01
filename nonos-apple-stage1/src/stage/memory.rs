@@ -57,7 +57,7 @@ pub(super) fn cache_on(b: &mut Booted, base: u64, args_at: u64) {
     if mmu::build(ram, normal - ram, &mut tables.l0, &mut tables.l1, at).is_err() {
         stop(&mut b.con, Stop::BadMap);
     }
-    let _ = super::ctxr::cuts().and_then(|c| super::split::split(&mut tables.l1, &c));
+    super::split::split(&mut b.con, &mut tables.l1);
     // Lines another core or iBoot left must not be hit once caches are on.
     let fresh = |b: &Booted| {
         cpu::invalidate(base, b.kept_end);

@@ -1947,6 +1947,7 @@
    "nonos-apple-stage1/src/slots.rs",
    "nonos-apple-stage1/src/slots_write.rs",
    "nonos-apple-stage1/src/spmi_read.rs",
+   "nonos-apple-stage1/src/stage/split_plan.rs",
    "nonos-apple-stage1/src/start.rs",
    "nonos-apple-stage1/src/sys",
    "nonos-apple-stage1/src/wall_clock.rs",

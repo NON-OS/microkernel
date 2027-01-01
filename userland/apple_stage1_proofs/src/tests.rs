@@ -31,5 +31,6 @@ mod ram_map_tests;
 mod relocate_tests;
 mod slots_header_tests;
 mod slots_tests;
+mod split_plan_tests;
 mod start_tests;
 mod wall_clock_tests;

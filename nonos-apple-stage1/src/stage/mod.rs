@@ -43,6 +43,7 @@ mod regs;
 mod report;
 mod run;
 mod split;
+mod split_plan;
 mod stop;
 mod tree;
 
