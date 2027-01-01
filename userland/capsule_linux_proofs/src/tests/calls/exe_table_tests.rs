@@ -21,6 +21,7 @@
 
 use crate::linux::file::exe::shape::Exe;
 use crate::linux::file::exe::table::{forget, of, record};
+use crate::linux::file::exe_image::record_image;
 
 fn exe(name: &[u8]) -> Exe {
     Exe { path: name.to_vec(), comm: name.to_vec(), ..Exe::default() }
@@ -41,4 +42,16 @@ fn a_record_lives_as_long_as_its_process() {
     assert_eq!(of(2).map(|e| e.comm), Some(b"/bin/busybox".to_vec()), "an exec replaces");
     forget(2);
     assert!(of(2).is_none());
+    the_exe_is_the_file_and_not_the_name_it_was_started_by();
+}
+
+/// `go build` from a shell: argv[0] is the bare word, and the file is the
+/// one its link leads to. Go finds its own folder by /proc/self/exe.
+fn the_exe_is_the_file_and_not_the_name_it_was_started_by() {
+    let argv = [b"go".to_vec(), b"build".to_vec()];
+    record_image(7, b"/usr/lib/go/bin/go", &argv, &[0x1000, 0x1003, 0x1009], 0x1020, 0x0f00);
+    let e = of(7).expect("recorded");
+    assert_eq!((e.path, e.comm), (b"/usr/lib/go/bin/go".to_vec(), b"go".to_vec()));
+    assert_eq!((e.args, e.env, e.end, e.stack), (0x1000, 0x1009, 0x1020, 0x0f00));
+    forget(7);
 }

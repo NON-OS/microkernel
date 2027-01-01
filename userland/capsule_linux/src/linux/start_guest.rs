@@ -70,17 +70,17 @@ pub(super) fn start(guest: &mut Guest, launch: Launch) -> Result<(), &'static [u
         super::start_time::reached(super::start_time::LOADED);
     }
     guest.map(STACK_TOP - STACK_SIZE, STACK_SIZE, true, false);
-    let argv = match named {
-        Some(named) => named.argv,
+    let (file, argv) = match named {
+        Some(named) => (named.path, named.argv),
         None => {
             let mut argv = alloc::vec![launch.argv0.clone().unwrap_or_else(|| path.to_vec())];
             argv.extend(super::app::start_args(&launch, &guest.app.policy)?);
-            argv
+            (path.to_vec(), argv)
         }
     };
     let env = super::env::with_pwd(&guest.cwd, super::gtk_prep::mesa());
     let env = super::call::spawn::exec_jit::told(env);
-    let rsp = image::build(guest, STACK_TOP, &image, interp_base, &argv, &env)
+    let rsp = image::build(guest, STACK_TOP, &image, interp_base, &file, &argv, &env)
         .ok_or(&b"[LINUX] stack refused\n"[..])?;
     match mk_foreign_start(guest.pid, entry, rsp) {
         n if n < 0 => Err(&b"[LINUX] start refused\n"[..]),

@@ -21,3 +21,6 @@
 pub mod shape;
 #[path = "../../../../../capsule_linux/src/linux/file/made/exe/table.rs"]
 pub mod table;
+
+pub use shape::Exe;
+pub use table::{comm_of, record};
