@@ -144,6 +144,8 @@ mod dchid_start_tests;
 #[cfg(test)]
 mod dockchannel_tests;
 #[cfg(test)]
+mod fiq_lost_tests;
+#[cfg(test)]
 mod fiq_sources_tests;
 #[cfg(test)]
 mod firmware_tests;

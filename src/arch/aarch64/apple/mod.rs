@@ -67,6 +67,7 @@ pub mod dchid_start_types;
 pub mod dockchannel;
 pub mod dockchannel_window;
 pub mod fast_ipi;
+pub mod fiq_lost;
 pub mod fiq_sources;
 pub mod firmware_hidf;
 pub mod firmware_manifest;

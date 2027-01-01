@@ -3,6 +3,8 @@
 Unit tests for the pure parts of the Apple silicon support of the kernel, mounted by
 `#[path]` from `src/arch/aarch64/apple/`:
 
+- `fiq_lost.rs`: a FIQ no source explains is let go, and a source that stays
+  up is said after a bounded run of them.
 - `fiq_sources.rs`: which of the FIQ sources of a core is raising a FIQ (the
   fast IPI, the EL0 physical and virtual timers, the core and uncore
   performance counters), and the register values that quiet a counter or mask

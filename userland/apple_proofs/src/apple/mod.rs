@@ -49,6 +49,8 @@ pub mod dchid_start_types;
 pub mod dockchannel;
 #[path = "../../../../src/arch/aarch64/apple/fast_ipi.rs"]
 pub mod fast_ipi;
+#[path = "../../../../src/arch/aarch64/apple/fiq_lost.rs"]
+pub mod fiq_lost;
 #[path = "../../../../src/arch/aarch64/apple/fiq_sources.rs"]
 pub mod fiq_sources;
 #[path = "../../../../src/arch/aarch64/apple/firmware_hidf.rs"]

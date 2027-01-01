@@ -18,8 +18,12 @@
 //! performance counters, with no register that names the source, so each is
 //! read from the registers of the core and served or quieted in turn.
 
+use core::sync::atomic::{AtomicU32, Ordering};
+
 use super::ipi::take_ipi;
-use crate::arch::aarch64::apple::{fiq_sources, sysregs};
+use crate::arch::aarch64::apple::{fiq_lost, fiq_sources, sysregs};
+use crate::arch::aarch64::boot::stack::MAX_CPUS;
+use crate::arch::aarch64::cpu::cpu_id;
 use crate::arch::aarch64::timer::tick_line;
 
 /// What a FIQ came to on an Apple core.
@@ -27,15 +31,34 @@ pub(in super::super) enum Fiq {
     Line(u32),
     /// A source was raising it and has been dealt with, or withdrew.
     Withdrawn,
-    /// No source this kernel knows of was raising it.
+    /// No source this kernel knows of raises it, and it keeps coming.
     Unexplained,
+}
+
+// The unexplained FIQs of each CPU in a row. Only the CPU itself touches its
+// slot, with FIQs masked.
+static LOST: [AtomicU32; MAX_CPUS] = [const { AtomicU32::new(0) }; MAX_CPUS];
+
+/// What the FIQ this CPU took came to. One with no source left raising it
+/// is let go, unless they keep coming (`fiq_lost`).
+pub(in super::super) fn take_fiq() -> Fiq {
+    let taken = one_source();
+    let slot = &LOST[cpu_id()];
+    let explained = !matches!(taken, Fiq::Unexplained);
+    let (run, stuck) = fiq_lost::after(slot.load(Ordering::Relaxed), explained);
+    slot.store(run, Ordering::Relaxed);
+    if explained || stuck {
+        taken
+    } else {
+        Fiq::Withdrawn
+    }
 }
 
 /// One source per FIQ: an IPI first, then the tick. A source still raising
 /// raises the FIQ again once this one returns, so nothing is dropped by not
 /// serving it now. A source the kernel does not use is quieted, or it would
 /// raise the FIQ for ever.
-pub(in super::super) fn take_fiq() -> Fiq {
+fn one_source() -> Fiq {
     let raised = fiq_sources::raised(&sysregs::snapshot());
     if raised.fast_ipi {
         sysregs::clear_fast_ipi();

@@ -73,6 +73,7 @@ pub mod aarch64 {
     pub mod apple {
         pub mod core_type;
         pub mod fast_ipi;
+        pub mod fiq_lost;
         pub mod fiq_sources;
         pub use crate::cores::sysregs;
     }

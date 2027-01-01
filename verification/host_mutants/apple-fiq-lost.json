@@ -1,0 +1,34 @@
+[
+ {
+  "name": "fiq-lost-run-kept",
+  "file": "src/arch/aarch64/apple/fiq_lost.rs",
+  "old": "return (0, false);",
+  "new": "return (run, false);",
+  "test": "fiq_lost",
+  "crate": "userland/apple_proofs"
+ },
+ {
+  "name": "fiq-lost-no-end",
+  "file": "src/arch/aarch64/apple/fiq_lost.rs",
+  "old": "(run, run > LOST_MAX)",
+  "new": "(run, false)",
+  "test": "fiq_lost",
+  "crate": "userland/apple_proofs"
+ },
+ {
+  "name": "fiq-lost-first-stops",
+  "file": "src/arch/aarch64/apple/fiq_lost.rs",
+  "old": "(run, run > LOST_MAX)",
+  "new": "(run, run > 0)",
+  "test": "fiq_lost",
+  "crate": "userland/apple_proofs"
+ },
+ {
+  "name": "fiq-lost-uncounted",
+  "file": "src/arch/aarch64/interrupt_controller/apple_aic/fiq.rs",
+  "old": "    slot.store(run, Ordering::Relaxed);\n",
+  "new": "",
+  "test": "fiq_lost",
+  "crate": "userland/apple_proofs"
+ }
+]
