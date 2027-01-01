@@ -1,0 +1,18 @@
+[
+ {
+  "name": "exec-keeps-the-sockets-it-closes",
+  "file": "userland/capsule_linux/src/linux/call/spawn/exec_clear.rs",
+  "old": "let _ = crate::linux::call::close(guest, fd);",
+  "new": "let _ = crate::linux::file::close(guest, fd);",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "seqpacket_tests"
+ },
+ {
+  "name": "a-socket-one-program-holds-is-freed-by-another",
+  "file": "userland/capsule_linux/src/linux/net/sock/free.rs",
+  "old": "if held != 0 && s.holders.is_empty() {",
+  "new": "if held != 0 {",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "seqpacket_tests"
+ }
+]

@@ -40,11 +40,14 @@ pub fn clear(guest: &mut Guest) {
     }
 }
 
-/// Every descriptor the guest marked close-on-exec.
+/// Every descriptor the guest marked close-on-exec, closed as `close` closes
+/// it: a socket among them is let go as well, so whoever waits for its end of
+/// file, as the Rust library does for each program it starts, hears it now
+/// and not when this program ends.
 pub fn shed(guest: &mut Guest) {
     for fd in 0..guest.fds.len() as u64 {
         if guest.fds.get(fd as usize).is_some_and(|f| f.cloexec && f.is_open()) {
-            let _ = crate::linux::file::close(guest, fd);
+            let _ = crate::linux::call::close(guest, fd);
         }
     }
 }

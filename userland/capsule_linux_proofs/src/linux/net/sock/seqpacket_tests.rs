@@ -56,6 +56,28 @@ fn release_reports_end_of_file_after_the_last_record() {
     assert_eq!(table.send_packet(reader, b"no peer"), Err(EPIPE));
 }
 
+/// A program started with the pair open: the parent keeps the reading end and
+/// waits for the end of the other, which the new program had close-on-exec.
+#[test]
+fn an_exec_that_lets_its_end_go_is_heard_by_the_parent_that_waits() {
+    const CHILD: u32 = 2;
+    let mut table = Socks::new();
+    let (writer, reader) = pair(&mut table);
+    for end in [writer, reader] {
+        table.get_mut(end).unwrap().holders.push(CHILD);
+    }
+    table.release(writer, HOLDER);
+    assert_eq!(table.take(reader, 8, false).err().unwrap(), EAGAIN, "the child still holds it");
+    for end in [writer, reader] {
+        table.release(end, CHILD);
+    }
+    assert!(table.take(reader, 8, false).unwrap().0.is_empty(), "end of file");
+    let clear = include_str!("../../../../../capsule_linux/src/linux/call/spawn/exec_clear.rs");
+    let shed = &clear[clear.find("pub fn shed(").unwrap()..];
+    assert!(shed.contains("f.cloexec && f.is_open()"));
+    assert!(shed.contains("crate::linux::call::close(guest, fd)"), "sockets are let go too");
+}
+
 #[test]
 fn backpressure_never_queues_a_partial_record() {
     let mut table = Socks::new();
