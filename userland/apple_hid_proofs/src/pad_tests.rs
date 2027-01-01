@@ -32,8 +32,22 @@ fn touch(mac: &mut Mac, button: u8, touches: &[Touch]) -> Vec<String> {
     mac.turn()
 }
 
+/// A report of a finger at rest that waits for the next turn.
+pub fn finger(mac: &mut Mac, button: u8) {
+    mac.report(PAD_AT, &report(button, &[tip(1, 0, 0)]));
+}
+
+/// One report of a finger at rest, the click held, and one of no finger.
+pub fn press(mac: &mut Mac) -> Vec<String> {
+    touch(mac, 1, &[tip(1, 0, 0)])
+}
+
+pub fn lift(mac: &mut Mac) -> Vec<String> {
+    touch(mac, 0, &[])
+}
+
 /// Up, with the click held by one finger.
-fn clicked() -> Mac {
+pub fn clicked() -> Mac {
     let mut mac = up();
     assert_eq!(touch(&mut mac, 1, &[tip(1, 0, 0)]).len(), 0);
     assert_eq!(touch(&mut mac, 1, &[tip(1, 0, 0)]), ["+button1"]);

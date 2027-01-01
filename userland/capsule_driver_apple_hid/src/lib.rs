@@ -22,6 +22,7 @@
 
 extern crate alloc;
 
+mod click;
 mod count;
 pub mod hid;
 // The kernel's one definition of a record, by path.

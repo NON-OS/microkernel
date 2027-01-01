@@ -91,4 +91,5 @@ for earlier laptops ([`palm.rs`](../../userland/hid_decode/src/apple_pad/palm.rs
 The driver reads
 the trackpad with it once the kernel relays its surface
 ([`Pad`](../../userland/capsule_driver_apple_hid/src/pad.rs#L32 "Pad")), and hands each sample to the gesture engine of the I2C touchpad
-driver, compiled in from its files.
+driver, compiled in from its files. A release of the click the input queue
+refuses is posted again until it is taken ([`settle`](../../userland/capsule_driver_apple_hid/src/click.rs#L42 "settle")).

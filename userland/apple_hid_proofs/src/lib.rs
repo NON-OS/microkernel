@@ -5,6 +5,8 @@
 
 extern crate alloc;
 
+#[path = "../../capsule_driver_apple_hid/src/click.rs"]
+pub mod click;
 #[path = "../../capsule_driver_apple_hid/src/count.rs"]
 pub mod count;
 pub mod hid;
@@ -49,5 +51,7 @@ mod keys_tests;
 mod pad_tests;
 #[cfg(test)]
 mod quiet_tests;
+#[cfg(test)]
+mod refused_tests;
 #[cfg(test)]
 mod relay_tests;

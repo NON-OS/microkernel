@@ -1837,6 +1837,7 @@
    "userland/apple_hid_proofs",
    "userland/apple_proofs",
    "userland/capsule_desktop_shell/src/state/indicators/battery_text/reading.rs",
+   "userland/capsule_driver_apple_hid/src/click.rs",
    "userland/capsule_driver_apple_hid/src/count.rs",
    "userland/capsule_driver_apple_hid/src/hid/report.rs",
    "userland/capsule_driver_apple_hid/src/input.rs",

@@ -19,6 +19,7 @@
 
 use nonos_libc::mk_uptime_ms;
 
+use crate::click::settle;
 use crate::interfaces::Interfaces;
 use crate::read::{read, Read};
 use crate::say;
@@ -47,6 +48,7 @@ pub struct Driver {
 impl Driver {
     /// Returns how long to idle before the next turn, in milliseconds.
     pub fn turn(&mut self, buf: &mut [u8]) -> u64 {
+        settle(&mut self.interfaces.posts);
         for _ in 0..TAKE_MAX {
             match read(buf) {
                 Read::Record(bytes) => {

@@ -19,9 +19,9 @@
 
 use nonos_hid_decode::apple_pad::{Report, Sample, Surface, Tracker, REPORT_ID};
 
+use crate::click::publish;
 use crate::count::Posts;
 use crate::input::gesture::{TouchActions, TouchGesture};
-use crate::input::publish_touch::publish_touch;
 use crate::interface::Fed;
 
 /// The engine takes a press or a release of the click once two samples
@@ -77,7 +77,7 @@ impl Pad {
     /// the next report starts anew. Its finger may be the one from before.
     pub fn release(&mut self, posts: &mut Posts) {
         if self.gesture.was_button {
-            publish_touch(posts, &TouchActions { button_up: true, ..TouchActions::default() });
+            publish(posts, &TouchActions { button_up: true, ..TouchActions::default() });
         }
         self.old_touch |= self.last.tip;
         self.gesture = TouchGesture::default();
@@ -94,6 +94,6 @@ impl Pad {
             actions.secondary = false;
             self.old_touch = self.last.tip;
         }
-        publish_touch(posts, &actions);
+        publish(posts, &actions);
     }
 }
