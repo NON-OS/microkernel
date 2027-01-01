@@ -84,7 +84,7 @@ fn check(root: &[u8; 32], kind: Kind, ctx: &[u8], trailer: &[u8]) -> Result<(), 
 
 Each capsule is enrolled at its own slot of a 256-slot Poseidon tree and ships a v5 trailer, `NZKPATH2`: eight siblings and the slot, 266 bytes ([`nonos-attest-path/src/v5/path.rs:35`](../../nonos-attest-path/src/v5/path.rs#L35 "MAGIC_V5"), [STARK attestation](stark-attestation-trailers.md#the-v5-trailer)). No proof is checked, because every input of the statement is public ([`src/security/capsule_attest/path.rs:17-23`](../../src/security/capsule_attest/path.rs#L17-L23 "proof")): the gate builds the context from the ELF it is about to run, the capabilities it is about to grant and the epoch, and folds the path with `verify_v5` under the root of the kernel. Any other trailer is refused, and a v4 trailer is read only under `nonos-dev-attest` ([`src/security/capsule_attest/path.rs:65-84`](../../src/security/capsule_attest/path.rs#L65-L84 "check_against"), [`nonos-attest-path/src/v5/path.rs:80`](../../nonos-attest-path/src/v5/path.rs#L80 "verify_v5")).
 
-Measured on 2026-12-11 at commit d9916be8ab, wall-clock on one 4-core machine: enrolling 170 capsules took 0.11 s against 101 s to prove them in format 8, and verifying all 170 took 0.06 s ([`stark-attestation.md:80`](stark-attestation-trailers.md#who-makes-the-trailers "enroll_native")).
+Measured on 2026-12-11 at commit e677ffcba3, wall-clock on one 4-core machine: enrolling 170 capsules took 0.11 s against 101 s to prove them in format 8, and verifying all 170 took 0.06 s ([`stark-attestation.md:80`](stark-attestation-trailers.md#who-makes-the-trailers "enroll_native")).
 
 ## Key exchange
 

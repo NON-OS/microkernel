@@ -2,11 +2,11 @@
 
 **Status:** accepted, 2026-12-20. Design only: this record changes no code. The volume setup record, volume rollback and the floor shadow stay in ring 0 as they are; no unit of this record changes them.
 
-How to read it. A sentence about the tree cites the file and line it rests on, on main at 75ffc1035. A sentence marked "proposed" describes code that does not exist. A count comes with the command that produced it.
+How to read it. A sentence about the tree cites the file and line it rests on, on main at 32edd3fc6. A sentence marked "proposed" describes code that does not exist. A count comes with the command that produced it.
 
 ## Context
 
-Storage in ring 0 holds 7,551 code lines: `src/hardware/block_device` 2,796, `src/fs/blockfs` 1,767, `src/fs/blockfs_volume` 2,390, `src/fs/cryptoblock` 598 (`grep -cvE '^\s*(//|$)'` per directory, d92fe4b52, 2026-12-20). The disk drivers already run in ring 3.
+Storage in ring 0 holds 7,551 code lines: `src/hardware/block_device` 2,796, `src/fs/blockfs` 1,767, `src/fs/blockfs_volume` 2,390, `src/fs/cryptoblock` 598 (`grep -cvE '^\s*(//|$)'` per directory, 14c7774b0, 2026-12-20). The disk drivers already run in ring 3.
 
 ## What the code does today
 

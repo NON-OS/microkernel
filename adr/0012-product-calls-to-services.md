@@ -2,11 +2,11 @@
 
 **Status:** proposed, 2026-12-20. Design only: this record changes no code. It sorts the product calls into those that move to a service over IPC, those that wait for the root task of ADR 0013, and those that stay because the kernel is the party that must answer.
 
-How to read it. A sentence about the tree cites the file and line it rests on, on main at 98138219d. A sentence marked "proposed" describes code that does not exist.
+How to read it. A sentence about the tree cites the file and line it rests on, on main at 374735aeb. A sentence marked "proposed" describes code that does not exist.
 
 ## Context
 
-The kernel publishes 232 calls (`grep -c '^\[desc\.' abi/syscalls.toml`, d92fe4b52, 2026-12-20). Some of them carry a request from one capsule to a party that runs in ring 0 only because init does. A call that goes away keeps its number and answers EINVAL ([`src/syscall/microkernel/retired.rs:17`](../src/syscall/microkernel/retired.rs#L17 "retired under the stable-ABI rule")).
+The kernel publishes 232 calls (`grep -c '^\[desc\.' abi/syscalls.toml`, 14c7774b0, 2026-12-20). Some of them carry a request from one capsule to a party that runs in ring 0 only because init does. A call that goes away keeps its number and answers EINVAL ([`src/syscall/microkernel/retired.rs:17`](../src/syscall/microkernel/retired.rs#L17 "retired under the stable-ABI rule")).
 
 ## What the code does today
 
@@ -31,7 +31,7 @@ Proposed, in three groups:
 
 ## Limits
 
-- Group 1 reaches libc, `capsule_acpi`, `capsule_terminal`, the manifest of every reader and the census, measured at 107 code lines of the kernel battery path (`grep -cvE` over `battery.rs`, `battery/`, `acpi/power.rs`, `power_report.rs`, d92fe4b52, 2026-12-20). Group 2 cannot land before ADR 0013; both are 0.9.5 work.
+- Group 1 reaches libc, `capsule_acpi`, `capsule_terminal`, the manifest of every reader and the census, measured at 107 code lines of the kernel battery path (`grep -cvE` over `battery.rs`, `battery/`, `acpi/power.rs`, `power_report.rs`, 14c7774b0, 2026-12-20). Group 2 cannot land before ADR 0013; both are 0.9.5 work.
 - Each retired call reaches every capsule that links the libc call; each such capsule needs the new IPC peer in its manifest, and the Linux personality is unaffected.
 - Ring-0 lines that leave are measured per unit, never promised.
 

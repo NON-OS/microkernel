@@ -27,7 +27,7 @@ Billions of byte products a second, and the share of the limit of the class
 | amx | 2242.0 (1024 a cycle at the clock of the unit) | 83.8 (4%) | 185.4 (8%) | 201.6 (9%) |
 
 On the AMD Ryzen 9 7900 build machine, main at
-b9172c96effecb075ab9458250cdeabcf15d3921, `taskset -c 3 tide-peak` and
+2a6e78905da29916af1dca95c58e679fec471cd7, `taskset -c 3 tide-peak` and
 `taskset -c 3 tide-kernels` five times each, interleaved (tide-peak
 sha256 f7068c68aa162b756782c78e5c8600ceaab21e0eb508d599f1ed3bd586779cc1,
 tide-kernels sha256 df7f3c4084bda997c08c361d7e75ec9facd157a5fab0629388f882c2846cfdfc,
@@ -49,7 +49,7 @@ Decode, GB/s of weights read, and the share of 49.6 GB/s
 | amx | 45.7 (92%) | 41.4 (83%) | 43.7 (88%) |
 
 On the AMD Ryzen 9 7900 build machine (12 cores, 24 threads, 93 GiB,
-on the host), main at 9706b5d19bd8ea4c6e889568234ae2f9524bf239, binary
+on the host), main at 1a7fd523862473674a546ce727865395babdd189, binary
 sha256 0386f561f50dfb8791650cc3d8220c46439d4672c989e99be3554e4ef9bd802b,
 `taskset -c 2-5,14-17 tide-roofline 512` three times and
 `taskset -c 0-7 tide-roofline 512` once, 8 threads, with audit work at
@@ -121,7 +121,7 @@ counter of its member partition (field 3 of
 `/sys/class/block/<part>/stat`) before and after a run, over its wall
 time. On the AMD Ryzen 9 7900 build machine (12 cores, 24 threads,
 93 GiB, on the host), md0 a RAID1 of two Micron_7450_MTFDKCB960TFR,
-firmware E2MU200, main at 2e0ab32bbc7294fa7fc1dbb8a57f3791c58b09e4,
+firmware E2MU200, main at 5d586a6820162c7286d3acca75bb4e46930f6d5e,
 tide-run sha256 b3278b612d38c6788a8ca41ffdd634b501a447e14af90fb5c354b133e486165d,
 three runs of `taskset -c 2-5,14-17 tide-run <coder-14b part 1>
 100,200,300,400 33 8 vnni streamed depth=8 reach=2`, the page cache
@@ -148,7 +148,7 @@ the tiny model in `tide_engine_proofs` covers
 ([`model/config.rs:52`](../../../userland/tide_engine/src/model/config.rs#L52 "attn_k_b"),
 [`model/experts_read.rs:50`](../../../userland/tide_engine/src/model/experts_read.rs#L50 "expert_group_count")).
 
-Host run, not booted, on 4187eba46 (KVM guest, Xeon @ 2.10GHz, 4 threads,
+Host run, not booted, on 0013c0f66 (KVM guest, Xeon @ 2.10GHz, 4 threads,
 class X86Amx). The prompt is the Kimi template around "What is the
 capital of France? Answer in one sentence.", 19 tokens by `tide-tok`:
 

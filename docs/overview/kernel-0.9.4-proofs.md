@@ -56,7 +56,7 @@ it ([formal rows](../release/0.9.4/formal.md)).
 
 | Part | 0.9.3.5 | 0.9.4 on main |
 |---|---|---|
-| Capsule admission | v4 trailer, path and STARK proof, 111,691 to 116,811 bytes (`git ls-tree -l d9916be8ab^ nonos-data/trust/capsules/`) | v5 native path, 266 bytes, no proof (`git show --stat d9916be8ab`) |
+| Capsule admission | v4 trailer, path and STARK proof, 111,691 to 116,811 bytes (`git ls-tree -l e677ffcba3^ nonos-data/trust/capsules/`) | v5 native path, 266 bytes, no proof (`git show --stat e677ffcba3`) |
 | Kernel and loader | path and STARK proof | unchanged: path and STARK proof |
 | Development trailers | taken | v4 only with `nonos-dev-attest`; v1 refused everywhere |
 | Kernel stacks | adjacent, no guard page | a guard page below every kernel stack ([0.9.3.5](../release/0.9.3.5.md#the-capsule-spawn-panic-fix)) |

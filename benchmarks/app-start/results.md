@@ -6,7 +6,7 @@ command and date. The method is in [README.md](README.md).
 ## The row, GNOME side
 
 > GNOME OS 51.2 under KVM on an AMD Ryzen 9 7900, 4 CPUs and 4 GB, five
-> fresh boots at c85f0f6b3 on 2026-12-22, a second five at c2a254065
+> fresh boots at c754bfcf7 on 2026-12-22, a second five at 0f5e1ffc9
 > within 0.15 s of it. Setup: the installer Welcome page 15.6 s after
 > boot, each setup page 0.2 to 0.7 s after Next, the desktop held 5.4 s
 > after Start Using. From Return in the overview to the first frame of
@@ -19,7 +19,7 @@ An application start counts from Return in the overview, so it holds the
 overview closing as well as the window drawing; the NONOS side is to be
 timed from the same key.
 
-## 2026-12-22, c2a254065
+## 2026-12-22, 0f5e1ffc9
 
 The same machine, image and command, the host load average 7.9 to 9.7
 over the run on 24 threads. Seconds, median of 5:
@@ -47,7 +47,7 @@ the overview were gone, but the Install GNOME OS window stood in front.
 The eight after it ran 5 of 5 after the same clearing steps, so that
 window comes up around the start of the first walk.
 
-## 2026-12-22, c85f0f6b3
+## 2026-12-22, c754bfcf7
 
 GNOME OS 51.2 booted from its pinned image under KVM on an AMD Ryzen 9
 7900, a guest of 4 CPUs and 4 GB,

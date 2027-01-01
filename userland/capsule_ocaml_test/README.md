@@ -86,7 +86,7 @@ authority.
 - Booted on 2026-12-15 over four boots: 411 cases, pass 280, fail 2,
   3 hung, skip 126, against pass 285 and skip 126 on Linux
   ([runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results)).
-- A boot of 2026-12-22 at `5a0233214c` ran `parallel/join.ml` (case 243)
+- A boot of 2026-12-22 at `d88c0ed93e` ran `parallel/join.ml` (case 243)
   and `weak-ephe-final/weaktest_par_load.ml` (case 284) five times each:
   all 10 rounds pass, with no segfault or panic in the log. QEMU with KVM,
   8 cores, 8 GB; image sha256

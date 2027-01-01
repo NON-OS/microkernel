@@ -59,7 +59,7 @@ def store_head(*entries):
     return bytes(head)
 
 
-# The boots of the test image at b58f0897c9 the figure was counted from:
+# The boots of the test image at 53a67dd4d8 the figure was counted from:
 # acpi-small on 832 MiB, which came up with nothing (row group
 # m1-smp-1-mem-least), and the main group on 8 GiB, its lines from the
 # allocator to Tide sizing its heap after the desktop and a Terminal.

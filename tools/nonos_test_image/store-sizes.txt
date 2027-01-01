@@ -1,5 +1,5 @@
 # The store of the shared test image (make test-image), as the build machine
-# measured it at 460a2e597c: every entry of 1 MB or more, one a line, its
+# measured it at d3b3338d3b: every entry of 1 MB or more, one a line, its
 # size in bytes then its path, and on the `rest` line the sum of all the
 # smaller entries, the Go test entries included. The entries under
 # /toolchains/ are the packs the seal lays in NONOS-TOOLS and the store

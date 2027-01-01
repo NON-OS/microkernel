@@ -7,7 +7,7 @@ The figures of the CMP-NET row, on the host side. The method is in
 
 On 2026-12-22, on the AMD Ryzen 9 7900 machine of the kernel figures, 5
 repetitions of 10 fetches were run of each client: C Tor and Arti together
-at 599e418eb in 35 minutes, then Nym alone at 29ea4ee6c in 111 minutes,
+at 144e59f2b in 35 minutes, then Nym alone at 000e6e789 in 111 minutes,
 its 5 exits picked with seed 0 from the 637 the directory listed.
 
 | Client | Bootstrap s, median (range) | Time to first byte ms, p50 / p90 | MiB/s, median (range) | Fetches | Failed |
@@ -31,5 +31,5 @@ fetch whole.
 | 3 | AcfpyxAQ... | 10 of 10 | 0.41-0.47 |
 | 4 | J2oXYjn8... | 10 of 10 | 0.45-0.50 |
 
-An earlier run, at 8208fe30d, also lost four Arti fetches in one
+An earlier run, at 6eaf609ed, also lost four Arti fetches in one
 repetition before failures logged their byte counts; none recurred.

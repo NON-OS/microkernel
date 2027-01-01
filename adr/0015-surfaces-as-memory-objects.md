@@ -2,11 +2,11 @@
 
 **Status:** proposed, 2026-12-20, waiting on the object model. Design only: this record changes no code. It cannot be accepted before the memory objects and notifications of ADR 0009 are settled, and it names nothing of their shape.
 
-How to read it. A sentence about the tree cites the file and line it rests on, on main at 98138219d. A sentence marked "proposed" describes code that does not exist. A count comes with the command that produced it.
+How to read it. A sentence about the tree cites the file and line it rests on, on main at 374735aeb. A sentence marked "proposed" describes code that does not exist. A count comes with the command that produced it.
 
 ## Context
 
-The surface registry holds 2,470 code lines in 96 files (`grep -cvE '^\s*(//|$)'` over `src/kernel_core/surface_registry`, d92fe4b52, 2026-12-20). It is shared pixel surfaces with register, share, attach and release, pins tied to mappings, fences, vsync, the attach map and the kernel input ring ([`src/kernel_core/surface_registry/mod.rs:17`](../src/kernel_core/surface_registry/mod.rs#L17 "surface registry")).
+The surface registry holds 2,470 code lines in 96 files (`grep -cvE '^\s*(//|$)'` over `src/kernel_core/surface_registry`, 14c7774b0, 2026-12-20). It is shared pixel surfaces with register, share, attach and release, pins tied to mappings, fences, vsync, the attach map and the kernel input ring ([`src/kernel_core/surface_registry/mod.rs:17`](../src/kernel_core/surface_registry/mod.rs#L17 "surface registry")).
 
 ## Decision
 

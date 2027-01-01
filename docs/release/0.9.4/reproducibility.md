@@ -35,8 +35,8 @@ builds. Their tests run in the flake checks:
 
 | What | Held to | Tests |
 |---|---|---|
-| The bill of materials | two builds of one checkout write the same bytes: other hash seed, other directory, files written in the other order; no time, serial number, clock or random source in it (commit ffebe6186) | `tools/nonos_sbom/test_reproducible.py` |
-| The licence column of every source | each source, tool and flake input names its licence (commit 85659c6a2) | `tools/nonos_sbom/test_source_licences.py` |
+| The bill of materials | two builds of one checkout write the same bytes: other hash seed, other directory, files written in the other order; no time, serial number, clock or random source in it (commit d96164246) | `tools/nonos_sbom/test_reproducible.py` |
+| The licence column of every source | each source, tool and flake input names its licence (commit d85a62f06) | `tools/nonos_sbom/test_source_licences.py` |
 | One crate built twice | each library, program and test program is named, with what differs; a failed build compares nothing (commit 52d6b9bf5d) | `tools/nonos_crate_twice/test_crate_twice.py` |
 | The comparison of two builds | each file, GPT region or partition that differs is named; a pack is compared file by file | `tools/nonos_image_twice/test_diff.py`, `tools/nonos_image_twice/test_packs.py`, `tools/nonos_image_twice/test_release.py` |
 

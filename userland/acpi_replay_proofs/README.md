@@ -48,7 +48,7 @@ python3 userland/acpi_replay_proofs/scan_cost.py                 # the start of 
 python3 userland/acpi_replay_proofs/scan_cost.py --before HEAD   # one commit against itself: the noise
 ```
 
-Run here on 2026-12-24, the start of the day (`df6818a6d`) against `898de1e8f`, fastest of 9 rounds of 11 runs on 4 host CPUs: the 11 machines took 14943 µs before and 14940 µs after, the same within the noise. Two more runs gave -0.8% and -0.2%; one commit against itself gave -0.6%, +0.0% and +0.1%. Every step found the same count of tables, `_INI`s and devices at both. A machine takes 0.4 to 3.5 ms; loading is about 60% of it, the `_STA` and `_INI` walk and the inventory near 20% each. These are a host's figures with no hardware answering, not a boot's.
+Run here on 2026-12-24, the start of the day (`384d1bdc4`) against `ccb8eadbc`, fastest of 9 rounds of 11 runs on 4 host CPUs: the 11 machines took 14943 µs before and 14940 µs after, the same within the noise. Two more runs gave -0.8% and -0.2%; one commit against itself gave -0.6%, +0.0% and +0.1%. Every step found the same count of tables, `_INI`s and devices at both. A machine takes 0.4 to 3.5 ms; loading is about 60% of it, the `_STA` and `_INI` walk and the inventory near 20% each. These are a host's figures with no hardware answering, not a boot's.
 
 ## The scan's heap
 

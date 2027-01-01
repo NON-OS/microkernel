@@ -67,7 +67,7 @@ its `/`), and a test removes its own as it ends. It holds no device, graphics or
 
 - Booted on 2026-12-15: cases 0 to 314 all pass but 2 that hung; the run
   from case 315 is not finished ([runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results)).
-- A boot of 2026-12-21 at `5a0233214c` (QEMU with KVM, 8 cores, 8 GB; image
+- A boot of 2026-12-21 at `d88c0ed93e` (QEMU with KVM, 8 cores, 8 GB; image
   sha256 `7edb54fa241cab77db6335e488abc9dfa7e7793ae3e5203832246dffef867708`,
   serial log sha256 `1ba74e83bc886daa6861d0ec307d0c46a24b0822624f961c86e92ac720e653b3`)
   passes 209 and 314, the two that hung, once each. Cases 315 to 2283 give

@@ -2,11 +2,11 @@
 
 **Status:** accepted, 2026-12-20. Design only: this record changes no code. It names what of the TPM code leaves ring 0, what stays and why, the interface between the two, and the checks that hold the move.
 
-How to read it. A sentence about the tree cites the file and line it rests on, on main at 75ffc1035. A sentence marked "proposed" describes code that does not exist. A count comes with the command that produced it.
+How to read it. A sentence about the tree cites the file and line it rests on, on main at 32edd3fc6. A sentence marked "proposed" describes code that does not exist. A count comes with the command that produced it.
 
 ## Context
 
-The ring-0 code of the x86_64 `microkernel-core` kernel is 170,294 lines in 6,229 files (`python3 tools/nonos-tcb` over the dep-info of a `cargo check` of that profile, d92fe4b52, 2026-12-20). The TPM driver under `src/security/tpm` and the attestation document under `src/security/attest_doc` are in it. Most of the TPM code sends commands that only ring 0 may send; a part of it only reads replies and writes bytes for someone else to check.
+The ring-0 code of the x86_64 `microkernel-core` kernel is 170,294 lines in 6,229 files (`python3 tools/nonos-tcb` over the dep-info of a `cargo check` of that profile, 14c7774b0, 2026-12-20). The TPM driver under `src/security/tpm` and the attestation document under `src/security/attest_doc` are in it. Most of the TPM code sends commands that only ring 0 may send; a part of it only reads replies and writes bytes for someone else to check.
 
 ## What the code does today
 
@@ -37,7 +37,7 @@ Proposed:
 
 ## Limits
 
-- The gain is small. The files that move hold 205 code lines (`grep -cvE '^\s*(//|$)'` over them, d92fe4b52, 2026-12-20); the new call adds kernel code. The net count is measured when the unit is built, never promised before.
+- The gain is small. The files that move hold 205 code lines (`grep -cvE '^\s*(//|$)'` over them, 14c7774b0, 2026-12-20); the new call adds kernel code. The net count is measured when the unit is built, never promised before.
 - The publish quote of the workbench (`src/syscall/microkernel/workbench_consent/quote.rs`) shares `judge`; it moves in the same unit or the judge stays for it.
 - Retiring `MADC` reaches every capsule that links the libc `attest` call; each needs the IPC peer `capsule_attest` in its manifest.
 

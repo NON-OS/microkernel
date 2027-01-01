@@ -68,7 +68,7 @@ flowchart LR
 
 - In the kernel, `fork` gives a child a share of every parent page, copying and allocating none; a fork can only narrow its grants, and recall keeps a record only when a grant covers its label. [`src/thought/kv/fork.rs:26`](../../../src/thought/kv/fork.rs#L26 "fork"), [`src/thought/grant/narrow.rs:27`](../../../src/thought/grant/narrow.rs#L27 "narrow"), [`src/thought/grant/recall.rs:34`](../../../src/thought/grant/recall.rs#L34 "recall")
 - In the engine, a session cache forks the same way, and a session moves as an image (`depart`, `arrive`, `arrive_on` for a shared prefix, `depart_from` asleep) with the tokens and receipt it would have made. [`userland/tide_engine/src/kv/fork.rs:30`](../../../userland/tide_engine/src/kv/fork.rs#L30 "fork"), [`userland/tide_engine/src/engine/leave.rs:31`](../../../userland/tide_engine/src/engine/leave.rs#L31 "depart"), [`userland/tide_engine/src/engine/depart.rs:34`](../../../userland/tide_engine/src/engine/depart.rs#L34 "arrive")
-- `tide-fork` forks a 32,768-position cache in the shape of coder-1.5b (896 MiB of f16 KV); TH-1 records best 0.25 µs and worst 23.36 µs over 200 forks, 0 bytes copied, on a 4-vCPU x86-64 cloud guest at 91c0989ed (host run, not booted). [`userland/tide_bench/src/bin/tide_fork.rs:33`](../../../userland/tide_bench/src/bin/tide_fork.rs#L33 "main")
+- `tide-fork` forks a 32,768-position cache in the shape of coder-1.5b (896 MiB of f16 KV); TH-1 records best 0.25 µs and worst 23.36 µs over 200 forks, 0 bytes copied, on a 4-vCPU x86-64 cloud guest at 25a86d830 (host run, not booted). [`userland/tide_bench/src/bin/tide_fork.rs:33`](../../../userland/tide_bench/src/bin/tide_fork.rs#L33 "main")
 
 ### The bot and self-improvement
 

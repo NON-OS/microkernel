@@ -20,7 +20,7 @@
 //! the same.
 
 /// The services the kernel starts, up to the desktop with a Terminal open,
-/// and the display pool. On the test image at b58f0897c9, booted on 8 GiB
+/// and the display pool. On the test image at 53a67dd4d8, booted on 8 GiB
 /// (row group main), free memory fell from 6641 MiB as the kernel took the
 /// allocator to 5611 MiB as Tide sized its heap: 1030 MiB, of which 256 MiB
 /// is the heap's second region, counted apart below since it grows with

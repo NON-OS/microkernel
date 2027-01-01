@@ -4,7 +4,7 @@ The figures of the CMP-KRN row, each with the machine, the commit, the
 command and the date it was measured at. The method is in
 [README.md](README.md); seL4 is measured by [`../sel4`](../sel4/README.md).
 
-## 2026-12-22, ed57453ec
+## 2026-12-22, cc6504422
 
 AMD Ryzen 9 7900 under KVM, guests of 4 CPUs and 4 GB, the Linux guest
 kernel 6.18.54 of the locked nixpkgs, NONOS image sha256 edfea0a4…6e640,
@@ -48,7 +48,7 @@ rest, about 130 ms, spread over many short steps. A run on 2026-12-21
 measured 893 ms with the same kernel and settings but printed no kernel
 log, so its cause cannot be read; every run since has held near 270 ms.
 
-## The run before, a565350dc
+## The run before, 8bb3dfda5
 
 The same machine and settings on 2026-12-22, before the spawn-proof
 checks were fixed: NONOS `MkGetPid` 170 ns (p90 210), call and reply
@@ -60,7 +60,7 @@ none of them a latency case.
 
 ## Against seL4
 
-seL4 17.0.0 on the same machine, `KernelSupportPCID` off, at 2abaf42b6
+seL4 17.0.0 on the same machine, `KernelSupportPCID` off, at f69484ca4
 ([`../sel4`](../sel4/README.md)), converted at the 3.693 GHz measured above:
 
 | Case | NONOS | Linux guest | seL4 |

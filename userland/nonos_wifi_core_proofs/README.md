@@ -80,7 +80,7 @@ python3 userland/nonos_wifi_core_proofs/scan_cost.py                 # the start
 python3 userland/nonos_wifi_core_proofs/scan_cost.py --before HEAD   # one commit against itself: the noise
 ```
 
-Run here on 2026-12-24, the start of the day (`df6818a6d`) against this
+Run here on 2026-12-24, the start of the day (`384d1bdc4`) against this
 change, fastest of 9 rounds of 21 runs on 4 host CPUs: 14585 ns before and
 14316 ns after, then 14804 and 14607, the same within the noise; one commit
 against itself gave -2.8%. Each step found the same count at both. The only

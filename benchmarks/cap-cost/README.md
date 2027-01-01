@@ -35,8 +35,8 @@ runs of each build, and the change in each.
 
 Machine: Intel Xeon Processor at 2.10 GHz, 4 CPUs, a shared virtual machine,
 Linux 6.18, rustc 1.94.0 nightly, pinned to CPU 0, 31 runs of each build.
-Before: the core at `c25febaa48`, the commit before the core was given room
-ahead of its allocations. After: the core at `f0f22bbdb4`. Between them the
+Before: the core at `9e8a036adc`, the commit before the core was given room
+ahead of its allocations. After: the core at `d06bf6b78f`. Between them the
 core gained `room.rs` and `look.rs` and changed in no other file.
 
 | Case | Before p50 ns, fastest / median | After p50 ns, fastest / median | Change, fastest | Change, median |

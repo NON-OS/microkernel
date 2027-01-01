@@ -1,5 +1,5 @@
 # target-triple, the boot check of the manifest triple at a runtime load
-# (c438afa68): every load from the store now checks a capsule's manifest
+# (f88150600): every load from the store now checks a capsule's manifest
 # triple against the target the kernel was built for, where it once
 # checked the manifest against itself. A capsule built for this kernel must
 # still load. On a development image built with nonos-capsule-zig-test

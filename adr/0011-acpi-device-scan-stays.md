@@ -2,7 +2,7 @@
 
 **Status:** proposed, 2026-12-20. Design only: this record changes no code. It answers whether the touchpad AML scanner and the device lookup can move to `capsule_acpi`, and finds that they cannot without the kernel trusting the answer.
 
-How to read it. A sentence about the tree cites the file and line it rests on, on main at 98138219d. A sentence marked "proposed" describes code that does not exist.
+How to read it. A sentence about the tree cites the file and line it rests on, on main at 374735aeb. A sentence marked "proposed" describes code that does not exist.
 
 ## Context
 

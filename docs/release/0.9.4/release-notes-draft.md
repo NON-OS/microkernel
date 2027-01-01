@@ -11,7 +11,7 @@ This is a draft. 0.9.4 has not shipped; it ships when every row of
 
 **Booted** marks a line whose release row passed on a booted image whose
 run is recorded on main. No line reads booted yet: the run of the test
-image of commit 1961cde08f (job 076b) is not recorded on main, so its two
+image of commit 5008243b63 (job 076b) is not recorded on main, so its two
 lines read not booted until it is. **Not booted** marks every line: it may
 work, but no recorded booted run says so yet.
 

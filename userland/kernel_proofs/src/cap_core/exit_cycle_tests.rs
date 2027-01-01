@@ -34,7 +34,7 @@
 //! none. The one thing
 //! the heap may gain is the room the list of waiters of a notification
 //! keeps once a thread was listed on it, which stays with its index for
-//! the next notification there (d24eead3e3 bounds it): the bytes grown
+//! the next notification there (a6756e772e bounds it): the bytes grown
 //! must be exactly that room, gained.
 
 use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};

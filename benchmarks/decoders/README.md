@@ -43,8 +43,8 @@ machine, and a change smaller than it says nothing.
 
 On 2026-12-24, in a cloud container of 4 vCPU (Intel Xeon at 2.10 GHz),
 Linux 6.18.44, rustc 1.94.0-nightly of 2026-01-15, the bounds of that day
-against the tree before them: `df6818a6d` (main at 00:00 UTC) against
-`d4b946dd2`, three rounds.
+against the tree before them: `384d1bdc4` (main at 00:00 UTC) against
+`0d7206faf`, three rounds.
 
 | Case | Before | After | Change |
 |---|---|---|---|

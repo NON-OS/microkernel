@@ -1,8 +1,8 @@
 # NØNOS verification status
 
-Last local run: 2026-12-15, at `4c3023d92` on `main`, on one x86_64 Linux
+Last local run: 2026-12-15, at `314e42634` on `main`, on one x86_64 Linux
 machine. Kani and Verus are not installed there; their results below are
-from the `verify` workflow on `b0e908d48`, the same day.
+from the `verify` workflow on `70bb4434b`, the same day.
 
 ## Parts
 

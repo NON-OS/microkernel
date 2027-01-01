@@ -98,7 +98,7 @@ NEED_SOURCE = "nonos-bootloader/src/loader/room/need.rs"
 
 # What the firmware and the loader itself hold, beside the kernel, its
 # segments and the two copies the loader hands over. On the boot of the row
-# acpi-small on 832 MiB, test image at b58f0897c9, the kernel took the
+# acpi-small on 832 MiB, test image at 53a67dd4d8, the kernel took the
 # allocator with 17 MiB free, its file of 333790807 bytes and its segments
 # of 444458032 bytes in place, and neither copy made: 832 - 17 - 742.2, to
 # the whole MiB above, since the free figure is rounded down.

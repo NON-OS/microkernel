@@ -86,7 +86,7 @@ authority.
 - Booted on 2026-12-15: total 4250, pass 2178, fail 57, skip 2015,
   against pass 2197, fail 37, skip 2016 on Linux
   ([runtime suites booted](../../docs/release/0.9.4/runtimes-booted.md#results)).
-- Booted again on 2026-12-21, commit `5a0233214c`, image sha256
+- Booted again on 2026-12-21, commit `d88c0ed93e`, image sha256
   `7edb54fa241cab77db6335e488abc9dfa7e7793ae3e5203832246dffef867708`,
   KVM, 8 cores, 8 GB, serial log sha256
   `cb165f79bce8748134ecb0af09f9820ae685be38682f7e7962a206d0cf57524c`:

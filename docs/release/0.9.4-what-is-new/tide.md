@@ -91,7 +91,7 @@ As [ai.md](../0.9.4/ai.md) rows B-1 to B-3 and [measured.md](../../userland/tide
 - Time to first token (B-3): Tide is first on every x86 class at 128, 512 and 2048 tokens; at 2048 tokens on amx, 10.721 s against 11.541 s.
 - A mixture larger than memory, as ai.md states it: Qwen3-30B-A3B Q4_K_M (18.6 GB) in the same 15 GiB guest, 4 threads, 64 decoded tokens, Tide streamed with 4096 MiB held and an 8192 MiB predicting expert cache, 3.06 tokens per second; llama.cpp (AMX build, file mapped, weights not repacked) 3.66. Tide is slower here (0.84x).
 - Kernel limits (B-5): decode reads Q6_K at 88% to 90% of the 49.6 GB/s stream rate on avx512, vnni and amx; the prefill tile kernels reach 28% to 42% of the multiplier for Q4_K on the vector classes and 8% on amx.
-- A DeepSeek-V3 shaped file (Moonlight-16B-A3B Q2_K), host run on 4187eba46: resident decode 2.23 tok/s, streamed with 1 GiB held 1.77 tok/s; the file opens and answers, the speeds are not a record.
+- A DeepSeek-V3 shaped file (Moonlight-16B-A3B Q2_K), host run on 0013c0f66: resident decode 2.23 tok/s, streamed with 1 GiB held 1.77 tok/s; the file opens and answers, the speeds are not a record.
 
 ## Changed
 

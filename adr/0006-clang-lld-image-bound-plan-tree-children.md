@@ -7,7 +7,7 @@ answer below is a host test.
 
 ## The booted failure
 
-Run 031, boot (d), at 5a0233214c, rustc-test: `rg.build` stopped with
+Run 031, boot (d), at d88c0ed93e, rustc-test: `rg.build` stopped with
 `failed to read root of directory source: <run>/tool/work/rg/vendor:
 Permission denied`, and the runner could not remove its run,
 `<run>: list: Permission denied`. Both are a listing. `hello.run` failed

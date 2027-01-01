@@ -4,7 +4,7 @@
 
 ## Build and test
 
-Each crate is its own Cargo workspace with `test-lane = true` in its manifest ([`nonos_memory/Cargo.toml:15`](../../../userland/nonos_memory/Cargo.toml#L15 "test-lane"), [`nonos_vault/Cargo.toml:15`](../../../userland/nonos_vault/Cargo.toml#L15 "test-lane")). Counts below are from `cargo test --release` run at commit 2ffdec5da1 on 2026-12-14.
+Each crate is its own Cargo workspace with `test-lane = true` in its manifest ([`nonos_memory/Cargo.toml:15`](../../../userland/nonos_memory/Cargo.toml#L15 "test-lane"), [`nonos_vault/Cargo.toml:15`](../../../userland/nonos_vault/Cargo.toml#L15 "test-lane")). Counts below are from `cargo test --release` run at commit 4b4de1438e on 2026-12-14.
 
 | Command | Tests | What they hold |
 |---|---|---|

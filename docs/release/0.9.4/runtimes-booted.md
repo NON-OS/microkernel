@@ -20,7 +20,7 @@ This is a measurement, not a gate: no row of
 
 | Item | Value |
 |---|---|
-| Commit | `396bb3a06b2e11a00992689ff26829f01145ea8b`, on `main`, tree `7a602e57fce8606d8757dd68e3083ed4fe7af5c3` |
+| Commit | `22fcbe3d3a0e98e64b75b681a60b6ac0e4a85be3`, on `main`, tree `7a602e57fce8606d8757dd68e3083ed4fe7af5c3` |
 | Built with | `tools/nonos-dev-image --profile dev`, with `--with-feature` for `nonos-capsule-lua-test`, `-perl-test`, `-php-test`, `-ocaml-test`, `-erlang-test`, `-ruby-test`, `-zig-test`, `-zig-std` and `-go-std` |
 | Image | sha256 `63af4ca1e1730ab4b6415790f98505f92c00ede04f3d4f6e32006750eb7c4bb4` |
 | Machine | QEMU with KVM, 8 cores, 8 GB, 1920x1080 |
@@ -40,7 +40,7 @@ This is a measurement, not a gate: no row of
 
 ## A second image, 2026-12-15
 
-Built the same way from `41c85c4800665f699af5eafc665e8fb5a1f4dc99` on `main`
+Built the same way from `5bfa107b6552fe638cf201ca80c7413e2295de02` on `main`
 (tree `b9e2e2d0ef5fd0b4c720989c29f08cb59aacda67`),
 image sha256 `d79f41439d8cef092604bfbe6f1d6f019b3c979a1f3e595b33c76bd07f317c8e`.
 
@@ -53,7 +53,7 @@ image sha256 `d79f41439d8cef092604bfbe6f1d6f019b3c979a1f3e595b33c76bd07f317c8e`.
 
 ## A third image, 2026-12-16
 
-Built from `710b71113e79a7ec819405906d309dc474ee0bb5` on `main`
+Built from `45b20f239039e617a589d12962b88e13c9cb0b9c` on `main`
 (tree `29c33849693f90d82d680869a9ada8f9ca574ce1`) with the features of the
 first image and `nonos-tool-capsules`, image sha256
 `657ff4ecbd41d72b1cbfee05e46753a416858c85ef1bef389394e2227fe4947e`.
@@ -97,7 +97,7 @@ pass 5 of 5 on [a boot of 2026-12-22](../../../userland/capsule_ocaml_test/READM
   `erlang-test resume`, went on. The C library now ends every thread on
   an exit from any thread
   ([`sys.c:204`](../../../userland/nonos_musl/overlay/src/nonos/sys.c#L204 "exit_with")).
-  A boot of 2026-12-21 at `5a0233214c` passes 2195 against 2197 on Linux
+  A boot of 2026-12-21 at `d88c0ed93e` passes 2195 against 2197 on Linux
   ([`capsule_erlang_test`](../../../userland/capsule_erlang_test/README.md#not-done-yet)).
   The exit itself is not yet confirmed.
 - The screen locks after 5 idle minutes by default and takes the keys typed

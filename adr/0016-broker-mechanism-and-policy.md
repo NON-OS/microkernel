@@ -2,11 +2,11 @@
 
 **Status:** accepted, 2026-12-20. Design only: this record changes no code. Port I/O and DMA for devices outside an enforcing IOMMU keep their kernel rules as they are.
 
-How to read it. A sentence about the tree cites the file and line it rests on, on main at 75ffc1035. A sentence marked "proposed" describes code that does not exist. A count comes with the command that produced it.
+How to read it. A sentence about the tree cites the file and line it rests on, on main at 32edd3fc6. A sentence marked "proposed" describes code that does not exist. A count comes with the command that produced it.
 
 ## Context
 
-The broker holds 15,216 code lines in 567 files (`grep -cvE '^\s*(//|$)'` over `src/hardware/broker`, d92fe4b52, 2026-12-20). Two things share it: mechanism, the MMIO, IRQ and DMA windows it maps and enforces, and policy, which driver may claim which device.
+The broker holds 15,216 code lines in 567 files (`grep -cvE '^\s*(//|$)'` over `src/hardware/broker`, 14c7774b0, 2026-12-20). Two things share it: mechanism, the MMIO, IRQ and DMA windows it maps and enforces, and policy, which driver may claim which device.
 
 ## What the code does today
 

@@ -2,11 +2,11 @@
 
 **Status:** proposed, 2026-12-20. Design only: this record changes no code. It moves the boot plan of `src/userspace/init` out of ring 0 into the first capsule, which receives the boot capabilities; the kernel keeps spawn and the admission check.
 
-How to read it. A sentence about the tree cites the file and line it rests on, on main at 98138219d. A sentence marked "proposed" describes code that does not exist. A count comes with the command that produced it.
+How to read it. A sentence about the tree cites the file and line it rests on, on main at 374735aeb. A sentence marked "proposed" describes code that does not exist. A count comes with the command that produced it.
 
 ## Context
 
-Init runs in ring 0. The kernel enters it at the end of boot ([`src/kernel_core/init/entry/microkernel_main.rs:85`](../src/kernel_core/init/entry/microkernel_main.rs#L85 "run_init")), and it spawns the services in a fixed order: ramfs first ([`src/userspace/init/entry.rs:30`](../src/userspace/init/entry.rs#L30 "spawn_ramfs")), then the drivers ([`:33`](../src/userspace/init/entry.rs#L33 "spawn_drivers")), up to the apps ([`:38`](../src/userspace/init/entry.rs#L38 "spawn_apps")). Its files hold 4,157 code lines, 2,314 of them in `spawn_plan` (`grep -cvE '^\s*(//|$)'` over `src/userspace/init`, d92fe4b52, 2026-12-20).
+Init runs in ring 0. The kernel enters it at the end of boot ([`src/kernel_core/init/entry/microkernel_main.rs:85`](../src/kernel_core/init/entry/microkernel_main.rs#L85 "run_init")), and it spawns the services in a fixed order: ramfs first ([`src/userspace/init/entry.rs:30`](../src/userspace/init/entry.rs#L30 "spawn_ramfs")), then the drivers ([`:33`](../src/userspace/init/entry.rs#L33 "spawn_drivers")), up to the apps ([`:38`](../src/userspace/init/entry.rs#L38 "spawn_apps")). Its files hold 4,157 code lines, 2,314 of them in `spawn_plan` (`grep -cvE '^\s*(//|$)'` over `src/userspace/init`, 14c7774b0, 2026-12-20).
 
 ## What the code does today
 

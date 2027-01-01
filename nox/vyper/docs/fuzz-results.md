@@ -15,7 +15,7 @@ Raw logs are not kept in the repository. Each log is named by its sha256 in
 
 ## Full grid, 7 suites
 
-Commit `99568e288`. 364 chunks, 364 passed, 0 failed: 52,000 passing test
+Commit `d24bfbd97`. 364 chunks, 364 passed, 0 failed: 52,000 passing test
 cases, 1,326 invalid (drawn and rejected by Hypothesis), about 13.7 h
 of chunk wall time.
 
@@ -48,13 +48,13 @@ Per base, sha256 over the chunk log hashes in table order:
 
 ## Market suite rerun
 
-Between `99568e288` and `c295fc810` the source changed only in
+Between `d24bfbd97` and `dfadce6dd` the source changed only in
 `block_mix.vy`, `jury_draw.vy`, `jury_verdict.vy` and `tpm_audit.vy`: the
 jury and audit seed moved from the block hash to the RANDAO mix proved
 against the block hash. The Solidity reference did not change. Of the seven
 suites only `market_invariant` reaches that code: its `bounty_and_jury`
 rule draws a jury panel and resolves it. So the market suite was run again,
-the whole grid of it, on `c295fc810`, which also makes the invariant
+the whole grid of it, on `dfadce6dd`, which also makes the invariant
 suites skip only a contract refusal (`boa.BoaError`) and fail on any other
 error.
 
@@ -75,7 +75,7 @@ about 4.5 h of chunk wall time, peak 545 MB.
 
 The grid splits a nightly slice into chunks. To show one slice also runs
 whole, `test_market_invariant.py` ran once with `NOX_DEEP=1250` and
-`--hypothesis-seed=101` on `c295fc810`: 1 passed in 3,953 s (1,250
+`--hypothesis-seed=101` on `dfadce6dd`: 1 passed in 3,953 s (1,250
 sequences), resident memory rising from 337 MB to a peak of 807 MB, disk
 use flat.
 

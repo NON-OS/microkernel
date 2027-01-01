@@ -54,7 +54,7 @@ figure, counted from the action before it; `summary.md` gives its median
 and range over the repetitions, written after each one, and a wait that
 times out stops that walk, counted, with the frame it stopped on.
 `setup.json` walks the installer through the pages a KVM walk showed on
-2026-12-22 at 7e66c4357: Welcome, Typing, Privacy, Time Zone, About You,
+2026-12-22 at 557edffd6: Welcome, Typing, Privacy, Time Zone, About You,
 Password and All done, then presses Start Using and times the desktop to
 its first frame that holds for 5 s, once the setup title is gone: the setup window closes, then GNOME
 opens its welcome tour and an Install window a few seconds later, so a

@@ -38,7 +38,7 @@ The rest of `test_std.js` did not run in this boot: `test_os`,
 
 ## test262, run 025r
 
-On a development image built from `d6bf730efe` with KVM, the runner over
+On a development image built from `da835d955f` with KVM, the runner over
 test262 on a packages drive (`userland/nonos_js/test262/run.sh`):
 
 | Suite | NONOS | Linux reference |

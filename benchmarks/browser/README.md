@@ -57,7 +57,7 @@ The tests serve the pages, send the server bad and good reports, and read
 the table, with no browser
 ([`benchmarks/browser/test_browser.py:47`](test_browser.py#L47 "server")).
 
-On 2026-12-21 at 78295fa6d, on an AMD Ryzen 9 7900, headless, with
+On 2026-12-21 at 9ec625ce1, on an AMD Ryzen 9 7900, headless, with
 `run.py --pins <pins> --loads 10`, all 80 loads reported and none failed.
 Median of 10 cold loads, load end / first paint, in ms:
 

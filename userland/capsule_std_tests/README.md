@@ -48,7 +48,7 @@ Booted on a development image from `main`, QEMU with KVM, 4 CPUs, 4 GB, with the
 
 | Record | Value |
 |---|---|
-| Commit | `59f91981c9`, tree `b107808226` |
+| Commit | `52471de04a`, tree `b107808226` |
 | Command | `nix develop --command bash userland/capsule_std_tests/run.sh` |
 | Image | sha256 `8453019396dc73945ad8b5e0ba975c7dc1a1e7479b3884d0f2ab2d0307809ed9`, hashed from the cache of the dev tree after the run, no image built between |
 | Serial log | sha256 `13af869f1ce0977c2c3c5974f1d0dc23390853a7304e3fa132b5ee098181928e`, `NONOS std tests DONE: exit status: 0` |

@@ -24,7 +24,7 @@ rustc, the before one with `--cfg cap_cost_before`, then runs the two in
 turn RUNS times each, pinned to CPU 0 when taskset is there. It prints the
 machine, the two commits, and per case the fastest and the median of the p50
 of each run, and the change in each. BEFORE defaults to the commit before the
-core was first given room ahead of its allocations (392a4b2dc2), AFTER to
+core was first given room ahead of its allocations (e99ada34ce), AFTER to
 HEAD."""
 
 import argparse
@@ -42,7 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 OUT = os.path.join(ROOT, "target", "cap-cost")
 CORE = "src/capabilities/core"
-BEFORE = "392a4b2dc2^"
+BEFORE = "e99ada34ce^"
 LINE = re.compile(r"^(before|after) (.+): p50=(\d+) p90=(\d+) n=(\d+) host$")
 
 

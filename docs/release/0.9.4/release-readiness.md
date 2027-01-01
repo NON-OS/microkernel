@@ -6,7 +6,7 @@ a known limit. Each line names its commit or its test, under `userland/`.
 
 **No line is booted yet.** A line reads booted only once its run is recorded
 on main with the commit, the image sha256, the log, the machine and KVM or
-TCG. The run of job 076b, on commit 1961cde08f, is not recorded on main, and
+TCG. The run of job 076b, on commit 5008243b63, is not recorded on main, and
 the kernel and the C library under every row it covered have changed since;
 its rows read not booted until a record lands and their code is unchanged.
 What still needs a booted run is in
