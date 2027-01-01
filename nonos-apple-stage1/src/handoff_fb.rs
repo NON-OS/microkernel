@@ -31,7 +31,9 @@ pub fn framebuffer(v: &Video, drawn_rows: u64) -> Option<FramebufferInfo> {
         30 => pixel_format::XRGB2101010,
         _ => return None,
     };
-    if v.base == 0 {
+    // The kernel refuses the whole handoff for a panel of no pixels or with
+    // rows shorter than its width; without one it boots, with nothing drawn.
+    if v.base == 0 || v.width == 0 || v.height == 0 || v.width.checked_mul(4)? > v.stride {
         return None;
     }
     Some(FramebufferInfo {

@@ -33,3 +33,13 @@ fn another_depth_no_base_or_too_large_is_not() {
     assert!(framebuffer(&Video { width: 1 << 32, ..panel(32) }, 0).is_none());
     assert!(framebuffer(&Video { stride: u64::MAX, ..panel(30) }, 0).is_none());
 }
+
+#[test]
+fn a_panel_whose_rows_do_not_hold_its_width_is_not() {
+    // The kernel refuses a handoff with a framebuffer of any of these shapes.
+    assert!(framebuffer(&Video { width: 0, ..panel(32) }, 0).is_none());
+    assert!(framebuffer(&Video { height: 0, ..panel(32) }, 0).is_none());
+    assert!(framebuffer(&Video { stride: 0, ..panel(32) }, 0).is_none());
+    assert!(framebuffer(&Video { stride: 2560 * 4 - 4, ..panel(30) }, 0).is_none());
+    assert!(framebuffer(&Video { stride: 2560 * 4, ..panel(30) }, 0).is_some(), "rows just held");
+}
