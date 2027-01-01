@@ -31,7 +31,8 @@ items, 8 nested collections, 4 pushed globals, 8 report IDs, a Report ID of
 0, a size times count or a report past 2048 bits, or leaves a collection
 open. A descriptor longer than one 512-byte read, or given shorter than its
 length, is refused unread (`read_tests`). The layout keeps the first
-keyboard (modifiers and key slots), consumer and system control keys (Mute,
+keyboard (modifiers, key slots, and the Fn key of an Apple keyboard, which
+`fn_tests` holds to its own report and collection), consumer and system control keys (Mute,
 Volume Up and Down, Power), and pointer (five buttons, X, Y, wheel; tip and
 in range for a pen or touchscreen) it finds, each under its report ID. An
 interface binds only through the `device_for` of the driver: when the layout

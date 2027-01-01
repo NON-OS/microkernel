@@ -71,6 +71,7 @@ the counts. The relay and MTP are of the kernel.
 ## Current implemented surface
 
 The keys and media keys of each interface whose descriptor lays them out in
-slots, with modifiers, layouts and repeat. The trackpad,
+slots, with modifiers, layouts and repeat, and what the Fn key makes of
+others. The trackpad,
 once the kernel has its surface: moves, the click, the right button as a
 press of two fingers, taps and a two-finger scroll, palms left out.

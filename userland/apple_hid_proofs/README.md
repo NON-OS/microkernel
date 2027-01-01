@@ -29,6 +29,8 @@ Host proofs of [`capsule_driver_apple_hid`](../capsule_driver_apple_hid/README.m
 | A click let go in the last report comes up, and one held still stays down | [`pad_tests.rs:79`](src/pad_tests.rs#L79 "a_click_let_go_in_the_last_report_comes_up_soon"), [`:88`](src/pad_tests.rs#L88 "a_click_held_still_stays_down") |
 | A press of two fingers is the right button, a thumb or palm at rest not counted, and what went down comes up | [`press_tests.rs:19`](src/press_tests.rs#L19 "two_fingers_press_the_right_button_and_any_other_number_the_left"), [`:27`](src/press_tests.rs#L27 "a_thumb_or_a_palm_at_rest_does_not_make_a_second_finger"), [`:36`](src/press_tests.rs#L36 "the_button_that_went_down_is_the_one_that_comes_up") |
 | A tap while keys are typed is no click; a shortcut is not typing, and a press and a move go on | [`typing_tests.rs:30`](src/typing_tests.rs#L30 "a_tap_right_after_a_key_is_no_click_and_one_later_is"), [`:44`](src/typing_tests.rs#L44 "a_tap_a_key_falls_into_is_no_click"), [`:59`](src/typing_tests.rs#L59 "a_shortcut_a_held_key_and_a_modifier_alone_are_not_typing"), [`:104`](src/typing_tests.rs#L104 "a_press_and_a_move_go_on_while_keys_are_typed") |
+| Fn makes Delete and the paging keys, and leaves Enter as it is; F10 to F12 are the volume keys without it; a key stays what it went down as | [`layer_tests.rs:32`](src/layer_tests.rs#L32 "fn_makes_the_arrows_and_backspace_the_keys_that_are_missing"), [`:43`](src/layer_tests.rs#L43 "the_volume_keys_need_no_fn_and_the_f_keys_behind_them_do"), [`:51`](src/layer_tests.rs#L51 "a_key_stays_what_it_went_down_as_while_fn_comes_and_goes") |
+| A keyboard with no Fn keeps its F keys, and a report cut before the Fn key is refused | [`layer_tests.rs:65`](src/layer_tests.rs#L65 "a_keyboard_with_no_fn_keeps_its_f_keys_and_one_cut_before_it_is_refused") |
 | A bad report of the trackpad lets its click go and touches no key; so do a gap, a close and a refused read | [`pad_tests.rs:95`](src/pad_tests.rs#L95 "a_bad_report_of_the_pad_lets_its_click_go_and_touches_no_key"), [`:114`](src/pad_tests.rs#L114 "a_gap_a_close_and_a_refused_read_let_the_click_go") |
 | A surface that makes no sense leaves the trackpad off and the keys alone | [`pad_tests.rs:181`](src/pad_tests.rs#L181 "a_surface_that_makes_no_sense_leaves_the_pad_off_and_the_keys_alone") |
 | The console hears counts and an errno, nothing of a key | [`quiet_tests.rs:11`](src/quiet_tests.rs#L11 "typing_says_nothing_and_a_close_says_counts_alone") |
@@ -41,7 +43,7 @@ The call itself, its owner, its errnos and what it does with the record, is prov
 cargo test --manifest-path userland/apple_hid_proofs/Cargo.toml
 ```
 
-Run on 2027-01-01: 48 passed, 0 failed. Any records of the trackpad are run by the fuzz target in [`fuzz/`](fuzz/README.md).
+Run on 2027-01-01: 52 passed, 0 failed. Any records of the keyboard and of the trackpad are run by the fuzz targets in [`fuzz/`](fuzz/README.md).
 
 ## Limits
 

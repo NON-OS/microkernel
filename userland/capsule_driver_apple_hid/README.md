@@ -25,7 +25,8 @@ The USB keyboard driver is built around a controller: it waits for `driver.xhci0
 | The surface of the trackpad, a feature report the kernel asked it for | Its interface is read as the trackpad from then on; one that makes no sense leaves the trackpad off, said once ([`surface`](src/interfaces.rs#L127 "surface")) |
 | A report of the trackpad | Read as multitouch, palms left out, then through the gesture engine: moves, the click, taps, a two-finger scroll ([`Pad::feed`](src/pad.rs#L57 "feed")). A press with two fingers is the right button for as long as it is held, palms and thumbs not counted ([`Press::post`](src/press.rs#L41 "post")). A tap within 300 ms of a typed key is a hand at rest and no click ([`fresh`](src/typing.rs#L45 "fresh")) |
 | A bad report of the trackpad | Counted, and a click held comes up; no key is touched |
-| A report of an interface kept | Read through its descriptor; letters and media keys are held apart ([`feed_as`](src/interface.rs#L59 "feed_as")). The I2C driver reads its keyboard with the same file, and what typing means is added for this driver alone ([`Keyboard`](src/keyboard.rs#L24 "Keyboard")) |
+| A report of an interface kept | Read through its descriptor; letters and media keys are held apart ([`feed_as`](src/interface.rs#L59 "feed_as")). The I2C driver reads its keyboard with the same file, and what Fn and typing mean is added for this driver alone ([`Keyboard`](src/keyboard.rs#L26 "Keyboard")) |
+| The Fn key, usage 3 of a vendor page, where the descriptor has one | With it, Backspace is Delete and the arrows are Page Up, Page Down, Home and End; without it, F10 to F12 are Mute, Volume Down and Volume Up. A key is what it went down as until it is up ([`apply`](src/layer.rs#L48 "apply")) |
 | A report of any other interface, or under a report ID with no key | Counted, touches nothing |
 | A record or report out of form or too short | Counted, every held key released ([`refuse`](src/interfaces.rs#L138 "refuse")) |
 
@@ -41,7 +42,8 @@ The console hears that the transport came up, whether the trackpad is read, that
 
 - The trackpad is off without its firmware ([bringing it up](../../docs/apple/input-pad.md)), and no report of an M5 was read: the layout is that of earlier machines.
 - A keyboard that reports a bit for each key, not six slots, is not read: `nonos_hid_decode` has no such layout.
-- The Fn key is of a vendor page and is not read, so F1 to F12 and the keys Fn makes of others come as the keyboard sends them.
+- F1 to F9 are F keys with Fn and without it: nothing here acts on the pictures printed on them yet.
+- That the keyboard of an M5 sends Fn and the top row this way is taken from Asahi Linux for earlier machines; no report of an M5 was read.
 - The Caps Lock light is not driven: the relay carries records one way.
 - A driver started again hears no descriptor until MTP is started again, as the one before it took them. Its reports are counted as unknown until then.
 

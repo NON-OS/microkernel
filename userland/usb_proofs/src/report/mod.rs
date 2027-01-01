@@ -24,6 +24,7 @@ mod bound_tests;
 mod build;
 mod decode_tests;
 mod device_tests;
+mod fn_tests;
 mod fuzz_reads;
 mod fuzz_tests;
 mod hostile_gen;

@@ -1,0 +1,134 @@
+[
+ {
+  "name": "apple-fn-ignored",
+  "file": "userland/capsule_driver_apple_hid/src/keyboard.rs",
+  "old": "value(body, f.at, f.size, 0)? != 0",
+  "new": "value(body, f.at, f.size, 0)? > 255",
+  "crate": "userland/apple_hid_proofs",
+  "test": "layer_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-fn-always",
+  "file": "userland/capsule_driver_apple_hid/src/keyboard.rs",
+  "old": "value(body, f.at, f.size, 0)? != 0",
+  "new": "value(body, f.at, f.size, 0)? < 256",
+  "crate": "userland/apple_hid_proofs",
+  "test": "layer_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-fn-cut-off-is-up",
+  "file": "userland/capsule_driver_apple_hid/src/keyboard.rs",
+  "old": "value(body, f.at, f.size, 0)?",
+  "new": "value(body, f.at, f.size, 0).unwrap_or(0)",
+  "crate": "userland/apple_hid_proofs",
+  "test": "layer_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-fn-changes-a-key-held",
+  "file": "userland/capsule_driver_apple_hid/src/layer.rs",
+  "old": "find(&self.down, key).or_else(|| find(pairs, key))",
+  "new": "find(pairs, key)",
+  "crate": "userland/apple_hid_proofs",
+  "test": "layer_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-fn-too-many-keys-forget",
+  "file": "userland/capsule_driver_apple_hid/src/layer.rs",
+  "old": "        if report.keys.iter().any(|&k| is_error_code(k)) {\n            return report;\n        }\n",
+  "new": "        let _ = is_error_code(0);\n",
+  "crate": "userland/apple_hid_proofs",
+  "test": "layer_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-fn-key-kept-after-it-is-up",
+  "file": "userland/capsule_driver_apple_hid/src/layer.rs",
+  "old": "        self.down = down;\n",
+  "new": "        for (d, n) in self.down.iter_mut().zip(down) {\n            if n.0 != 0 {\n                *d = n;\n            }\n        }\n",
+  "crate": "userland/apple_hid_proofs",
+  "test": "layer_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-fn-volume-swapped",
+  "file": "userland/capsule_driver_apple_hid/src/layer.rs",
+  "old": "(0x44, 0x81), (0x45, 0x80)",
+  "new": "(0x44, 0x80), (0x45, 0x81)",
+  "crate": "userland/apple_hid_proofs",
+  "test": "layer_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-fn-any-vendor-usage",
+  "file": "userland/hid_decode/src/report/keys.rs",
+  "old": "FUNCTION.contains(&usage)",
+  "new": "usage >> 16 == 0xFF00",
+  "crate": "userland/apple_hid_proofs",
+  "test": "layer_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-fn-alone-makes-a-keyboard",
+  "file": "userland/hid_decode/src/report/keys.rs",
+  "old": "let keys = part.as_mut().filter(|k| k.id == inp.id && k.app == inp.app);",
+  "new": "let keys = mine(part, inp);",
+  "crate": "userland/usb_proofs",
+  "test": "fn_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-fn-of-another-report",
+  "file": "userland/hid_decode/src/report/keys.rs",
+  "old": "part.as_mut().filter(|k| k.id == inp.id && k.app == inp.app)",
+  "new": "part.as_mut()",
+  "crate": "userland/usb_proofs",
+  "test": "fn_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-fn-wider-than-a-byte",
+  "file": "userland/hid_decode/src/report/keys.rs",
+  "old": "keys.filter(|_| inp.g.size <= 8)",
+  "new": "keys",
+  "crate": "userland/usb_proofs",
+  "test": "fn_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-fn-in-the-shared-reader",
+  "file": "userland/capsule_driver_apple_hid/src/interface.rs",
+  "old": "|_, _, report| Some(report)",
+  "new": "|keys, _, mut report| {\n            if keys.function.is_some() && report.keys[0] == 0x43 {\n                report.keys[0] = 0x7F;\n            }\n            Some(report)\n        }",
+  "crate": "userland/i2c_hid_proofs",
+  "test": "fn_key_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

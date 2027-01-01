@@ -20,9 +20,13 @@
 //! is not read.
 
 use super::input::Input;
-use super::layout::{Slots, NONE};
+use super::layout::{Field, Slots, NONE};
 
 const KEYBOARD_PAGE: u32 = 0x0007_0000;
+/// The Fn key of an Apple keyboard, usage 3 of a vendor page: the three that
+/// AsahiLinux/linux at 8488d50bbc52 takes it on (drivers/hid/hid-apple.c,
+/// apple_input_mapping).
+const FUNCTION: [u32; 3] = [0x00FF_0003, 0xFF00_0003, 0xFF01_0003];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Keys {
@@ -33,6 +37,8 @@ pub struct Keys {
     pub slots: Option<Slots>,
     /// The keyboard usage a slot value of `slots.min` names.
     pub first: u16,
+    /// The Fn key of an Apple keyboard, not 0 while it is down.
+    pub function: Option<Field>,
 }
 
 impl Keys {
@@ -45,6 +51,10 @@ pub fn take(part: &mut Option<Keys>, inp: &Input) {
     if inp.variable {
         for i in 0..inp.g.count {
             let usage = inp.l.usage(i);
+            if FUNCTION.contains(&usage) {
+                function(part, inp, i);
+                continue;
+            }
             if inp.g.size != 1 || !(KEYBOARD_PAGE | 0xE0..=KEYBOARD_PAGE | 0xE7).contains(&usage) {
                 continue;
             }
@@ -65,10 +75,19 @@ pub fn take(part: &mut Option<Keys>, inp: &Input) {
     }
 }
 
+/// Take the Fn key into a part that other keys made: alone it is none.
+fn function(part: &mut Option<Keys>, inp: &Input, i: u32) {
+    let keys = part.as_mut().filter(|k| k.id == inp.id && k.app == inp.app);
+    if let Some(k) = keys.filter(|_| inp.g.size <= 8) {
+        k.function.get_or_insert(inp.field(i));
+    }
+}
+
 /// The part, made on its first field, when `inp` is of its report and its
 /// collection.
 fn mine<'a>(part: &'a mut Option<Keys>, inp: &Input) -> Option<&'a mut Keys> {
-    let new = Keys { id: inp.id, app: inp.app, mods: [NONE; 8], slots: None, first: 0 };
+    let new =
+        Keys { id: inp.id, app: inp.app, mods: [NONE; 8], slots: None, first: 0, function: None };
     let k = part.get_or_insert(new);
     (k.id == inp.id && k.app == inp.app).then_some(k)
 }

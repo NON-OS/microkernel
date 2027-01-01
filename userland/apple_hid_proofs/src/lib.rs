@@ -20,6 +20,8 @@ pub mod interface;
 pub mod interfaces;
 #[path = "../../capsule_driver_apple_hid/src/keyboard.rs"]
 pub mod keyboard;
+#[path = "../../capsule_driver_apple_hid/src/layer.rs"]
+pub mod layer;
 #[path = "../../capsule_driver_apple_hid/src/pad.rs"]
 pub mod pad;
 #[path = "../../capsule_driver_apple_hid/src/press.rs"]
@@ -53,6 +55,8 @@ mod gap_tests;
 mod interface_tests;
 #[cfg(test)]
 mod keys_tests;
+#[cfg(test)]
+mod layer_tests;
 #[cfg(test)]
 mod pad_hand;
 #[cfg(test)]

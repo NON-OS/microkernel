@@ -1,13 +1,14 @@
 # apple_hid_proofs fuzz
 
-A cargo-fuzz target for [`capsule_driver_apple_hid`](../../capsule_driver_apple_hid/README.md), the driver of the
-built-in keyboard and trackpad of an Apple silicon Mac, over what the trackpad sends.
+The cargo-fuzz targets for [`capsule_driver_apple_hid`](../../capsule_driver_apple_hid/README.md), the driver of the
+built-in keyboard and trackpad of an Apple silicon Mac, over what each of them sends.
 
 ## Targets
 
 | Target | Property checked | CI list |
 |---|---|---|
 | [`apple_pad_driver`](fuzz_targets/apple_pad_driver.rs#L59 "fuzz_target!(") | With a key held, no record of the trackpad lets it go; the click goes down and up in turn and is up once the relay closes; no report moves the pointer past the cap of the gesture engine. | nightly ([list](../../../fuzz/targets.json)) |
+| [`apple_keys_driver`](fuzz_targets/apple_keys_driver.rs#L59 "fuzz_target!(") | Any reports of the keyboard, with Fn and media keys, lost records and time between them: no key comes up that is not down, and none is down once the relay closes. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Limits
 

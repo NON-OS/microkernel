@@ -34,6 +34,7 @@ mod driven;
 mod drop_tests;
 mod feature_edge_tests;
 mod fixture;
+mod fn_key_tests;
 mod frames;
 mod fuzz_tests;
 mod gate_open_tests;

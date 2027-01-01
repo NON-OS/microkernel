@@ -1844,6 +1844,7 @@
    "userland/capsule_driver_apple_hid/src/interface.rs",
    "userland/capsule_driver_apple_hid/src/interfaces.rs",
    "userland/capsule_driver_apple_hid/src/keyboard.rs",
+   "userland/capsule_driver_apple_hid/src/layer.rs",
    "userland/capsule_driver_apple_hid/src/pad.rs",
    "userland/capsule_driver_apple_hid/src/press.rs",
    "userland/capsule_driver_apple_hid/src/read.rs",

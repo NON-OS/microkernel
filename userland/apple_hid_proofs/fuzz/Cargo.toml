@@ -14,8 +14,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz target for the driver of the built-in keyboard and trackpad of an
-# Apple silicon Mac, over any records of a trackpad.
+# Fuzz targets for the driver of the built-in keyboard and trackpad of an
+# Apple silicon Mac, over any records of either.
 # Run it with: cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
@@ -41,6 +41,13 @@ debug = 1
 [[bin]]
 name = "apple_pad_driver"
 path = "fuzz_targets/apple_pad_driver.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "apple_keys_driver"
+path = "fuzz_targets/apple_keys_driver.rs"
 test = false
 doc = false
 bench = false
