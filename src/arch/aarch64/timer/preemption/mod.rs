@@ -20,9 +20,12 @@
 mod fiq_proof;
 mod handler;
 mod install;
+mod rest;
+mod rest_rule;
 mod state;
 
 #[cfg(feature = "nonos-proof-timer-fiq")]
 pub use fiq_proof::count_fiq_tick;
 pub use install::{arm_on_secondary, install_on_cpu};
+pub use rest::{rest, resume};
 pub use state::{configure, is_preemption_tick, tick_line};

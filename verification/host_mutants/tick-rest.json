@@ -1,0 +1,74 @@
+[
+ {
+  "name": "tick-rest-boot-cpu",
+  "file": "src/arch/aarch64/timer/preemption/rest.rs",
+  "old": "cpu == 0 || ",
+  "new": "",
+  "test": "rest",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "tick-rest-unarmed",
+  "file": "src/arch/aarch64/timer/preemption/rest.rs",
+  "old": "!PhysicalTimer::is_armed() || ",
+  "new": "",
+  "test": "rest",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "tick-rest-leaving",
+  "file": "src/arch/aarch64/timer/preemption/rest.rs",
+  "old": " || is_leaving()",
+  "new": "",
+  "test": "rest",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "tick-rest-uncounted",
+  "file": "src/arch/aarch64/timer/preemption/rest.rs",
+  "old": "        idle_ticks_passed(missed);\n",
+  "new": "        let _ = missed;\n",
+  "test": "rest",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "tick-rest-counted-twice",
+  "file": "src/arch/aarch64/timer/preemption/rest.rs",
+  "old": "missed.saturating_sub(1)",
+  "new": "missed",
+  "test": "rest",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "tick-rest-no-barrier",
+  "file": "src/arch/aarch64/timer/preemption/rest.rs",
+  "old": "    instruction_barrier();\n",
+  "new": "",
+  "test": "rest",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "tick-rest-due-moved",
+  "file": "src/arch/aarch64/timer/preemption/rest_rule.rs",
+  "old": "if due > now && late > due",
+  "new": "if late > due",
+  "test": "rest",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "tick-rest-sooner",
+  "file": "src/arch/aarch64/timer/preemption/rest_rule.rs",
+  "old": "due > now && late > due",
+  "new": "due > now",
+  "test": "rest",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "tick-rest-off-the-grid",
+  "file": "src/arch/aarch64/timer/preemption/rest_rule.rs",
+  "old": "due.saturating_add(missed.saturating_mul(period))",
+  "new": "now.saturating_add(period)",
+  "test": "rest",
+  "crate": "userland/idle_proofs"
+ }
+]

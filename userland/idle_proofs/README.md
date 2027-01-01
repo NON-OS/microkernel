@@ -3,7 +3,8 @@
 Host proofs for aarch64 CPU idle states: how a PSCI `power_state` is read,
 which state a CPU enters for a given wait, and the order the idle path keeps.
 The kernel files `src/arch/aarch64/idle_states/{format,rules,select}.rs` and
-the FDT idle types are mounted with `#[path]` beside each other, as in the
+the FDT idle types, and `src/arch/aarch64/timer/preemption/{rest,rest_rule}.rs`
+on a model timer (`bench.rs`), are mounted with `#[path]` beside each other, as in the
 kernel, so the tests run that code ([`src/lib.rs:6`](src/lib.rs#L6 "format")).
 No other crate depends on it.
 
@@ -22,6 +23,7 @@ No other crate depends on it.
 | `select_tests.rs` | `pick` follows a plain statement of the rule over many generated CPUs | [select](src/select_tests.rs#L41 "pick_follows_the_rule") |
 | `edge_tests.rs` | at the edges: the deepest state allowed, the budget to the microsecond, only states it can record | [edges](src/edge_tests.rs#L14 "the_edges") |
 | `owner_tests.rs` | the owner of the broadcast timer frame never stops its timer or powers down, from any tree | [owner](src/owner_tests.rs#L12 "the_owner_is_never_allowed_either") |
+| `rest_rule_tests.rs`, `rest_tests.rs` | an idle CPU other than the boot CPU puts its tick off by at most 100 ms, comes back on the grid it left, and counts each tick slept through once as idle time | [rest](src/rest_tests.rs#L31 "the_ticks_slept_through_are_idle_time_and_the_grid_is_kept") |
 | `order_tests.rs` | from kernel source: `CPU_SUSPEND` entered masked, a refusal remembered, the wake taken behind an ISB, the format known before any state is used | [order](src/order_tests.rs#L23 "suspend_is_entered_masked_and_its_wake_taken") |
 
 ## Run it
@@ -30,7 +32,7 @@ No other crate depends on it.
 CARGO_TARGET_DIR=/tmp/t cargo test --offline --manifest-path userland/idle_proofs/Cargo.toml
 ```
 
-Run on 2026-12-14: 9 tests passed, 0 failed.
+Run on 2027-01-01: 18 tests passed, 0 failed.
 
 ## Limits
 

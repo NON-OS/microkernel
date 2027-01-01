@@ -39,6 +39,7 @@ pub fn idle_enter() {
 pub fn idle_leave() {
     super::cpu_clock::restart();
     crate::smp::percpu::current().accounting_idle.store(false, Ordering::Relaxed);
+    crate::arch::wake_timer::resume();
 }
 
 #[inline]
@@ -49,7 +50,14 @@ pub fn is_idle() -> bool {
 /// Called by the timer tick instead of charging a process.
 #[inline]
 pub fn tick_idle() {
-    IDLE_TICKS.fetch_add(1, Ordering::Relaxed);
+    idle_ticks_passed(1);
+}
+
+/// `ticks` ticks an idle CPU put off (aarch64 timer::preemption::rest), so
+/// the share of idle time reads as if each had fired.
+#[inline]
+pub fn idle_ticks_passed(ticks: u64) {
+    IDLE_TICKS.fetch_add(ticks, Ordering::Relaxed);
 }
 
 pub fn idle_ticks() -> u64 {

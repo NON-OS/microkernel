@@ -24,6 +24,7 @@ use crate::process::scheduler::preemption::tick;
 pub(super) const TICK_PERIOD_NS: u64 = 10_000_000;
 
 pub(super) fn timer_tick(_intid: u32) {
+    super::rest::fired();
     set_timer(TICK_PERIOD_NS);
     // Only the boot CPU keeps the clock of the machine, and counts before
     // the tick is charged, as on x86_64 (interrupts::timer::clock).

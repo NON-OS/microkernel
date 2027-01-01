@@ -12,7 +12,23 @@ pub mod select;
 #[path = "../../../src/arch/fdt/find/idle/types.rs"]
 pub mod types;
 
+#[path = "../../../src/arch/aarch64/timer/preemption/rest.rs"]
+pub mod rest;
+#[path = "../../../src/arch/aarch64/timer/preemption/rest_rule.rs"]
+pub mod rest_rule;
+/// The period of the tick, as `timer/preemption/handler.rs` has it.
+mod handler {
+    pub const TICK_PERIOD_NS: u64 = 10_000_000;
+}
+/// Keeps the part of the handler in the rest referenced in the library build.
+pub fn tick_fired() {
+    rest::fired();
+}
+pub mod bench;
+pub use bench::{interrupts, process};
+
 pub mod arch {
+    pub use crate::bench::aarch64;
     pub mod fdt {
         pub mod find {
             pub mod idle {
@@ -30,5 +46,9 @@ mod format_tests;
 mod order_tests;
 #[cfg(test)]
 mod owner_tests;
+#[cfg(test)]
+mod rest_rule_tests;
+#[cfg(test)]
+mod rest_tests;
 #[cfg(test)]
 mod select_tests;

@@ -23,7 +23,7 @@ use super::on_cpu::{this_cpu, LEAVING, OWNED, TRACKED};
 
 /// This CPU is off the stack it was leaving.
 pub(crate) fn release_leaving() {
-    if !TRACKED {
+    if !is_leaving() {
         return;
     }
     let left = super::on_cpu_slots::release(&LEAVING[this_cpu()]);
@@ -33,6 +33,11 @@ pub(crate) fn release_leaving() {
          */
         super::on_cpu_wake::left_claimable(left);
     }
+}
+
+/// Whether this CPU still names a pid it is leaving.
+pub(crate) fn is_leaving() -> bool {
+    TRACKED && LEAVING[this_cpu()].load(Ordering::Relaxed) != 0
 }
 
 /// Adopt `pid` as this CPU's own when it runs one no switch recorded: the

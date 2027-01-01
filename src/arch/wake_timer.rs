@@ -31,9 +31,22 @@ pub fn fired() -> Option<bool> {
     None
 }
 
+/// This CPU is about to idle: its tick may come later while it does
+/// (`aarch64/timer/preemption/rest.rs`).
+#[cfg(target_arch = "aarch64")]
+pub use super::aarch64::timer::preemption::rest as backstop;
+/// The idle wait is over: the tick comes every period again.
+#[cfg(target_arch = "aarch64")]
+pub use super::aarch64::timer::preemption::resume;
+
 /// Nothing to rearm: a periodic timer is never left unarmed.
-#[cfg(not(target_arch = "x86_64"))]
+#[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
 pub fn backstop() {}
+
+/// Nothing was put off for the idle wait.
+#[cfg(not(target_arch = "aarch64"))]
+#[inline(always)]
+pub fn resume() {}
 
 /// Nothing sooner to arm: the sleeper wakes at the next periodic tick.
 #[cfg(not(target_arch = "x86_64"))]

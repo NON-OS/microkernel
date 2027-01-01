@@ -91,7 +91,7 @@ The numbers are the [syscall tags](../overview/glossary-stark-proof.md#syscall-t
 
 ## Limits
 
-- The tick is fixed at 100 Hz on every CPU, idle or not. There is no tickless idle.
+- The tick is fixed at 100 Hz on every CPU, idle or not, but for one case: on aarch64 an idle CPU other than the boot CPU puts its tick off by up to 100 ms (`REST_NS`, [`src/arch/aarch64/timer/preemption/rest.rs:39`](../../src/arch/aarch64/timer/preemption/rest.rs#L39 "REST_NS")), and counts the ticks it slept through as idle time. There is no fully tickless idle.
 - Sleep deadlines are checked once per tick, so a sleep can end up to one tick, 10 ms, after its deadline.
 - When no reference timer answers, every duration is off by the ratio between the real rate and 2.5 GHz.
 - When only the PM timer answers, elapsed time up to that measurement was counted at 2.5 GHz. The measured rate then applies to the whole count, so elapsed time steps once, forward or back, early in boot.

@@ -25,7 +25,7 @@ mod dead;
 pub(crate) mod hand_off;
 mod on_cpu;
 mod on_cpu_find;
-mod on_cpu_settle;
+pub(crate) mod on_cpu_settle;
 mod on_cpu_slots;
 mod on_cpu_space;
 mod on_cpu_switch;

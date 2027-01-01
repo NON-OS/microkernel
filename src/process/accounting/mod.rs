@@ -35,7 +35,7 @@ mod totals;
 
 pub use counters::{bump, claim, clear, snapshot, Snapshot};
 pub(crate) use cpu_clock::{cpu_hand_back, cpu_hand_to, cpu_settle};
-pub use idle::{idle_enter, idle_leave, idle_ticks, is_idle, tick_idle};
+pub use idle::{idle_enter, idle_leave, idle_ticks, idle_ticks_passed, is_idle, tick_idle};
 pub use kind::Kind;
 pub use owner::Owners;
 pub use split::{set_tick_origin, tick_charge};
