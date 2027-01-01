@@ -151,6 +151,7 @@ jobs:
           - userland/mechanism_proofs
           - userland/wallet_proofs
           - userland/arch_paging_proofs
+          - userland/apple_proofs
           # The constant-time crypto proofs and the crates beside them that
           # carry harnesses (NKA-2026-035).
           - userland/crypto_proofs

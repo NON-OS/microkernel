@@ -24,7 +24,7 @@
 //! and the memory goes back only if every read out is known to be over.
 
 use super::aic::Regs;
-use super::ans_buffer::{Buffer, PAGE, TRANSFER_MAX};
+use super::ans_buffer::{Buffer, TRANSFER_MAX};
 use super::ans_regs::AnsPort;
 use super::ans_sectors_types::*;
 use super::ans_start::{Ans, Phase, Why, TURNS_MAX};
@@ -196,10 +196,7 @@ impl<P: AnsPort, M: AscRegs + Clone, S: Regs, F: DmaFrames> Sectors<P, M, S, F> 
         want: usize,
         now: u64,
     ) -> Result<usize, Why> {
-        let first = sector + (at / SECTOR) as u64;
-        let skip = (first % PER_BLOCK) as usize * SECTOR;
-        let len = (want - at).min(TRANSFER_MAX as usize - skip);
-        let bytes = (skip + len).next_multiple_of(PAGE as usize);
+        let Cut { lba, skip, len, bytes } = cut(sector, at, want);
         let memory = self.memory.ok_or(Why::Asked)?;
         let pa = memory + slot as u64 * TRANSFER_MAX;
         // A drive that says it is done and wrote nothing then gives zeros, not
@@ -210,7 +207,7 @@ impl<P: AnsPort, M: AscRegs + Clone, S: Regs, F: DmaFrames> Sectors<P, M, S, F> 
         // given back only once no command is out.
         let buffer = unsafe { Buffer::new(pa, bytes as u64) }.ok_or(Why::Asked)?;
         let n = self.ans.namespace().ok_or(Why::Asked)?;
-        let read = n.read(first / PER_BLOCK, buffer);
+        let read = n.read(lba, buffer);
         let read = read.map_err(|(why, _)| Why::Send(why.into()))?;
         let due = now.saturating_add(READ_MS);
         let tag = self.ans.submit(read, due).map_err(|(why, _)| Why::Send(why))?;

@@ -91,6 +91,8 @@ mod ans_ring_tests;
 mod ans_sart_tests;
 #[cfg(test)]
 mod ans_sectors_fault_tests;
+#[cfg(kani)]
+mod ans_sectors_kani;
 #[cfg(test)]
 mod ans_sectors_tests;
 #[cfg(test)]

@@ -35,7 +35,7 @@ done
 ( cd nonos-bootloader/boot_proofs && cargo kani --output-format terse )
 ```
 
-The crate list is the matrix of the `proof-crates-kani` job ([`.github/workflows/verify.yml:131`](../../.github/workflows/verify.yml#L131 "proof-crates-kani")), and the Kani version its install step ([`.github/workflows/verify.yml:177`](../../.github/workflows/verify.yml#L177 "kani-verifier")).
+The crate list is the matrix of the `proof-crates-kani` job ([`.github/workflows/verify.yml:131`](../../.github/workflows/verify.yml#L131 "proof-crates-kani")), and the Kani version its install step ([`.github/workflows/verify.yml:178`](../../.github/workflows/verify.yml#L178 "kani-verifier")).
 
 ## 6. Host proof crates
 

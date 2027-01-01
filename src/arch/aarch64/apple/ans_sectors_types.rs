@@ -40,6 +40,25 @@ pub(super) struct Part {
     pub len: usize,
 }
 
+/// One read of whole blocks: `bytes` of them from block `lba` on, of which
+/// `len` from `skip` on were asked for.
+pub struct Cut {
+    pub lba: u64,
+    pub skip: usize,
+    pub len: usize,
+    pub bytes: usize,
+}
+
+/// The read of what comes at byte `at` of the `want` from `sector` on. All
+/// are whole sectors, `at` is short of `want` and the end is on the SSD.
+pub fn cut(sector: u64, at: usize, want: usize) -> Cut {
+    let first = sector + (at / SECTOR) as u64;
+    let skip = (first % PER_BLOCK) as usize * SECTOR;
+    let len = (want - at).min(TRANSFER_MAX as usize - skip);
+    let bytes = (skip + len).next_multiple_of(PAGE as usize);
+    Cut { lba: first / PER_BLOCK, skip, len, bytes }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StartError {
     Down(Why),
