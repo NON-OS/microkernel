@@ -283,6 +283,7 @@ name = "nonos_wifi_core-fuzz"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",
+ "nonos_p256",
  "nonos_wifi_core",
 ]
 

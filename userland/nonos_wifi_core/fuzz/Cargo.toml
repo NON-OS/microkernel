@@ -28,6 +28,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
+nonos_p256 = { path = "../../nonos_p256" }
 nonos_wifi_core = { path = ".." }
 
 [workspace]
@@ -39,6 +40,13 @@ debug = 1
 [[bin]]
 name = "dot11_mgmt"
 path = "fuzz_targets/dot11_mgmt.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sae_rx"
+path = "fuzz_targets/sae_rx.rs"
 test = false
 doc = false
 bench = false

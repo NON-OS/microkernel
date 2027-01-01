@@ -474,6 +474,10 @@
       "target": "dot11_mgmt"
     },
     {
+      "crate": "userland/nonos_wifi_core",
+      "target": "sae_rx"
+    },
+    {
       "crate": "userland/mt7921_proofs",
       "target": "mt7921_rx"
     },
