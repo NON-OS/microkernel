@@ -21,4 +21,4 @@ mod cell;
 mod tty;
 
 pub(super) use cell::with;
-pub use tty::{attached, enter, flush, on_tty, split};
+pub use tty::{attached, enter, fed, flush, on_tty, split};

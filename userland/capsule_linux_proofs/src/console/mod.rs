@@ -20,6 +20,8 @@
 
 #[cfg(test)]
 mod echo_switch_tests;
+#[cfg(test)]
+mod fed_tests;
 pub mod input_map_check;
 #[cfg(test)]
 mod input_map_tests;

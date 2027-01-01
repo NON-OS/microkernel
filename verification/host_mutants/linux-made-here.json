@@ -108,5 +108,27 @@
    "-c",
    "cd userland/capsule_linux_proofs && cargo test -q --offline -- exec_jit_tests"
   ]
+ },
+ {
+  "name": "box-input-not-closed-once",
+  "file": "userland/capsule_linux/src/linux/console/queue.rs",
+  "old": "if !matches!(self.pieces.back(), Some(Piece::Eof)) {",
+  "new": "if self.pieces.is_empty() || self.pieces.len() < 9 {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- fed_tests"
+  ]
+ },
+ {
+  "name": "box-input-not-read",
+  "file": "userland/capsule_linux/src/linux/console/input.rs",
+  "old": "if len == 0 || !(attached() || fed()) {",
+  "new": "if len == 0 || !attached() {",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- fed_tests"
+  ]
  }
 ]

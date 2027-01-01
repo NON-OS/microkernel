@@ -43,6 +43,13 @@ pub fn attached() -> bool {
     on
 }
 
+/// Whether the input is that of the program that started this run: the box
+/// capsule on no terminal. The agent hands `python3 -` its script so. Any
+/// other family on no terminal is given none.
+pub fn fed() -> bool {
+    crate::linux::box_only::ON && !attached()
+}
+
 /// What was typed and not read, dropped: TCSETSF, and TCFLSH of input.
 pub fn flush() {
     with(|c| c.queue.clear());

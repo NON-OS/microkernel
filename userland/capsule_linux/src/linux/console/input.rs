@@ -20,7 +20,7 @@
 use nonos_libc::slice::bytes::stdin_read;
 
 use super::queue_piece::Taken;
-use super::state::{attached, with};
+use super::state::{attached, fed, with};
 use super::tty_rules::map_input;
 use super::wipe::wipe;
 use crate::linux::abi::errno;
@@ -29,19 +29,27 @@ use crate::linux::guest::Guest;
 /// One inbox message at most; the terminal sends a line at a time.
 const SCRATCH: usize = 4096;
 
-/// Move what the terminal has sent into the queue, until its inbox is
-/// empty or the queue is full. The scratch copy is zeroed after each.
+/// Move what the terminal, or the program that started a box, has sent into
+/// the queue, until its inbox is empty or the queue is full. The scratch copy
+/// is zeroed after each.
 pub(super) fn pull() {
     let mut scratch = [0u8; SCRATCH];
+    let fed = fed();
     while !with(|c| c.queue.full()) {
         let n = stdin_read(&mut scratch[..SCRATCH as usize]);
+        if fed && n == -errno::ENOENT {
+            with(|c| c.queue.close());
+        }
         let Some(n) = usize::try_from(n).ok().filter(|&n| n > 0) else {
             break;
         };
         let got = &mut scratch[..n.min(SCRATCH)];
-        with(|c| {
-            let kept = map_input(&c.termios, got);
-            c.queue.push(&got[..kept]);
+        with(|c| match fed {
+            true => c.queue.feed(got),
+            false => {
+                let kept = map_input(&c.termios, got);
+                c.queue.push(&got[..kept]);
+            }
         });
         wipe(got);
     }
@@ -49,9 +57,10 @@ pub(super) fn pull() {
 
 /// `read` of the input of the console: what was typed, up to a line; an end of
 /// file once for each typed; EAGAIN, which parks the reader, when nothing
-/// is waiting. A family on no terminal is typed nothing: end of file.
+/// is waiting. A family on no terminal is typed nothing: end of file, but for a
+/// box, whose input is what the program that started it hands over.
 pub fn read(guest: &Guest, buf: u64, len: u64) -> u64 {
-    if !attached() || len == 0 {
+    if len == 0 || !(attached() || fed()) {
         return errno::ok(0);
     }
     pull();

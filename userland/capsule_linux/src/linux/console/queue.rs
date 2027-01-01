@@ -62,6 +62,23 @@ impl Queue {
         }
     }
 
+    /// One message of the program that started this run, byte for byte: no
+    /// terminal stands between them, so no byte of it means an end of file.
+    pub fn feed(&mut self, msg: &[u8]) {
+        if !msg.is_empty() {
+            self.bytes += msg.len();
+            self.pieces.push_back(Piece::Bytes(msg.to_vec(), 0));
+        }
+    }
+
+    /// That program closed the input: each read past the last byte finds the
+    /// end, which is put behind them once and again after it is read.
+    pub fn close(&mut self) {
+        if !matches!(self.pieces.back(), Some(Piece::Eof)) {
+            self.pieces.push_back(Piece::Eof);
+        }
+    }
+
     /// Everything unread dropped, and wiped, as TCSETSF asks.
     pub fn clear(&mut self) {
         while let Some(piece) = self.pieces.pop_front() {

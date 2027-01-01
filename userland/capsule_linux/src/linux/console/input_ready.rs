@@ -18,14 +18,14 @@
 //! find: poll, select, epoll and FIONREAD, each looking at the inbox first.
 
 use super::input::pull;
-use super::state::{attached, with};
+use super::state::{attached, fed, with};
 
 const POLLIN: u16 = 0x001;
 const POLLOUT: u16 = 0x004;
 
 /// The console input's poll bits: readable once a read would not wait.
 pub fn bits() -> u16 {
-    if !attached() {
+    if !attached() && !fed() {
         return POLLIN | POLLOUT;
     }
     pull();
