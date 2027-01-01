@@ -33,6 +33,7 @@ fn check(data: &[u8], e: Event<'_>) {
             assert!(blocks.count() <= data.len() / 4, "blocks that never end");
         }
         Event::Ready { iface } | Event::Gpio { iface, .. } => assert!(iface < 16),
+        Event::Call { iface, name } => assert!(iface < 16 && name.len() == 8 && inside(data, name)),
         Event::Other(_) => {}
     }
 }

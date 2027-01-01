@@ -17,8 +17,8 @@
 //! The start of the HID transport, as Asahi Linux runs it (AsahiLinux/linux at
 //! 201be96, dockchannel-hid.c): each interface MTP announces (init) is
 //! enabled once its announcement is whole, STM first and every other
-//! only after STM says it is ready; a GPIO command is carried out and
-//! acknowledged. Commands go out one at a time: those of the transport to
+//! only after STM says it is ready; what MTP asks of the host is answered
+//! (dchid_asks.rs). Commands go out one at a time: those of the transport to
 //! interface 0, each a feature report set, and those a driver sends an
 //! interface of its own (`send`). The reply on the command channel must
 //! come from that interface with the same sequence, flags and first byte,
@@ -26,6 +26,7 @@
 //! or timed out. Pure: the caller moves the bytes and keeps the clock.
 
 use super::dchid_event::{Block, Event};
+use super::dchid_heard::Heard;
 pub use super::dchid_start_types::*;
 
 pub struct Start {
@@ -41,6 +42,7 @@ pub struct Start {
     /// The caller can pulse the GPIO of an interface. Without it every GPIO
     /// command is refused: an acknowledgement says only what was done.
     pub gpio_pulse: bool,
+    pub(super) heard: Heard,
 }
 
 impl Default for Start {
@@ -54,6 +56,7 @@ impl Default for Start {
             answer: None,
             stm_ready: false,
             gpio_pulse: false,
+            heard: Heard::default(),
         }
     }
 }
@@ -103,21 +106,8 @@ impl Start {
                 }
                 Ok(None)
             }
-            Event::Gpio { iface, gpio, cmd } => {
-                let asked = self.ifaces[usize::from(iface)].and_then(|f| f.gpio);
-                let pulse = (self.gpio_pulse && cmd == GPIO_PULSE)
-                    .then_some(asked)
-                    .flatten()
-                    .filter(|&id| id == u16::from(gpio));
-                let retcode = if pulse.is_some() { 0 } else { GPIO_REFUSED };
-                let mut ack = [0u8; CMD_MAX];
-                ack[0] = CMD_ACK_GPIO_CMD;
-                ack[1..5].copy_from_slice(&retcode.to_le_bytes());
-                let n = 5 + raw.len();
-                ack.get_mut(5..n).ok_or(StartError::TooLong)?.copy_from_slice(raw);
-                self.push(0, COMM_FLAGS, &ack[..n], Then::Nothing)?;
-                Ok(pulse.map(|gpio| Action::PulseGpio { iface, gpio }))
-            }
+            Event::Gpio { iface, gpio, cmd } => self.line((iface, gpio, cmd), raw),
+            Event::Call { iface, .. } => self.call(iface, raw),
             Event::Other(_) => Ok(None),
         }
     }

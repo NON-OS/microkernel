@@ -168,6 +168,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "dchid_asks"
+path = "fuzz_targets/dchid_asks.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "mtp_bring_up"
 path = "fuzz_targets/mtp_bring_up.rs"
 test = false

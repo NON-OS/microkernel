@@ -27,12 +27,16 @@ pub mod coproc_memory;
 pub mod coproc_memory_kernel;
 #[path = "../../../../src/arch/aarch64/apple/coproc_memory_types.rs"]
 pub mod coproc_memory_types;
+#[path = "../../../../src/arch/aarch64/apple/dchid_asks.rs"]
+pub mod dchid_asks;
 #[path = "../../../../src/arch/aarch64/apple/dchid_event.rs"]
 pub mod dchid_event;
 #[path = "../../../../src/arch/aarch64/apple/dchid_event_blocks.rs"]
 mod dchid_event_blocks;
 #[path = "../../../../src/arch/aarch64/apple/dchid_frame.rs"]
 pub mod dchid_frame;
+#[path = "../../../../src/arch/aarch64/apple/dchid_heard.rs"]
+pub mod dchid_heard;
 #[path = "../../../../src/arch/aarch64/apple/dchid_pad.rs"]
 pub mod dchid_pad;
 #[path = "../../../../src/arch/aarch64/apple/dchid_pump.rs"]

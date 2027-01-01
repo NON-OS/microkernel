@@ -1,0 +1,156 @@
+[
+ {
+  "name": "mtp-event-error-ends-the-transport",
+  "file": "src/arch/aarch64/apple/dchid_pump_route.rs",
+  "old": "let taken = start.event(e, raw);",
+  "new": "let taken = Ok::<_, StartError>(start.event(e, raw)?);",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_asks_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-line-silent-action-answered",
+  "file": "src/arch/aarch64/apple/dchid_asks.rs",
+  "old": "3 | 4 | 5 | 7 | 9",
+  "new": "3..=9",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_asks_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-line-unknown-resource-answered",
+  "file": "src/arch/aarch64/apple/dchid_asks.rs",
+  "old": "if !ours || ",
+  "new": "if ",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_asks_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-line-action-by-its-low-byte",
+  "file": "src/arch/aarch64/apple/dchid_asks.rs",
+  "old": "cmd: le32(d, 4)?",
+  "new": "cmd: u32::from(d[4])",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_asks_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-line-resource-by-its-low-byte",
+  "file": "src/arch/aarch64/apple/dchid_asks.rs",
+  "old": "u16::from_le_bytes([d[2], d[3]])",
+  "new": "u16::from(d[2])",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_asks_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-line-echoed-whole",
+  "file": "src/arch/aarch64/apple/dchid_asks.rs",
+  "old": "ack[5..5 + n].copy_from_slice(&raw[..n]);",
+  "new": "ack[5..5 + n].copy_from_slice(&raw[raw.len() - n..]);",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_asks_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-line-trailing-bytes-taken",
+  "file": "src/arch/aarch64/apple/dchid_asks.rs",
+  "old": "_ => raw.len() == WHOLE",
+  "new": "_ => true",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_asks_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-line-data-length-not-held",
+  "file": "src/arch/aarch64/apple/dchid_asks.rs",
+  "old": "6..=9 => ends_with_its_data(raw, WHOLE)",
+  "new": "6..=9 => true",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_asks_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-call-length-not-held",
+  "file": "src/arch/aarch64/apple/dchid_asks.rs",
+  "old": "if !ends_with_its_data(d, CALL - 4) {",
+  "new": "if d.len() < CALL {",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_asks_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-call-answered-as-done",
+  "file": "src/arch/aarch64/apple/dchid_asks.rs",
+  "old": "answer[24..28].copy_from_slice(&GPIO_REFUSED.to_le_bytes());",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_asks_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-answers-without-a-bound",
+  "file": "src/arch/aarch64/apple/dchid_asks.rs",
+  "old": "if waiting >= ANSWERS {",
+  "new": "if waiting > QUEUE {",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_asks_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-drop-not-said",
+  "file": "src/arch/aarch64/apple/dchid_pump_route.rs",
+  "old": "start.heard.event(raw, true)",
+  "new": "start.heard.event(raw, false)",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_heard_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-event-said-each-time",
+  "file": "src/arch/aarch64/apple/dchid_heard.rs",
+  "old": "count.is_power_of_two().then",
+  "new": "(*count > 0).then",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_heard_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-call-name-not-printable",
+  "file": "src/arch/aarch64/apple/dchid_heard.rs",
+  "old": "all(u8::is_ascii_graphic)",
+  "new": "all(|&b| b != 0)",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_heard_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

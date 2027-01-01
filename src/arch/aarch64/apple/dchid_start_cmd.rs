@@ -38,10 +38,11 @@ impl Start {
     }
 
     pub(super) fn enable(&mut self, i: u8) -> Result<(), StartError> {
+        self.push(0, COMM_FLAGS, &[CMD_ENABLE_INTERFACE, i], Then::Enabled(i))?;
         if let Some(f) = self.ifaces[usize::from(i)].as_mut() {
             f.phase = Phase::Enabling;
         }
-        self.push(0, COMM_FLAGS, &[CMD_ENABLE_INTERFACE, i], Then::Enabled(i))
+        Ok(())
     }
 
     /// Queue a command of a driver: `msg`, its report ID or command first,

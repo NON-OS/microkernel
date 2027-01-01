@@ -86,15 +86,15 @@ command, and [`sub_header`](../../src/arch/aarch64/apple/dchid_frame.rs#L122 "su
 ## Events and reports
 
 On the report channel, a sub-header whose flags have 0 in their top two
-bits carries an input report ([`dchid_event.rs:65`](../../src/arch/aarch64/apple/dchid_event.rs#L65 "flags")). From interface 0 it is an event
+bits carries an input report ([`dchid_event.rs:68`](../../src/arch/aarch64/apple/dchid_event.rs#L68 "flags")). From interface 0 it is an event
 about the transport; from any other interface, a report of the device of
 that interface.
 
 | Event | First byte | Carries |
 |---|---|---|
-| init ([`dchid_event.rs:33`](../../src/arch/aarch64/apple/dchid_event.rs#L33 "EVENT_INIT")) | 0xf0 | the interface, its name (16 bytes, NUL padded), whether more init packets follow, then blocks |
+| init ([`dchid_event.rs:36`](../../src/arch/aarch64/apple/dchid_event.rs#L36 "EVENT_INIT")) | 0xf0 | the interface, its name (16 bytes, NUL padded), whether more init packets follow, then blocks |
 | ready | 0xf1 | the interface now ready |
-| GPIO command | 0xa0 | the interface, the GPIO and the command (3 pulses it) |
+| what it asks of the host | 0xa0, 0xb5 | [input-mtp-asks.md](input-mtp-asks.md) |
 
 The blocks of an init event are each a le16 type, a le16 length and that many
 bytes: 0 the HID descriptor of the interface, 1 a GPIO it needs (an id and a
@@ -107,19 +107,15 @@ interface of 16 or more, or a field cut short, is refused.
 
 Each interface MTP announces is enabled once its announcement is whole:
 STM at once, every other only after STM says it is ready, as Linux
-does ([`dchid_start.rs:86`](../../src/arch/aarch64/apple/dchid_start.rs#L86 "stm_ready")). Commands go out one at a time. Those of the transport go to
-interface 0 as feature report sets (flags 0x80, [`COMM_FLAGS`](../../src/arch/aarch64/apple/dchid_start_types.rs#L26 "COMM_FLAGS")): enable is `0xb4, interface`
-([`CMD_ENABLE_INTERFACE`](../../src/arch/aarch64/apple/dchid_start_types.rs#L23 "CMD_ENABLE_INTERFACE")). A driver may send an
-interface a command of its own ([`send`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L49 "send")), such as the request for a
-feature report (flags 0x81, [`FEATURE_GET`](../../src/arch/aarch64/apple/dchid_start_types.rs#L28 "FEATURE_GET")); what it answers is kept,
-up to 32 bytes, until the driver takes it ([`answered`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L55 "answered")). A reply closes
+does ([`dchid_start.rs:89`](../../src/arch/aarch64/apple/dchid_start.rs#L89 "stm_ready")). Commands go out one at a time. Those of the transport go to
+interface 0 as feature report sets (flags 0x80, [`COMM_FLAGS`](../../src/arch/aarch64/apple/dchid_start_types.rs#L28 "COMM_FLAGS")): enable is `0xb4, interface`
+([`CMD_ENABLE_INTERFACE`](../../src/arch/aarch64/apple/dchid_start_types.rs#L24 "CMD_ENABLE_INTERFACE")). A driver may send an
+interface a command of its own ([`send`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L50 "send")), such as the request for a
+feature report (flags 0x81, [`FEATURE_GET`](../../src/arch/aarch64/apple/dchid_start_types.rs#L30 "FEATURE_GET")); what it answers is kept,
+up to 32 bytes, until the driver takes it ([`answered`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L56 "answered")). A reply closes
 a command only if it comes from the interface the command went to, with
-its sequence, flags and first byte ([`reply`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L84 "reply")); a timeout
+its sequence, flags and first byte ([`reply`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L85 "reply")); a timeout
 closes it as failed. Each interface has its own sequence, which moves on
-either way. A GPIO command is
-pulsed only for the GPIO its interface asked for, with command 3, and
-acknowledged with 0; any other is acknowledged with 0xe000f00d
-([`GPIO_REFUSED`](../../src/arch/aarch64/apple/dchid_start_types.rs#L33 "GPIO_REFUSED")), as Linux answers it. Without a GPIO the kernel can pulse
-([`gpio_pulse`](../../src/arch/aarch64/apple/dchid_start.rs#L43 "gpio_pulse") unset, as
-it is until a GPIO driver for MTP exists), every GPIO command is refused:
-an acknowledgement says only what was done.
+either way. What MTP asks of the host, a line worked or a function called, and
+what it is answered, is on [its own page](input-mtp-asks.md); no event ends
+the transport.

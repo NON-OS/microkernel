@@ -16,12 +16,14 @@
 
 //! What the start of the HID transport (dchid_start.rs) holds and says.
 
-/// Commands waiting to go out.
-pub const QUEUE: usize = 16;
-/// The longest command: a GPIO acknowledgement of the bytes of a GPIO event.
-pub const CMD_MAX: usize = 32;
+/// Commands waiting to go out: the enable of every interface, the answers to MTP,
+/// and one of a driver, so nothing MTP sends can fill it.
+pub const QUEUE: usize = 16 + super::dchid_asks::ANSWERS + 1;
+/// The longest command: the answer to a call of a function of the host.
+pub const CMD_MAX: usize = 40;
 pub const CMD_ENABLE_INTERFACE: u8 = 0xb4;
 pub const CMD_ACK_GPIO_CMD: u8 = 0xa1;
+pub const CMD_CALL_ANSWER: u8 = 0xb6;
 /// A feature report set: group 2 in bits 7:6, request 0 in 5:0.
 pub const COMM_FLAGS: u8 = 2 << 6;
 /// A feature report asked for: group 2 in bits 7:6, request 1 in 5:0.
@@ -68,6 +70,8 @@ pub enum Action {
     /// Pulse the GPIO this interface asked for, then let the queued
     /// acknowledgement go.
     PulseGpio { iface: u8, gpio: u16 },
+    /// Say which event came.
+    Say(super::dchid_heard::Note),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -113,8 +117,8 @@ impl Answer {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum StartError {
-    /// More commands than the queue holds.
+    /// More commands, or answers, than may wait.
     Full,
-    /// A GPIO event longer than an acknowledgement can carry.
+    /// More bytes than a command carries, or than the event itself says.
     TooLong,
 }

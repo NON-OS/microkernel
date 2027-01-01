@@ -136,9 +136,13 @@ mod dart_unit_tests;
 #[cfg(test)]
 mod dchid_again_tests;
 #[cfg(test)]
+mod dchid_asks_tests;
+#[cfg(test)]
 mod dchid_event_tests;
 #[cfg(test)]
 mod dchid_frame_tests;
+#[cfg(test)]
+mod dchid_heard_tests;
 #[cfg(test)]
 mod dchid_pad_tests;
 #[cfg(test)]
@@ -165,6 +169,10 @@ mod hid_relay_tests;
 mod hwcap_tests;
 #[cfg(test)]
 mod mtp_bring_up_tests;
+#[cfg(test)]
+mod mtp_model;
+#[cfg(test)]
+mod mtp_model_fifo;
 #[cfg(test)]
 mod mtp_state_tests;
 #[cfg(test)]

@@ -33,6 +33,7 @@ use super::super::mtp_hold::Hold;
 use super::super::mtp_state::{Off, Reached};
 use super::super::rtkit_session::Event;
 use super::driver::Mtp;
+use super::heard;
 use super::pad;
 use super::state;
 use crate::sys::boot_log;
@@ -73,7 +74,7 @@ impl Running {
             let report = |kind: u8, iface: u8, bytes: &[u8]| {
                 push(kind, iface, bytes);
             };
-            let r = self.pump.step(&self.mtp.channel, &mut self.hid, now, report, |_| {});
+            let r = self.pump.step(&self.mtp.channel, &mut self.hid, now, report, heard::say);
             if !r.map_err(|_| Off::Transport)? {
                 break;
             }

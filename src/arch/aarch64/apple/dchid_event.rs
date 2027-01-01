@@ -26,10 +26,13 @@
 //! Every length and index is checked before it is used; an interface past
 //! 15, a block longer than what is left, or a field cut short is refused.
 
+use super::dchid_asks;
 pub use super::dchid_event_blocks::{Block, Blocks};
 use super::dchid_frame::{sub_header, Packet, CHANNEL_REPORT, IFACES};
 
 pub const EVENT_GPIO_CMD: u8 = 0xa0;
+/// A function of the host called (dchid_asks.rs).
+pub const EVENT_CALL: u8 = 0xb5;
 pub const EVENT_INIT: u8 = 0xf0;
 pub const EVENT_READY: u8 = 0xf1;
 /// type, two bytes, interface, a 16-byte name, more packets, a pad byte.
@@ -46,7 +49,8 @@ pub enum Inbound<'a> {
 pub enum Event<'a> {
     Init { iface: u8, name: &'a [u8], more: bool, blocks: Blocks<'a> },
     Ready { iface: u8 },
-    Gpio { iface: u8, gpio: u8, cmd: u8 },
+    Gpio { iface: u8, gpio: u16, cmd: u32 },
+    Call { iface: u8, name: &'a [u8] },
     Other(u8),
 }
 
@@ -71,7 +75,7 @@ pub fn inbound(p: Packet<'_>) -> Option<Inbound<'_>> {
     event(data).map(Inbound::Event)
 }
 
-fn iface(i: u8) -> Option<u8> {
+pub(super) fn iface(i: u8) -> Option<u8> {
     (i < IFACES).then_some(i)
 }
 
@@ -88,10 +92,8 @@ pub fn event(d: &[u8]) -> Option<Event<'_>> {
             }
         }
         EVENT_READY => Event::Ready { iface: iface(*d.get(1)?)? },
-        EVENT_GPIO_CMD => {
-            let c = d.get(..5)?;
-            Event::Gpio { iface: iface(c[1])?, gpio: c[2], cmd: c[4] }
-        }
+        EVENT_GPIO_CMD => dchid_asks::line(d)?,
+        EVENT_CALL => dchid_asks::call(d)?,
         t => Event::Other(t),
     })
 }

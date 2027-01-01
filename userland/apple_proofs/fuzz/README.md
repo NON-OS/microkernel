@@ -23,6 +23,7 @@ the top, beyond the absence of a panic. Every target here is registered in
 | `dchid_frame` | MTP HID packets from any bytes, and commands of any message |
 | `dchid_pump` | the HID transport of MTP run over a DockChannel whose registers answer anything and a clock that jumps |
 | `dchid_start` | the start of the HID transport under any sequence of events, replies, timeouts and sends |
+| `dchid_asks` | any events of MTP with a keyboard up, what it asks of the host among them, answered or not |
 | `dchid_pad` | the trackpad brought up under any events, answers, silences, clock and firmware |
 | `dockchannel` | A DockChannel over registers that answer anything |
 | `firmware` | A firmware manifest and a multi-touch file from any bytes |

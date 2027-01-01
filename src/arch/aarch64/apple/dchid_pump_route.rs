@@ -20,11 +20,13 @@
 //! to the caller.
 
 use super::dchid_event::{inbound, Block, Event, Inbound};
-use super::dchid_frame::{decode, CHANNEL_CMD};
+use super::dchid_frame::{decode, sub_header, CHANNEL_CMD};
 use super::dchid_start::{Action, Start, StartError};
 use super::hid_relay::{KIND_DESCRIPTOR, KIND_REPORT};
 
 /// False when the packet is refused: a header out of form or a wrong sum.
+/// No event is an error, as that would end the transport and the keyboard:
+/// one that cannot be taken or answered is counted and dropped.
 pub(super) fn route(
     packet: &[u8],
     start: &mut Start,
@@ -45,13 +47,19 @@ pub(super) fn route(
                     }
                 }
             }
-            let raw = super::dchid_frame::sub_header(p.body).map_or(&[][..], |s| s.1);
-            if let Some(a) = start.event(e, raw)? {
+            let raw = sub_header(p.body).map_or(&[][..], |s| s.1);
+            let taken = start.event(e, raw);
+            start.heard.event(raw, taken.is_err()).into_iter().for_each(|n| action(Action::Say(n)));
+            if let Ok(Some(a)) = taken {
                 action(a);
             }
         }
         Some(Inbound::Report { iface, data }) => report(KIND_REPORT, iface, data),
-        None => {}
+        None => {
+            let event = sub_header(p.body).filter(|s| p.iface == 0 && s.0 >> 6 == 0);
+            let note = event.and_then(|(_, raw, _)| start.heard.event(raw, true));
+            note.into_iter().for_each(|n| action(Action::Say(n)));
+        }
     }
     Ok(true)
 }

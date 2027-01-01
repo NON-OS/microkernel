@@ -10,7 +10,7 @@ Asahi Linux (AsahiLinux/linux at 8488d50bbc52), shown against a model.
 
 [`Pad::step`](../../src/arch/aarch64/apple/dchid_pad.rs#L96 "step") runs after each poll of the transport and never waits.
 It begins once the interface is enabled and the transport has nothing out
-or queued ([`idle`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L60 "idle")), so the keyboard is enabled first.
+or queued ([`idle`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L61 "idle")), so the keyboard is enabled first.
 
 | Step | What is sent | Linux |
 |---|---|---|
@@ -63,7 +63,7 @@ the same word. That it is active low, as on the M2 and M3, is not shown yet.
 A GPIO of the SMC is driven by writing its key, and a write passes through
 the shared buffer, whose place on the M5 is not known
 ([`smc.rs:50`](../../src/arch/aarch64/apple/smc.rs#L50 "without_buffer")). So
-[`gpio_pulse`](../../src/arch/aarch64/apple/dchid_start.rs#L43 "gpio_pulse") stays unset, and a trackpad that asks for a pulse stays
+[`gpio_pulse`](../../src/arch/aarch64/apple/dchid_start.rs#L44 "gpio_pulse") stays unset, and a trackpad that asks for a pulse stays
 off before its firmware is sent, as in Linux.
 
 ## What is shown
