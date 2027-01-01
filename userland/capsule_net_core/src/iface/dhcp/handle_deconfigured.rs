@@ -42,5 +42,5 @@ pub fn handle_deconfigured(
     // one reset when the link came back; each was silent, and the address
     // just vanished from Settings. Its first poll says the same with none held.
     let line = deconfigured_line::line(held);
-    debug_line(line.as_ref());
+    debug_line(line);
 }

@@ -71,5 +71,5 @@ pub fn next(port: u32) -> Option<Vec<u8>> {
 }
 
 fn say(line: &[u8]) {
-    let _ = debug_line(line.as_ref());
+    let _ = debug_line(line);
 }

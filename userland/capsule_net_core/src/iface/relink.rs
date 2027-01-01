@@ -55,5 +55,5 @@ pub fn check() {
 }
 
 fn say(line: &[u8]) {
-    let _ = debug_line(line.as_ref());
+    let _ = debug_line(line);
 }
