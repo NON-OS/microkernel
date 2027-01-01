@@ -52,6 +52,30 @@ fn a_device_reaches_what_is_mapped_and_nothing_once_it_is_not() {
 }
 
 #[test]
+fn a_map_taken_back_partway_leaves_nothing_the_device_reaches() {
+    alone(|| {
+        let domain = attached();
+        map(&domain, 0, PAGE).unwrap();
+        LEFT.set(0);
+        READS.set(Some((SID, LAST)));
+        assert_eq!(map(&domain, LAST, 2 * PAGE), Err(IommuError::PageTableExhausted));
+        assert_eq!((read(SID, LAST), read(SID, 0)), (None, Some(PA)));
+    });
+}
+
+#[test]
+fn a_map_taken_back_while_the_unit_is_silent_keeps_its_frames() {
+    alone(|| {
+        let domain = attached();
+        map(&domain, 0, PAGE).unwrap();
+        LEFT.set(0);
+        ANSWERS.set(0);
+        assert_eq!(map(&domain, LAST, 2 * PAGE), Err(IommuError::Stranded));
+        assert_eq!(map(&domain, 0, PAGE), Err(IommuError::AlreadyMapped), "nothing was written");
+    });
+}
+
+#[test]
 fn whichever_allocation_fails_every_frame_of_the_domain_is_back() {
     alone(|| {
         attached();

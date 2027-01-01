@@ -39,7 +39,14 @@ pub unsafe fn map(
     with(|smmu| {
         let at = slot(domain).ok_or(IommuError::InvalidDomain)?;
         let d = smmu.domains[at].ok_or(IommuError::InvalidDomain)?;
-        pgtable::map(d.ttb, iova, phys.as_u64(), size as u64, protection)
+        let mapped = pgtable::map(d.ttb, iova, phys.as_u64(), size as u64, protection);
+        // Out of table frames partway: the pages taken back were mapped for
+        // a while, so the TLB gives them up too before the caller reuses them.
+        if mapped == Err(IommuError::PageTableExhausted) {
+            let flushed = smmu.cmdq.run(smmu.regs, &[cmd::tlbi_nh_asid(asid(at))]);
+            flushed.map_err(|_| IommuError::Stranded)?;
+        }
+        mapped
     })
 }
 
