@@ -36,6 +36,8 @@ pub(in super::super) static NVME: Disk = Disk {
     fits: |_| nvme_sectors_fit(),
     said: |_| &SAID,
     copy_answers: false,
+    // The internal SSD of Apple silicon carries macOS.
+    by_table: crate::arch::apple_silicon,
     report: None,
     lent: Some(LentRead {
         driver: || {

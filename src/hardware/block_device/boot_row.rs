@@ -60,7 +60,9 @@ fn asked(found: Found, seen: Seen) -> Asked<At> {
             Some(e) => Asked::SectorFailed { names_b: boot, e },
             None => Asked::Whole { names_b: boot },
         },
-        (_, Seen::TooSmall(_) | Seen::NotFiveTwelve(_) | Seen::Crossed(_)) => Asked::NotFit,
+        (_, Seen::TooSmall(_) | Seen::NotFiveTwelve(_) | Seen::Crossed(_) | Seen::Unplaced(_)) => {
+            Asked::NotFit
+        }
         (_, Seen::NoSize(e)) => Asked::NoSize(e),
         (_, Seen::NoTable(_, e)) => Asked::NoTable(e),
     }

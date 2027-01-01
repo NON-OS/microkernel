@@ -54,6 +54,10 @@ pub(crate) fn table(
         if let Some(found) = laid_in_blocks(b, sectors, &lba0, boot)? {
             return Ok(found);
         }
+    } else if (b.disk.by_table)() && laid_in_blocks(b, sectors, &lba0, boot)?.is_some() {
+        // Two tables, one in sectors and one in blocks: neither is believed
+        // where the table alone places anything.
+        return Ok((Table::Unbelieved, false));
     }
     // The array choose reads last is the one it believes: the primary when
     // its entries hold, else the backup (choose.rs).
@@ -100,7 +104,7 @@ fn laid_in_blocks(
     boot: Option<&Booted>,
 ) -> Result<Option<(Table, bool)>, BlockDeviceError> {
     for per in PER_BLOCK {
-        if sectors % per == 0 && sectors / per > 2 {
+        if sectors.is_multiple_of(per) && sectors / per > 2 {
             if let Some(found) = in_blocks(b, sectors, per, lba0, boot)? {
                 return Ok(Some(found));
             }
@@ -142,14 +146,12 @@ fn in_blocks(
     Ok(matches!(table, Table::Named(..)).then_some((table, named)))
 }
 
+/// A header and its array, told in sectors (blocks.rs `in_sectors`).
+type Told = ([u8; 512], Vec<u8>);
+
 /// Header `h` read at block `own` of a table in blocks of `per` sectors and
 /// its array, told in sectors; None when it does not hold in those blocks.
-fn held(
-    b: Backend,
-    h: &[u8; 512],
-    per: u64,
-    own: u64,
-) -> Result<Option<([u8; 512], Vec<u8>)>, BlockDeviceError> {
+fn held(b: Backend, h: &[u8; 512], per: u64, own: u64) -> Result<Option<Told>, BlockDeviceError> {
     let Some((at, bytes)) = array_at(h, per, own) else { return Ok(None) };
     let mut raw = Vec::new();
     raw.try_reserve_exact(bytes.div_ceil(512) * 512).map_err(|_| BlockDeviceError::NotReady)?;

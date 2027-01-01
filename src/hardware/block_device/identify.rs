@@ -48,6 +48,11 @@ pub(super) fn identify(backend: Backend, boot: Option<&Booted>) -> (Found, Seen)
     let Layout::At { places, entries, named, shown } = layout else {
         return (Found::Absent, Seen::Crossed(sectors));
     };
+    // On a disk that holds another system no fixed sector stands in for a
+    // partition its table does not name.
+    if (backend.disk.by_table)() && !(named && places.data.is_some()) {
+        return (Found::Absent, Seen::Unplaced(sectors));
+    }
     // A stick on a boot from an internal disk, or the reverse, is never the
     // boot disk, whatever its table copies (boot_rule.rs).
     let usb_row = backend.kind() == Kind::UsbMsc;

@@ -16,6 +16,8 @@ For each disk the layer checks three things ([`src/hardware/block_device/identif
 2. The disk is addressable in 512-byte sectors ([`src/hardware/block_device/fit.rs:24-26`](../../../src/hardware/block_device/fit.rs#L24-L26 "sectors_fit"), `sectors_fit`).
 3. LBA 256 starts with `NONOSTR1`, the header of the [package store](../../overview/glossary-linux-personality.md#package-store), or LBA 245760 starts with `NONOSDP1`, the [disk plan](../../overview/glossary-claim-epoch.md#disk-plan) ([`src/hardware/block_device/identify.rs:27-31`](../../../src/hardware/block_device/identify.rs#L27-L31 "NONOSDP1"), `STORE_MAGIC`, `PLAN_MAGIC`).
 
+Where a GPT names a NONOS store and plan, they are looked for there instead of at LBA 256 and 245760. The internal SSD of an Apple silicon Mac holds macOS, so on it nothing but its table counts: with no table, two damaged headers, a table in sectors beside one in blocks, or anything but one store, one plan and one data partition, it is not the NONOS disk ([`src/hardware/block_device/identify.rs:33`](../../../src/hardware/block_device/identify.rs#L33 "identify"), `identify`). That rule is tested on images in memory; no NONOS run has read such an SSD.
+
 ```mermaid
 %%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
 flowchart TD

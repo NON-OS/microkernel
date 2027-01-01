@@ -34,6 +34,7 @@ pub(in super::super) static AHCI: Disk = Disk {
     fits: |_| true,
     said: |_| &SAID,
     copy_answers: false,
+    by_table: || false,
     report: None,
     lent: None,
 };

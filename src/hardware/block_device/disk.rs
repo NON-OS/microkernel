@@ -40,6 +40,9 @@ pub(super) struct Disk {
     /// The loader copy of the boot disk goes on answering reads once this
     /// disk is kept: a live stick, which the copy was made from.
     pub copy_answers: bool,
+    /// Whether the disk holds another system from the factory, so that only
+    /// its own table may place NONOS on it.
+    pub by_table: fn() -> bool,
     /// A line of the driver the layer says for it, if it has one.
     pub report: Option<fn() -> Option<String>>,
     /// A read whose data the drive writes to an IOVA the kernel lent the

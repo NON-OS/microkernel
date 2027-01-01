@@ -63,7 +63,7 @@ fn each_disk_is_read_into_the_row_rule_as_identify_saw_it() {
         "(Found::Layout { places, tools, boot }, _) => { Asked::Layout { names_b: boot, at: (places, tools) } }",
         "(_, Seen::At { got, plan, boot, .. }) => match got.err().or(plan.and_then(Result::err)) { \
          Some(e) => Asked::SectorFailed { names_b: boot, e }, None => Asked::Whole { names_b: boot }, },",
-        "(_, Seen::TooSmall(_) | Seen::NotFiveTwelve(_) | Seen::Crossed(_)) => Asked::NotFit,",
+        "(_, Seen::TooSmall(_) | Seen::NotFiveTwelve(_) | Seen::Crossed(_) | Seen::Unplaced(_)) => { Asked::NotFit }",
         "(_, Seen::NoSize(e)) => Asked::NoSize(e),",
         "(_, Seen::NoTable(_, e)) => Asked::NoTable(e),",
     ];

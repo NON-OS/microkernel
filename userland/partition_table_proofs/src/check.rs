@@ -23,14 +23,19 @@
 
 use alloc::vec::Vec;
 
+use crate::hardware::block_device::drive::{asked, Answer};
 use crate::hardware::block_device::gpt::crc32::crc32;
-use crate::hardware::block_device::gpt::{choose, layout, Extent, Layout, Shown, Table};
+use crate::hardware::block_device::gpt::{choose, layout, Booted, Extent, Layout, Shown, Table};
 
 const SECTOR: usize = 512;
 
 /// Whether `image` names a table the reader believes, held to the
-/// properties above; what the fuzz targets call.
+/// properties above, as is what the block layer makes of the image on every
+/// kind of drive; what the fuzz targets call.
 pub fn disk(image: &[u8]) -> bool {
+    for by_table in [false, true] {
+        drive(image, by_table, None);
+    }
     matches!(table(image), Some(Table::Named(..)))
 }
 
@@ -66,17 +71,36 @@ pub(crate) fn table(image: &[u8]) -> Option<Table> {
     Some(table)
 }
 
-/// Write the array CRC and then the header CRC of the header at `lba`, as a
-/// tool writing the table would; nothing when the fields do not point inside
-/// the image.
-pub fn reseal(image: &mut [u8], lba: usize) {
-    let h = lba * SECTOR;
+/// What the block layer makes of `image`. A drive placed by its table alone
+/// is kept only where a table placed it, with a data partition.
+pub(crate) fn drive(image: &[u8], by_table: bool, loader: Option<&Booted>) -> Answer {
+    let answer = asked(image, by_table, loader);
+    if let Answer::Kept { places, tools, named, .. } = answer {
+        let sectors = (image.len() / SECTOR) as u64;
+        let on_disk = |x: Extent| x.end() <= sectors;
+        assert!(tools.is_none_or(on_disk), "{tools:?} on {sectors}");
+        if by_table {
+            assert!(named && places.data.is_some(), "{places:?}");
+        }
+        if named {
+            let parts = [Some(places.store), Some(places.plan), places.data];
+            assert!(parts.into_iter().flatten().all(on_disk), "{places:?} on {sectors}");
+        }
+    }
+    answer
+}
+
+/// Write the array CRC and then the header CRC of the header at block `lba`
+/// of `unit` bytes, as a tool writing the table would; nothing when the
+/// fields do not point inside the image.
+pub fn reseal(image: &mut [u8], lba: usize, unit: usize) {
+    let h = lba * unit;
     let Some(sector) = image.get(h..h + SECTOR) else { return };
     let le32 = |b: &[u8], o: usize| u32::from_le_bytes([b[o], b[o + 1], b[o + 2], b[o + 3]]);
     let le64 = |b: &[u8], o: usize| u64::from(le32(b, o)) | u64::from(le32(b, o + 4)) << 32;
     let (size, array_lba) = (le32(sector, 12) as usize, le64(sector, 72));
     let bytes = (le32(sector, 80) as usize).saturating_mul(le32(sector, 84) as usize);
-    let start = (array_lba as usize).saturating_mul(SECTOR);
+    let start = (array_lba as usize).saturating_mul(unit);
     if let Some(array) =
         image.get(start..start.saturating_add(bytes)).filter(|_| bytes <= 128 * 1024)
     {

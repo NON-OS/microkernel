@@ -34,6 +34,8 @@ pub(super) enum Seen {
     NoTable(u64, BlockDeviceError),
     /// Its table names another system's partition over the fixed sectors.
     Crossed(u64),
+    /// Only its table may place NONOS on it, and the table does not.
+    Unplaced(u64),
     /// What its store sector held, and its disk plan sector when asked;
     /// `gpt` when its table placed them, `boot` when it holds the loader's
     /// partition.

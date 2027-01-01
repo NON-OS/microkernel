@@ -50,6 +50,9 @@ pub(super) fn line(backend: Backend, seen: &Seen) -> String {
         Seen::Crossed(n) => {
             format!("{n} sectors; its GPT names another system's partition over the fixed store")
         }
+        Seen::Unplaced(n) => {
+            format!("{n} sectors; its table does not name one NONOS store, plan and data; not used")
+        }
         Seen::At { at: (sectors, lba), got, plan, gpt, boot, shown } => {
             let plan = match plan {
                 Some(p) => format!(", disk plan {}", sector(p)),

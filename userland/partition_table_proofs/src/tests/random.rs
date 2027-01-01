@@ -42,7 +42,7 @@ fn random_disks_never_break_the_reader() {
             image[446 + 4] = 0xEE;
             image[446 + 8..446 + 12].copy_from_slice(&1u32.to_le_bytes());
             image[512..520].copy_from_slice(b"EFI PART");
-            reseal(&mut image, 1);
+            reseal(&mut image, 1, SECTOR);
         }
         let _ = check::table(&image);
         let _ = check::disk(&image);

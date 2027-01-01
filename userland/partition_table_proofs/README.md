@@ -1,6 +1,6 @@
 # partition_table_proofs
 
-Host proofs for the GPT reader of the kernel block layer: which table a disk names, from its first two sectors, its last and the arrays they point at ([`choose.rs:33`](../../src/hardware/block_device/gpt/choose.rs#L33 "choose")), where NONOS keeps its store, plan and data on it ([`layout.rs:49`](../../src/hardware/block_device/gpt/layout.rs#L49 "layout")), and where its tools partition lies ([`src/hardware/block_device/gpt/tools.rs:31`](../../src/hardware/block_device/gpt/tools.rs#L31 "tools")). Every file of `src/hardware/block_device/gpt` is mounted by `#[path]` as shipped, but the one that reads the disk ([`src/hardware/block_device/gpt/read.rs:40`](../../src/hardware/block_device/gpt/read.rs#L40 "table")) and two lookups the reader does not use. The disk is an image in memory, and one check holds every result to the same properties ([`check.rs:38`](src/check.rs#L38 "table")): a believed table names partitions inside the disk that share no sector ([`check.rs:53`](src/check.rs#L53 "assert")), and the NONOS places it gives lie on the disk ([`check.rs:60`](src/check.rs#L60 "assert")). The fuzz target of [`fuzz`](fuzz/README.md) runs the same check. No other crate depends on it.
+Host proofs for the GPT reader of the kernel block layer: which table a disk names, from its first two sectors, its last and the arrays they point at ([`choose.rs:33`](../../src/hardware/block_device/gpt/choose.rs#L33 "choose")), where NONOS keeps its store, plan and data on it ([`layout.rs:49`](../../src/hardware/block_device/gpt/layout.rs#L49 "layout")), and where its tools partition lies ([`src/hardware/block_device/gpt/tools.rs:31`](../../src/hardware/block_device/gpt/tools.rs#L31 "tools")). Every file of `src/hardware/block_device/gpt` but [`window.rs`](../../src/hardware/block_device/gpt/window.rs) is mounted by `#[path]` as shipped, and so is [`identify.rs:33`](../../src/hardware/block_device/identify.rs#L33 "identify"), which says whether a disk is the NONOS disk. The disk is an image in memory behind a row of the block layer ([`drive.rs`](src/hardware/block_device/drive.rs)), and one check holds every result to the same properties ([`check.rs:43`](src/check.rs#L43 "table")): a believed table names partitions inside the disk that share no sector, and the NONOS places it gives lie on the disk. The fuzz target of [`fuzz`](fuzz/README.md) runs the same check. No other crate depends on it.
 
 ## What it proves
 
@@ -22,13 +22,20 @@ Host proofs for the GPT reader of the kernel block layer: which table a disk nam
 | A table without a tools partition, or with two, gives none | [`tools.rs:44`](src/tests/tools.rs#L44 "two_tools_partitions_give_none") |
 | The tools type is a version 4 GUID apart from the store and plan | [`tools.rs:55`](src/tests/tools.rs#L55 "the_tools_type_is_its_own") |
 | A tools partition over the fixed sectors, with no store or plan of its own, crosses them | [`tools.rs:63`](src/tests/tools.rs#L63 "a_tools_partition_over_the_fixed_sectors_crosses_them") |
+| On a disk placed by its table alone, no GPT is no disk | [`by_table.rs:67`](src/tests/by_table.rs#L67 "no_gpt_is_no_disk") |
+| There, two damaged headers are no disk | [`by_table.rs:72`](src/tests/by_table.rs#L72 "both_headers_failed_is_no_disk") |
+| There, a table without NONOS partitions is no disk | [`by_table.rs:84`](src/tests/by_table.rs#L84 "no_nonos_partitions_is_no_disk") |
+| There, anything but one store, one plan and one data partition is no disk | [`by_table.rs:90`](src/tests/by_table.rs#L90 "anything_but_one_of_each_is_no_disk") |
+| There, a table in sectors beside one in blocks is no disk | [`by_table.rs:138`](src/tests/by_table.rs#L138 "a_table_in_sectors_beside_one_in_blocks_is_no_disk") |
+| Only the internal SSD of Apple silicon is such a disk | [`by_table.rs:165`](src/tests/by_table.rs#L165 "only_the_internal_ssd_of_apple_silicon_is_placed_by_its_table_alone") |
 | Random disks of 0 to 63 sectors, raw and resealed, never break the reader | [`random.rs:27`](src/tests/random.rs#L27 "random_disks_never_break_the_reader") |
 
 ## Limits
 
-- Disks here have 512-byte sectors and at most 4096 of them; the reader takes no other sector size.
+- Disks here are addressed in 512-byte sectors, at most 8192 of them, with tables laid in blocks of 512 to 4096 bytes.
 - The CRC is the mounted `crc32.rs`, so these tests hold the reader to itself, not to another implementation of CRC-32.
-- The loader partition lookup (`boot.rs`) and the store and plan offsets (`window.rs`) are not mounted.
+- The store and plan offsets (`window.rs`) are not mounted.
+- No table here was copied from a real SSD; each is built by the tests.
 
 ## Run it
 

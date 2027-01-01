@@ -41,6 +41,7 @@ pub(in super::super) static VIRTIO_BLK: Disk = Disk {
     fits: |_| true,
     said: |k| SAID.get(k as usize).unwrap_or(&SAID[0]),
     copy_answers: false,
+    by_table: || false,
     report: None,
     lent: None,
 };

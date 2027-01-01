@@ -73,12 +73,12 @@ pub(super) fn disk(parts: &[Part], backup: bool) -> Vec<u8> {
     image[511] = 0xAA;
     header(&mut image, 1, SECTORS - 1, 2);
     array(&mut image, 2, parts);
-    reseal(&mut image, 1);
+    reseal(&mut image, 1, SECTOR);
     if backup {
         let last = SECTORS - 1;
         header(&mut image, last, 1, last - ARRAY_SECTORS);
         array(&mut image, last - ARRAY_SECTORS, parts);
-        reseal(&mut image, last as usize);
+        reseal(&mut image, last as usize, SECTOR);
     }
     image
 }

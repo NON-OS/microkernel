@@ -40,6 +40,11 @@ const PARTS: [Part; 3] = [(NONOS_STORE, 32, 63), (NONOS_PLAN, 64, 65), (NONOS_DA
 /// A disk of `BLOCKS` blocks of `per` sectors naming `PARTS`, laid in those
 /// blocks as a partitioning tool lays it on a disk of that block size.
 fn disk(per: u64) -> Vec<u8> {
+    disk_of(per, &PARTS)
+}
+
+/// The same disk naming `parts`, each in blocks.
+pub(super) fn disk_of(per: u64, parts: &[Part]) -> Vec<u8> {
     let block = per as usize * 512;
     let array_blocks = ARRAY_BYTES.div_ceil(block) as u64;
     let mut image = vec![0u8; BLOCKS as usize * block];
@@ -49,7 +54,7 @@ fn disk(per: u64) -> Vec<u8> {
     image[510] = 0x55;
     image[511] = 0xAA;
     let mut array = vec![0u8; ARRAY_BYTES];
-    for (i, (kind, first, last)) in PARTS.iter().enumerate() {
+    for (i, (kind, first, last)) in parts.iter().enumerate() {
         let e = &mut array[i * 128..][..128];
         e[..16].copy_from_slice(kind);
         e[16..32].fill(i as u8 + 1);

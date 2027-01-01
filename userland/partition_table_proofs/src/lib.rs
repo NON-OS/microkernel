@@ -17,9 +17,9 @@
 //! Host proofs for the GPT reader of the kernel block layer: which table a
 //! disk names, from its first two sectors, its last and the arrays they
 //! point at, and where NONOS keeps its store, plan and data on it. Every
-//! file of `src/hardware/block_device/gpt` but `read.rs`, which reads a
-//! disk, and the two lookups the reader does not use (`boot.rs`,
-//! `window.rs`) is mounted as shipped at the kernel path. Everything is built
+//! file of `src/hardware/block_device/gpt` but `window.rs` is mounted as
+//! shipped at the kernel path, and so is `identify.rs`, which says whether a
+//! disk is the NONOS disk, with what it asks. Everything is built
 //! for the tests and the fuzz targets alone; a plain build of the library
 //! holds nothing.
 

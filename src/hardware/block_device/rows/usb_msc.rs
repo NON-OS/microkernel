@@ -37,6 +37,7 @@ pub(in super::super) static USB_MSC: Disk = Disk {
     fits: |_| sectors_fit(),
     said: |_| &SAID,
     copy_answers: true,
+    by_table: || false,
     report: Some(c::report_line),
     lent: None,
 };

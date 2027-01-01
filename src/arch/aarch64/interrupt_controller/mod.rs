@@ -28,3 +28,8 @@ mod ops;
 
 pub use intid::intid_of;
 pub use ops::{broadcast_ipi, end_of_interrupt, local_id, send_ipi};
+
+/// Whether an Apple AIC, not a GIC, stands behind this module.
+pub(crate) fn is_apple() -> bool {
+    apple_aic::active()
+}

@@ -18,7 +18,7 @@
 //! the backup when only it does, and none when the MBR, a CRC or the
 //! partitions themselves say the table is damaged.
 
-use super::build::{disk, put32, Part, SECTORS};
+use super::build::{disk, put32, Part, SECTOR, SECTORS};
 use crate::check::{self, reseal};
 use crate::hardware::block_device::gpt::places::{NONOS_DATA, NONOS_PLAN, NONOS_STORE};
 use crate::hardware::block_device::gpt::{Held, Table};
@@ -50,7 +50,7 @@ fn headers_that_disagree_keep_the_primary_and_say_so() {
     let mut image = disk(&PARTS, true);
     let last = SECTORS as usize - 1;
     image[last * 512 + 56] ^= 1;
-    reseal(&mut image, last);
+    reseal(&mut image, last, SECTOR);
     assert_eq!(held(check::table(&image)), Some(Held::Disagreeing));
 }
 

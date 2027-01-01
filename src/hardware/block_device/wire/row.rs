@@ -46,6 +46,7 @@ pub(in super::super) static WIRE: Disk = Disk {
     fits: |k| ops::sectors_fit(index(k), unit(k)),
     said: |k| table::said(index(k), unit(k)),
     copy_answers: false,
+    by_table: || false,
     report: None,
     lent: None,
 };

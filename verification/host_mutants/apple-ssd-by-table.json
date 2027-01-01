@@ -1,0 +1,42 @@
+[
+ {
+  "name": "apple-ssd-fixed-sectors-stand-in",
+  "file": "src/hardware/block_device/identify.rs",
+  "old": "if (backend.disk.by_table)() && ",
+  "new": "if false && ",
+  "crate": "userland/partition_table_proofs",
+  "test": "by_table"
+ },
+ {
+  "name": "apple-ssd-data-partition-not-asked-for",
+  "file": "src/hardware/block_device/identify.rs",
+  "old": "!(named && places.data.is_some())",
+  "new": "!named",
+  "crate": "userland/partition_table_proofs",
+  "test": "by_table"
+ },
+ {
+  "name": "apple-ssd-every-disk-by-its-table",
+  "file": "src/hardware/block_device/identify.rs",
+  "old": "if (backend.disk.by_table)() && ",
+  "new": "if ",
+  "crate": "userland/partition_table_proofs",
+  "test": "by_table"
+ },
+ {
+  "name": "apple-ssd-table-in-sectors-over-one-in-blocks",
+  "file": "src/hardware/block_device/gpt/read.rs",
+  "old": "} else if (b.disk.by_table)() && ",
+  "new": "} else if false && ",
+  "crate": "userland/partition_table_proofs",
+  "test": "by_table"
+ },
+ {
+  "name": "apple-ssd-as-any-other",
+  "file": "src/hardware/block_device/rows/nvme.rs",
+  "old": "by_table: crate::arch::apple_silicon",
+  "new": "by_table: || false",
+  "crate": "userland/partition_table_proofs",
+  "test": "by_table"
+ }
+]
