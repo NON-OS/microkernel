@@ -1,0 +1,57 @@
+[
+ {
+  "name": "dockchannel-room-past-twelve-bits",
+  "file": "src/arch/aarch64/apple/dockchannel.rs",
+  "old": "const TX_FREE_MASK: u32 = 0xfff;",
+  "new": "const TX_FREE_MASK: u32 = 0x1fff;",
+  "crate": "userland/apple_proofs",
+  "test": "dockchannel_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "dockchannel-room-of-eleven-bits",
+  "file": "src/arch/aarch64/apple/dockchannel.rs",
+  "old": "const TX_FREE_MASK: u32 = 0xfff;",
+  "new": "const TX_FREE_MASK: u32 = 0x7ff;",
+  "crate": "userland/apple_proofs",
+  "test": "dockchannel_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "dockchannel-count-past-sixteen-bits",
+  "file": "src/arch/aarch64/apple/dockchannel.rs",
+  "old": "const RX_COUNT_MASK: u32 = 0xffff;",
+  "new": "const RX_COUNT_MASK: u32 = 0x1_ffff;",
+  "crate": "userland/apple_proofs",
+  "test": "dockchannel_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "dockchannel-count-of-twelve-bits",
+  "file": "src/arch/aarch64/apple/dockchannel.rs",
+  "old": "const RX_COUNT_MASK: u32 = 0xffff;",
+  "new": "const RX_COUNT_MASK: u32 = 0xfff;",
+  "crate": "userland/apple_proofs",
+  "test": "dockchannel_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "dockchannel-count-with-the-mask-of-the-room",
+  "file": "src/arch/aarch64/apple/dockchannel.rs",
+  "old": "DATA_RX_COUNT, RX_COUNT_MASK",
+  "new": "DATA_RX_COUNT, TX_FREE_MASK",
+  "crate": "userland/apple_proofs",
+  "test": "dockchannel_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

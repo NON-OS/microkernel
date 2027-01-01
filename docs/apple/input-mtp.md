@@ -50,16 +50,16 @@ a data window; the device tree gives both, and the size of the FIFO as
 | RX threshold | config | 0x4 | held bytes at which the RX interrupt fires |
 | TX8 | data | 0x4 | one byte out |
 | TX32 | data | 0x10 | four bytes out, little-endian |
-| TX free | data | 0x14 | bytes the FIFO toward MTP has room for |
+| TX free | data | 0x14 | bytes the FIFO toward MTP has room for, in bits 11:0 |
 | RX8 | data | 0x1c | one byte in, in bits 15:8 |
 | RX32 | data | 0x28 | four bytes in, little-endian |
-| RX count ([`dockchannel.rs:51`](../../src/arch/aarch64/apple/dockchannel.rs#L51 "DATA_RX_COUNT")) | data | 0x2c | bytes the FIFO from MTP holds |
+| RX count ([`dockchannel.rs:51`](../../src/arch/aarch64/apple/dockchannel.rs#L51 "DATA_RX_COUNT")) | data | 0x2c | bytes the FIFO from MTP holds, in bits 15:0 |
 
-[`send`](../../src/arch/aarch64/apple/dockchannel.rs#L81 "send") puts in as much of a message as TX free allows, words first and
-the remainder as bytes, and says how much went. [`recv`](../../src/arch/aarch64/apple/dockchannel.rs#L99 "recv") takes out as much
+[`send`](../../src/arch/aarch64/apple/dockchannel.rs#L85 "send") puts in as much of a message as TX free allows, words first and
+the remainder as bytes, and says how much went. [`recv`](../../src/arch/aarch64/apple/dockchannel.rs#L103 "recv") takes out as much
 as RX count holds and the buffer takes, words first. Neither waits: with
 nothing to move, each arms its threshold, half the FIFO or what is left,
-as Linux does ([`threshold`](../../src/arch/aarch64/apple/dockchannel.rs#L114 "threshold")), and returns 0. A count is believed no further than the
+as Linux does ([`threshold`](../../src/arch/aarch64/apple/dockchannel.rs#L118 "threshold")), and returns 0. A count is believed no further than the
 FIFO size or the buffer of the caller.
 
 ## The HID transport packets

@@ -3,7 +3,7 @@
 //! words through TX32 and the rest through TX8, never more than the FIFO
 //! has room for; bytes come in in order, a lone byte from bits 15:8 of RX8,
 //! never more than it holds or the buffer takes; counts past the FIFO
-//! size are not believed; and an empty FIFO arms its threshold.
+//! size are not believed, nor bits above them; and an empty FIFO arms its threshold.
 
 use std::cell::RefCell;
 use std::collections::{HashMap, VecDeque};
@@ -57,11 +57,27 @@ fn bytes_go_out_in_order_and_never_past_the_room() {
     let msg: Vec<u8> = (0..23).collect();
     *m.room.borrow_mut() = 10;
     assert_eq!(c.send(&msg), 10);
-    *m.room.borrow_mut() = 0x1000;
+    *m.room.borrow_mut() = 0x800;
     assert_eq!(c.send(&msg[10..]), 13);
     assert_eq!(*m.out.borrow(), msg);
     assert_eq!(c.send(&msg), 23, "never more than the FIFO's size");
     assert!(Channel::new(&m, 0).is_none());
+}
+
+#[test]
+fn bits_above_a_count_are_not_read_as_bytes() {
+    let m = Model::default();
+    let c = Channel::new(&m, 0x800).unwrap();
+    *m.room.borrow_mut() = 0x1000;
+    assert_eq!(c.send(&[1; 4]), 0, "twelve bits of it are 0: no room");
+    assert_eq!(m.config.borrow()[&CONFIG_TX_THRESH], 4);
+    *m.room.borrow_mut() = 0xffff_f003;
+    assert_eq!(c.send(&[1; 4]), 3);
+    m.inbound.borrow_mut().extend([7; 8]);
+    for (count, came) in [(0x1_0000, 0), (0xffff_0002, 2), (0x1003, 4)] {
+        *m.count.borrow_mut() = Some(count);
+        assert_eq!(c.recv(&mut [0; 4]), came, "{count:#x}");
+    }
 }
 
 #[test]

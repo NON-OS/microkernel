@@ -49,6 +49,10 @@ pub const DATA_TX_FREE: ChanReg = data(0x14);
 pub const DATA_RX8: ChanReg = data(0x1c);
 pub const DATA_RX32: ChanReg = data(0x28);
 pub const DATA_RX_COUNT: ChanReg = data(0x2c);
+/// The bits of the two counts macOS 26.7.3 (25G342) takes as the count on the
+/// M5. The others are not read.
+const TX_FREE_MASK: u32 = 0xfff;
+const RX_COUNT_MASK: u32 = 0xffff;
 /// Bytes of each window the registers lie in.
 pub const CONFIG_LEN: u64 = 0x8;
 pub const DATA_LEN: u64 = 0x30;
@@ -71,15 +75,15 @@ impl<R: ChannelRegs> Channel<R> {
         Some(Self { regs, fifo })
     }
 
-    fn count(&self, r: ChanReg, want: usize) -> usize {
-        (self.regs.read32(r) as usize).min(self.fifo).min(want)
+    fn count(&self, r: ChanReg, mask: u32, want: usize) -> usize {
+        ((self.regs.read32(r) & mask) as usize).min(self.fifo).min(want)
     }
 
     /// Put as much of `buf` in the FIFO toward the coprocessor as it has
     /// room for; how many bytes went. With no room, the TX interrupt is
     /// armed for when half the FIFO, or all that is left, is free.
     pub fn send(&self, buf: &[u8]) -> usize {
-        let n = self.count(DATA_TX_FREE, buf.len());
+        let n = self.count(DATA_TX_FREE, TX_FREE_MASK, buf.len());
         if n == 0 && !buf.is_empty() {
             self.regs.write32(CONFIG_TX_THRESH, self.threshold(buf.len()));
         }
@@ -97,7 +101,7 @@ impl<R: ChannelRegs> Channel<R> {
     /// how many bytes came. With none, the RX interrupt is armed for when
     /// half the FIFO, or all that is wanted, is there.
     pub fn recv(&self, buf: &mut [u8]) -> usize {
-        let n = self.count(DATA_RX_COUNT, buf.len());
+        let n = self.count(DATA_RX_COUNT, RX_COUNT_MASK, buf.len());
         if n == 0 && !buf.is_empty() {
             self.regs.write32(CONFIG_RX_THRESH, self.threshold(buf.len()));
         }
