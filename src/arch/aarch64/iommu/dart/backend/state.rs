@@ -28,11 +28,11 @@ use crate::memory::addr::PhysAddr;
 use crate::memory::iommu::IommuError;
 use crate::sys::serial::Line;
 
-use super::super::refused::Refused;
 use super::super::regs::{PARAMS3, PARAMS4, PROTECT, WINDOW_LEN};
 use super::super::set::{DartSet, Unit};
 use super::super::unit::{DartError, DartRegs};
 use super::super::window::DartWindow;
+use super::tally::Tally;
 
 pub(super) static SET: Mutex<Option<DartSet<DartWindow>>> = Mutex::new(None);
 
@@ -75,52 +75,4 @@ pub fn bring_up() -> Result<usize, &'static str> {
     let count = units.len();
     *SET.lock() = Some(DartSet::new(units));
     Ok(count)
-}
-
-/// Why described DARTs were left out: how many for each reason, then the raw
-/// PARAMS3, PARAMS4 and PROTECT words with every DART that read them. All zero
-/// is a DART not powered, a nonzero width one the driver refuses.
-#[derive(Default)]
-struct Tally {
-    unmapped: u64,
-    locked: u64,
-    geometry: u64,
-    refused: Refused,
-}
-
-/// Windows named on one line, so that it fits the width of a panel.
-const BASES_PER_LINE: usize = 7;
-
-impl Tally {
-    fn refused(&mut self, base: u64, words: [u32; 3], locked: bool) {
-        *(if locked { &mut self.locked } else { &mut self.geometry }) += 1;
-        self.refused.add(base, words);
-    }
-
-    fn say(&self, described: usize, kept: usize) {
-        let counts = [described as u64, kept as u64, self.locked, self.geometry, self.unmapped];
-        super::summary::keep(counts, self.refused.first());
-        let mut l = Line::new();
-        l.str(b"[DART] ").dec(described as u64).str(b" described, ").dec(kept as u64);
-        l.str(b" usable; locked ").dec(self.locked).str(b", geometry refused ");
-        l.dec(self.geometry).str(b", window not mapped ").dec(self.unmapped);
-        l.end();
-        for group in &self.refused.0 {
-            let [p3, p4, protect] = group.words;
-            let mut l = Line::new();
-            l.str(b"[DART] refused ").dec(group.bases.len() as u64);
-            l.str(b": PARAMS3 ").hex(u64::from(p3));
-            l.str(b" (oas ").dec(u64::from(p3 >> 24 & 0x3f)).str(b" ias ");
-            l.dec(u64::from(p3 >> 16 & 0x3f)).str(b") PARAMS4 ").hex(u64::from(p4));
-            l.str(b" PROTECT ").hex(u64::from(protect)).end();
-            for bases in group.bases.chunks(BASES_PER_LINE) {
-                let mut l = Line::new();
-                l.str(b"[DART]  at");
-                bases.iter().for_each(|base| {
-                    l.str(b" ").hex(*base);
-                });
-                l.end();
-            }
-        }
-    }
 }
