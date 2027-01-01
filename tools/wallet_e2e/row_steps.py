@@ -262,10 +262,18 @@ def proof_down(walk, mark, block, text):
     return "PASS", "nothing was sent while the node did not answer"
 
 
+def carried(walk, mark):
+    """What the relay carried to the node in the case, said: how many raw
+    transactions and their nonces, so a payment the wallet never sent is
+    told from one the node did not keep."""
+    nonces = [row_node.nonce_of(raw) for raw in walk.heard.sent[mark[1]:]]
+    return f"the relay carried {len(nonces)} to the node, nonces {nonces}"
+
+
 def proof_slow(walk, mark, block, text):
     sent = [t for t in row_node.sent_from(walk.port, DEPOSIT, block) if t[1] == 10**15]
     if len(sent) != 1 or not sent[0][3]:
-        return "FAIL", f"{len(sent)} payments of 0.001 ETH through the slow node"
+        return "FAIL", f"{len(sent)} payments of 0.001 ETH through the slow node; {carried(walk, mark)}"
     return "PASS", "one payment of 0.001 ETH through the slow node, and it ran"
 
 
@@ -273,7 +281,8 @@ def proof_stuck(walk, mark, block, text):
     sent = [t for t in row_node.sent_from(walk.port, DEPOSIT, block) if t[1] == 10**15]
     nonces = sorted(t[4] for t in sent)
     if len(sent) != 2 or not all(t[3] for t in sent) or nonces[1] != nonces[0] + 1:
-        return "FAIL", f"{len(sent)} payments once the node mined, nonces {nonces}"
+        return "FAIL", f"{len(sent)} payments once the node mined, nonces {nonces}; " \
+                       f"{carried(walk, mark)}"
     return "PASS", f"both payments ran once the node mined, nonces {nonces}"
 
 

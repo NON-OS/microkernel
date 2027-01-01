@@ -1,0 +1,35 @@
+[
+ {
+  "name": "carried-before-the-case",
+  "file": "tools/wallet_e2e/row_steps.py",
+  "old": "for raw in walk.heard.sent[mark[1]:]]",
+  "new": "for raw in walk.heard.sent]",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "carried-not-said",
+  "file": "tools/wallet_e2e/row_steps.py",
+  "old": "through the slow node; {carried(walk, mark)}\"",
+  "new": "through the slow node\"",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "typed-nonce-read-as-the-chain",
+  "file": "tools/wallet_e2e/row_node.py",
+  "old": "        if typed:\n            start, end = _item(data, after_first)",
+  "new": "        if typed:\n            start, end = _item(data, start)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row_node"
+  ]
+ }
+]

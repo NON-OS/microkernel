@@ -235,6 +235,39 @@ def sent_from(port, account, since):
     return out
 
 
+def _item(data, at):
+    """(start, end) of the RLP item at `at`, and where the next begins."""
+    b = data[at]
+    if b < 0x80:
+        return at, at + 1
+    if b < 0xb8:
+        return at + 1, at + 1 + b - 0x80
+    if b < 0xc0:
+        n = b - 0xb7
+        return at + 1 + n, at + 1 + n + int.from_bytes(data[at + 1:at + 1 + n], "big")
+    if b < 0xf8:
+        return at + 1, at + 1 + b - 0xc0
+    n = b - 0xf7
+    return at + 1 + n, at + 1 + n + int.from_bytes(data[at + 1:at + 1 + n], "big")
+
+
+def nonce_of(raw):
+    """The nonce of a raw transaction as sent, typed or legacy, or None when
+    it does not read as one."""
+    try:
+        data = bytes.fromhex(raw[2:] if raw.startswith("0x") else raw)
+        typed = data[0] < 0x7f
+        start, _ = _item(data, 1 if typed else 0)
+        _, after_first = _item(data, start)
+        if typed:
+            start, end = _item(data, after_first)
+        else:
+            start, end = _item(data, start)
+        return int.from_bytes(data[start:end], "big")
+    except (ValueError, IndexError):
+        return None
+
+
 def pool_pin(text=None):
     """(address, first block) of the depth 26 pool as nonos_nox_config pins
     it (MAINNET_SHIELD_POOL), the one the wallet's Local dev chain opens."""

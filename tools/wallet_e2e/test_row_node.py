@@ -126,6 +126,36 @@ class Streams(unittest.TestCase):
         self.assertEqual(heard.methods, {"eth_getBalance": 1})
 
 
+def rlp_int(n):
+    if n == 0:
+        return b"\x80"
+    b = n.to_bytes((n.bit_length() + 7) // 8, "big")
+    return b if len(b) == 1 and b[0] < 0x80 else bytes([0x80 + len(b)]) + b
+
+
+def rlp_list(items):
+    payload = b"".join(items)
+    if len(payload) < 56:
+        return bytes([0xc0 + len(payload)]) + payload
+    size = len(payload).to_bytes((len(payload).bit_length() + 7) // 8, "big")
+    return bytes([0xf7 + len(size)]) + size + payload
+
+
+class Nonces(unittest.TestCase):
+    def test_the_nonce_of_a_raw_payment_typed_or_legacy(self):
+        to, sig = b"\x94" + b"\x11" * 20, [b"\xa0" + b"\x22" * 32, b"\xa0" + b"\x33" * 32]
+        typed = b"\x02" + rlp_list([rlp_int(31337), rlp_int(3), rlp_int(10**9), rlp_int(2 * 10**9),
+                                     rlp_int(21000), to, rlp_int(10**15), b"\x80", b"\xc0",
+                                     rlp_int(1), *sig])
+        self.assertEqual(row_node.nonce_of("0x" + typed.hex()), 3, "past the chain id")
+        legacy = rlp_list([rlp_int(300), rlp_int(10**9), rlp_int(21000), to, rlp_int(1), b"\x80",
+                           rlp_int(27), *sig])
+        self.assertEqual(row_node.nonce_of("0x" + legacy.hex()), 300)
+        self.assertEqual(row_node.nonce_of("0x" + rlp_list([rlp_int(0), b"\x80"]).hex()), 0)
+        self.assertIsNone(row_node.nonce_of("0x02f8"))
+        self.assertIsNone(row_node.nonce_of("not hex"))
+
+
 class Reviews(unittest.TestCase):
     def test_an_answer_counts_for_a_review_only_when_it_answers_one(self):
         heard = row_node.Heard()

@@ -259,6 +259,14 @@ class Walking(unittest.TestCase):
             self.assertEqual(rs.proof_stuck(w, (0, 0), 100, "")[0], "PASS")
             m.sent = m.sent + [(103, (rs.PAYEE, 10**15, "0x", True, 6))]
             self.assertEqual(rs.proof_stuck(w, (0, 0), 100, "")[0], "FAIL")
+            # What the relay carried in the case is said with a payment short.
+            heard.sent[:] = ["0xaa", "0xc3038080", "0xc3048080"]
+            m.sent = [(101, (rs.PAYEE, 10**15, "0x", True, 3))]
+            verdict, why = rs.proof_stuck(w, (0, 1, 0), 100, "")
+            self.assertEqual(verdict, "FAIL")
+            self.assertIn("the relay carried 2 to the node, nonces [3, 4]", why)
+            m.sent = []
+            self.assertIn("the relay carried 3 to the node", rs.proof_slow(w, (0, 0, 0), 100, "")[1])
 
     def test_a_step_that_did_not_happen_fails_its_case_and_the_walk_goes_on(self):
         lines, _, _, _, m = self.walk(fail_at=3)
