@@ -76,6 +76,25 @@ fn a_map_taken_back_while_the_unit_is_silent_keeps_its_frames() {
 }
 
 #[test]
+fn whichever_command_an_attach_stops_at_the_stream_is_off_before_its_tables_go() {
+    alone(|| {
+        attached();
+        let before = frames_out();
+        for answers in 0.. {
+            let domain = IommuDomain::allocate().unwrap();
+            ANSWERS.set(answers);
+            let attach = domain.attach_device(DeviceAddress::stream(SID));
+            ANSWERS.set(usize::MAX);
+            drop(domain);
+            assert_eq!((descriptor(SID), frames_out()), (None, before), "{answers} commands");
+            if attach.is_ok() {
+                return assert_eq!(answers, 3);
+            }
+        }
+    });
+}
+
+#[test]
 fn whichever_allocation_fails_every_frame_of_the_domain_is_back() {
     alone(|| {
         attached();

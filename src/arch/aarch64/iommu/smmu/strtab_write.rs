@@ -28,7 +28,7 @@ use super::{frame, wait};
 impl StreamTable {
     /// The level 2 table holding `sid`, made and hooked in if missing.
     /// Every STE in a new table aborts until one is written.
-    fn level2(&mut self, sid: u32, q: &mut Cmdq, regs: Regs) -> Result<u64, IommuError> {
+    pub(super) fn level2(&mut self, sid: u32, q: &mut Cmdq, regs: Regs) -> Result<u64, IommuError> {
         let i = (sid >> SPLIT) as usize;
         if self.l2[i] == 0 {
             let table = frame::alloc()?;

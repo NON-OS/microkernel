@@ -41,9 +41,11 @@ pub fn attach_device(domain: DomainId, device: DeviceAddress) -> Result<(), Iomm
         if !d.add(sid) {
             return Err(IommuError::DeviceAttachFailed);
         }
-        smmu.strtab.write(sid, ste::stage1(d.cd), &mut smmu.cmdq, smmu.regs)?;
+        smmu.strtab.level2(sid, &mut smmu.cmdq, smmu.regs)?;
+        // Held from before its STE is written: if the unit does not confirm
+        // the STE, freeing the domain still takes it back first.
         smmu.domains[at] = Some(d);
-        Ok(())
+        smmu.strtab.write(sid, ste::stage1(d.cd), &mut smmu.cmdq, smmu.regs)
     })
 }
 
