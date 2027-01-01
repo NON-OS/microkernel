@@ -19,9 +19,16 @@ bypass ([`mod.rs:20`](../../src/arch/aarch64/iommu/dart/mod.rs#L20 "translates")
 | [`pte.rs:51`](../../src/arch/aarch64/iommu/dart/pte.rs#L51 "page") | Page and table entries |
 | [`table.rs:34`](../../src/arch/aarch64/iommu/dart/table.rs#L34 "Space"), `table_types.rs` | One address space: map, unmap, walk |
 | [`unit.rs:40`](../../src/arch/aarch64/iommu/dart/unit.rs#L40 "reset"), `unit_types.rs`, `unit_fault.rs` | One DART: reset, attach, detach, flush, retire, faults |
+| [`left.rs:50`](../../src/arch/aarch64/iommu/dart/left.rs#L50 "read"), [`was.rs:25`](../../src/arch/aarch64/iommu/dart/was.rs#L25 "Was") | What firmware left the streams doing |
 | [`window.rs:41`](../../src/arch/aarch64/iommu/dart/window.rs#L41 "new") | The registers over a device-memory mapping |
 
 All but `window.rs` only compute.
+
+Before the first reset of a DART, [`Left::read`](../../src/arch/aarch64/iommu/dart/left.rs#L50 "read") reads the PROTECT
+register and the TCR and TTBR of every stream, and writes nothing. The raw words
+go to the kernel log alone ([`backend/left.rs:24`](../../src/arch/aarch64/iommu/dart/backend/left.rs#L24 "say")), since a TTBR names physical
+memory. [`was_left`](../../src/arch/aarch64/iommu/dart/backend/query.rs#L63 "was_left") answers for one stream in words: was off, was
+translating, was bypass, or locked. No mapping of firmware is kept.
 
 ```mermaid
 %%{init: {'theme':'neutral','themeVariables':{'fontSize':'16px'}}}%%
@@ -39,7 +46,7 @@ flowchart LR
 
 | Property | Shown by |
 |---|---|
-| Every register the driver can name is aligned and inside the 0x1800-byte window ([`WINDOW_LEN`](../../src/arch/aarch64/iommu/dart/regs.rs#L60 "WINDOW_LEN")) | [`dart_tests.rs:66`](../../userland/apple_proofs/src/dart_tests.rs#L66 "every_register_the_driver_can_name_lies_aligned_inside_the_window") |
+| Every register the driver can name is aligned and inside the 0x1800-byte window ([`regs.rs:62`](../../src/arch/aarch64/iommu/dart/regs.rs#L62 "WINDOW_LEN")) | [`dart_tests.rs:66`](../../userland/apple_proofs/src/dart_tests.rs#L66 "every_register_the_driver_can_name_lies_aligned_inside_the_window") |
 | Geometry and entries as Linux reads and writes them; refusals | [`dart_tests.rs:48`](../../userland/apple_proofs/src/dart_tests.rs#L48 "a_page_entry_holds_its_address_and_access"); fuzz target [`dart_entries`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_entries.rs#L30 "fuzz_target") |
 | The tables say exactly what was mapped, never alias, never lose a mapping | [`dart_table_tests.rs:51`](../../userland/apple_proofs/src/dart_table_tests.rs#L51 "a_page_maps_translates_and_unmaps"); fuzz target [`dart_table`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_table.rs#L59 "fuzz_target") |
 | Reset, TTBR before TCR, a barrier before each TLB command, retire flushes every stream on the space | [`dart_unit_tests.rs:47`](../../userland/apple_proofs/src/dart_unit_tests.rs#L47 "attach_orders_the_tables_then_the_ttbr_then_the_tcr_then_the_flush"); fuzz target [`dart_unit`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_unit.rs#L40 "fuzz_target") |
@@ -50,7 +57,7 @@ Fuzz runs on the build host with `cargo fuzz run <target> --
 last changed each target: `dart_entries` 15.2 million inputs, `dart_table`
 0.96 million and `dart_unit` 2.4 million, none failing. `dart_set` ran 0.19
 million inputs, none failing, after the stuck-attach case it found was
-fixed ([`set_domains.rs:40`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L40 "attach"), [test](../../userland/apple_proofs/src/dart_set_tests.rs#L137 "a_stream_whose_attach_flush_stuck_is_off_at_once_and_its_tables_wait")).
+fixed ([`set_domains.rs:41`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L41 "attach"), [test](../../userland/apple_proofs/src/dart_set_tests.rs#L137 "a_stream_whose_attach_flush_stuck_is_off_at_once_and_its_tables_wait")).
 
 Not yet shown:
 

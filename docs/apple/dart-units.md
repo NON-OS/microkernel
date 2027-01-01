@@ -91,9 +91,9 @@ no `iommus` for a device behind such a node, so it gets no DMA.
 
 ## Domains
 
-[`DartSet`](../../src/arch/aarch64/iommu/dart/set.rs#L69 "DartSet") ([`set_domains.rs`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L40 "attach"), [`src/arch/aarch64/iommu/dart/set_map.rs:59`](../../src/arch/aarch64/iommu/dart/set_map.rs#L59 "map")) is what the kernel
+[`set.rs:70`](../../src/arch/aarch64/iommu/dart/set.rs#L70 "DartSet") ([`set_domains.rs:41`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L41 "attach"), [`src/arch/aarch64/iommu/dart/set_map.rs:59`](../../src/arch/aarch64/iommu/dart/set_map.rs#L59 "map")) is what the kernel
 IOMMU contract drives. A DART is probed at boot without a write, and a
-firmware-locked one is refused ([`Unit::probe`](../../src/arch/aarch64/iommu/dart/set_unit.rs#L35 "probe")). It is reset, every stream off, only when its
+firmware-locked one is refused ([`set_unit.rs:38`](../../src/arch/aarch64/iommu/dart/set_unit.rs#L38 "probe")). It is reset, every stream off, only when its
 first device attaches, so a DART firmware still uses keeps its streams
 until then ([`set.rs:25`](../../src/arch/aarch64/iommu/dart/set.rs#L25 "DART")).
 
@@ -113,7 +113,7 @@ domain takes no more maps. A later unmap ends that flush first, or fails ([test]
 ([`dart_pair_tests.rs:91`](../../userland/apple_proofs/src/dart_pair_tests.rs#L91 "a_flush_stuck_in_either_dart_turns_the_device_off_in_both")). A stream whose attach flush stuck is off at once
 ([`dart_set_tests.rs:118`](../../userland/apple_proofs/src/dart_set_tests.rs#L118 "freeing_turns_every_stream_off_then_frees_every_table_or_keeps_both"), [`:137`](../../userland/apple_proofs/src/dart_set_tests.rs#L137 "a_stream_whose_attach_flush_stuck_is_off_at_once_and_its_tables_wait")).
 
-The set stands behind `memory::iommu` ([`backend/state.rs:46`](../../src/arch/aarch64/iommu/dart/backend/state.rs#L46 "bring_up")). On aarch64 the
+The set stands behind `memory::iommu` ([`backend/state.rs:50`](../../src/arch/aarch64/iommu/dart/backend/state.rs#L50 "bring_up")). On aarch64 the
 backend is the SMMUv3 when the tree SMMU comes into service, else the DARTs
 when any does ([`report_dma_posture.rs:33`](../../src/arch/report_dma_posture.rs#L33 "bring_up")); the choice is made once, at
 bring-up, before any domain exists. Tables are 16 KiB runs taken from the
@@ -122,4 +122,4 @@ frame allocator, aligned, zeroed and scrubbed when they go back
 and its stream ([`DeviceAddress::Dart`](../../src/memory/iommu/device.rs#L31 "Dart")), since each DART numbers its
 streams from zero, and refuses a device whose DART is not in service
 ([`iommu_unit.rs:22`](../../src/arch/iommu_unit.rs#L22 "iommu_unit_in_service")). The capabilities say 16 KiB pages and the reach
-of the narrowest DART ([`capabilities`](../../src/arch/aarch64/iommu/dart/backend/query.rs#L35 "capabilities")).
+of the narrowest DART ([`backend/query.rs:36`](../../src/arch/aarch64/iommu/dart/backend/query.rs#L36 "capabilities")).

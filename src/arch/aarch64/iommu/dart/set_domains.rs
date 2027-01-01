@@ -16,6 +16,7 @@
 
 //! Domains made and joined (set.rs); set_off.rs takes them apart.
 
+use super::left::Left;
 use super::set::{DartSet, Domain, SetError};
 use super::table::{Space, Tables};
 use super::unit::{Dart, DartError, DartRegs};
@@ -71,6 +72,8 @@ impl<R: DartRegs + Copy> DartSet<R> {
         };
         let unit = &mut self.units[u];
         if unit.dart.is_none() {
+            // Once: after a reset that stuck the registers say nothing of it.
+            unit.left.get_or_insert_with(|| Left::read(&unit.regs, geometry.streams));
             unit.dart = Some(Dart::reset(unit.regs).map_err(SetError::Dart)?);
         }
         let dart = unit.dart.as_mut().ok_or(SetError::NoUnit)?;

@@ -22,6 +22,7 @@
 pub mod backend;
 mod described;
 pub mod geometry;
+pub mod left;
 pub mod pte;
 pub mod refused;
 pub mod regs;
@@ -37,6 +38,7 @@ pub mod table_types;
 pub mod unit;
 pub mod unit_fault;
 pub mod unit_types;
+pub mod was;
 pub mod window;
 
 pub use described::{describe, described};

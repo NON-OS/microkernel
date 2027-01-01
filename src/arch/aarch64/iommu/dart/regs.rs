@@ -49,6 +49,8 @@ pub const ERROR_FLAG: u32 = 1 << 31;
 /// PROTECT bit 0: TTBRs and TCRs locked until reset by firmware.
 pub const PROTECT_TTBR_TCR: u32 = 1 << 0;
 pub const TCR_FOUR_LEVEL: u32 = 1 << 3;
+/// The stream goes past the DART. Read, never written.
+pub const TCR_BYPASS_DART: u32 = 1 << 1;
 pub const TCR_TRANSLATE_ENABLE: u32 = 1 << 0;
 pub const TTBR_VALID: u32 = 1 << 0;
 /// A TTBR holds the address of the table shifted right by 14, from bit 2.

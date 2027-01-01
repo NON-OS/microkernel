@@ -70,7 +70,14 @@ pub fn free_domain(domain: DomainId) -> Result<(), IommuError> {
 
 pub fn attach_device(domain: DomainId, d: DeviceAddress) -> Result<(), IommuError> {
     let (unit, sid) = device(d)?;
-    with(|s| s.attach(slot(domain)?, unit, sid, &mut Frames).map_err(error))
+    with(|s| {
+        let taken = s.left(unit).is_some();
+        let answer = s.attach(slot(domain)?, unit, sid, &mut Frames).map_err(error);
+        if let Some(left) = s.left(unit).filter(|_| !taken) {
+            super::left::say(unit, left);
+        }
+        answer
+    })
 }
 
 pub fn detach_device(domain: DomainId, d: DeviceAddress) -> Result<(), IommuError> {

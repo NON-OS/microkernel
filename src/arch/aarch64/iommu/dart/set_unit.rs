@@ -17,6 +17,7 @@
 //! A DART the set may use (set.rs): probed at boot, reset on first use.
 
 use super::geometry::{self, Geometry};
+use super::left::Left;
 use super::regs::{PARAMS3, PARAMS4, PROTECT, PROTECT_TTBR_TCR};
 use super::unit::{Dart, DartError, DartRegs};
 
@@ -27,6 +28,8 @@ pub struct Unit<R: DartRegs + Copy> {
     pub(super) regs: R,
     /// The driver, once the DART has been reset for its first device.
     pub(super) dart: Option<Dart<R>>,
+    /// What firmware had it doing, read before its first reset.
+    pub left: Option<Left>,
 }
 
 impl<R: DartRegs + Copy> Unit<R> {
@@ -38,6 +41,6 @@ impl<R: DartRegs + Copy> Unit<R> {
         if regs.read32(PROTECT) & PROTECT_TTBR_TCR != 0 {
             return Err(DartError::Locked);
         }
-        Ok(Unit { phandle, geometry, regs, dart: None })
+        Ok(Unit { phandle, geometry, regs, dart: None, left: None })
     }
 }

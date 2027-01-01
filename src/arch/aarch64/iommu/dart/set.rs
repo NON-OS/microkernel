@@ -29,6 +29,7 @@
 extern crate alloc;
 use alloc::vec::Vec;
 
+use super::left::Left;
 pub use super::set_domain::Domain;
 pub use super::set_unit::Unit;
 use super::table::{MapError, Space};
@@ -83,6 +84,11 @@ impl<R: DartRegs + Copy> DartSet<R> {
     /// True when `phandle` names a DART in service with stream `sid`.
     pub fn translates(&self, phandle: u32, sid: u32) -> bool {
         self.unit(phandle).is_some_and(|u| sid < self.units[u].geometry.streams)
+    }
+
+    /// What firmware left `phandle` doing; None before its first reset.
+    pub fn left(&self, phandle: u32) -> Option<&Left> {
+        self.units[self.unit(phandle)?].left.as_ref()
     }
 
     /// The space the streams of a bound domain walk.

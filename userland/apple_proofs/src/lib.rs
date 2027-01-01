@@ -116,6 +116,10 @@ pub mod battery_reading;
 #[cfg(test)]
 mod coproc_memory_tests;
 #[cfg(test)]
+mod dart_left_reset_tests;
+#[cfg(test)]
+mod dart_left_tests;
+#[cfg(test)]
 mod dart_page_tests;
 #[cfg(test)]
 mod dart_pair_tests;

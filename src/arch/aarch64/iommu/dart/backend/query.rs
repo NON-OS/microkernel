@@ -20,7 +20,8 @@ use crate::memory::iommu::{DeviceAddress, IommuCapabilities, IommuVendor};
 
 use super::super::geometry::PAGE;
 use super::super::set::MAX_DOMAINS;
-use super::state::SET;
+use super::super::was::{self, Was};
+use super::state::{SET, UNTAKEN};
 
 pub fn select_vendor() -> IommuVendor {
     match SET.lock().is_some() {
@@ -55,6 +56,12 @@ pub fn translates(device: DeviceAddress) -> bool {
 /// True when `phandle` names a DART in service.
 pub fn in_service(phandle: u32) -> bool {
     SET.lock().as_ref().is_some_and(|s| s.unit(phandle).is_some())
+}
+
+/// What firmware had stream `stream` of the DART `phandle` names doing
+/// before its first reset here; None while that is not known.
+pub fn was_left(phandle: u32, stream: u8) -> Option<Was> {
+    was::was_left(SET.lock().as_ref(), &UNTAKEN.lock(), phandle, stream)
 }
 
 /// No stream is ever put in bypass.

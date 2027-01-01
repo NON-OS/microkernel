@@ -31,10 +31,14 @@ use crate::sys::serial::Line;
 use super::super::regs::{PARAMS3, PARAMS4, PROTECT, WINDOW_LEN};
 use super::super::set::{DartSet, Unit};
 use super::super::unit::{DartError, DartRegs};
+use super::super::was::Was;
 use super::super::window::DartWindow;
 use super::tally::Tally;
 
 pub(super) static SET: Mutex<Option<DartSet<DartWindow>>> = Mutex::new(None);
+
+/// The described DARTs the driver never takes, by phandle, and why.
+pub(super) static UNTAKEN: Mutex<Vec<(u32, Was)>> = Mutex::new(Vec::new());
 
 pub(super) fn with<T>(
     f: impl FnOnce(&mut DartSet<DartWindow>) -> Result<T, IommuError>,
@@ -46,7 +50,7 @@ pub(super) fn with<T>(
 pub fn bring_up() -> Result<usize, &'static str> {
     let described = super::super::described().ok_or("the device tree names no DART")?;
     let darts = described.as_ref().map_err(|_| "the device tree's DARTs were read wrongly")?;
-    let (mut units, mut tally) = (Vec::new(), Tally::default());
+    let (mut units, mut untaken, mut tally) = (Vec::new(), Vec::new(), Tally::default());
     for d in darts.iter() {
         let Ok(va) =
             crate::memory::mmio::map_device_memory(PhysAddr::new(d.base), WINDOW_LEN as usize)
@@ -65,10 +69,15 @@ pub fn bring_up() -> Result<usize, &'static str> {
         let words = [PARAMS3, PARAMS4, PROTECT].map(|r| window.read32(r));
         match Unit::probe(d.phandle, window) {
             Ok(unit) => units.push(unit),
-            Err(e) => tally.refused(d.base, words, matches!(e, DartError::Locked)),
+            Err(e) => {
+                let by_firmware = e == DartError::Locked;
+                untaken.extend(by_firmware.then_some((d.phandle, Was::Locked)));
+                tally.refused(d.base, words, by_firmware);
+            }
         }
     }
     tally.say(darts.count, units.len());
+    *UNTAKEN.lock() = untaken;
     if units.is_empty() {
         return Err("no described DART the driver can use");
     }
