@@ -1,0 +1,20 @@
+OpenSSL asks the C library which instructions an arm64 CPU has only on glibc,
+Android and the BSDs. Elsewhere it runs one of each and catches the SIGILL of
+those the CPU lacks. NONOS delivers no signal for a bad instruction: it ends
+the program, and SVE is never on for one, so every start of python ended
+there. The C library here has getauxval, filled from the hwcap words of the
+kernel (overlay/crt/start_hwcap.h).
+
+--- a/crypto/armcap.c
++++ b/crypto/armcap.c
+@@ -104,6 +104,10 @@
+ #include <sys/auxv.h>
+ #define OSSL_IMPLEMENT_GETAUXVAL
+ #endif
++
++/* NONOS gives its programs the hwcap words and ends one at a bad instruction. */
++#include <sys/auxv.h>
++#define OSSL_IMPLEMENT_GETAUXVAL
+ 
+ /*
+  * ARM puts the feature bits for Crypto Extensions in AT_HWCAP2, whereas

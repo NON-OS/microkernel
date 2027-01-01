@@ -16,6 +16,8 @@ if [ ! -f "$DEPS/lib/libssl.a" ]; then
 	rm -rf "$OUT/src/openssl-$OPENSSL" "$OUT/openssl-root"
 	tar -xzf "$OPENSSL_TAR" -C "$OUT/src"
 	cd "$OUT/src/openssl-$OPENSSL"
+	# The CPU features of arm64 from getauxval, not from a caught SIGILL.
+	[ "$ARCH" != aarch64 ] || patch -p1 --forward --quiet < "$HERE/openssl-armcap.patch"
 	# Through perl itself: Configure #! names /usr/bin/env, which a Nix
 	# build sandbox has none of.
 	step configure.log env CC="$CC_NEUTRAL" AR=llvm-ar RANLIB=llvm-ranlib perl ./Configure "linux-$ARCH" \
