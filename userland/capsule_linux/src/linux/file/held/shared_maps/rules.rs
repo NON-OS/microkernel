@@ -25,8 +25,11 @@ use super::entry::{overlap, Entry};
 use super::spans::outside;
 use crate::linux::abi::errno;
 
-/// The most maps the table holds, so its memory is bounded.
-pub const MAX_MAPS: usize = 64;
+/// The most maps the table holds, so its memory is bounded. A compiler maps
+/// the export data of every package a file imports and keeps it mapped, and
+/// a linker maps every package of its program, a few hundred for a small
+/// server.
+pub const MAX_MAPS: usize = 4096;
 
 /// Whether `a` and `b` may not both stand.
 pub fn conflict(a: &Entry, b: &Entry) -> bool {
@@ -55,11 +58,13 @@ pub fn cut(all: &[Entry], pid: u32, at: u64, span: u64) -> Vec<Entry> {
 /// Whether `new` may join: ENOSYS against the one writer rule, ENOMEM past
 /// MAX_MAPS. MAP_FIXED (`fixed`) unmaps `new`'s span first.
 pub fn admits(all: &[Entry], new: &Entry, fixed: bool) -> Result<(), i64> {
-    let rest = if fixed { cut(all, new.pid, new.at, new.span) } else { all.to_vec() };
-    if rest.iter().any(|e| conflict(e, new)) {
+    if fixed {
+        return admits(&cut(all, new.pid, new.at, new.span), new, false);
+    }
+    if all.iter().any(|e| conflict(e, new)) {
         return Err(errno::ENOSYS);
     }
-    if rest.len() >= MAX_MAPS {
+    if all.len() >= MAX_MAPS {
         return Err(errno::ENOMEM);
     }
     Ok(())

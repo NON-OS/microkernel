@@ -1,0 +1,26 @@
+[
+ {
+  "name": "the-table-holds-a-small-program-alone",
+  "file": "userland/capsule_linux/src/linux/file/held/shared_maps/rules.rs",
+  "old": "MAX_MAPS: usize = 4096;",
+  "new": "MAX_MAPS: usize = 64;",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "shared_maps"
+ },
+ {
+  "name": "map-fixed-leaves-the-old-map-in",
+  "file": "userland/capsule_linux/src/linux/file/held/shared_maps/rules.rs",
+  "old": "admits(&cut(all, new.pid, new.at, new.span), new, false)",
+  "new": "admits(all, new, false)",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "shared_maps"
+ },
+ {
+  "name": "the-table-has-no-bound",
+  "file": "userland/capsule_linux/src/linux/file/held/shared_maps/rules.rs",
+  "old": "    if all.len() >= MAX_MAPS {",
+  "new": "    if all.len() > MAX_MAPS {",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "shared_maps"
+ }
+]
