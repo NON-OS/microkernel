@@ -606,13 +606,19 @@ def run(q, s, out, serial, film=None):
     return take(q, s, out, serial, film)
 
 
+def begin(serial, kind):
+    """A step of `kind` begins: the place in the log a wait behind it reads
+    from. Also for a tool that types for itself."""
+    LAST[serial], BEGAN[serial], BEGAN_AT[serial] = kind, size(serial), CLOCK.time()
+
+
 def take(q, s, out, serial, film=None):
     """Take step `s` (run)."""
     kind, _, arg = s.partition(":")
     after_then = LAST.get(serial) == "then"
-    sent_input, LAST[serial] = LAST.get(serial) in INPUT, kind
-    before, BEGAN[serial] = BEGAN.get(serial, 0), size(serial)
-    before_at, BEGAN_AT[serial] = BEGAN_AT.get(serial, CLOCK.time()), CLOCK.time()
+    sent_input = LAST.get(serial) in INPUT
+    before, before_at = BEGAN.get(serial, 0), BEGAN_AT.get(serial, CLOCK.time())
+    begin(serial, kind)
     if kind == "within":
         texts, _, bound = arg.rpartition(":")
         first, second = texts.split("|", 1)
