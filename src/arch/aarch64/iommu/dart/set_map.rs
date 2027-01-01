@@ -98,6 +98,11 @@ impl<R: DartRegs + Copy> DartSet<R> {
         if len == 0 {
             return Ok(());
         }
+        // A flush stuck before: a page no longer in the tables may be in a
+        // TLB yet, until each stream is off and flushed.
+        if self.domain(at)?.failed {
+            self.all_off(at)?;
+        }
         let mut missing = false;
         for i in 0..pages(iova, 0, len)? {
             match space.unmap(t, iova + i * PAGE) {

@@ -35,7 +35,7 @@ impl<R: DartRegs + Copy> DartSet<R> {
 
     /// Every stream of the domain off, on every DART: each is tried, and the
     /// first failure is the answer.
-    fn all_off(&mut self, at: usize) -> Result<(), SetError> {
+    pub(super) fn all_off(&mut self, at: usize) -> Result<(), SetError> {
         let mut answer = Ok(());
         for (u, sid) in self.domain(at)?.streams() {
             answer = answer.and(self.off(at, u, sid));
@@ -45,7 +45,7 @@ impl<R: DartRegs + Copy> DartSet<R> {
 
     /// A flush stuck: a DART may still hold what the tables no longer say,
     /// so no device of the domain makes DMA from here on. A stream that
-    /// would not go off stays with the domain, and `free` tries it again.
+    /// would not go off stays with the domain; `unmap` and `free` try it again.
     pub(super) fn fail(&mut self, at: usize) {
         if let Some(d) = self.domains.get_mut(at).and_then(Option::as_mut) {
             d.failed = true;

@@ -89,6 +89,8 @@ mod dart_refused_tests;
 #[cfg(test)]
 mod dart_set_tests;
 #[cfg(test)]
+mod dart_stuck_tests;
+#[cfg(test)]
 mod dart_table_tests;
 #[cfg(test)]
 mod dart_tests;
