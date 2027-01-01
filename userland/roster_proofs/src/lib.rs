@@ -5,6 +5,7 @@
 
 pub mod arch;
 mod bring_up_tests;
+mod checkin_wait_tests;
 mod core_type_tests;
 pub mod cores;
 pub mod smp;

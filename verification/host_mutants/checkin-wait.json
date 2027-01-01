@@ -1,0 +1,26 @@
+[
+ {
+  "name": "checkin-wait-clock-stopped",
+  "file": "src/arch/aarch64/boot/multicore/checkin_wait.rs",
+  "old": " || self.still >= STILL_LOOKS",
+  "new": "",
+  "test": "checkin_wait",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "checkin-wait-time-up",
+  "file": "src/arch/aarch64/boot/multicore/checkin_wait.rs",
+  "old": "now.saturating_sub(self.start) >= CHECKIN_NS || ",
+  "new": "",
+  "test": "checkin_wait",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "checkin-wait-slow-clock",
+  "file": "src/arch/aarch64/boot/multicore/checkin_wait.rs",
+  "old": "(self.last, self.still) = (now, 0);",
+  "new": "self.last = now;",
+  "test": "checkin_wait",
+  "crate": "userland/roster_proofs"
+ }
+]

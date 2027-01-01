@@ -18,6 +18,7 @@
 //! secondary runs, and the roll of which are up and which were left out.
 
 mod ap_entry;
+mod checkin_wait;
 mod left_out;
 mod outside;
 pub mod roll;

@@ -16,6 +16,7 @@ pub mod aarch64 {
 
         pub mod multicore {
             mod ap_entry;
+            pub mod checkin_wait;
             mod left_out;
             pub mod roll;
             pub mod roster;

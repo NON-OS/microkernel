@@ -22,12 +22,9 @@ use crate::arch::aarch64::boot::stack::get_kernel_stack;
 use crate::arch::aarch64::timer::current_time_ns;
 use crate::sys::serial;
 
+use super::checkin_wait::CheckinWait;
 use super::state::{online_cpu_count, ROLL};
 use super::{left_out, roster, start_one};
-
-/// How long the released CPUs have to check in. A CPU that is there takes far
-/// less; one left out stays out, so a busy host under QEMU gets its share too.
-const CHECKIN_NS: u64 = 3_000_000_000;
 
 /// Power on every CPU the device tree listed except the one running this.
 ///
@@ -54,12 +51,12 @@ pub fn start_secondary_cpus(boot_info: &BootInfo) {
 }
 
 fn wait_for_checkin() {
-    let start = current_time_ns();
+    let mut wait = CheckinWait::new(current_time_ns());
     for index in 1..roster::len() {
         while !ROLL.is_settled(index) {
             // Past the time, whoever has not answered is left out. One that is
             // checking in just now is not, and has only stores left to make.
-            if current_time_ns().saturating_sub(start) >= CHECKIN_NS {
+            if wait.is_over(current_time_ns()) {
                 leave_out(index, b"it did not check in");
             }
             core::hint::spin_loop();
