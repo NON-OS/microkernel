@@ -14,28 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A program that runs in a box without JIT is told so in the variable V8
-//! reads: `--jitless` added to NODE_OPTIONS when the box the exec gives has
-//! no JIT. V8 then runs its interpreter and the builtins of its own image
-//! and asks for no page both written and run, which the box would refuse
-//! (MkMprotect EACCES), so node started by npm's script, whose box is its
-//! own and has no JIT, runs instead of dying. Nothing is widened: the box is
-//! the one the script and the program were given (identity_exec.rs), and a
-//! program whose box holds JIT, node typed by a person, is left as it is.
-//! Pure.
+//! Every program is told, in the variable V8 reads, to make no code of its
+//! own: `--jitless` is added to NODE_OPTIONS at its start and at each exec.
+//! V8 asks for its whole code range written and run at once, which the
+//! kernel gives no page (`wx_refused`, MkPeerProtect) whatever the box
+//! holds, and it ends itself on that refusal. Told so, it runs its
+//! interpreter and the builtins of its own image and asks for no such page.
+//! A program that is not V8 only gains a variable it does not read. Pure.
 
 use alloc::vec::Vec;
-
-use nonos_linux_policy::mask::{grants, JIT};
 
 const KEY: &[u8] = b"NODE_OPTIONS=";
 const JITLESS: &[u8] = b"--jitless";
 
-/// `env` for a program that will run with `mask`.
-pub fn told(mask: u64, mut env: Vec<Vec<u8>>) -> Vec<Vec<u8>> {
-    if grants(mask, JIT) {
-        return env;
-    }
+/// `env` for a program about to start, in any box.
+pub fn told(mut env: Vec<Vec<u8>>) -> Vec<Vec<u8>> {
     match env.iter().position(|v| v.starts_with(KEY)) {
         Some(i) => {
             let has = env[i][KEY.len()..].split(|b| *b == b' ').any(|w| w == JITLESS);

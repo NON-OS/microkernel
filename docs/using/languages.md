@@ -40,7 +40,9 @@ Once the Python image is installed, `linux python3` starts its Python
 
 Each box gives the program its own home, the right to start its own tools,
 and the terminal, and no network ([toolchains](../market/app-images-toolchains.md)).
-Node's box also allows the compiling engine of V8.
+Node runs on the interpreter of V8 (`--jitless`), since no page is both
+written and run here: programs run, slower than compiled, and WebAssembly and
+the built-in `fetch`, which needs it, are missing; `node:http` works.
 
 - No network: pip, npm, go and cargo fetch nothing, so they build only
   from what is already in the program's home.

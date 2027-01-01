@@ -79,6 +79,7 @@ pub(super) fn start(guest: &mut Guest, launch: Launch) -> Result<(), &'static [u
         }
     };
     let env = super::env::with_pwd(&guest.cwd, super::gtk_prep::mesa());
+    let env = super::call::spawn::exec_jit::told(env);
     let rsp = image::build(guest, STACK_TOP, &image, interp_base, &argv, &env)
         .ok_or(&b"[LINUX] stack refused\n"[..])?;
     match mk_foreign_start(guest.pid, entry, rsp) {

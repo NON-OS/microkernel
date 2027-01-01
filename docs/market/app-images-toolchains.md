@@ -8,10 +8,12 @@ each is built.
 The language toolchains an agent builds with ship as app images, each in a
 box with the home folder, the right to start its own programs and a
 terminal, and no network: a build fetches nothing, so pip and npm install
-only what is already on the machine. The Node box adds JIT, which V8 uses: node
-typed in the Terminal runs with it, and node started by a script with no policy of its
-own, such as npm's, runs in that script's box without it and is told to run
-`--jitless` (`userland/capsule_linux/src/linux/call/spawn/exec_jit.rs`).
+only what is already on the machine. The Node box names JIT, but the
+kernel gives no page both written and run
+([`src/process/foreign/peer_protect.rs:45`](../../src/process/foreign/peer_protect.rs#L45 "wx_refused")), which the compiler of V8 asks for,
+so every program is started with `--jitless` in `NODE_OPTIONS`
+([`exec_jit.rs:31`](../../userland/capsule_linux/src/linux/call/spawn/exec_jit.rs#L31 "told")): node and npm run on the interpreter of V8,
+with no WebAssembly.
 A program an image carries at a path the NONOS image already holds, such as
 the Python image's `/usr/bin/python3` or the gcc image's `/usr/bin/make`, is
 kept under `/usr/lib/nonos-box` at the same path, and only a run of that image
