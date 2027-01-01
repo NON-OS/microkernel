@@ -70,6 +70,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "ans_sectors"
+path = "fuzz_targets/ans_sectors.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "ans_start"
 path = "fuzz_targets/ans_start.rs"
 test = false

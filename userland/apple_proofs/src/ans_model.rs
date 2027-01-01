@@ -52,7 +52,8 @@ pub enum Break {
 #[derive(Default)]
 pub struct Machine {
     pub broken: Cell<Option<Break>>,
-    pub mem: RefCell<BTreeMap<u64, u8>>,
+    /// The pages written, by number; any other reads as zeros.
+    pub mem: RefCell<BTreeMap<u64, Box<[u8; 4096]>>>,
     pub regs: RefCell<BTreeMap<u32, u64>>,
     pub log: RefCell<Vec<(u32, u64)>>,
     pub dirty: Cell<bool>,
@@ -133,12 +134,29 @@ impl Machine {
     }
 
     pub fn bytes(&self, pa: u64, n: u64) -> Vec<u8> {
-        let m = self.mem.borrow();
-        (pa..pa + n).map(|a| m.get(&a).copied().unwrap_or(0)).collect()
+        let (m, mut out) = (self.mem.borrow(), Vec::with_capacity(n as usize));
+        while out.len() < n as usize {
+            let at = pa + out.len() as u64;
+            let from = (at % 4096) as usize;
+            let run = from..4096.min(from + n as usize - out.len());
+            match m.get(&(at / 4096)) {
+                Some(page) => out.extend_from_slice(&page[run]),
+                None => out.resize(out.len() + run.len(), 0),
+            }
+        }
+        out
     }
 
     pub fn put(&self, pa: u64, bytes: &[u8]) {
-        self.mem.borrow_mut().extend((pa..).zip(bytes.iter().copied()));
+        let (mut m, mut done) = (self.mem.borrow_mut(), 0);
+        while done < bytes.len() {
+            let at = pa + done as u64;
+            let from = (at % 4096) as usize;
+            let run = (4096 - from).min(bytes.len() - done);
+            let page = m.entry(at / 4096).or_insert_with(|| Box::new([0; 4096]));
+            page[from..from + run].copy_from_slice(&bytes[done..done + run]);
+            done += run;
+        }
     }
 
     /// Write a completion in the next slot of a ring.

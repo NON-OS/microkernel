@@ -14,15 +14,15 @@
 use std::cell::Cell;
 
 use apple_proofs::apple;
-use apple_proofs::apple::aic::Regs;
 use apple_proofs::apple::ans_command::Buffer;
-use apple_proofs::apple::ans_regs::{AnsModel, AnsPort, AnsReg};
+use apple_proofs::apple::ans_regs::AnsModel;
 use apple_proofs::apple::ans_start::{Ans, Phase};
-use apple_proofs::apple::asc_mailbox::{AscReg, AscRegs};
 use apple_proofs::apple::sart::Sart;
 use apple_proofs::apple::sart_memory::SartMemory;
 use libfuzzer_sys::fuzz_target;
 
+#[path = "../ans_liar.rs"]
+mod ans_liar;
 #[path = "../../src/ans_model.rs"]
 mod ans_model;
 #[path = "../../src/ans_model_iop.rs"]
@@ -32,118 +32,15 @@ mod ans_model_port;
 #[path = "../../src/ans_model_run.rs"]
 mod ans_model_run;
 
+use ans_liar::Liar;
 use ans_model::Break::*;
-use ans_model::{Dev, Machine};
-
-/// The machine, and the bytes that say when its device lies and how.
-#[derive(Clone, Copy)]
-struct Liar<'a> {
-    dev: Dev<'a>,
-    lies: &'a Cell<&'a [u8]>,
-    /// The kernel was told what the model never says, and may answer it.
-    lost: &'a Cell<bool>,
-}
-
-impl Liar<'_> {
-    fn lie(&self) -> Option<u64> {
-        let (&first, rest) = self.lies.get().split_first()?;
-        self.lies.set(rest);
-        if first < 0xe0 {
-            return None;
-        }
-        let (v, rest) = rest.split_first_chunk::<8>()?;
-        self.lies.set(rest);
-        Some(u64::from_le_bytes(*v))
-    }
-}
-
-impl AnsPort for Liar<'_> {
-    fn read32(&self, r: AnsReg) -> u32 {
-        let truth = AnsPort::read32(&self.dev, r);
-        match (r.offset(), self.lie()) {
-            (_, None) => truth,
-            // Gone, or failed; never ready before it is.
-            (0x1c, Some(v)) if v & 1 == 0 => truth | 2,
-            (0x28120, Some(v)) => v as u32,
-            (_, Some(_)) => u32::MAX,
-        }
-    }
-    fn write32(&self, r: AnsReg, value: u32) {
-        self.dev.write32(r, value)
-    }
-    fn read64(&self, r: AnsReg) -> u64 {
-        self.lie().unwrap_or_else(|| AnsPort::read64(&self.dev, r))
-    }
-    fn write64(&self, r: AnsReg, value: u64) {
-        AnsPort::write64(&self.dev, r, value)
-    }
-    fn cpu_control(&self) -> u32 {
-        self.dev.cpu_control()
-    }
-    fn set_cpu_control(&self, value: u32) {
-        self.dev.set_cpu_control(value)
-    }
-    fn reset(&self, held: bool) -> bool {
-        self.dev.reset(held)
-    }
-    fn store(&self, pa: u64, bytes: &[u8]) {
-        self.dev.store(pa, bytes)
-    }
-    fn load(&self, pa: u64, bytes: &mut [u8]) {
-        self.dev.load(pa, bytes);
-        if let Some(v) = self.lie() {
-            let at = v as usize % bytes.len();
-            bytes[at] ^= (v >> 32) as u8;
-        }
-    }
-    fn load16(&self, pa: u64) -> u16 {
-        self.dev.load16(pa) ^ self.lie().map_or(0, |v| v as u16)
-    }
-    fn publish(&self) {
-        self.dev.publish()
-    }
-    fn acquire(&self) {
-        self.dev.acquire()
-    }
-}
-
-impl AscRegs for Liar<'_> {
-    fn read32(&self, r: AscReg) -> u32 {
-        AscRegs::read32(&self.dev, r)
-    }
-    fn read64(&self, r: AscReg) -> u64 {
-        let truth = AscRegs::read64(&self.dev, r);
-        self.lie().map_or(truth, |v| {
-            self.lost.set(true);
-            // Often a word of RTKit, of an endpoint there is.
-            if v & 1 == 0 {
-                v >> 1
-            } else {
-                v % 9
-            }
-        })
-    }
-    fn write64(&self, r: AscReg, value: u64) {
-        if !self.lost.get() {
-            AscRegs::write64(&self.dev, r, value)
-        }
-    }
-    fn barrier(&self) {}
-}
-
-impl Regs for Liar<'_> {
-    fn read(&self, offset: u32) -> u32 {
-        self.lie().map_or_else(|| Regs::read(&self.dev, offset), |v| v as u32)
-    }
-    fn write(&self, offset: u32, value: u32) {
-        Regs::write(&self.dev, offset, value)
-    }
-}
+use ans_model::Machine;
 
 fuzz_target!(|data: &[u8]| {
     let Some((head, lies)) = data.split_at_checked(4) else { return };
-    let (m, lies, lost) = (Machine::default(), Cell::new(lies), Cell::new(false));
-    let dev = Liar { dev: Dev(&m), lies: &lies, lost: &lost };
+    let (m, lies) = (Machine::default(), Cell::new(lies));
+    let (lost, spoiled) = (Cell::new(false), Cell::new(false));
+    let dev = Liar::new(&m, &lies, &lost, &spoiled);
     let chip = [&b"apple,t8103-nvme-ans2"[..], b"apple,t8132-nvme-ans2"][usize::from(head[0] & 1)];
     let at = [6, 5, 1][usize::from(head[3] % 3)];
     let broken = [
