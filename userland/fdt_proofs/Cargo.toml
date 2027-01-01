@@ -14,3 +14,8 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
+
+# The sweeps walk every reader over a hundred thousand damaged trees: forty
+# minutes unoptimised. Overflow checks and debug assertions stay on.
+[profile.dev]
+opt-level = 3

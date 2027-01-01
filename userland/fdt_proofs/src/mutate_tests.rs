@@ -33,36 +33,57 @@ fn every_truncated_blob_is_refused() {
     }
 }
 
+/// The values that most often change what a byte means: zero, all ones, and
+/// one bit flipped; each once, and not the byte as it was.
+fn damage(original: u8) -> impl Iterator<Item = u8> {
+    let values = [0x00, 0xff, original ^ 0x01, original ^ 0x80];
+    let first = move |i: usize| !values[..i].contains(&values[i]);
+    (0..4).filter(move |&i| values[i] != original && first(i)).map(move |i| values[i])
+}
+
+/// Every reader over `blob` with each byte of `bytes` damaged in turn, the
+/// bytes shared out over the cores.
+fn sweep(blob: &[u8], bytes: std::ops::Range<usize>) {
+    let cores = std::thread::available_parallelism().map_or(1, |n| n.get());
+    std::thread::scope(|s| {
+        for first in 0..cores {
+            let bytes = bytes.clone().skip(first).step_by(cores);
+            s.spawn(move || {
+                let mut copy = blob.to_vec();
+                for at in bytes {
+                    for value in damage(blob[at]) {
+                        copy[at] = value;
+                        exercise::all(&copy);
+                    }
+                    copy[at] = blob[at];
+                }
+            });
+        }
+    });
+}
+
+#[test]
+fn each_damage_is_done_once_and_is_one() {
+    for original in 0..=u8::MAX {
+        let done: Vec<u8> = damage(original).collect();
+        for value in [0x00, 0xff, original ^ 0x01, original ^ 0x80] {
+            let times = done.iter().filter(|&&d| d == value).count();
+            assert_eq!(times, usize::from(value != original), "{original:#x} to {value:#x}");
+        }
+    }
+}
+
 #[test]
 fn single_byte_damage_never_panics() {
     for blob in ALL {
         let start = word(blob, 2);
-        let end = start + word(blob, 9);
-        let mut copy = blob.to_vec();
-        // Every byte of the structure block, taking each to the values that
-        // most often change meaning: zero, all ones, and one bit flipped.
-        for at in start..end {
-            let original = copy[at];
-            for value in [0x00, 0xff, original ^ 0x01, original ^ 0x80] {
-                copy[at] = value;
-                exercise::all(&copy);
-            }
-            copy[at] = original;
-        }
+        sweep(blob, start..start + word(blob, 9));
     }
 }
 
 #[test]
 fn header_damage_never_panics() {
     for blob in ALL {
-        let mut copy = blob.to_vec();
-        for at in 0..40 {
-            let original = copy[at];
-            for value in [0x00, 0xff, original ^ 0x01, original ^ 0x80] {
-                copy[at] = value;
-                exercise::all(&copy);
-            }
-            copy[at] = original;
-        }
+        sweep(blob, 0..40);
     }
 }
