@@ -73,6 +73,8 @@ mod ans_start_tests;
 #[cfg(test)]
 mod ans_stop_tests;
 #[cfg(test)]
+mod asc_cpu_tests;
+#[cfg(test)]
 mod asc_mailbox_tests;
 /// How the desktop bar reads the battery word.
 #[cfg(test)]

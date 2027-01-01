@@ -44,7 +44,19 @@ impl<R: AscRegs> Session<R> {
     /// Wake the coprocessor: IOP power INIT, held if the FIFO is full.
     pub fn wake(regs: R) -> Self {
         let (boot, first) = Boot::wake();
-        let mut s = Session {
+        let mut s = Self::at(regs, boot);
+        let _ = s.send(first);
+        s
+    }
+
+    /// Wait for the hello of a coprocessor that was started just now, as
+    /// macOS 26.7.3 (25G342) does for MTP: the wake is for one that sleeps.
+    pub fn listen(regs: R) -> Self {
+        Self::at(regs, Boot::listen())
+    }
+
+    fn at(regs: R, boot: Boot) -> Self {
+        Session {
             mbox: Mailbox::new(regs),
             boot,
             held: [None; HELD_MAX],
@@ -53,9 +65,7 @@ impl<R: AscRegs> Session<R> {
             ack: None,
             stopped: false,
             app_started: [0; 8],
-        };
-        let _ = s.send(first);
-        s
+        }
     }
 
     pub fn running(&self) -> bool {

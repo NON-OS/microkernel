@@ -16,6 +16,8 @@ pub mod aic_layout;
 pub mod aic_open;
 #[path = "../../../../src/arch/aarch64/apple/aic_types.rs"]
 pub mod aic_types;
+#[path = "../../../../src/arch/aarch64/apple/asc_cpu.rs"]
+pub mod asc_cpu;
 #[path = "../../../../src/arch/aarch64/apple/asc_mailbox.rs"]
 pub mod asc_mailbox;
 #[path = "../../../../src/arch/aarch64/apple/coproc_memory.rs"]
@@ -72,6 +74,8 @@ pub mod hwcap;
 mod hwcap_rules;
 #[path = "../../../../src/arch/aarch64/apple/mtp_bring_up.rs"]
 pub mod mtp_bring_up;
+#[path = "../../../../src/arch/aarch64/apple/mtp_hold.rs"]
+pub mod mtp_hold;
 #[cfg(test)]
 #[path = "../../../../src/kernel_core/init/framebuffer/packing.rs"]
 pub mod packing;

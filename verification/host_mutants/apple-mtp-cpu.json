@@ -1,0 +1,112 @@
+[
+ {
+  "name": "asc-cpu-left-halted",
+  "file": "src/arch/aarch64/apple/asc_cpu.rs",
+  "old": "regs.write(CPU_CONTROL, control | CPU_RUN);",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "asc_cpu_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "asc-cpu-outbox-left-off",
+  "file": "src/arch/aarch64/apple/asc_cpu.rs",
+  "old": "regs.write(OUTBOX_CONTROL, regs.read(OUTBOX_CONTROL) | OUTBOX_ON);",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "asc_cpu_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "asc-cpu-run-before-the-barrier",
+  "file": "src/arch/aarch64/apple/asc_cpu.rs",
+  "old": "            regs.barrier();\n            regs.write(CPU_CONTROL, control | CPU_RUN);\n",
+  "new": "            regs.write(CPU_CONTROL, control | CPU_RUN);\n            regs.barrier();\n",
+  "crate": "userland/apple_proofs",
+  "test": "asc_cpu_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "asc-cpu-other-bits-lost",
+  "file": "src/arch/aarch64/apple/asc_cpu.rs",
+  "old": "control | CPU_RUN)",
+  "new": "CPU_RUN)",
+  "crate": "userland/apple_proofs",
+  "test": "asc_cpu_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "asc-cpu-running-one-taken-for-ours",
+  "file": "src/arch/aarch64/apple/asc_cpu.rs",
+  "old": "let ours = control & CPU_RUN == 0;",
+  "new": "let ours = control != 1;",
+  "crate": "userland/apple_proofs",
+  "test": "asc_cpu_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "asc-cpu-nothing-there-started",
+  "file": "src/arch/aarch64/apple/asc_cpu.rs",
+  "old": "if control == u32::MAX {",
+  "new": "if control == 1 {",
+  "crate": "userland/apple_proofs",
+  "test": "asc_cpu_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "asc-cpu-halted-by-one-bit",
+  "file": "src/arch/aarch64/apple/asc_cpu.rs",
+  "old": "for bit in [CPU_RUN, CPU_RUN_LATE] {",
+  "new": "for bit in [CPU_RUN] {",
+  "crate": "userland/apple_proofs",
+  "test": "asc_cpu_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "asc-cpu-halted-twice",
+  "file": "src/arch/aarch64/apple/asc_cpu.rs",
+  "old": "if core::mem::take(&mut self.ours) {",
+  "new": "if self.ours {",
+  "crate": "userland/apple_proofs",
+  "test": "asc_cpu_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-memory-freed-under-a-running-cpu",
+  "file": "src/arch/aarch64/apple/mtp_hold.rs",
+  "old": "        self.cpu.halt();\n        self.memory.stop()\n",
+  "new": "        let kept = self.memory.stop();\n        self.cpu.halt();\n        kept\n",
+  "crate": "userland/apple_proofs",
+  "test": "asc_cpu_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-started-cpu-is-sent-the-wake",
+  "file": "src/arch/aarch64/apple/rtkit_session.rs",
+  "old": "Self::at(regs, Boot::listen())",
+  "new": "Self::wake(regs)",
+  "crate": "userland/apple_proofs",
+  "test": "asc_cpu_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

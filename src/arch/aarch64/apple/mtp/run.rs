@@ -29,6 +29,7 @@ use super::super::dchid_pad::{Pad, Told};
 use super::super::dchid_pump::Pump;
 use super::super::dchid_start::Start;
 use super::super::hid_relay::{Relay, KIND_FEATURE};
+use super::super::mtp_hold::Hold;
 use super::super::rtkit_session::{Event, SessionError};
 use super::driver::Mtp;
 use super::pad;
@@ -82,7 +83,7 @@ impl Running {
                 break;
             }
         }
-        let memory = &mut self.mtp.memory;
+        let memory = &mut self.mtp.memory.memory;
         match self.pad.step(&mut self.hid, now, |iface| pad::load(memory, iface)) {
             Told::Nothing => {}
             Told::Surface { iface, answer } => {
@@ -97,11 +98,11 @@ impl Running {
         Ok(())
     }
 
-    /// Take MTP down: its runs unmapped, then freed, then its domain
+    /// Take MTP down: its CPU halted, its runs unmapped, then freed, then its domain
     /// dropped, and the relay closed.
     pub fn stop(mut self) -> usize {
         *RELAY.lock() = None;
-        let kept = self.mtp.memory.stop();
+        let kept = self.mtp.memory.release();
         drop(self.mtp);
         kept
     }

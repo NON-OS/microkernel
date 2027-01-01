@@ -65,14 +65,12 @@ const fn on(state: u16) -> bool {
 impl Boot {
     /// The handshake start, and the message that wakes the coprocessor.
     pub fn wake() -> (Self, Message) {
-        let b = Boot {
-            phase: Phase::Hello,
-            version: 0,
-            endpoints: Endpoints::default(),
-            iop: 0,
-            ap: 0,
-        };
-        (b, iop_power(power::INIT))
+        (Self::listen(), iop_power(power::INIT))
+    }
+
+    /// The handshake of a coprocessor that says hello unasked.
+    pub fn listen() -> Self {
+        Boot { phase: Phase::Hello, version: 0, endpoints: Endpoints::default(), iop: 0, ap: 0 }
     }
 
     pub fn phase(&self) -> Phase {

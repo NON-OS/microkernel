@@ -65,14 +65,14 @@ feature report of each, 64 KiB in all at most ([`KEPT_MAX`](../../src/arch/aarch
 supervisor started again is a new process: at its first read the reports that
 waited are dropped and it is given those first ([`read_by`](../../src/arch/aarch64/apple/hid_relay.rs#L92 "read_by")).
 
-[`mtp::Running`](../../src/arch/aarch64/apple/mtp/run.rs#L50 "Running") holds MTP once it is up, and [`mtp::step`](../../src/arch/aarch64/apple/mtp/service.rs#L42 "step") polls it, from the
+[`mtp::Running`](../../src/arch/aarch64/apple/mtp/run.rs#L51 "Running") holds MTP once it is up, and [`mtp::step`](../../src/arch/aarch64/apple/mtp/service.rs#L42 "step") polls it, from the
 loop of init and before each read of the driver, so a key waits for neither.
 Each poll serves its RTKit session and runs the HID transport; every interface
-descriptor and report goes into [`mtp::RELAY`](../../src/arch/aarch64/apple/mtp/run.rs#L39 "RELAY"), which is made when MTP
-comes up and closed when it goes down ([`run.rs:59`](../../src/arch/aarch64/apple/mtp/run.rs#L59 "RELAY"), [`run.rs:103`](../../src/arch/aarch64/apple/mtp/run.rs#L103 "RELAY")). Messages MTP sends on its own
+descriptor and report goes into [`mtp::RELAY`](../../src/arch/aarch64/apple/mtp/run.rs#L40 "RELAY"), which is made when MTP
+comes up and closed when it goes down ([`run.rs:60`](../../src/arch/aarch64/apple/mtp/run.rs#L60 "RELAY"), [`run.rs:104`](../../src/arch/aarch64/apple/mtp/run.rs#L104 "RELAY")). Messages MTP sends on its own
 RTKit endpoints carry nothing the kernel uses and are dropped
-([`run.rs:69`](../../src/arch/aarch64/apple/mtp/run.rs#L69 "App")). Taking MTP down closes the relay, unmaps its runs, frees
-them, then drops its domain ([`stop`](../../src/arch/aarch64/apple/mtp/run.rs#L102 "stop")).
+([`run.rs:70`](../../src/arch/aarch64/apple/mtp/run.rs#L70 "App")). Taking MTP down closes the relay, unmaps its runs, frees
+them, then drops its domain ([`stop`](../../src/arch/aarch64/apple/mtp/run.rs#L103 "stop")).
 
 The decoders are split from the USB transport
 ([`userland/hid_decode`](../../userland/capsule_driver_usb_hid/Cargo.toml#L24 "nonos_hid_decode")).

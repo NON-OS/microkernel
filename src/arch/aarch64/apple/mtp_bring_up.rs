@@ -20,12 +20,12 @@
 //! waits: each takes at most MESSAGES_MAX messages and returns. The bring-up
 //! is bounded twice, by BRING_UP_NS and by BRING_UP_MESSAGES. On a crash, a
 //! refusal or a timeout, every run given is unmapped and then freed
-//! (`CoprocMemory::stop`) before the caller drops the domain, and how many
+//! (`Hold::release`) before the caller drops the domain, and how many
 //! runs had to be kept, mapped, is said. Pure over the mailbox, the domain and
 //! the frames.
 
 use super::asc_mailbox::AscRegs;
-use super::coproc_memory::{CoprocMemory, DmaFrames, DmaSpace};
+use super::mtp_hold::Hold;
 use super::rtkit_session::{Event, Session, SessionError};
 
 /// The longest a bring-up may take without a word from the coprocessor.
@@ -69,11 +69,14 @@ impl<R: AscRegs> BringUp<R> {
         BringUp { session: Session::wake(regs), deadline, taken: 0 }
     }
 
-    pub fn step<S: DmaSpace, F: DmaFrames>(
-        mut self,
-        memory: &mut CoprocMemory<S, F>,
-        now: u64,
-    ) -> Result<Came<R>, Failed> {
+    /// As `wake`, for a coprocessor whose CPU was started just now: it says
+    /// hello of itself, and nothing is sent before.
+    pub fn listen(regs: R, now: u64) -> Self {
+        let deadline = now.saturating_add(BRING_UP_NS);
+        BringUp { session: Session::listen(regs), deadline, taken: 0 }
+    }
+
+    pub fn step<H: Hold>(mut self, memory: &mut H, now: u64) -> Result<Came<R>, Failed> {
         let mut heard = 0;
         while heard < MESSAGES_MAX && !self.session.running() {
             match self.session.poll(memory) {
@@ -95,6 +98,6 @@ impl<R: AscRegs> BringUp<R> {
     }
 }
 
-fn failed<S: DmaSpace, F: DmaFrames>(why: BringUpError, memory: &mut CoprocMemory<S, F>) -> Failed {
-    Failed { why, kept: memory.stop() }
+fn failed<H: Hold>(why: BringUpError, memory: &mut H) -> Failed {
+    Failed { why, kept: memory.release() }
 }

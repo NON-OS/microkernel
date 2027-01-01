@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MTP held by the kernel (docs/apple/input-mtp.md): woken once init runs,
+//! MTP held by the kernel (docs/apple/input-mtp.md): started once init runs,
 //! stepped from its loop (userspace/init/supervisor/loop_impl.rs), about every
 //! 20 ms, and from each read of the driver of the keyboard, so a key does not
 //! wait for init. Always in a process, never in an interrupt; no step waits,
