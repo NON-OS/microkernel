@@ -124,7 +124,7 @@ fn a_halted_cpu_is_started_and_its_hello_waited_for_in_silence() {
     assert!(asc.mailbox.to_iop.borrow().is_empty(), "sent before the hello");
     asc.mailbox.to_ap.borrow_mut().extend(all());
     assert!(matches!(bring_up.step(&mut held, 2), Ok(Came::Up(_))));
-    assert_eq!(held.cpu.words(), Words { control: OTHER_BITS | CPU_RUN, status: 0 });
+    assert_eq!(held.cpu.found_and_left().1, Words { control: OTHER_BITS | CPU_RUN, status: 0 });
 }
 
 #[test]
@@ -150,6 +150,8 @@ fn ending(says: &[(u64, u64)], now: u64) -> (Option<BringUpError>, Vec<String>, 
     asc.log.borrow_mut().clear();
     let why = bring_up.step(&mut held, now).err().map(|f| f.why);
     held.release();
+    let (found, left) = held.cpu.found_and_left();
+    assert_eq!((found.control, left.control), (OTHER_BITS, OTHER_BITS | CPU_RUN), "before a halt");
     let log = asc.log.borrow().clone();
     (why, log, asc.runs())
 }

@@ -123,6 +123,8 @@ mod hwcap_tests;
 #[cfg(test)]
 mod mtp_bring_up_tests;
 #[cfg(test)]
+mod mtp_state_tests;
+#[cfg(test)]
 mod packing_tests;
 #[cfg(test)]
 mod pad_firmware_tests;

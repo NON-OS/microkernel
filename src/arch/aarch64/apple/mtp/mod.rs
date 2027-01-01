@@ -22,8 +22,10 @@ mod driver;
 mod pad;
 mod run;
 mod service;
+mod state;
 mod windows;
 
 pub use described::{describe, described};
 pub use run::RELAY;
 pub use service::step;
+pub use state::keyboard_waits_for;

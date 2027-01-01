@@ -1,0 +1,66 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What the screen says of the built-in keyboard (mtp_state.rs): a code for
+//! each way it can stand still, so that one look at the screen says which.
+
+use super::mtp_state::{Off, Reached};
+
+/// The longest sentence: what About shows of a census reason.
+pub const WORDS_MAX: usize = 87;
+
+/// None once the keyboard is enabled.
+pub fn words(reached: Reached, off: Option<Off>) -> Option<&'static str> {
+    let Some(off) = off else { return waiting(reached) };
+    Some(match off {
+        Off::Tree => "built-in: the device tree describes MTP wrongly (K20)",
+        Off::NoAsc => "built-in: the boot loader did not hand over what starts MTP (K21)",
+        Off::NoDomain => "built-in: no IOMMU domain for MTP (K22)",
+        Off::Attach => "built-in: the DART stream of MTP would not attach (K23)",
+        Off::NoMemory => "built-in: the DART of MTP reaches no whole page (K24)",
+        Off::Windows => "built-in: a register window of MTP is too small (K25)",
+        Off::NothingThere => "built-in: nothing answers at the registers of MTP (K26)",
+        Off::Timeout => late(reached),
+        Off::Crashed => "built-in: the firmware of MTP crashed (K30)",
+        Off::Buffer => "built-in: MTP asked for a buffer it could not have (K31)",
+        Off::Refused => "built-in: MTP said what its protocol does not allow (K32)",
+        Off::Transport => "built-in: the transport of MTP could not queue a command (K33)",
+    })
+}
+
+fn waiting(reached: Reached) -> Option<&'static str> {
+    Some(match reached {
+        Reached::Nothing => "built-in: MTP is not started yet (K0)",
+        Reached::Started => "built-in: MTP is started, no hello yet (K1)",
+        Reached::Hello => "built-in: MTP said hello, no endpoints yet (K2)",
+        Reached::Endpoints => "built-in: MTP named its endpoints, not powered on yet (K3)",
+        Reached::Running => "built-in: MTP runs and has not named the keyboard (K4)",
+        Reached::Named => "built-in: MTP has not named the whole keyboard yet (K5)",
+        Reached::WaitsForStm => "built-in: the keyboard waits for STM to be ready (K6)",
+        Reached::Enabling => "built-in: the keyboard is asked for, no answer yet (K7)",
+        Reached::NotEnabled => "built-in: MTP did not enable the keyboard (K8)",
+        Reached::Enabled => return None,
+    })
+}
+
+/// Out of time, told apart by what it waited for.
+fn late(reached: Reached) -> &'static str {
+    match reached {
+        Reached::Nothing | Reached::Started => "built-in: MTP was started and gave no hello (K27)",
+        Reached::Hello => "built-in: MTP said hello and named no endpoints (K28)",
+        _ => "built-in: MTP named its endpoints and did not power on (K29)",
+    }
+}

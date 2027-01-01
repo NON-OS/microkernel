@@ -36,10 +36,12 @@ use super::super::coproc_memory::CoprocMemory;
 use super::super::coproc_memory_kernel::{DomainSpace, RunFrames};
 use super::super::dockchannel::Channel;
 use super::super::dockchannel_window::ChannelWindow;
-use super::super::mtp_bring_up::{BringUp, BringUpError, Came};
+use super::super::mtp_bring_up::{BringUp, Came};
 use super::super::mtp_hold::CpuAndMemory;
+use super::super::mtp_state::{Off, Reached};
 use super::super::rtkit_session::Session;
 use super::described;
+use super::state;
 use super::windows::{windows, Windows};
 
 /// The CPU of MTP and the memory it was given.
@@ -67,21 +69,19 @@ pub enum Stepped {
 }
 
 /// Start MTP; Ok(None) where the device tree names none.
-pub fn start(now: u64) -> Result<Option<Starting>, &'static str> {
+pub fn start(now: u64) -> Result<Option<Starting>, Off> {
     let info = match described() {
         Some(Ok(Some(info))) => *info,
         Some(Ok(None)) | None => return Ok(None),
-        Some(Err(_)) => return Err("off: the device tree describes it wrongly"),
+        Some(Err(_)) => return Err(Off::Tree),
     };
-    let domain = IommuDomain::allocate().map_err(|_| "off: no IOMMU domain for it")?;
-    domain
-        .attach_device(DeviceAddress::dart(info.dart, info.stream))
-        .map_err(|_| "off: its DART stream would not attach")?;
+    let domain = IommuDomain::allocate().map_err(|_| Off::NoDomain)?;
+    domain.attach_device(DeviceAddress::dart(info.dart, info.stream)).map_err(|_| Off::Attach)?;
     let reach = 1u64.checked_shl(u32::from(capabilities().address_width_bits)).unwrap_or(0);
-    let memory = CoprocMemory::new(DomainSpace(domain), RunFrames, (0, reach))
-        .ok_or("off: its DART reaches no whole page")?;
+    let memory =
+        CoprocMemory::new(DomainSpace(domain), RunFrames, (0, reach)).ok_or(Off::NoMemory)?;
     let Windows { mailbox, channel, asc } = windows(&info)?;
-    let cpu = Cpu::start(asc).map_err(|_| "off: nothing answers at its ASC window")?;
+    let cpu = Cpu::start(asc).map_err(|_| Off::NothingThere)?;
     let bring_up = match cpu.started_here() {
         true => BringUp::listen(mailbox, now),
         false => BringUp::wake(mailbox, now),
@@ -90,23 +90,27 @@ pub fn start(now: u64) -> Result<Option<Starting>, &'static str> {
 }
 
 impl Starting {
-    pub fn step(self, now: u64) -> Result<Stepped, &'static str> {
+    pub fn reached(&self) -> Reached {
+        self.bring_up.phase().into()
+    }
+
+    pub fn step(self, now: u64) -> Result<Stepped, Off> {
         let Starting { bring_up, mut memory, channel } = self;
         // On an error `memory` was released: the CPU halted, runs unmapped,
         // then freed. The domain goes with it here, turning the stream of MTP
         // off; a run whose unmap failed keeps its memory out of the allocator,
         // and if the stream will not go off either, the domain keeps its
         // tables.
-        match bring_up.step(&mut memory, now).map_err(|f| why(f.why))? {
-            Came::Waking(bring_up) => Ok(Stepped::Waking(Starting { bring_up, memory, channel })),
-            Came::Up(session) => Ok(Stepped::Up(Mtp { session, memory, channel })),
+        match bring_up.step(&mut memory, now) {
+            Ok(Came::Waking(bring_up)) => {
+                Ok(Stepped::Waking(Starting { bring_up, memory, channel }))
+            }
+            Ok(Came::Up(session)) => Ok(Stepped::Up(Mtp { session, memory, channel })),
+            Err(failed) => {
+                let (found, left) = memory.cpu.found_and_left();
+                state::say_cpu(found, left);
+                Err(failed.why.into())
+            }
         }
-    }
-}
-
-fn why(e: BringUpError) -> &'static str {
-    match e {
-        BringUpError::Timeout => "no answer; the built-in keyboard is off until a restart",
-        BringUpError::Session(_) => "its RTKit failed; the keyboard is off until a restart",
     }
 }

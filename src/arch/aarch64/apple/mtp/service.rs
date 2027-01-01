@@ -23,8 +23,10 @@
 
 use spin::Mutex;
 
+use super::super::mtp_state::Off;
 use super::driver::{start, Starting, Stepped};
-use super::run::{PollError, Running};
+use super::run::Running;
+use super::state;
 use crate::sys::boot_log;
 
 /// Packets one step takes, so an MTP that never stops talking holds nobody.
@@ -44,12 +46,18 @@ pub fn step() {
     let Some(mut service) = SERVICE.try_lock() else { return };
     let was = core::mem::replace(&mut *service, Service::Off);
     *service = next(was, crate::time::monotonic_ns()).unwrap_or_else(|why| {
-        boot_log::ok("MTP", why);
+        state::off(why);
+        boot_log::ok("MTP", state::keyboard_waits_for().unwrap_or_default());
         Service::Off
     });
+    match &*service {
+        Service::Waking(starting) => state::reached(starting.reached()),
+        Service::Up(running) => state::reached(running.reached()),
+        Service::New | Service::Off => {}
+    }
 }
 
-fn next(was: Service, now: u64) -> Result<Service, &'static str> {
+fn next(was: Service, now: u64) -> Result<Service, Off> {
     Ok(match was {
         Service::New => start(now)?.map_or(Service::Off, Service::Waking),
         Service::Waking(starting) => match starting.step(now)? {
@@ -63,16 +71,9 @@ fn next(was: Service, now: u64) -> Result<Service, &'static str> {
             Ok(()) => Service::Up(running),
             Err(e) => {
                 running.stop();
-                return Err(why(e));
+                return Err(e);
             }
         },
         Service::Off => Service::Off,
     })
-}
-
-fn why(e: PollError) -> &'static str {
-    match e {
-        PollError::Session(_) => "its RTKit stopped; the keyboard is off until a restart",
-        PollError::Hid => "its transport did not start; the keyboard is off until a restart",
-    }
 }

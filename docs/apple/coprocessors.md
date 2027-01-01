@@ -4,7 +4,7 @@ This page is for someone changing how NØNOS talks to the M5
 coprocessors: ANS for the SSD, DCP for the display, SMC, MTP and the rest.
 Each runs the Apple RTKit firmware and exchanges 64-bit messages with the
 application processor through an ASC mailbox. The code is in
-`src/arch/aarch64/apple/` ([`mod.rs`](../../src/arch/aarch64/apple/mod.rs#L116 "smc_window")); its host tests and fuzz targets are in
+`src/arch/aarch64/apple/` ([`mod.rs`](../../src/arch/aarch64/apple/mod.rs#L118 "smc_window")); its host tests and fuzz targets are in
 `userland/apple_proofs/`.
 
 ## The parts
@@ -60,7 +60,7 @@ Not yet shown: a coprocessor started on the M5. The tests drive models
 built from the Linux source, not the hardware. Two drivers map a mailbox:
 the SMC session, or in its place the probe built with `nonos-apple-smc-probe`
 ([`smc_window.rs:48`](../../src/arch/aarch64/apple/smc_window.rs#L48 "mailbox")), and the MTP driver
-([`mtp/windows.rs:43`](../../src/arch/aarch64/apple/mtp/windows.rs#L43 "AscWindow")). The first stage writes only those coprocessor nodes
+([`mtp/windows.rs:44`](../../src/arch/aarch64/apple/mtp/windows.rs#L44 "AscWindow")). The first stage writes only those coprocessor nodes
 into the kernel tree: the SMC ([`kernel_tree_smc.rs:17`](../../nonos-apple-stage1/src/kernel_tree_smc.rs#L17 "SMC")) and the MTP
 mailbox ([`kernel_tree_mtp.rs:17`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L17 "MTP")). The buffers RTKit asks for go
 through the IOMMU of the coprocessor: DART for most ([dart.md](dart.md)), whose grants are

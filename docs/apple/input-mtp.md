@@ -5,33 +5,36 @@ it exchanges, and the events and reports that come out.
 
 ## Bringing MTP up
 
-[`mtp::start`](../../src/arch/aarch64/apple/mtp/driver.rs#L70 "start") gives MTP its own IOMMU domain, attached to the DART
-and stream the tree names ([`driver.rs:78`](../../src/arch/aarch64/apple/mtp/driver.rs#L78 "attach_device")), and every buffer its RTKit asks for
-is mapped there ([`driver.rs:46`](../../src/arch/aarch64/apple/mtp/driver.rs#L46 "CpuAndMemory")); nothing
+[`mtp::start`](../../src/arch/aarch64/apple/mtp/driver.rs#L72 "start") gives MTP its own IOMMU domain, attached to the DART
+and stream the tree names ([`driver.rs:79`](../../src/arch/aarch64/apple/mtp/driver.rs#L79 "attach_device")), and every buffer its RTKit asks for
+is mapped there ([`driver.rs:48`](../../src/arch/aarch64/apple/mtp/driver.rs#L48 "CpuAndMemory")); nothing
 is mapped one to one or bypasses the DART. MTP mailbox and DockChannel windows
 are mapped as device memory by the boot, with the interrupt controller
 ([`boot_devices.rs:49`](../../src/arch/aarch64/mmu/boot_devices.rs#L49 "mtp")), and the driver reaches them at their device
 alias. The stage takes the stream from the ADT of the machine.
 
 iBoot loads the firmware of MTP and leaves its CPU halted, and a halted CPU
-answers no wake. So [`Cpu::start`](../../src/arch/aarch64/apple/asc_cpu.rs#L77 "start") sets the run bit of the ASC window, as
+answers no wake. So [`Cpu::start`](../../src/arch/aarch64/apple/asc_cpu.rs#L80 "start") sets the run bit of the ASC window, as
 Asahi Linux does for the MTP of the M2 (`drivers/soc/apple/rtkit-helper.c` at
-8488d50bbc52), once the stream is attached. Before it, the bit that opens the
-FIFO from MTP is set; after it nothing is sent until MTP says hello
-([`listen`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L74 "listen")). Both are as macOS 26.7.3 (25G342) was observed to do on this
-machine, and have not run here on the bare M5. An MTP found running is sent
-the wake as before, and is never halted.
+8488d50bbc52), once the stream is attached. The bit that opens the FIFO from MTP
+is set before it, and nothing is sent after it until MTP says hello ([`listen`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L75 "listen")).
+Both are as macOS 26.7.3 (25G342) was observed to do on this machine, and have not
+run on the bare M5. An MTP found running is sent the wake and is never halted.
 
-A kernel that carries the driver of the keyboard starts MTP from the loop of
-init ([`service.rs`](../../src/arch/aarch64/apple/mtp/service.rs#L42 "step")); any other kernel leaves it alone. No step waits:
-[`mtp_bring_up.rs`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L79 "step") takes at most 16 messages and returns, until
-RTKit runs. An MTP silent for 2 seconds has failed ([`BRING_UP_NS`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L32 "BRING_UP_NS")), and so has one past
-them that said 1024 messages without running ([`BRING_UP_MESSAGES`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L37 "BRING_UP_MESSAGES")). On a crash, a refused message or a timeout the CPU that was started is halted
-([`release`](../../src/arch/aarch64/apple/mtp_hold.rs#L50 "release")), every run is unmapped,
-then freed, and then the domain is dropped, which turns the stream off and
+A kernel that carries the driver of the keyboard starts MTP from the loop of init
+([`service.rs`](../../src/arch/aarch64/apple/mtp/service.rs#L44 "step")); any other kernel leaves it alone. No step waits:
+[`mtp_bring_up.rs`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L85 "step") takes at most 16 messages and returns, until RTKit runs. An MTP
+silent for 2 seconds has failed ([`BRING_UP_NS`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L33 "BRING_UP_NS")), and so has one past them that
+said 1024 messages without running ([`BRING_UP_MESSAGES`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L38 "BRING_UP_MESSAGES")). On a crash, a refused
+message or a timeout the CPU that was started is halted ([`release`](../../src/arch/aarch64/apple/mtp_hold.rs#L50 "release")), every run is
+unmapped, then freed, and then the domain is dropped, which turns the stream off and
 frees its tables. A run whose unmap failed is never freed
-([`coproc_memory.rs:131`](../../src/arch/aarch64/apple/coproc_memory.rs#L131 "kept")). The keyboard is then off until the next restart,
-which the console says once, and the rest of the system runs on.
+([`coproc_memory.rs:131`](../../src/arch/aarch64/apple/coproc_memory.rs#L131 "kept")). The keyboard is then off until the next restart.
+
+The boot census shows this: its keyboard row is up once MTP enabled the keyboard,
+until then missing with one sentence and a code for the step ([`words`](../../src/arch/aarch64/apple/mtp_state_words.rs#L26 "words")).
+K0 to K8 name what is waited for, K20 to K26 what stopped the start, K27 to K29 what
+a silent MTP had said, K30 to K33 how one that talked failed. No key is told.
 
 The layout is that of Asahi the Linux driver (AsahiLinux/linux at 201be96,
 `drivers/soc/apple/dockchannel.c`). A DockChannel has a config window and

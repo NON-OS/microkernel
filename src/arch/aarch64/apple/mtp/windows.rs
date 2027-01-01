@@ -24,6 +24,7 @@ use super::super::asc_cpu_window::AscCpuWindow;
 use super::super::asc_window::AscWindow;
 use super::super::dockchannel::Channel;
 use super::super::dockchannel_window::ChannelWindow;
+use super::super::mtp_state::Off;
 
 pub(super) struct Windows {
     pub mailbox: AscWindow,
@@ -35,8 +36,8 @@ fn mapped(window: (u64, u64)) -> (u64, u64) {
     (device::<u8>(window.0, 0) as u64, window.1)
 }
 
-pub(super) fn windows(info: &MtpInfo) -> Result<Windows, &'static str> {
-    let asc = info.asc.ok_or("off: the boot loader did not hand over what starts it")?;
+pub(super) fn windows(info: &MtpInfo) -> Result<Windows, Off> {
+    let asc = info.asc.ok_or(Off::NoAsc)?;
     let (va, len) = mapped(info.mailbox);
     // SAFETY: the boot mapped the window of the mailbox as device memory at
     // this alias (`mmu::boot_devices`), and it stays mapped.
@@ -49,13 +50,9 @@ pub(super) fn windows(info: &MtpInfo) -> Result<Windows, &'static str> {
     // SAFETY: the boot mapped the ASC window as device memory at this alias
     // (`mmu::boot_devices`), and it stays mapped.
     let asc = unsafe { AscCpuWindow::new(va, len) };
-    Ok(Windows {
-        mailbox: mailbox.ok_or("off: its mailbox window is too small")?,
-        channel: Channel::new(
-            channel.ok_or("off: its DockChannel windows are too small")?,
-            info.fifo,
-        )
-        .ok_or("off: its DockChannel has no FIFO")?,
-        asc: asc.ok_or("off: its ASC window is too small")?,
-    })
+    let channel = channel.and_then(|c| Channel::new(c, info.fifo));
+    match (mailbox, channel, asc) {
+        (Some(mailbox), Some(channel), Some(asc)) => Ok(Windows { mailbox, channel, asc }),
+        _ => Err(Off::Windows),
+    }
 }

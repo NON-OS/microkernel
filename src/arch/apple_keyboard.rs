@@ -1,0 +1,30 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What the boot census says of the built-in keyboard of an Apple machine.
+
+/// The built-in keyboard of an Apple machine in a kernel that drives it: Ok
+/// once it is enabled, else what it waits for. None on any other machine.
+pub(crate) fn apple_keyboard() -> Option<Result<(), &'static str>> {
+    #[cfg(all(feature = "nonos-capsule-driver-apple-hid", target_arch = "aarch64"))]
+    {
+        use crate::arch::aarch64::apple::mtp::{described, keyboard_waits_for};
+        if !matches!(described(), None | Some(Ok(None))) {
+            return Some(keyboard_waits_for().map_or(Ok(()), Err));
+        }
+    }
+    None
+}

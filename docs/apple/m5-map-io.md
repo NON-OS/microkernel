@@ -10,7 +10,7 @@ runs today and what is missing.
 `multi-touch` ([`:140`](../hardware/apple-m5-j813-adt.tsv#L140 "multi")). Today: the FIFOs of DockChannel, the HID
 transport, its start, the MTP bring-up over RTKit and the relay to the HID
 capsule, tested and fuzzed on the host ([input.md](input.md),
-[`mtp/driver.rs:70`](../../src/arch/aarch64/apple/mtp/driver.rs#L70 "start")). Missing: MTP started through RTKit on the M5, the
+[`mtp/driver.rs:72`](../../src/arch/aarch64/apple/mtp/driver.rs#L72 "start")). Missing: MTP started through RTKit on the M5, the
 DockChannel interrupts, and the keyboard and trackpad reports read on it.
 
 **A-PWR.** macOS: `AppleSMC` with `AppleSMCChargerUtil` and

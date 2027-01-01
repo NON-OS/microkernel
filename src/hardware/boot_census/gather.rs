@@ -141,6 +141,15 @@ pub(super) fn facts(now_ms: u64) -> Facts {
         };
         add(c, family, held);
     }
+    // No bus carries the built-in keyboard of an Apple machine, so no record
+    // of the table is it.
+    if let Some(keyboard) = crate::arch::apple_keyboard() {
+        f.keyboard.expected = f.keyboard.expected.saturating_add(1);
+        match keyboard {
+            Ok(()) => f.keyboard.up = f.keyboard.up.saturating_add(1),
+            Err(why) => f.keyboard.unclaimed_by = Some(why),
+        }
+    }
     // A network the boot leaves off is held for that, before any DMA posture.
     let profile = crate::boot::handoff::boot_profile().network();
     hold_network(&mut f, off(profile, crate::boot::handoff::setup().network()));

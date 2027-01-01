@@ -76,6 +76,10 @@ mod hwcap_rules;
 pub mod mtp_bring_up;
 #[path = "../../../../src/arch/aarch64/apple/mtp_hold.rs"]
 pub mod mtp_hold;
+#[path = "../../../../src/arch/aarch64/apple/mtp_state.rs"]
+pub mod mtp_state;
+#[path = "../../../../src/arch/aarch64/apple/mtp_state_words.rs"]
+pub mod mtp_state_words;
 #[cfg(test)]
 #[path = "../../../../src/kernel_core/init/framebuffer/packing.rs"]
 pub mod packing;

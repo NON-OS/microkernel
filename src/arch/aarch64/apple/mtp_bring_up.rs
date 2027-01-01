@@ -26,6 +26,7 @@
 
 use super::asc_mailbox::AscRegs;
 use super::mtp_hold::Hold;
+use super::rtkit_boot::Phase;
 use super::rtkit_session::{Event, Session, SessionError};
 
 /// The longest a bring-up may take without a word from the coprocessor.
@@ -74,6 +75,11 @@ impl<R: AscRegs> BringUp<R> {
     pub fn listen(regs: R, now: u64) -> Self {
         let deadline = now.saturating_add(BRING_UP_NS);
         BringUp { session: Session::listen(regs), deadline, taken: 0 }
+    }
+
+    /// Where the handshake stands.
+    pub fn phase(&self) -> Phase {
+        self.session.boot.phase()
     }
 
     pub fn step<H: Hold>(mut self, memory: &mut H, now: u64) -> Result<Came<R>, Failed> {

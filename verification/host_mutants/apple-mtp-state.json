@@ -1,0 +1,101 @@
+[
+ {
+  "name": "mtp-state-hello-not-seen",
+  "file": "src/arch/aarch64/apple/mtp_state.rs",
+  "old": "Phase::EpMap => Reached::Hello",
+  "new": "Phase::EpMap => Reached::Started",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_state_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-state-another-interface-counts",
+  "file": "src/arch/aarch64/apple/mtp_state.rs",
+  "old": "i.name() == b\"keyboard\"",
+  "new": "!i.name().is_empty()",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_state_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-state-stm-wait-not-told",
+  "file": "src/arch/aarch64/apple/mtp_state.rs",
+  "old": "Some(Of::Deferred) => Reached::WaitsForStm",
+  "new": "Some(Of::Deferred) => Reached::Enabling",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_state_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-state-a-refused-enable-is-up",
+  "file": "src/arch/aarch64/apple/mtp_state.rs",
+  "old": "Some(Of::Failed) => Reached::NotEnabled",
+  "new": "Some(Of::Failed) => Reached::Enabled",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_state_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-state-crash-told-as-refused",
+  "file": "src/arch/aarch64/apple/mtp_state.rs",
+  "old": "SessionError::Crashed => Off::Crashed",
+  "new": "SessionError::Crashed => Off::Refused",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_state_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-state-buffer-told-as-refused",
+  "file": "src/arch/aarch64/apple/mtp_state.rs",
+  "old": "SessionError::NoBuffer(_) | SessionError::BadBuffer(_) => Off::Buffer",
+  "new": "SessionError::NoBuffer(_) => Off::Buffer",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_state_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-state-silence-of-one-kind",
+  "file": "src/arch/aarch64/apple/mtp_state_words.rs",
+  "old": "Off::Timeout => late(reached)",
+  "new": "Off::Timeout => late(Reached::Started)",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_state_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-state-off-is-not-said",
+  "file": "src/arch/aarch64/apple/mtp_state_words.rs",
+  "old": "let Some(off) = off else { return waiting(reached) };",
+  "new": "if reached == Reached::Enabled {\n        return None;\n    }\n    let Some(off) = off else { return waiting(reached) };",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_state_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-state-cpu-words-after-the-halt",
+  "file": "src/arch/aarch64/apple/asc_cpu.rs",
+  "old": "        self.left.get_or_insert_with(|| words(&self.regs));\n",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "asc_cpu_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

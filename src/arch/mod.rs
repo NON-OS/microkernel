@@ -24,6 +24,7 @@ pub mod abi;
 mod acpi_capsule;
 mod active_page_table_root;
 mod apple_hid;
+mod apple_keyboard;
 pub mod cache_flush;
 mod cache_line_ops;
 mod cache_span;
@@ -86,6 +87,7 @@ pub(crate) use active_page_table_root::active_page_table_root;
 #[cfg(all(feature = "nonos-capsule-driver-apple-hid", target_arch = "aarch64"))]
 pub(crate) use apple_hid::{apple_hid_described, apple_hid_from_init};
 pub(crate) use apple_hid::{apple_hid_open, apple_hid_take};
+pub(crate) use apple_keyboard::apple_keyboard;
 pub(crate) use common::own_core_kind::own_core_kind;
 pub use cpu::{cpu_yield, disable_interrupts, enable_interrupts, get_cpu_id, idle_cpu};
 pub(crate) use dma_snoops_caches::{

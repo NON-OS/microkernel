@@ -30,22 +30,16 @@ use super::super::dchid_pump::Pump;
 use super::super::dchid_start::Start;
 use super::super::hid_relay::{Relay, KIND_FEATURE};
 use super::super::mtp_hold::Hold;
-use super::super::rtkit_session::{Event, SessionError};
+use super::super::mtp_state::{Off, Reached};
+use super::super::rtkit_session::Event;
 use super::driver::Mtp;
 use super::pad;
+use super::state;
 use crate::sys::boot_log;
 
 /// The channel the HID capsule reads the HID bytes of MTP from; None until MTP
 /// is up.
 pub static RELAY: Mutex<Option<Relay>> = Mutex::new(None);
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum PollError {
-    /// The RTKit of MTP stopped: the caller takes MTP down (`Mtp::stop`).
-    Session(SessionError),
-    /// The start of the HID transport could not queue a command.
-    Hid,
-}
 
 /// MTP and the HID transport over it.
 pub struct Running {
@@ -61,11 +55,12 @@ impl Running {
         Running { mtp, hid: Start::default(), pump: Pump::default(), pad: Pad::default() }
     }
 
-    /// At monotonic time `now`, at most `rounds` RTKit messages served and
+    /// An error is final: the caller takes MTP down (`stop`). At monotonic
+    /// time `now`, at most `rounds` RTKit messages served and
     /// `rounds` packets taken; less when none is left.
-    pub fn poll(&mut self, now: u64, rounds: usize) -> Result<(), PollError> {
+    pub fn poll(&mut self, now: u64, rounds: usize) -> Result<(), Off> {
         for _ in 0..rounds {
-            match self.mtp.session.poll(&mut self.mtp.memory).map_err(PollError::Session)? {
+            match self.mtp.session.poll(&mut self.mtp.memory)? {
                 Event::Idle => break,
                 Event::App(_) | Event::Handled | Event::Syslog { .. } | Event::Dropped => {}
             }
@@ -79,7 +74,7 @@ impl Running {
                 push(kind, iface, bytes);
             };
             let r = self.pump.step(&self.mtp.channel, &mut self.hid, now, report, |_| {});
-            if !r.map_err(|_| PollError::Hid)? {
+            if !r.map_err(|_| Off::Transport)? {
                 break;
             }
         }
@@ -98,11 +93,17 @@ impl Running {
         Ok(())
     }
 
+    pub fn reached(&self) -> Reached {
+        Reached::of(&self.hid.ifaces)
+    }
+
     /// Take MTP down: its CPU halted, its runs unmapped, then freed, then its domain
     /// dropped, and the relay closed.
     pub fn stop(mut self) -> usize {
         *RELAY.lock() = None;
         let kept = self.mtp.memory.release();
+        let (found, left) = self.mtp.memory.cpu.found_and_left();
+        state::say_cpu(found, left);
         drop(self.mtp);
         kept
     }

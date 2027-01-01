@@ -70,12 +70,16 @@ pub struct Cpu<C: CpuRegs> {
     regs: C,
     /// It was halted and this started it, so this halts it.
     ours: bool,
+    found: Words,
+    /// As it stood when it was given up.
+    left: Option<Words>,
 }
 
 impl<C: CpuRegs> Cpu<C> {
     /// Its IOMMU stream must be attached: from here on it may reach memory.
     pub fn start(regs: C) -> Result<Self, Silent> {
-        let control = regs.read(CPU_CONTROL);
+        let found = words(&regs);
+        let control = found.control;
         if control == u32::MAX {
             return Err(Silent);
         }
@@ -85,7 +89,7 @@ impl<C: CpuRegs> Cpu<C> {
             regs.barrier();
             regs.write(CPU_CONTROL, control | CPU_RUN);
         }
-        Ok(Cpu { regs, ours })
+        Ok(Cpu { regs, ours, found, left: None })
     }
 
     /// Started here: its firmware says hello of itself, unasked.
@@ -93,12 +97,15 @@ impl<C: CpuRegs> Cpu<C> {
         self.ours
     }
 
-    pub fn words(&self) -> Words {
-        Words { control: self.regs.read(CPU_CONTROL), status: self.regs.read(CPU_STATUS) }
+    /// As it was found, and as it stood when `halt` was first called or, not
+    /// halted, stands now.
+    pub fn found_and_left(&self) -> (Words, Words) {
+        (self.found, self.left.unwrap_or_else(|| words(&self.regs)))
     }
 
     /// Halt it, once, if it was started here.
     pub fn halt(&mut self) {
+        self.left.get_or_insert_with(|| words(&self.regs));
         if core::mem::take(&mut self.ours) {
             for bit in [CPU_RUN, CPU_RUN_LATE] {
                 self.regs.write(CPU_CONTROL, self.regs.read(CPU_CONTROL) & !bit);
@@ -106,4 +113,8 @@ impl<C: CpuRegs> Cpu<C> {
             self.regs.barrier();
         }
     }
+}
+
+fn words<C: CpuRegs>(regs: &C) -> Words {
+    Words { control: regs.read(CPU_CONTROL), status: regs.read(CPU_STATUS) }
 }
