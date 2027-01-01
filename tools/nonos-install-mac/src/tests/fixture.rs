@@ -273,6 +273,8 @@ pub struct Recorded {
     /// What `pmset -g batt` and `tmutil status` print.
     pub power: &'static str,
     pub tm_status: &'static str,
+    /// Whether `sysctl` succeeds, and what it says the chip is.
+    pub chip: (bool, &'static str),
     /// From this `diskutil list` on (1 the first), the store answers to
     /// another device name, as after another program changed the disk.
     pub store_renamed_at_list: Option<usize>,
@@ -319,6 +321,7 @@ impl Recorded {
             apfs_list_without: None,
             power: "Now drawing from 'AC Power'\n -InternalBattery-0 (id=1)\t100%; charged;\n",
             tm_status: "Backup session status:\n{\n    ClientID = \"com.apple.backupd\";\n    Percent = \"-1\";\n    Running = 0;\n}\n",
+            chip: (true, "Apple M1\n"),
             store_renamed_at_list: None,
             lists: 0,
             list_fails: false,
@@ -487,6 +490,9 @@ impl Mac for Recorded {
         self.ran.push(format!("{prog} {}", args.join(" ")));
         if !self.step() {
             return Ran { ok: false, out: Vec::new() };
+        }
+        if (prog, args) == ("sysctl", &["-n", "machdep.cpu.brand_string"]) {
+            return Ran { ok: self.chip.0, out: self.chip.1.into() };
         }
         let out = match (prog, args) {
             // macOS 11 and later: the root is the System volume sealed

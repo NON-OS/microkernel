@@ -40,7 +40,7 @@ flowchart LR
 |---|---|
 | `prepare` | Adds the `NONOS` APFS volume to the macOS container and records it ([`flow_prepare.rs:14`](../../../tools/nonos-install-mac/src/flow_prepare.rs#L14 "prepare")) |
 | `verify` | Checks a release `boot.bin` against its SHA-256 and both signatures; writes nothing ([`verify.rs:80`](../../../tools/nonos-install-mac/src/verify.rs#L80 "check")) |
-| `stage` | Verifies, then writes `boot.bin`, `recovery.sh` and a record copy to `NONOS - Data` ([`flow_stage.rs:152`](../../../tools/nonos-install-mac/src/flow_stage.rs#L152 "install")) |
+| `stage` | Verifies, then writes `boot.bin`, `recovery.sh` and a record copy to `NONOS - Data` ([`flow_stage.rs:158`](../../../tools/nonos-install-mac/src/flow_stage.rs#L158 "install")) |
 | `uninstall` | Removes exactly what the record names ([`flow_uninstall.rs:15`](../../../tools/nonos-install-mac/src/flow_uninstall.rs#L15 "uninstall")) |
 | `partition` | Adds raw GPT partitions beside the macOS container; only in a build with the `partition` feature, which needs a sign-off flag to build (see [design.md](design.md)) |
 

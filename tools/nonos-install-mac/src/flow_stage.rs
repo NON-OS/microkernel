@@ -70,6 +70,16 @@ fn put<M: Mac>(
     check(object, sha256, bundle, keys).map_err(Stop::Verify)?;
     let digest = sha256_hex(object);
     mac.log(&format!("boot.bin {digest}: SHA-256 and both release signatures hold"));
+    // M4-class and later SoCs enter only the Mach-O; it is made from the
+    // verified boot.bin, which stays beside it. Asked before anything is
+    // written: the wrong form is refused only once NONOS starts.
+    let chip = mac.run("sysctl", &["-n", "machdep.cpu.brand_string"]);
+    let brand = String::from_utf8_lossy(&chip.out);
+    if !chip.ok || macho::generation(&brand).is_none() {
+        mac.log(&format!("sysctl names no Apple M chip ('{}'): nothing written", brand.trim()));
+        return Err(Stop::Unreadable("the chip of this Mac"));
+    }
+    let enters_macho = macho::needed(&brand);
     let macos = running(mac)?;
     let default = macos.group.clone().ok_or(Stop::Unreadable("the running system's group"))?;
     let cs = list(mac, "now")?;
@@ -119,10 +129,6 @@ fn put<M: Mac>(
         return Err(Stop::Refused(Refusal::NotOurs(data.clone())));
     }
     let at = d.mount.ok_or(Stop::Command("mounting the NONOS data volume"))?;
-    // M4-class and later SoCs enter only the Mach-O; it is made from the
-    // verified boot.bin, which stays beside it.
-    let chip = mac.run("sysctl", &["-n", "machdep.cpu.brand_string"]);
-    let enters_macho = macho::needed(&String::from_utf8_lossy(&chip.out));
     // boot.bin stays the bytes of the release. The firmware is in the Mach-O
     // alone, whose own SHA-256 the script holds kmutil to.
     let carried = if trackpad && enters_macho {

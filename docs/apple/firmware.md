@@ -91,7 +91,7 @@ and new firmware means installing the object again.
 
 What the release signs is `boot.bin`. The installer checks its signatures
 first and leaves the file as it is; the blocks go behind those bytes only
-in the Mach-O the M5 enters ([`put`](../../tools/nonos-install-mac/src/flow_stage.rs#L128 "carried"), [test](../../tools/nonos-install-mac/src/tests/trackpad_tests.rs#L116 "the_release_stays_at_the_front")). `recovery.sh` holds
+in the Mach-O the M5 enters ([`put`](../../tools/nonos-install-mac/src/flow_stage.rs#L134 "carried"), [test](../../tools/nonos-install-mac/src/tests/trackpad_tests.rs#L116 "the_release_stays_at_the_front")). `recovery.sh` holds
 `kmutil` to the SHA-256 of that Mach-O. No release signature covers the
 firmware: it is what the macOS of this Mac held, and the manifest, made with
 it, shows a change but not who made the file.

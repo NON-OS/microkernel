@@ -27,7 +27,7 @@ It checks `boot.bin` against that SHA-256 and both signatures before it
 writes anything ([`verify.rs:80`](../../tools/nonos-install-mac/src/verify.rs#L80 "check"), [`flow_stage.rs:70`](../../tools/nonos-install-mac/src/flow_stage.rs#L70 "check")). It finds the NONOS volume group,
 refusing the macOS, and records it. If FileVault is on for NONOS, it asks for
 the password of the NONOS account to unlock the data volume
-([`flow_stage.rs:107`](../../tools/nonos-install-mac/src/flow_stage.rs#L107 "unlockVolume")). It writes
+([`flow_stage.rs:117`](../../tools/nonos-install-mac/src/flow_stage.rs#L117 "unlockVolume")). It writes
 `boot.bin`, `recovery.sh` and a copy of the record to `NONOS -
 Data/nonos-install/`, onto that volume only ([`write_on`](../../tools/nonos-install-mac/src/files.rs#L45 "write_on") checks the device
 of the folder). It prints the recoveryOS command and the
@@ -76,7 +76,9 @@ On an M4-class or later Mac, where iBoot refuses a raw boot object with
 `stage` also writes `stage1.macho`, the verified `boot.bin` wrapped as the
 Mach-O those SoCs enter ([`macho.rs:4`](../../tools/nonos-install-mac/src/macho.rs#L4 "selected")), and the script registers it
 with `kmutil configure-boot --compress` ([`recovery.rs:145`](../../tools/nonos-install-mac/src/recovery.rs#L145 "macho")), which takes
-minutes. On the M5 the stage ran this way on 10 Dec 2026.
+minutes. If `sysctl` does not name the chip, `stage` stops with
+`Unreadable("the chip of this Mac")` before it writes anything
+([`flow_stage.rs:78`](../../tools/nonos-install-mac/src/flow_stage.rs#L78 "generation")). On the M5 the stage ran this way on 10 Dec 2026.
 
 ## 7. The run
 

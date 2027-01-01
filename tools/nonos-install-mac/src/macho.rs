@@ -42,9 +42,14 @@ pub const fn link_off(window: u64) -> u64 {
 /// Whether a Mac whose `machdep.cpu.brand_string` is `brand` (as "Apple M5")
 /// is M4-class or later, where iBoot refuses a --raw object.
 pub fn needed(brand: &str) -> bool {
-    let n = brand.trim().strip_prefix("Apple M").unwrap_or("");
+    generation(brand).is_some_and(|m| m >= 4)
+}
+
+/// The n of "Apple Mn", or None where `brand` names no such chip.
+pub fn generation(brand: &str) -> Option<u32> {
+    let n = brand.trim().strip_prefix("Apple M")?;
     let digits: String = n.chars().take_while(char::is_ascii_digit).collect();
-    digits.parse::<u32>().is_ok_and(|m| m >= 4)
+    digits.parse().ok()
 }
 
 /// The Mach-O around `raw`, or None when the stage has no entry at 0x800
