@@ -26,8 +26,11 @@ use alloc::vec::Vec;
 
 use nonos_linux_pack::Source;
 
+use super::super::market::choose::lands_held;
+use super::super::market::hold::anywhere;
 use super::super::market::minted::{beside, TRAILER};
 use super::super::member::piece::recorded;
+use super::super::record::program::program_of;
 use super::super::tar::{Entry, Kind};
 use super::super::Why;
 use super::entry::{allowed, one, Placed};
@@ -46,9 +49,16 @@ pub(super) struct Put {
 pub(super) fn place(entries: &[Entry], name: &str, held: bool) -> Result<Put, Why> {
     let mut files: BTreeMap<Vec<u8>, &Entry> = BTreeMap::new();
     let mut loose = Vec::new();
-    for e in entries.iter().filter(|e| matches!(e.kind, Kind::File)) {
+    let all = || entries.iter().filter(|e| matches!(e.kind, Kind::File));
+    let pairs: Vec<(&[u8], &[u8])> = match held {
+        true => all().map(|e| (e.name.as_slice(), e.body)).collect(),
+        false => Vec::new(),
+    };
+    let bound = program_of(&pairs, name);
+    for e in all() {
         // A piece is no program on its own: it goes in the pack whatever is held.
-        match held && elf(e) && e.piece.is_none() {
+        let waits = held && lands_held(&e.name, bound, anywhere());
+        match waits && elf(e) && e.piece.is_none() {
             true => loose.push(e),
             false if allowed(&e.name) => drop(files.insert(visible(b"/", &e.name), e)),
             false => {}

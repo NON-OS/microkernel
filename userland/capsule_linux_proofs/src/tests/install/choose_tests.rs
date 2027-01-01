@@ -17,7 +17,7 @@
 //! Which program an install records (install/market/choose.rs): by name with
 //! no policy, by the bytes a market policy names with one.
 
-use crate::install::market::choose::choose_from;
+use crate::install::market::choose::{choose_from, lands_held};
 
 const ELF: &[u8] = b"\x7fELF wallet";
 const DAEMON: &[u8] = b"\x7fELF daemon";
@@ -89,4 +89,26 @@ fn the_own_name_wins_among_equal_bytes_and_the_last_copy_counts() {
     let outside: &[(&[u8], &[u8])] = &[(b"usr/lib/w", ELF), (b"usr/bin/s", b"not an ELF")];
     assert_eq!(pick(outside, "p", Some(ELF)), None);
     assert_eq!(pick(outside, "p", Some(b"not an ELF")), None, "only an ELF is a program");
+}
+
+/* An image's compiler stands beside the program its policy binds to, in the
+ * same member (go's under usr/lib/go/pkg/tool). Held, it would wait for a
+ * policy that is never bound to it, and go could start none of its tools. */
+#[test]
+fn of_an_image_only_the_program_its_policy_binds_to_lands_held() {
+    let go: &[u8] = b"usr/lib/go/bin/go";
+    let compile: &[u8] = b"usr/lib/go/pkg/tool/linux_amd64/compile";
+    let f: &[(&[u8], &[u8])] = &[(go, ELF), (b"usr/lib/go/bin/gofmt", DAEMON), (compile, DAEMON)];
+    let bound = pick_anywhere(f, ELF);
+    let held: Vec<&[u8]> =
+        f.iter().map(|(n, _)| *n).filter(|n| lands_held(n, bound, true)).collect();
+    assert_eq!(held, [go]);
+    assert!(!lands_held(go, None, true), "a policy naming none of its bytes holds none");
+}
+
+#[test]
+fn every_program_of_a_package_lands_held() {
+    let wallet: &[u8] = b"usr/bin/monero-wallet-cli";
+    assert!(lands_held(wallet, Some(wallet), false));
+    assert!(lands_held(b"usr/bin/monerod", Some(wallet), false), "no policy binds to it");
 }

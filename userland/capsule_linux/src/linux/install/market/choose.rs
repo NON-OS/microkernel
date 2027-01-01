@@ -67,3 +67,12 @@ pub fn choose_from<'a>(
     }
     files.iter().find(|(n, _)| named(n)).map(|f| f.0)
 }
+
+/// Whether the ELF `name` of a market release lands held (minted.rs). Every
+/// one of a package does, and only the one its policy binds to is let go. Of
+/// an image (`anywhere`) that one alone, `bound`: the others are what it
+/// starts, go's compiler or gcc's linker, and no policy is ever bound to them,
+/// so held they would never run, where those of its other members do.
+pub fn lands_held(name: &[u8], bound: Option<&[u8]>, anywhere: bool) -> bool {
+    !anywhere || bound == Some(name)
+}

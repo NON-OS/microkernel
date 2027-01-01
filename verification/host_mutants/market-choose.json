@@ -4,5 +4,7 @@
  {"name": "choose-own-not-first", "file": "userland/capsule_linux/src/linux/install/market/choose.rs", "old": "files.iter().find(|(n, _)| own(n) && named(n))", "new": "files.iter().find(|(n, _)| false && named(n))", "crate": "userland/capsule_linux_proofs", "test": "choose"},
  {"name": "choose-not-elf", "file": "userland/capsule_linux/src/linux/install/market/choose.rs", "old": "b.starts_with(ELF) && hash(b) == *want", "new": "hash(b) == *want", "crate": "userland/capsule_linux_proofs", "test": "choose"},
  {"name": "choose-outside-bin", "file": "userland/capsule_linux/src/linux/install/market/choose.rs", "old": "        (anywhere || n.starts_with(BIN))\n            && last(n)", "new": "        last(n)", "crate": "userland/capsule_linux_proofs", "test": "choose"},
- {"name": "choose-policy-ignored", "file": "userland/capsule_linux/src/linux/install/market/choose.rs", "old": "    let Some(want) = want else {", "new": "    let Some(want) = None::<&[u8; 32]> else {", "crate": "userland/capsule_linux_proofs", "test": "choose"}
+ {"name": "choose-policy-ignored", "file": "userland/capsule_linux/src/linux/install/market/choose.rs", "old": "    let Some(want) = want else {", "new": "    let Some(want) = None::<&[u8; 32]> else {", "crate": "userland/capsule_linux_proofs", "test": "choose"},
+ {"name": "image-holds-every-program", "file": "userland/capsule_linux/src/linux/install/market/choose.rs", "old": "!anywhere || bound == Some(name)", "new": "true", "crate": "userland/capsule_linux_proofs", "test": "choose"},
+ {"name": "package-holds-its-one-program", "file": "userland/capsule_linux/src/linux/install/market/choose.rs", "old": "!anywhere || bound == Some(name)", "new": "bound == Some(name)", "crate": "userland/capsule_linux_proofs", "test": "choose"}
 ]

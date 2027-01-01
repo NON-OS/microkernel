@@ -38,15 +38,21 @@ use crate::linux::whole::{ask, whole};
 pub(in crate::linux::install) fn record(name: &str, files: &Verified) -> bool {
     let all = entries(files.files());
     let pairs: Vec<(&[u8], &[u8])> = all.iter().map(|e| (e.name.as_slice(), e.body)).collect();
-    let want = super::super::market::hold::wanted();
-    let hash = |b: &[u8]| *blake3::hash(b).as_bytes();
-    let anywhere = super::super::market::hold::anywhere();
-    let Some(path) = choose_from(&pairs, name.as_bytes(), want.as_ref(), hash, anywhere) else {
-        return true;
-    };
+    let Some(path) = program_of(&pairs, name) else { return true };
     let pid = mk_getpid();
     make_records(pid);
     vfs::write_file(pid, &at(name), &[b"/".as_slice(), path].concat()).is_ok()
+}
+
+/// The program `record` picks of `files`, as (name, body) in archive order.
+pub(in crate::linux::install) fn program_of<'a>(
+    files: &[(&'a [u8], &'a [u8])],
+    name: &str,
+) -> Option<&'a [u8]> {
+    let want = super::super::market::hold::wanted();
+    let hash = |b: &[u8]| *blake3::hash(b).as_bytes();
+    let anywhere = super::super::market::hold::anywhere();
+    choose_from(files, name.as_bytes(), want.as_ref(), hash, anywhere)
 }
 
 /// The directories the records sit in; ones already there are left alone.
