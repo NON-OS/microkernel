@@ -33,11 +33,12 @@ namespace, and the ring asks again as it sends ([`submit`](../../src/arch/aarch6
 | [`ans_queue.rs`](../../src/arch/aarch64/apple/ans_queue.rs#L37 "Queues"), `ans_queue_types.rs`, `ans_send.rs`, `ans_cursor.rs`, `ans_tags.rs` | The admin and the I/O ring, one TCB for each tag |
 | [`ans_start.rs`](../../src/arch/aarch64/apple/ans_start.rs#L40 "Ans"), `ans_start_types.rs`, `ans_step.rs`, `ans_up.rs`, `ans_up_admin.rs`, `ans_live.rs`, `ans_undo.rs` | The start, the life and the stop, as steps with a time each |
 | [`ans_sectors.rs:34`](../../src/arch/aarch64/apple/ans_sectors.rs#L34 "Sectors"), `ans_sectors_types.rs` | The SSD in 512-byte sectors, the unit of the block layer: up to eight reads out at once, each waited for |
+| [`ans_again.rs:38`](../../src/arch/aarch64/apple/ans_again.rs#L38 "again") | A new start after a stop that left nothing behind, as a wake needs |
 | [`ans_regs.rs`](../../src/arch/aarch64/apple/ans_regs.rs#L119 "AnsPort") | The registers, the chips driven, and the trait a window would implement; no window does |
 
 A read in sectors fails alone on a bad block; a fault of the rings or a read
 past 5 s takes the controller down. The memory reads fill is zeroed before
-each, so a drive that says done and wrote nothing gives zeros ([`send`](../../src/arch/aarch64/apple/ans_sectors.rs#L195 "ZEROS")).
+each, so a drive that says done and wrote nothing gives zeros ([`send`](../../src/arch/aarch64/apple/ans_sectors.rs#L207 "ZEROS")).
 
 ## Memory a device could still reach
 
@@ -52,6 +53,9 @@ each, so a drive that says done and wrote nothing gives zeros ([`send`](../../sr
   ([`release`](../../src/arch/aarch64/apple/ans_undo.rs#L127 "asleep")). After a crash they are kept for good.
 - A range leaves the SART before its memory is freed, and a range that would
   not leave keeps its memory ([`stop`](../../src/arch/aarch64/apple/sart_memory.rs#L57 "stop")).
+- A stop that kept nothing allows a new start. Reads cut off by the stop are
+  over then: the reset clears them, as `apple_nvme_reset_work` of Linux relies
+  on ([`again`](../../src/arch/aarch64/apple/ans_again.rs#L38 "fn again")).
 
 ## Where the facts come from
 
@@ -82,6 +86,7 @@ behind `AnsPort`, the nodes in the kernel tree, and a caller.
 | A fault at each step, a crash with a read out, a clock that stands still | [`ans_stop_tests.rs`](../../userland/apple_proofs/src/ans_stop_tests.rs#L24 "a_fault_at"); fuzz target [`ans_start`](../../userland/apple_proofs/fuzz/fuzz_targets/ans_start.rs#L143 "fuzz_target") |
 | Any run of sectors, out of order too; a run not wholly on the disk sends nothing | [`ans_sectors_tests.rs:48`](../../userland/apple_proofs/src/ans_sectors_tests.rs#L48 "any_run_of_sectors_is_the_run_on_the_disk") |
 | A bad block, a drive that lies, falls silent or crashes under a read | [`ans_sectors_fault_tests.rs:47`](../../userland/apple_proofs/src/ans_sectors_fault_tests.rs#L47 "a_silent_drive_is_taken_down_in_time") |
+| Stopped and started again, the same disk is read and no more memory held; never after an end that kept memory | [`ans_again_tests.rs:21`](../../userland/apple_proofs/src/ans_again_tests.rs#L21 "a_disk_stopped_and_started_reads_as_before") |
 | The SART layouts, and registers that do not take a write | [`sart_tests.rs`](../../userland/apple_proofs/src/sart_tests.rs#L15 "each_layout"); fuzz target [`sart`](../../userland/apple_proofs/fuzz/fuzz_targets/sart.rs#L32 "fuzz_target") |
 
 The model is written from the same sources as the driver. A fact both have

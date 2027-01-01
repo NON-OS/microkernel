@@ -1,0 +1,66 @@
+[
+ {
+  "name": "ans-again-with-memory-kept",
+  "file": "src/arch/aarch64/apple/ans_again.rs",
+  "old": "e.kept == 0 && !e.rings_kept",
+  "new": "!e.rings_kept",
+  "crate": "userland/apple_proofs",
+  "test": "ans_again"
+ },
+ {
+  "name": "ans-again-with-rings-kept",
+  "file": "src/arch/aarch64/apple/ans_again.rs",
+  "old": "e.kept == 0 && !e.rings_kept",
+  "new": "e.kept == 0",
+  "crate": "userland/apple_proofs",
+  "test": "ans_again"
+ },
+ {
+  "name": "ans-again-with-a-read-out",
+  "file": "src/arch/aarch64/apple/ans_again.rs",
+  "old": "over && self.queues.out() == 0",
+  "new": "over",
+  "crate": "userland/apple_proofs",
+  "test": "ans_again"
+ },
+ {
+  "name": "ans-again-not-held-to-clean",
+  "file": "src/arch/aarch64/apple/ans_again.rs",
+  "old": "if !self.clean() {",
+  "new": "if false {",
+  "crate": "userland/apple_proofs",
+  "test": "ans_again"
+ },
+ {
+  "name": "ans-again-on-the-old-rings",
+  "file": "src/arch/aarch64/apple/ans_again.rs",
+  "old": "        self.queues = Queues::new(Rings::at(pa));\n",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "ans_again"
+ },
+ {
+  "name": "ans-again-as-if-woken",
+  "file": "src/arch/aarch64/apple/ans_again.rs",
+  "old": "(self.asked, self.woken, self.asleep) = (false, false, false)",
+  "new": "(self.asked, self.woken, self.asleep) = (false, true, false)",
+  "crate": "userland/apple_proofs",
+  "test": "ans_again"
+ },
+ {
+  "name": "ans-again-memory-of-reads-held",
+  "file": "src/arch/aarch64/apple/ans_sectors.rs",
+  "old": "                self.ans.memory.frames.give_back(pa, MEMORY_BYTES);\n",
+  "new": "                let _ = pa;\n",
+  "crate": "userland/apple_proofs",
+  "test": "ans_again"
+ },
+ {
+  "name": "ans-again-rings-not-seen-zeroed",
+  "file": "src/arch/aarch64/apple/ans_up.rs",
+  "old": "        p.publish();\n",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "ans_again"
+ }
+]

@@ -46,7 +46,8 @@ Unit tests for the pure parts of the Apple silicon support of the kernel, mounte
   TCB stands, and on memory given back while the SART allows it. A fault at
   each step of the start leaves nothing in the SART; memory is kept only when
   the part that could reach it was not seen to stop. Any run of 512-byte
-  sectors is read as it is on the disk.
+  sectors is read as it is on the disk, and a drive stopped with nothing kept
+  is started again and reads the same.
 
 These pin the decisions and register writes against the register fields and offsets Linux AIC
 driver and Apple PMU header give. They say nothing about the hardware itself:

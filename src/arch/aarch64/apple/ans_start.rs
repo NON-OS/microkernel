@@ -75,11 +75,7 @@ impl<P: AnsPort, M: AscRegs + Clone, S: Regs, F: DmaFrames> Ans<P, M, S, F> {
         mut memory: SartMemory<S, F>,
         now: u64,
     ) -> Option<Self> {
-        let pa = memory.frames.take(RINGS_BYTES)?;
-        if pa == 0 || !pa.is_multiple_of(RUN) || pa.checked_add(RINGS_BYTES).is_none() {
-            memory.frames.give_back(pa, RINGS_BYTES);
-            return None;
-        }
+        let pa = Self::take_rings(&mut memory.frames)?;
         Some(Ans {
             port,
             memory,
@@ -101,6 +97,16 @@ impl<P: AnsPort, M: AscRegs + Clone, S: Regs, F: DmaFrames> Ans<P, M, S, F> {
             stopped: None,
             ended: Ended { why: Why::Asked, kept: 0, rings_kept: false },
         })
+    }
+
+    /// Memory for the rings, aligned as they need.
+    pub(super) fn take_rings(frames: &mut F) -> Option<u64> {
+        let pa = frames.take(RINGS_BYTES)?;
+        if pa == 0 || !pa.is_multiple_of(RUN) || pa.checked_add(RINGS_BYTES).is_none() {
+            frames.give_back(pa, RINGS_BYTES);
+            return None;
+        }
+        Some(pa)
     }
 
     /// One bounded piece of a start or of a stop. When live or down, nothing.

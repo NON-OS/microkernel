@@ -60,6 +60,18 @@ impl<P: AnsPort, M: AscRegs + Clone, S: Regs, F: DmaFrames> Sectors<P, M, S, F> 
         Ok(())
     }
 
+    /// Start it again after a `stop` that gave everything back, as a wake
+    /// does.
+    pub fn start_again(&mut self, mut clock: impl FnMut() -> u64) -> Result<(), StartError> {
+        if !self.ans.clean() {
+            return Err(StartError::Down(self.why()));
+        }
+        if !self.ans.again(clock()) {
+            return Err(StartError::NoMemory);
+        }
+        self.start(clock)
+    }
+
     /// The sectors of namespace 1. None before the start and once it is down.
     pub fn sectors(&self) -> Option<u64> {
         self.ans.namespace().map(|n| n.blocks() * PER_BLOCK)
@@ -144,7 +156,7 @@ impl<P: AnsPort, M: AscRegs + Clone, S: Regs, F: DmaFrames> Sectors<P, M, S, F> 
                 self.ans.memory.frames.give_back(pa, MEMORY_BYTES);
             }
         }
-        out == back && self.ans.ended().is_some_and(|e| e.kept == 0 && !e.rings_kept)
+        out == back && self.ans.clean()
     }
 
     fn why(&self) -> Why {

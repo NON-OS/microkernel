@@ -38,8 +38,12 @@ impl AnsPort for Dev<'_> {
             0x14 if value & 1 == 0 => m.ready.set(m.is(Break::NeverOff)),
             0x14 => {
                 assert_eq!(value & !(3 << 14), 0x46_0001);
-                assert!(!m.dirty.get(), "rings not yet seen zeroed");
-                m.ready.set(!m.is(Break::NeverReady));
+                // Written while ready it is a shutdown, no enable.
+                assert!(m.ready.get() || !m.dirty.get(), "rings not yet seen zeroed");
+                // An enable starts every ring at its first slot.
+                if !m.ready.replace(!m.is(Break::NeverReady)) {
+                    *m.written.borrow_mut() = [0; 2];
+                }
             }
             0x2490c => m.admin_bell(value),
             0x24910 => m.io_bell(value),
@@ -96,6 +100,12 @@ impl AnsPort for Dev<'_> {
             return false;
         }
         self.0.held.set(held);
+        if held {
+            // Commands cut off and their TCBs are gone: `apple_nvme_reset_work`
+            // of Linux drops none of them before it uses their tags again.
+            self.0.tcbs.borrow_mut().clear();
+            self.0.waiting.borrow_mut().clear();
+        }
         true
     }
 

@@ -4,6 +4,8 @@
 use super::sart_memory;
 use super::{aic, asc_mailbox, coproc_memory_types, rtkit, rtkit_session, rtkit_session_types};
 
+#[path = "../../../../src/arch/aarch64/apple/ans_again.rs"]
+mod ans_again;
 #[path = "../../../../src/arch/aarch64/apple/ans_buffer.rs"]
 pub mod ans_buffer;
 #[path = "../../../../src/arch/aarch64/apple/ans_command.rs"]
