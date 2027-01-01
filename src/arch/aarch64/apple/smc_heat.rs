@@ -23,7 +23,7 @@
 //! B0AT is in tenths of a kelvin (macsmc-power.c); the others are read as
 //! 32-bit floats of degrees Celsius (drivers/hwmon/macsmc-hwmon.c in
 //! AsahiLinux/linux at 8488d50bbc52). That file has the SMC say the type of
-//! each, through the shared buffer, which is out of reach here; a key of the
+//! each, through the shared buffer, which may be out of reach here; a key of the
 //! other type, eight bytes, answers in another size, and an integer of four
 //! bytes lies outside the numbers believed. Pure.
 

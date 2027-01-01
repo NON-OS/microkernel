@@ -95,6 +95,8 @@ pub struct Machine {
     pub smc: Option<(u64, u64)>,
     /// The power domains behind the devices drivers will need.
     pub power: crate::adt_power::Power,
+    /// The region its shared buffer lies in.
+    pub smc_region: Option<(u64, u64)>,
 }
 
 /// A CPU node `reg`: core in bits 7:0, cluster in 10:8, die in 14:11.
@@ -170,6 +172,7 @@ pub fn read(adt: &Adt) -> Result<Machine, MachineError> {
     let mtp_range = parent.and_then(|p| crate::adt_mtp_range::find(adt, p));
     let wdt = crate::kernel_tree_wdt::find(adt);
     let smc = crate::kernel_tree_smc::find(adt);
+    let smc_region = crate::kernel_tree_smc::region(adt, (dram_base, dram_size));
     Ok(Machine {
         chip,
         dram_base,
@@ -185,5 +188,6 @@ pub fn read(adt: &Adt) -> Result<Machine, MachineError> {
         wdt,
         smc,
         power: crate::adt_power::find(adt),
+        smc_region,
     })
 }

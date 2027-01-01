@@ -37,6 +37,7 @@ the top, beyond the absence of a panic. Every target here is registered in
 | `sart` | A SART of any layout with any registers, some stuck, under any ranges allowed and removed |
 | `smc` | the protocol of the SMC under any messages from the SMC and any requests |
 | `smc_link` | The kernel session with the SMC, its poll and the battery and temperatures read from it, under any mailbox contents and clock |
+| `smc_infos` | The same session with the region of the shared buffer known: no message writes a key, and the buffer stays in one page of the region |
 | `smc_power` | SMC power off and restart under any answers, timeouts and requests |
 | `smc_probe` | Waking the SMC under any mailbox contents |
 

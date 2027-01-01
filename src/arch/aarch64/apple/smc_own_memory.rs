@@ -41,10 +41,16 @@ impl OwnMemory {
     }
 }
 
+impl OwnMemory {
+    /// Whether `bytes` at `at`, one at least, touch no RAM.
+    pub fn clear_of_ram(&self, at: u64, bytes: u64) -> bool {
+        at.checked_add(bytes.max(1)).is_some_and(|end| end <= self.ram.0 || at >= self.ram.1)
+    }
+}
+
 impl Buffers for OwnMemory {
     fn give(&mut self, _endpoint: u8, bytes: u64, at: Option<u64>) -> Option<u64> {
         // One of no bytes still names an address, and that is not to be RAM.
-        let end = at?.checked_add(bytes.max(1))?;
-        at.filter(|&at| end <= self.ram.0 || at >= self.ram.1)
+        at.filter(|&at| self.clear_of_ram(at, bytes))
     }
 }

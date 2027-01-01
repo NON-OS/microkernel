@@ -26,16 +26,19 @@
 //! the id of that command; a result other than 0 is a refusal. Notifications
 //! are told apart by their command. A value of four bytes or less comes in
 //! the answer itself (macsmc.c at 8488d50bbc52, `apple_smc_rw_locked`), so an
-//! SMC whose shared buffer is at an address no window is known for, as on
-//! the M5, still gives those: `without_buffer` takes nothing else. Pure: the
-//! caller moves the messages and the bytes of the shared buffer.
+//! SMC whose shared buffer is at an address no window is known for still
+//! gives those: `without_buffer` takes nothing else. Pure: the caller moves
+//! the messages and the bytes of the shared buffer.
 
+use super::smc_region::in_its_page;
 pub use super::smc_types::*;
 
 pub struct Smc {
     /// The SRAM window, as the SMC addresses it: (start, length); None when
     /// it is not known.
     sram: Option<(u64, u64)>,
+    /// Keys may be written.
+    writes: bool,
     ready: bool,
     id: u8,
     waiting: bool,
@@ -43,12 +46,18 @@ pub struct Smc {
 
 impl Smc {
     pub const fn new(sram: (u64, u64)) -> Self {
-        Smc { sram: Some(sram), ready: false, id: 0, waiting: false }
+        Smc { sram: Some(sram), writes: true, ready: false, id: 0, waiting: false }
     }
 
     /// An SMC whose shared buffer cannot be reached.
     pub const fn without_buffer() -> Self {
-        Smc { sram: None, ready: false, id: 0, waiting: false }
+        Smc { sram: None, writes: false, ready: false, id: 0, waiting: false }
+    }
+
+    /// An SMC whose keys are read and described, and none written: what each
+    /// key does on the machine is not shown, and a write acts on it.
+    pub const fn only_read(sram: (u64, u64)) -> Self {
+        Smc { sram: Some(sram), writes: false, ready: false, id: 0, waiting: false }
     }
 
     const fn has_buffer(&self) -> bool {
@@ -79,6 +88,9 @@ impl Smc {
         if !self.has_buffer() && (cmd != MSG_READ_KEY || size > INLINE_MAX) {
             return Err(SmcError::NoBuffer);
         }
+        if !self.writes && !matches!(cmd, MSG_READ_KEY | MSG_GET_KEY_INFO) {
+            return Err(SmcError::ReadOnly);
+        }
         self.id = (self.id + 1) & 0xf;
         self.waiting = true;
         Ok(encode(cmd, self.id, size as u8, wsize as u8, data))
@@ -90,6 +102,12 @@ impl Smc {
             return Err(SmcError::Size);
         }
         self.command(MSG_READ_KEY, size, 0, key)
+    }
+
+    /// Ask the size, type and flags of `key`, `INFO_LEN` bytes in the
+    /// shared buffer once answered.
+    pub fn key_info(&mut self, key: u32) -> Result<u64, SmcError> {
+        self.command(MSG_GET_KEY_INFO, 0, 0, key)
     }
 
     /// Write `size` bytes, already in the shared buffer, to `key`: the
@@ -113,6 +131,11 @@ impl Smc {
                 self.ready = true;
                 return Ok(Inbound::Unplaced);
             };
+            if !self.writes && !in_its_page(msg, start, len) {
+                // What needs no buffer still works.
+                (self.sram, self.ready) = (None, true);
+                return Ok(Inbound::Unplaced);
+            }
             let end = msg.checked_add(SHMEM_SIZE).ok_or(SmcError::Shmem(msg))?;
             if msg < start || end > start.saturating_add(len) {
                 return Err(SmcError::Shmem(msg));

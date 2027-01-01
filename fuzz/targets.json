@@ -1430,6 +1430,10 @@
     },
     {
       "crate": "userland/apple_proofs",
+      "target": "smc_infos"
+    },
+    {
+      "crate": "userland/apple_proofs",
       "target": "hwcap"
     },
     {

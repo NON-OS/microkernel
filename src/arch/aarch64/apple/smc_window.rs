@@ -33,13 +33,26 @@ use crate::arch::fdt::FdtError;
 pub const MAILBOX: (u64, u64) = (0x8000, 0x4000);
 
 static FOUND: Once<(u64, OwnMemory)> = Once::new();
+static REGION: Once<(u64, u64)> = Once::new();
 
 /// Keep the ASC window base of the SMC from boot, and where the RAM lies,
-/// each region a base and a size. Set once.
-pub fn describe(smc: Result<Option<(u64, u64)>, FdtError>, ram: impl Iterator<Item = (u64, u64)>) {
+/// each region a base and a size, and the region of its shared buffer. Set once.
+pub fn describe(
+    smc: Result<Option<(u64, u64)>, FdtError>,
+    region: Result<Option<(u64, u64)>, FdtError>,
+    ram: impl Iterator<Item = (u64, u64)>,
+) {
+    if let Ok(Some(region)) = region {
+        REGION.call_once(|| region);
+    }
     if let Ok(Some((base, _))) = smc {
         FOUND.call_once(|| (base, OwnMemory::beside(ram)));
     }
+}
+
+/// Where the shared buffer may lie, when the tree says.
+pub fn region() -> Option<(u64, u64)> {
+    REGION.get().copied()
 }
 
 /// The registers of the mailbox and what its RTKit may have; None when the

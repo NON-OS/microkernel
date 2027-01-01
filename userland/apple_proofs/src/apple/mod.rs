@@ -138,12 +138,16 @@ pub mod smc_events;
 pub mod smc_first_read;
 #[path = "../../../../src/arch/aarch64/apple/smc_heat.rs"]
 pub mod smc_heat;
+#[path = "../../../../src/arch/aarch64/apple/smc_infos.rs"]
+pub mod smc_infos;
 #[path = "../../../../src/arch/aarch64/apple/smc_keys.rs"]
 pub mod smc_keys;
 #[path = "../../../../src/arch/aarch64/apple/smc_lid_button.rs"]
 pub mod smc_lid_button;
 #[path = "../../../../src/arch/aarch64/apple/smc_link.rs"]
 pub mod smc_link;
+#[path = "../../../../src/arch/aarch64/apple/smc_link_infos.rs"]
+mod smc_link_infos;
 #[path = "../../../../src/arch/aarch64/apple/smc_own_memory.rs"]
 pub mod smc_own_memory;
 #[path = "../../../../src/arch/aarch64/apple/smc_poll.rs"]
@@ -154,6 +158,8 @@ pub mod smc_power;
 pub mod smc_power_types;
 #[path = "../../../../src/arch/aarch64/apple/smc_probe.rs"]
 pub mod smc_probe;
+#[path = "../../../../src/arch/aarch64/apple/smc_region.rs"]
+mod smc_region;
 #[path = "../../../../src/arch/aarch64/apple/smc_report.rs"]
 pub mod smc_report;
 #[path = "../../../../src/arch/aarch64/apple/smc_rounds.rs"]

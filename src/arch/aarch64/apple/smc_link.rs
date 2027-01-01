@@ -19,15 +19,16 @@
 //! (smc_rounds.rs). Each `step` takes at most `MESSAGES_MAX` messages, sends
 //! at most what one turn asks, and returns: nothing here waits. An SMC that
 //! is not up `BRING_UP_NS` after the wake has failed. Any error is final: the
-//! caller drops the link. Where the shared buffer lies is not known on
-//! the M5, so its address is kept to be said and never used
-//! (`Smc::without_buffer`). Pure.
+//! caller drops the link. No key is written. With the region of the shared
+//! buffer (`within`) the SMC is also asked what some keys are
+//! (smc_infos.rs); the caller reads those words. Pure.
 
 use super::asc_mailbox::AscRegs;
 use super::rtkit::Message;
 use super::rtkit_session::{Event, Session, SessionError};
-use super::smc::{Smc, SmcError, ENDPOINT, MSG_NOTIFICATION};
+use super::smc::{Inbound, Smc, SmcError, ENDPOINT, MSG_NOTIFICATION};
 use super::smc_events::battery_changed;
+use super::smc_infos::{Asked, Infos};
 use super::smc_keys::Key;
 use super::smc_own_memory::OwnMemory;
 use super::smc_rounds::{Rounds, Turn};
@@ -66,14 +67,20 @@ enum State {
 
 pub struct Link<R: AscRegs> {
     session: Session<R>,
-    memory: OwnMemory,
-    smc: Smc,
-    rounds: Rounds,
+    pub(super) memory: OwnMemory,
+    pub(super) smc: Smc,
+    pub(super) rounds: Rounds,
     state: State,
     deadline: u64,
     taken: u32,
     /// The answer of INITIALIZE.
-    buffer: u64,
+    pub(super) buffer: u64,
+    /// That buffer was held to its region.
+    pub(super) placed: bool,
+    /// Ask what some keys are, once they were all read.
+    pub(super) ask: bool,
+    pub(super) infos: Option<Infos>,
+    pub(super) asked: Option<Asked>,
 }
 
 impl<R: AscRegs> Link<R> {
@@ -88,6 +95,10 @@ impl<R: AscRegs> Link<R> {
             deadline: now.saturating_add(BRING_UP_NS),
             taken: 0,
             buffer: 0,
+            placed: false,
+            ask: false,
+            infos: None,
+            asked: None,
         }
     }
 
@@ -146,11 +157,17 @@ impl<R: AscRegs> Link<R> {
         {
             return Ok(());
         }
-        let told = self.rounds.poll.inbound(&mut self.smc, msg).map_err(LinkError::Smc)?;
         if self.state == State::Asked {
-            self.buffer = msg;
+            let placed = self.smc.inbound(msg).map_err(LinkError::Smc)?;
+            self.placed = matches!(placed, Inbound::Ready { .. });
+            (self.buffer, self.state) = (msg, State::Up);
+            return Ok(());
         }
-        self.state = State::Up;
+        let told = match &mut self.infos {
+            Some(infos) => infos.inbound(&mut self.smc, msg),
+            None => self.rounds.poll.inbound(&mut self.smc, msg),
+        }
+        .map_err(LinkError::Smc)?;
         if told.is_some_and(battery_changed) {
             self.rounds.battery_due();
         }
@@ -158,10 +175,18 @@ impl<R: AscRegs> Link<R> {
     }
 
     fn read(&mut self, now: u64) -> Result<Told, LinkError> {
+        if self.infos.is_some() {
+            if let Some(send) = self.info(now)? {
+                return send.map_or(Ok(()), |msg| self.send(msg)).map(|()| Told::Nothing);
+            }
+        }
         match self.rounds.turn(&mut self.smc, now).map_err(LinkError::Smc)? {
             Turn::Send(msg) => self.send(msg).map(|()| Told::Nothing),
             Turn::LidButton => Ok(Told::LidButton),
-            Turn::Battery => Ok(Told::Battery),
+            Turn::Battery => {
+                self.start_infos();
+                Ok(Told::Battery)
+            }
             Turn::Idle => Ok(Told::Nothing),
         }
     }

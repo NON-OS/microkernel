@@ -54,6 +54,7 @@ pub(super) fn publish(boot_info: &BootInfo) {
     crate::arch::aarch64::apple::wdt_window::describe(boot_info.wdt);
     crate::arch::aarch64::apple::smc_window::describe(
         boot_info.smc,
+        boot_info.smc_region,
         boot_info.memory_map().iter().map(|r| (r.base, r.size)),
     );
     if let Some((ctrl, map)) = boot_info.msi {

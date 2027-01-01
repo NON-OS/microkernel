@@ -29,6 +29,7 @@ use super::rtkit_session::SessionError;
 use super::smc_first_read as first_read;
 use super::smc_link::{Link, LinkError, Told};
 use super::smc_report::{self as report, Button};
+use super::smc_shared::Shared;
 use super::smc_window;
 use crate::hardware::broker::acpi::power_key;
 use crate::sys::boot_log;
@@ -46,6 +47,8 @@ enum Service {
 struct Held {
     link: Link<AscWindow>,
     button: Button,
+    /// The shared buffer, where its page is mapped.
+    shared: Option<Shared>,
     /// The first reading was said.
     said: bool,
 }
@@ -62,8 +65,9 @@ pub fn step() {
     if matches!(*service, Service::New) {
         *service = match smc_window::mailbox() {
             Some((regs, memory)) => Service::Held(Held {
-                link: Link::wake(regs, memory, now),
+                link: Link::wake(regs, memory, now).within(smc_window::region()),
                 button: Button::default(),
+                shared: None,
                 said: false,
             }),
             None => Service::Off,
@@ -77,13 +81,21 @@ pub fn step() {
 }
 
 fn turns(held: &mut Held, now: u64) -> Result<(), LinkError> {
-    let Held { link, button, said } = held;
+    let Held { link, button, shared, said } = held;
     for _ in 0..TURNS_MAX {
-        match link.step(now)? {
+        let told = link.step(now)?;
+        if let (Some(asked), Some(shared)) = (link.asked(), shared.as_ref()) {
+            boot_log::ok("SMC", first_read::info(asked, || shared.info()).text());
+        }
+        match told {
             Told::Nothing => break,
             Told::Up => {
                 boot_log::ok("SMC", "up; its keys are read, none is written");
                 boot_log::ok("SMC", first_read::buffer(link.buffer()).text());
+                *shared = link.placed().and_then(Shared::map);
+                if shared.is_some() {
+                    link.ask_infos();
+                }
             }
             Told::Battery => {
                 let now_ms = crate::sys::clock::since_boot_ms();

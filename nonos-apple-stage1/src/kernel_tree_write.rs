@@ -104,7 +104,7 @@ pub fn write(
         crate::kernel_tree_wdt::write(&mut w, wdt)?;
     }
     if let Some(smc) = m.smc {
-        crate::kernel_tree_smc::write(&mut w, smc)?;
+        crate::kernel_tree_smc::write(&mut w, smc, m.smc_region)?;
     }
     if let Some(Ok(mtp)) = &m.mtp {
         crate::kernel_tree_mtp::write(&mut w, mtp, m.mtp_range, &m.darts)?;

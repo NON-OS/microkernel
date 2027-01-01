@@ -116,6 +116,10 @@ fn finders(fdt: &Fdt) {
     if let Ok(Some(w)) = smc::find(fdt) {
         assert!(w.1 >= smc::WINDOW_LEN && w.0.checked_add(w.1).is_some());
     }
+    if let Ok(Some(w)) = smc::region(fdt) {
+        assert!(w.1 != 0 && (w.0 | w.1) % smc::REGION_PAGE == 0);
+        assert!(w.0.checked_add(w.1).is_some());
+    }
     if let Ok(Some(w)) = wdt::find(fdt) {
         assert!(w.1 >= 0x20 && w.0.checked_add(w.1).is_some());
     }

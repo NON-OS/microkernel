@@ -78,6 +78,7 @@ impl Default for BootInfo {
             wdt: Ok(None),
             smc: Ok(None),
             power: Ok(Power::NONE),
+            smc_region: Ok(None),
             msi: None, // with no tree there is no msi-map to bind through
             memory_regions: memory_map(),
             memory_region_count: 1,

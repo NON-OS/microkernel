@@ -18,7 +18,9 @@
 //! buffer lies, the keys that gave no value, and the temperatures. None of it
 //! is known for the M5, so a boot on one is what tells it. Pure.
 
+use super::smc::INFO_LEN;
 use super::smc_heat::{tenths_c, SENSORS};
+use super::smc_infos::{Asked, Info};
 use super::smc_keys::Key;
 use super::smc_rounds::KEYS;
 use super::smc_value::Value;
@@ -58,6 +60,31 @@ pub fn buffer(at: u64) -> Line {
         line.put(&[b"0123456789ABCDEF"[(at >> (4 * i) & 0xf) as usize]]);
     }
     line
+}
+
+/// What the SMC says a key is, or that it refused to.
+pub fn info(asked: Asked, bytes: impl FnOnce() -> [u8; INFO_LEN]) -> Line {
+    let mut line = Line::new(b"key ");
+    line.put(&asked.key.to_be_bytes());
+    let (words, value) = match asked.refused {
+        Some(result) => (&b" refused, result 0x"[..], result),
+        None => {
+            let info = Info::from_bytes(bytes());
+            line.put(b" type ");
+            let shown = |c: u8| if c.is_ascii_graphic() || c == b' ' { c } else { b'?' };
+            line.put(&info.kind.to_be_bytes().map(shown));
+            line.put(b" flags 0x");
+            line.put(&hex(info.flags));
+            (&b" size 0x"[..], info.size)
+        }
+    };
+    line.put(words);
+    line.put(&hex(value));
+    line
+}
+
+fn hex(b: u8) -> [u8; 2] {
+    [b >> 4, b & 0xf].map(|d| b"0123456789ABCDEF"[usize::from(d)])
 }
 
 /// The keys that gave no value, None when each gave one.

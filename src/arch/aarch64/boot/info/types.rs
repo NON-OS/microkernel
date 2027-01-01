@@ -94,6 +94,8 @@ pub struct BootInfo {
     /// The power domains an Apple machine has behind the devices drivers will
     /// need, or why they were refused.
     pub power: Result<Power, FdtError>,
+    /// The region its shared buffer lies in, where the tree says.
+    pub smc_region: Result<Option<(u64, u64)>, FdtError>,
     /// The MSI controller the functions of the host bridge write to, and its map.
     pub msi: Option<(MsiController, IommuMap)>,
     /// Fixed storage: filled in `kernel_entry`, before the heap, so no `Vec`.

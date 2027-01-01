@@ -81,6 +81,7 @@ pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u
     info.wdt = crate::arch::fdt::find::wdt::find(fdt);
     info.smc = crate::arch::fdt::find::smc::find(fdt);
     info.power = crate::arch::fdt::find::power::find(fdt);
+    info.smc_region = crate::arch::fdt::find::smc::region(fdt);
     // So would a malformed msi-map: the messages of a function would carry
     // another device id, and reach the capsule that holds that one.
     info.msi = pci_msi_map(fdt).map_err(describe)?;

@@ -1,0 +1,145 @@
+[
+ {
+  "name": "smc-only-read-key-written",
+  "file": "src/arch/aarch64/apple/smc.rs",
+  "old": "matches!(cmd, MSG_READ_KEY | MSG_GET_KEY_INFO)",
+  "new": "matches!(cmd, MSG_READ_KEY | MSG_GET_KEY_INFO | MSG_WRITE_KEY)",
+  "crate": "userland/apple_proofs",
+  "test": "smc_infos_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "smc-only-read-write-in-one-command",
+  "file": "src/arch/aarch64/apple/smc.rs",
+  "old": "matches!(cmd, MSG_READ_KEY | MSG_GET_KEY_INFO)",
+  "new": "(cmd != MSG_WRITE_KEY)",
+  "crate": "userland/apple_proofs",
+  "test": "smc_infos_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "smc-region-held-to-the-writing-form",
+  "file": "src/arch/aarch64/apple/smc_link_infos.rs",
+  "old": "Smc::only_read(region)",
+  "new": "Smc::new(region)",
+  "crate": "userland/apple_proofs",
+  "test": "smc_infos_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "smc-buffer-past-its-region",
+  "file": "src/arch/aarch64/apple/smc_region.rs",
+  "old": "len.checked_sub(SHARED_PAGE)",
+  "new": "len.checked_sub(0)",
+  "crate": "userland/apple_proofs",
+  "test": "smc_infos_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "smc-buffer-across-two-pages",
+  "file": "src/arch/aarch64/apple/smc_region.rs",
+  "old": "at.is_multiple_of(8) && in_page",
+  "new": "at.is_multiple_of(8)",
+  "crate": "userland/apple_proofs",
+  "test": "smc_infos_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "smc-buffer-not-aligned",
+  "file": "src/arch/aarch64/apple/smc_region.rs",
+  "old": "at.is_multiple_of(8) && in_page",
+  "new": "in_page",
+  "crate": "userland/apple_proofs",
+  "test": "smc_infos_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "smc-region-in-ram-taken",
+  "file": "src/arch/aarch64/apple/smc_link_infos.rs",
+  "old": "self.memory.clear_of_ram(r.0, r.1)",
+  "new": "r.1 != 0",
+  "crate": "userland/apple_proofs",
+  "test": "smc_infos_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "smc-info-after-a-silence",
+  "file": "src/arch/aarch64/apple/smc_infos.rs",
+  "old": "            smc.timed_out();\n            return Ok(Turn::Done);",
+  "new": "            smc.timed_out();\n            self.out = None;",
+  "crate": "userland/apple_proofs",
+  "test": "smc_infos_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "smc-info-type-the-other-way",
+  "file": "src/arch/aarch64/apple/smc_infos.rs",
+  "old": "u32::from_be_bytes([b[1]",
+  "new": "u32::from_le_bytes([b[1]",
+  "crate": "userland/apple_proofs",
+  "test": "smc_infos_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "smc-info-of-every-key",
+  "file": "src/arch/aarch64/apple/smc_link_infos.rs",
+  "old": "self.rounds.got(k).is_none()",
+  "new": "true",
+  "crate": "userland/apple_proofs",
+  "test": "smc_infos_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "smc-region-of-the-adt-in-ram",
+  "file": "nonos-apple-stage1/src/kernel_tree_smc.rs",
+  "old": "clear && size != 0",
+  "new": "size != 0",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_smc_region_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "smc-region-of-the-adt-not-pages",
+  "file": "nonos-apple-stage1/src/kernel_tree_smc.rs",
+  "old": " && (base | size) % PAGE == 0",
+  "new": "",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_smc_region_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "smc-region-of-no-length",
+  "file": "nonos-apple-stage1/src/kernel_tree_smc.rs",
+  "old": "clear && size != 0",
+  "new": "clear",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_smc_region_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

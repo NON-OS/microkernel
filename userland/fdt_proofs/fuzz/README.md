@@ -8,7 +8,7 @@ mounted by [fdt_proofs](../README.md) ([`Cargo.toml:17`](Cargo.toml#L17 "flatten
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`fdt`](fuzz_targets/fdt.rs#L41 "assert") | The parser and every walker and finder the boot path calls: none panics or loops; an accepted blob is no larger than the input or `MAX_BLOB` and its blocks lie inside it; every node body, property name and value lies inside its block; no node is deeper than `MAX_DEPTH`; a finder never reports more entries than the caller array holds. | nightly, seeded ([list](../../../fuzz/targets.json)) |
+| [`fdt`](fuzz_targets/fdt.rs#L42 "assert") | The parser and every walker and finder the boot path calls: none panics or loops; an accepted blob is no larger than the input or `MAX_BLOB` and its blocks lie inside it; every node body, property name and value lies inside its block; no node is deeper than `MAX_DEPTH`; a finder never reports more entries than the caller array holds. | nightly, seeded ([list](../../../fuzz/targets.json)) |
 | [`aic_irq`](fuzz_targets/aic_irq.rs#L28 "assert") | The interrupt specifier of an Apple AIC: what is taken is 12 or 16 bytes of kind 0 with fields an event can name, and written out again it is the same bytes. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it

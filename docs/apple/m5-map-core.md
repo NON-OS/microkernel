@@ -8,7 +8,7 @@ efficiency ([`sysctl.txt:13`](../hardware/apple-m5-j813-sysctl.txt#L13 "Super"))
 SME, SME2 and SME2p1, with a streaming vector of at most 64 bytes
 ([`:69`](../hardware/apple-m5-j813-sysctl.txt#L69 "FEAT_SME"), [`:93`](../hardware/apple-m5-j813-sysctl.txt#L93 "sme_max_svl_b"); row A-11). Nodes: `cpus/cpu0@0` to `cpu9@103`
 ([`adt.tsv:4`](../hardware/apple-m5-j813-adt.tsv#L4 "cpu0"), [`:13`](../hardware/apple-m5-j813-adt.tsv#L13 "cpu9")); `pmgr@70700000` (`pmgr1,t8142`, [`:109`](../hardware/apple-m5-j813-adt.tsv#L109 "pmgr")). Today:
-stage 1 reads every core from `cpus` ([`machine.rs:152`](../../nonos-apple-stage1/src/machine.rs#L152 "impl_reg")), starts the waiting
+stage 1 reads every core from `cpus` ([`machine.rs:156`](../../nonos-apple-stage1/src/machine.rs#L156 "impl_reg")), starts the waiting
 ones through `cpu-impl-reg` and parks them for the kernel
 ([`start.rs:21`](../../nonos-apple-stage1/src/start.rs#L21 "cpu")), and writes them into the kernel FDT by MPIDR
 ([`kernel_tree_cpus.rs`](../../nonos-apple-stage1/src/kernel_tree_cpus.rs#L37 "mpidr")); the kernel brings up every core
@@ -26,7 +26,7 @@ manager and `pmp@70E00000`.
 
 **A-AIC.** Nodes: `aic@71000000` (`aic,3`, 0x1cc000 long, [`adt.tsv:87`](../hardware/apple-m5-j813-adt.tsv#L87 "aic")),
 `aic-timebase@81180000` ([`:88`](../hardware/apple-m5-j813-adt.tsv#L88 "aic")). Today: stage 1 accepts `aic,3`
-([`machine.rs:125`](../../nonos-apple-stage1/src/machine.rs#L125 "is_compatible")) and hands the kernel its window; `src/arch/aarch64/apple`
+([`machine.rs:129`](../../nonos-apple-stage1/src/machine.rs#L129 "is_compatible")) and hands the kernel its window; `src/arch/aarch64/apple`
 drives AIC3 ([`aic.rs`](../../src/arch/aarch64/apple/aic.rs#L17 "AIC")), with the register layout and FIQ sources tested in
 `userland/apple_proofs` ([`aic_layout_tests.rs:14`](../../userland/apple_proofs/src/aic_layout_tests.rs#L14 "aic1_counts_come_from_info_alone")).
 That layout is the one the node states (stride 0x4a00 a die, ioreg, 2026-12-23), which takes tables of

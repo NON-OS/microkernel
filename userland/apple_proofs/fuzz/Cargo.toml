@@ -247,6 +247,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "smc_infos"
+path = "fuzz_targets/smc_infos.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "smc_link"
 path = "fuzz_targets/smc_link.rs"
 test = false

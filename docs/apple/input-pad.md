@@ -65,8 +65,7 @@ line. The ADT of the MacBook Air M5 does (macOS 26.6, read on 2026-12-28):
 the same word. That it is active low, as on the M2 and M3, is not shown yet.
 
 A GPIO of the SMC is driven by writing its key, and a write passes through
-the shared buffer, whose place on the M5 is not known
-([`smc.rs:50`](../../src/arch/aarch64/apple/smc.rs#L50 "without_buffer")). So
+the shared buffer, which the kernel only reads ([smc.md](smc.md)). So
 [`gpio_pulse`](../../src/arch/aarch64/apple/dchid_start.rs#L45 "gpio_pulse") stays unset, and a trackpad that asks for a pulse stays
 off before its firmware is sent, as in Linux.
 

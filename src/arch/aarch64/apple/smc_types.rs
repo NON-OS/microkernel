@@ -18,6 +18,10 @@
 
 pub const ENDPOINT: u8 = 0x20;
 pub const SHMEM_SIZE: u64 = 0x1000;
+/// The page macOS maps of the region on the M5 (26.7.3, 25G342).
+pub const SHARED_PAGE: u64 = 0x4000;
+/// What GET_KEY_INFO leaves in the shared buffer.
+pub const INFO_LEN: usize = 6;
 /// The most bytes an answer carries itself, with no shared buffer.
 pub const INLINE_MAX: usize = 4;
 /// The most bytes one key read or write carries.
@@ -52,6 +56,8 @@ pub enum SmcError {
     Size,
     /// The command passes through the shared buffer, and there is none.
     NoBuffer,
+    /// A command that is no read, to an SMC that is only read.
+    ReadOnly,
     /// No answer came in time.
     TimedOut,
     /// The SMC refused, with this result.

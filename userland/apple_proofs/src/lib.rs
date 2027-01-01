@@ -216,6 +216,8 @@ mod smc_events_tests;
 #[cfg(test)]
 mod smc_heat_tests;
 #[cfg(test)]
+mod smc_infos_tests;
+#[cfg(test)]
 mod smc_inline_tests;
 #[cfg(test)]
 mod smc_link_model;
