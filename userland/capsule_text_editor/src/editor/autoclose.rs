@@ -90,8 +90,10 @@ pub(super) fn autoclose(state: &mut State, ch: char) -> Option<Auto> {
 
     // Auto-insert the matching bracket, leaving the caret between the pair.
     if let Some(close) = closer_for(ch) {
-        if next.map(is_word).unwrap_or(false) {
-            return None; // typing "(" right before a word: don't get in the way
+        // Before a word the bracket opens something already there; before a
+        // quote it is text, the last of a string still being typed.
+        if next.is_some_and(|b| is_word(b) || is_quote(b)) {
+            return None;
         }
         if state.apply_edit(state.caret, 0, &[ch, close]) {
             state.caret -= 1;

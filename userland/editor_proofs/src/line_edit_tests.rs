@@ -68,6 +68,18 @@ fn autoclose_inserts_a_pair_and_steps_over_the_closer() {
 }
 
 #[test]
+fn a_bracket_at_the_end_of_a_string_stays_alone() {
+    for open in ['(', '[', '{'] {
+        let mut s = doc("");
+        assert!(matches!(autoclose(&mut s, '"'), Some(Auto::Inserted)));
+        assert!(autoclose(&mut s, open).is_none(), "{open} is text in a string");
+        s.type_bytes(&[open as u8]);
+        assert!(matches!(autoclose(&mut s, '"'), Some(Auto::Skipped)));
+        assert_eq!(text(&s), format!("\"{open}\""));
+    }
+}
+
+#[test]
 fn autoclose_wraps_a_selection() {
     let mut s = doc("word");
     s.sel_anchor = Some(0);
