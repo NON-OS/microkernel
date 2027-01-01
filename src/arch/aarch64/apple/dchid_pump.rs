@@ -81,10 +81,11 @@ impl Pump {
         report: impl FnMut(u8, u8, &[u8]),
         action: impl FnMut(Action),
     ) -> Result<bool, StartError> {
+        // Also one the FIFO has not taken whole: it may never take the rest.
+        if start.waiting() && now.saturating_sub(self.sent_at) >= COMMAND_NS {
+            start.timed_out();
+        }
         if self.tx_sent == self.tx_len {
-            if start.waiting() && now.saturating_sub(self.sent_at) >= COMMAND_NS {
-                start.timed_out();
-            }
             if let Some(n) = start.next_command(&mut self.tx) {
                 (self.tx_len, self.tx_sent, self.sent_at) = (n, 0, now);
             }
