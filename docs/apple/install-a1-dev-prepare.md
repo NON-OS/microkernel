@@ -64,7 +64,7 @@ the steps below run it from that folder. Its log is
 `~/Library/Logs/nonos-install-mac.log` ([`main.rs:100`](../../tools/nonos-install-mac/src/main.rs#L100 "path")); keep it with the run. It
 records what it makes twice, in `~/Library/Application Support/NONOS/`
 ([`main.rs:102`](../../tools/nonos-install-mac/src/main.rs#L102 "state")) and in the root copy,
-`/private/var/db/nonos-install/install-record.txt` ([`ROOT_RECORD`](../../tools/nonos-install-mac/src/records.rs#L18 "ROOT_RECORD")), and
+`/private/var/db/nonos-install/install-record.txt` ([`ROOT_RECORD`](../../tools/nonos-install-mac/src/records.rs#L20 "ROOT_RECORD")), and
 acts only when the two are the same record ([`records.rs:5`](../../tools/nonos-install-mac/src/records.rs#L5 "record")).
 
 ## 3. Add the NONOS volume

@@ -230,6 +230,8 @@ pub struct Recorded {
     /// once this many have been made.
     pub fail_writes: bool,
     pub writes_ok: Option<usize>,
+    /// Writes to this path fail, as where its folder is gone.
+    pub refuses: Option<&'static str>,
     /// addVolume exits non-zero: having made the volume (Some(true)) or
     /// not (Some(false)).
     pub add_fails: Option<bool>,
@@ -294,6 +296,7 @@ impl Recorded {
             tamper: false,
             fail_writes: false,
             writes_ok: None,
+            refuses: None,
             add_fails: None,
             unlock_swaps: false,
             root: None,
@@ -576,7 +579,7 @@ impl Mac for Recorded {
         if self.fail_writes || self.writes_ok.is_some_and(|n| self.written.len() >= n) {
             return false;
         }
-        if through_link(path) {
+        if through_link(path) || self.refuses == Some(path) {
             return false;
         }
         self.written.push((path.to_owned(), bytes.to_vec(), exec));

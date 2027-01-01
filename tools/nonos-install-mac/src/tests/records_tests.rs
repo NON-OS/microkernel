@@ -83,3 +83,38 @@ fn roots_copy_is_the_record_only_when_it_has_every_line_of_the_persons() {
         }
     }
 }
+
+/// A copy of the person that cannot be written leaves the two as they were,
+/// so the same command goes on once it can be.
+#[test]
+fn a_record_half_written_is_put_back_and_the_next_run_goes_on() {
+    let mut mac = Recorded::new(&MACOS, MIN_FREE, true);
+    mac.refuses = Some(REC);
+    assert_eq!(prepare(&mut mac, false, REC), Err(Stop::Command("writing the install record")));
+    // The volume removed by hand, as prepare said.
+    mac.vols.retain(|v| v.1 != "NONOS");
+    mac.refuses = None;
+    assert_eq!(prepare(&mut mac, false, REC), Ok(()));
+    let whole = mac.files[REC].clone();
+    mac.refuses = Some(REC);
+    assert_eq!(uninstall(&mut mac, REC), Err(Stop::Command("writing the install record")));
+    assert_eq!(mac.files[ROOT_RECORD], whole, "the line stays until both can drop it");
+    mac.refuses = None;
+    assert_eq!(uninstall(&mut mac, REC), Ok(()));
+    assert_eq!(mac.vols, MACOS.to_vec());
+}
+
+/// Nothing was shrunk, so nothing may say it was.
+#[cfg(feature = "partition")]
+#[test]
+fn a_shrink_that_could_not_be_recorded_can_be_run_again() {
+    use crate::flow_partition::partition;
+    let mut mac = Recorded::m5();
+    prepare(&mut mac, false, REC).unwrap();
+    mac.refuses = Some(REC);
+    let r = partition(&mut mac, REC, 1_796_472_000);
+    assert_eq!(r, Err(Stop::Command("writing the install record")));
+    assert!(!mac.ran.iter().any(|c| c.contains("resizeContainer")));
+    mac.refuses = None;
+    assert_eq!(partition(&mut mac, REC, 1_796_472_000), Ok(()));
+}

@@ -26,6 +26,8 @@ pub fn load<M: Mac>(mac: &mut M, at: &str) -> Result<Option<Record>, Stop> {
     let (user, root) = (mac.read(at), mac.read(ROOT_RECORD));
     let same = match (&user, &root) {
         (None, None) => return Ok(None),
+        // What `save` leaves of a first record it could not write twice.
+        (None, Some(r)) if r.is_empty() => return Ok(None),
         (Some(u), Some(r)) => u == r,
         _ => false,
     };
@@ -57,8 +59,17 @@ fn ahead(user: &[u8], root: &[u8]) -> Option<Record> {
     (!mine.is_empty() && held).then_some(record)
 }
 
-/// Write `record` to both copies, root first; false if either fails.
+/// Write `record` to both copies, root first; false if either fails. Where
+/// the second does, the first is put back as it was, or left empty where
+/// there was none, so the two still agree on what was there before.
 pub fn save<M: Mac>(mac: &mut M, at: &str, record: &Record) -> bool {
-    let text = render(record);
-    mac.write_private(ROOT_RECORD, text.as_bytes()) && mac.write(at, text.as_bytes(), false)
+    let (was, text) = (mac.read(ROOT_RECORD), render(record));
+    if !mac.write_private(ROOT_RECORD, text.as_bytes()) {
+        return false;
+    }
+    let both = mac.write(at, text.as_bytes(), false);
+    if !both {
+        mac.write_private(ROOT_RECORD, &was.unwrap_or_default());
+    }
+    both
 }
