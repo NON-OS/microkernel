@@ -107,6 +107,24 @@ fn the_store_fallback_reads_into_pages_of_its_own() {
     assert!(sized < held && held < heap);
 }
 
+const RESOLVE: &str = include_str!("../../../capsule_linux/src/linux/call/spawn/exec_resolve.rs");
+
+/// A program for an exec takes the same way: cc1 is 42 MB, and one
+/// allocation of that found no room beside what a build keeps in the heap.
+/// A program that is there and did not read is never answered as absent.
+#[test]
+fn an_exec_reads_its_program_into_pages_of_its_own_and_says_why_it_did_not() {
+    let body = &EXEC[EXEC.find("fn program(").unwrap()..EXEC.find("const SAY_MOST").unwrap()];
+    assert!(body.contains("Ok((_, false)) => from_store(at).map(Some),"));
+    assert!(!body.contains("store_read("), "never into the heap");
+    let read = RESOLVE.find("let bytes = match program(&path) {").unwrap();
+    let absent = RESOLVE.find("Ok(None) => return built_in(&path, args, named),").unwrap();
+    let unread = RESOLVE.find("Err(why) => return Err(unread(&path, why)),").unwrap();
+    assert!(read < absent && absent < unread && !RESOLVE.contains("store_read"));
+    let said = &RESOLVE[RESOLVE.find("fn unread(").unwrap()..];
+    assert!(said.contains("does not start: {why}") && said.contains("errno::fail(errno::ENOMEM)"));
+}
+
 /// The pages are the guest's to write only when nothing will run them: a
 /// thread of the guest beside the call finds them read-only while they fill.
 #[test]

@@ -36,7 +36,8 @@ fn a_pkg_program_is_asked_of_the_kernel_before_any_trailer() {
 #[test]
 fn a_drive_program_holds_nothing_and_a_policy_is_not_one() {
     let policy = DRIVE.find("if in_a_domain(image) {").expect("the policy refusal");
-    let proof = DRIVE.find("mk_drive_proof(on_drive, image, &mut out) != 0").expect("the kernel's proof");
+    let proof =
+        DRIVE.find("mk_drive_proof(on_drive, image, &mut out) != 0").expect("the kernel's proof");
     let ok = DRIVE.find("Ok(CapsuleVerifySummary::zeroed())").expect("caps 0");
     assert!(policy < proof && proof < ok);
     assert!(DRIVE.contains("path.strip_prefix(b\"/pkg/\")"));
@@ -48,13 +49,21 @@ const LOAD: &str = include_str!("../../../capsule_linux/src/linux/call/spawn/exe
 /// read to the map, never the memory of a guest, never shared, never re-read.
 #[test]
 fn the_proved_bytes_are_the_mapped_bytes() {
-    let read = EXEC.find("let Ok(bytes) = store_read(&key(&path), MAX_IMAGE) else {").expect("one read");
+    let read = EXEC.find("let bytes = match program(&path) {").expect("one read");
     let proof = EXEC.find("crate::linux::attest::verify(&path, &bytes)").expect("the proof");
-    let kept = EXEC.find("return Ok(Program { path, bytes, argv: args, app });").expect("the same bytes kept");
+    let kept = EXEC
+        .find("return Ok(Program { path, bytes, argv: args, app });")
+        .expect("the same bytes kept");
     assert!(read < proof && proof < kept);
-    assert!(!EXEC.contains("let mut bytes") && !EXEC.contains("&mut bytes"), "the proved bytes are written");
-    assert_eq!(EXEC.matches("store_read(").count(), 1, "the program is read twice");
-    assert!(LOAD.contains("program: &Program") && LOAD.contains("image::program(guest, &program.bytes)"));
+    assert!(
+        !EXEC.contains("let mut bytes") && !EXEC.contains("&mut bytes"),
+        "the proved bytes are written"
+    );
+    assert_eq!(EXEC.matches("match program(").count(), 1, "the program is read twice");
+    assert!(
+        LOAD.contains("program: &Program")
+            && LOAD.contains("image::program(guest, &program.bytes)")
+    );
     let raw = INTERP.find("let raw: Vec<u8> = store_read(").expect("the interpreter's read");
     let checked = INTERP.find("crate::linux::attest::verify(&at, &raw)").expect("its proof");
     let mapped = INTERP.find("load_at(guest, &raw, INTERP_BASE)").expect("its map");

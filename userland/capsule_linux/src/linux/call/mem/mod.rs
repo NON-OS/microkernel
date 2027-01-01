@@ -23,7 +23,7 @@ mod lock;
 mod map;
 mod map_anon;
 mod map_args;
-mod map_exec;
+pub(crate) mod map_exec;
 pub(crate) mod map_exec_held;
 mod map_exec_windows;
 mod map_file;
