@@ -97,6 +97,8 @@ pub mod kernel_tree_write;
 pub mod machine;
 #[path = "../../../nonos-apple-stage1/src/mmu.rs"]
 pub mod mmu;
+#[path = "../../../nonos-apple-stage1/src/normal_ram.rs"]
+pub mod normal_ram;
 #[path = "../../../src/arch/aarch64/apple/pad_firmware.rs"]
 pub mod pad_firmware;
 #[path = "../../../nonos-apple-stage1/src/ram_map.rs"]

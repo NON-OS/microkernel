@@ -25,6 +25,7 @@ use super::stop::Stop;
 use crate::boot_args;
 use crate::carry::Carried;
 use crate::mmu::{self, ENTRIES, SLOTS};
+use crate::normal_ram::Ram;
 use crate::{allocator, cpu, heap};
 
 /// The tables of the identity map, page aligned as a table base must be.
@@ -43,15 +44,15 @@ pub(super) fn framebuffer(b: &Booted) -> (u64, u64) {
     (b.args.video.base, b.args.video.stride.saturating_mul(b.args.video.height))
 }
 
-/// Map one to one, caching on: Normal from the tree RAM base to the last whole
-/// gigabyte below the end of boot-argument RAM (phys_base is the load base);
-/// the rest, carve-outs speculation must not reach (aura#284), Device.
+/// Map one to one, caching on: RAM Normal as normal_ram.rs says; the rest,
+/// carve-outs speculation must not reach (aura#284), Device.
 pub(super) fn cache_on(b: &mut Booted, base: u64, args_at: u64) {
     // SAFETY: only the booting core touches the tables, before they are live.
     let tables = unsafe { &mut *addr_of_mut!(TABLES) };
-    let (l1, ram) = (addr_of!(tables.l1) as u64, b.m.dram_base);
-    let end = ((b.args.phys_base + b.args.mem_size) & !(mmu::GIB - 1)).min(ram + b.m.dram_size);
-    let normal = end.max(ram + mmu::GIB);
+    let l1 = addr_of!(tables.l1) as u64;
+    let Some((ram, normal)) = Ram::of(&b.m, &b.args).normal() else {
+        stop(&mut b.con, Stop::BadMap)
+    };
     let at = |i: usize| l1 + (i * ENTRIES * 8) as u64;
     if mmu::build(ram, normal - ram, &mut tables.l0, &mut tables.l1, at).is_err() {
         stop(&mut b.con, Stop::BadMap);
@@ -91,7 +92,7 @@ pub(super) fn arena(b: &mut Booted, base: u64, args_at: u64) -> (u64, u64) {
         (b.args.devtree, b.args.devtree_size),
         fb,
     ];
-    let ram_end = b.args.phys_base.saturating_add(b.args.mem_size);
+    let (ram_base, ram_end) = Ram::of(&b.m, &b.args).placeable().unwrap_or_default();
     // Room for the checks' work and for the stage copy of the image,
     // which is the only copy checked and loaded (`copy_in`).
     let carried_len = match b.carried {
@@ -101,8 +102,7 @@ pub(super) fn arena(b: &mut Booted, base: u64, args_at: u64) -> (u64, u64) {
     let Some(arena_len) = carried_len.checked_add(0x3FFF).map(|l| ARENA + (l & !0x3FFF)) else {
         stop(&mut b.con, Stop::NoArena)
     };
-    let Some(arena) =
-        heap::place(b.args.top_of_kernel_data, arena_len, b.args.phys_base, ram_end, &avoid)
+    let Some(arena) = heap::place(b.args.top_of_kernel_data, arena_len, ram_base, ram_end, &avoid)
     else {
         stop(&mut b.con, Stop::NoArena)
     };

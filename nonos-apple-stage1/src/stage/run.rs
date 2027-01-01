@@ -31,6 +31,7 @@ use crate::boot_args;
 use crate::carry::Carried;
 use crate::cpu;
 use crate::kernel_tree::Plan;
+use crate::normal_ram::Ram;
 use crate::STAGE1_SPIN;
 
 pub fn run(args_at: u64, base: u64) -> ! {
@@ -40,7 +41,7 @@ pub fn run(args_at: u64, base: u64) -> ! {
     let measured = super::measure::measure(base);
     super::evidence::say(&mut b.con, measured, &b.evidence);
     let (end, fb) = (b.end, memory::framebuffer(&b));
-    let ram_end = b.args.phys_base.saturating_add(b.args.mem_size);
+    let (ram_base, ram_end) = Ram::of(&b.m, &b.args).placeable().unwrap_or_default();
     // A refusal stops inside `admit`; coming back means admitted. What is
     // admitted is the copy of the stage, never the bytes iBoot loaded, so
     // nothing can change between the check and the load.
@@ -81,7 +82,7 @@ pub fn run(args_at: u64, base: u64) -> ! {
             &mut b.con,
             kernel.kernel(),
             b.args.top_of_kernel_data,
-            b.args.phys_base,
+            ram_base,
             ram_end,
             &avoid,
             (cuts[11] > cuts[10]).then_some((cuts[10], cuts[11])),

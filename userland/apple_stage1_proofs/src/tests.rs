@@ -26,6 +26,7 @@ mod kernel_load_tests;
 mod kernel_tree_tests;
 mod machine_tests;
 mod mmu_tests;
+mod normal_ram_tests;
 mod ram_map_tests;
 mod relocate_tests;
 mod slots_header_tests;

@@ -28,6 +28,9 @@ for Apple silicon, mounted by `#[path]`:
   or past the tables refused; and TCR_EL2 in both layouts HCR_EL2.E2H
   selects, the address size capped at 48 bits.
 
+- `normal_ram.rs`: the RAM mapped Normal, to the last whole gigabyte, and
+  the arena and the kernel kept inside it.
+
 - `heap.rs`: the arena the kernel checks of the stage allocate from, over a
   buffer here: blocks aligned as asked up to a page, inside the arena,
   clear of every other live block and left alone while held, across forty

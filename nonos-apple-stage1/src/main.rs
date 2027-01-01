@@ -70,6 +70,7 @@ mod kernel_tree_write;
 mod machine;
 mod memory;
 mod mmu;
+mod normal_ram;
 mod ram_map;
 mod relocate;
 #[cfg(feature = "semihosting")]
