@@ -221,8 +221,9 @@ a:then:[SIMPLEX] chats saved:120
 a:then:[SIMPLEX] core ready:900
 a:key:ret
 a:wait:5
-b:until:name=desktop_shell:1800
-b:then:[SHELL] lock screen up:900
+# b came up while the steps of a ran: its whole log since the start is read.
+b:logged:name=desktop_shell:1800
+b:logged:[SHELL] lock screen up:900
 b:type:bothkept1
 b:key:ret
 b:then:[SHELL] lock screen: unlocked:300
