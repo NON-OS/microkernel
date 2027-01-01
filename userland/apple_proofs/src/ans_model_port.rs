@@ -19,7 +19,7 @@ impl AnsPort for Dev<'_> {
             0x14 => m.reg(0x14) as u32,
             0x1c => {
                 let on = m.ready.get() || m.is(Break::Enabled);
-                let shut = m.reg(0x14) >> 14 & 3 == 1;
+                let shut = m.reg(0x14) >> 14 & 3 == 1 && !m.is(Break::NeverShut);
                 u32::from(on) | u32::from(m.is(Break::Fatal)) << 1 | u32::from(shut) << 3
             }
             0x1300 if m.is(Break::NoBootStatus) => 0,

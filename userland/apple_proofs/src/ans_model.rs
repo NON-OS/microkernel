@@ -33,6 +33,7 @@ pub enum Break {
     NoNvm,
     NeverReady,
     Fatal,
+    NeverShut,
     NeverOff,
     /// The admin command of this opcode: no answer, a failure, another tag,
     /// or a TCB that stays.
