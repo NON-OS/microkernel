@@ -51,6 +51,8 @@ pub enum BootArgsError {
     /// The device tree does not lie inside the RAM iBoot describes, or its
     /// address does not translate.
     DevtreeOutside,
+    /// The top of what iBoot loaded is not in that RAM.
+    TopOutside,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -121,12 +123,18 @@ pub fn parse(raw: &[u8]) -> Result<BootArgs, BootArgsError> {
     if devtree_size == 0 || devtree < phys_base || tree_end > ram_end {
         return Err(BootArgsError::DevtreeOutside);
     }
+    // What the stage carries is looked for up to here, and the arena placed
+    // from here on.
+    let top_of_kernel_data = u64_at(raw, TOP_OF_KERNEL_DATA);
+    if top_of_kernel_data < phys_base || top_of_kernel_data > ram_end {
+        return Err(BootArgsError::TopOutside);
+    }
     Ok(BootArgs {
         revision,
         virt_base,
         phys_base,
         mem_size,
-        top_of_kernel_data: u64_at(raw, TOP_OF_KERNEL_DATA),
+        top_of_kernel_data,
         video,
         devtree,
         devtree_size,

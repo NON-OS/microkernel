@@ -67,3 +67,19 @@ fn a_tree_outside_ram_is_refused() {
     assert_eq!(parse(&raw(2, VIRT + 0x1000, 0)), Err(BootArgsError::DevtreeOutside));
     assert_eq!(parse(&raw(2, u64::MAX, 16)), Err(BootArgsError::DevtreeOutside));
 }
+
+#[test]
+fn a_top_of_loaded_data_outside_ram_is_refused() {
+    let with_top = |top: u64| {
+        let mut b = raw(2, VIRT + 0x1000, 16);
+        b[32..40].copy_from_slice(&top.to_le_bytes());
+        parse(&b).map(|a| a.top_of_kernel_data)
+    };
+    // Every header behind the stage is read below this address.
+    for top in [0, PHYS - 1, PHYS + MEM + 1, u64::MAX] {
+        assert_eq!(with_top(top), Err(BootArgsError::TopOutside), "{top:#x}");
+    }
+    for top in [PHYS, PHYS + 0x80_0000, PHYS + MEM] {
+        assert_eq!(with_top(top), Ok(top));
+    }
+}

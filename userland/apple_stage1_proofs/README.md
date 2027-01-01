@@ -6,7 +6,7 @@ for Apple silicon, mounted by `#[path]`:
 - `boot_args.rs`: the boot arguments iBoot passes in x0, laid out as XNU
   are: the virtual address of the device tree carried to its physical one, each
   known revision command line length, and refusal of a short buffer, an
-  unknown revision and a tree that does not lie inside the RAM the arguments
+  unknown revision and a tree or a top of loaded data not inside the RAM the arguments
   describe, or whose address does not translate.
 
 - `relocate.rs`: the checks of the stage before it writes its own relocations: a
