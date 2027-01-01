@@ -2,18 +2,18 @@
 
 Each part of the M5, what the tree holds for it, and what it still needs.
 "Held" means tested, and fuzzed where it parses, off the target or under
-QEMU. Nothing below has run on the M5 yet: the first run is row A1
+QEMU. No run on the M5 is filed yet: the first is row A1
 ([a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md)). The device-tree
 detail and the evidence behind each line are in [the M5 map](m5-map.md),
 row by row.
 
 | Part | Row | In the tree | Still needed |
 |---|---|---|---|
-| First stage | A1 | Reads the boot arguments, the ADT and the machine; starts and parks every core; checks the carried kernel two signatures, self-attestation and rollback floor; writes the kernel device tree and handoff. Held under QEMU at two load addresses, and refused at a load address off 16 KiB ([`check_apple_stage1.py:31`](../../scripts/check_apple_stage1.py#L31 "load")) | The A1 run on the panel |
+| First stage | A1 | Reads the boot arguments, the ADT and the machine; starts and parks every core; checks the carried kernel two signatures, self-attestation and rollback floor; writes the kernel device tree and handoff. Held under QEMU at three load addresses, and refused at a load address off 16 KiB ([`check_apple_stage1.py:31`](../../scripts/check_apple_stage1.py#L31 "load")) | The A1 run on the panel |
 | Kernel entry | A-2 | The stage enters the real kernel, which takes its tree and handoff, moves to TTBR1 and brings up the AIC3, its console on the panel the stage left ([`mk/20-build.mk:2071`](../../mk/20-build.mk#L2071 "nonos-mk-apple-kernel-check"), [`check_apple_kernel.py:14`](../../scripts/check_apple_kernel.py#L14 "TTBR1")); the M5 stage admits and places it | The kernel past its first Apple IPI register on the M5 |
 | CPU cores | A-CPU | Every core started from the ADT and brought up by the kernel ([`start.rs:21`](../../nonos-apple-stage1/src/start.rs#L21 "cpu")) | Cluster frequency and idle states through the power manager |
 | Interrupts | A-AIC | AIC3 driver: lines, FIQ sources, fast IPIs ([`aic.rs`](../../src/arch/aarch64/apple/aic.rs#L17 "AIC"), [`fast_ipi.rs:34`](../../src/arch/aarch64/apple/fast_ipi.rs#L34 "fast_ipi")); layout and sources held | A run on the M5 |
-| IOMMU | A-DART | t8110 DART: geometry, 16 KiB page tables, reset, attach, flush, faults ([`unit.rs:40`](../../src/arch/aarch64/iommu/dart/unit.rs#L40 "reset")); held and fuzzed | A run on the M5; grants placed on 16 KiB pages by the broker |
+| IOMMU | A-DART | t8110 DART: geometry, 16 KiB page tables, reset, attach, flush, faults ([`unit.rs:40`](../../src/arch/aarch64/iommu/dart/unit.rs#L40 "reset")); held and fuzzed | A run on the M5 |
 | Coprocessors | A-RTK | ASC mailbox, RTKit messages and boot handshake, one coprocessor run end to end, its memory through its DART ([`rtkit_session.rs:31`](../../src/arch/aarch64/apple/rtkit_session.rs#L31 "Session")); held and fuzzed | A coprocessor started on the M5 |
 | Display | A-FB | iBoot framebuffer handed to the kernel at depth 32 (BGRX) or 30 (XRGB2101010) ([`handoff_fb.rs:29`](../../nonos-apple-stage1/src/handoff_fb.rs#L29 "depth")), drawn by the console of the kernel | A run on the M5. Brightness, modes and external screens need DCP (A-DCP) |
 | Keyboard and trackpad | A-IN | DockChannel FIFOs and the HID transport over MTP ([`dchid_pump.rs:40`](../../src/arch/aarch64/apple/dchid_pump.rs#L40 "Pump")); held and fuzzed | MTP started through RTKit on the M5, the interrupts of the DockChannel, the reports |

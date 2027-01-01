@@ -27,8 +27,8 @@ SME starts shut for every task: CPACR_EL1.SMEN traps it at EL0 and EL1
 ([`src/arch/aarch64/fpu/sme_open.rs:27`](../../src/arch/aarch64/fpu/sme_open.rs#L27 "CPACR_SMEN")). The first SME instruction of a task raises EC 0x1D
 ([`src/arch/aarch64/exceptions/handlers/sync.rs:43`](../../src/arch/aarch64/exceptions/handlers/sync.rs#L43 "EC_SME")). `sme_switch::first_use` then opens FP/SIMD and SME
 for that task, since streaming moves need both, and takes its area
-([`src/arch/aarch64/fpu/sme_switch.rs:90`](../../src/arch/aarch64/fpu/sme_switch.rs#L90 "first_use")). A task that never runs an SME instruction costs nothing:
-no area and no extra work at switch.
+([`src/arch/aarch64/fpu/sme_switch.rs:90`](../../src/arch/aarch64/fpu/sme_switch.rs#L90 "first_use")). A task that never runs an SME instruction takes no
+area; a switch only keeps and puts back its TPIDR2_EL0.
 
 Tasks are offered SME ([`src/arch/aarch64/fpu/sme_switch.rs:44`](../../src/arch/aarch64/fpu/sme_switch.rs#L44 "OFFERED_TO_TASKS")) on a core whose ID
 registers report it ([`src/arch/aarch64/fpu/sme_switch.rs:76`](../../src/arch/aarch64/fpu/sme_switch.rs#L76 "has_feature")). A trap the kernel does not serve ends the
@@ -60,8 +60,8 @@ its own, switched with its slot ([`src/arch/aarch64/fpu/sme_tpidr2.rs:34`](../..
 
 ## Signals, exec and spawn
 
-- The signal of a foreign task is refused while streaming mode or ZA is live,
-  since the handler would start with state the AAPCS64 call does not
+- A foreign thread whose signal handler starts or returns while streaming mode
+  or ZA is live is ended with SIGILL, since the handler would start with state the AAPCS64 call does not
   allow ([`src/arch/aarch64/fpu/guest.rs:34`](../../src/arch/aarch64/fpu/guest.rs#L34 "refuse_if_sme_live")).
 - A native thread redirected mid-SME ([ADR 0002](../../adr/0002-thread-redirect.md))
   is delivered at once: its SME state, area and TPIDR2_EL0 move into the

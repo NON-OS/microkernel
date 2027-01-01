@@ -86,10 +86,10 @@ does not offer NØNOS.
 - Option 2: the header of the boot area carries the recorded floor, the
   highest signed rollback index a kernel from the area has come up at
   ([`slots.rs:37`](../../nonos-apple-stage1/src/slots.rs#L37 "FLOOR_AT"), at byte 16 of each header copy, under the hash of
-  the copy itself). The raise ([`slots_write.rs:13`](../../nonos-apple-stage1/src/slots_write.rs#L13 "raised"), which the stage does
-  not carry) writes the header copy not being read, so a raise torn by
+  the copy itself). The raise ([`slots_write.rs:13`](../../nonos-apple-stage1/src/slots_write.rs#L13 "raised"), tested on the
+  host, which neither the stage nor the kernel calls yet) writes the header copy not being read, so a raise torn by
   power loss leaves the old header; [`below_recorded`](../../nonos-apple-stage1/src/slots.rs#L161 "below_recorded") is the test of
-  the stage of an admitted kernel against it. Next, with the
+  the stage of an admitted kernel against it. Next, with
   the read path of the stage from the boot area: the stage says in its handoff when
   the kernel it entered is below the recorded floor, and the kernel warns
   at the boot menu, or refuses under the Hardened and Air-Gapped profiles.

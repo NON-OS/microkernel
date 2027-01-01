@@ -110,8 +110,8 @@ FP/SIMD save and restored after it, and taken back when a switch picks the
 same task again. The `proof-sme` boot cell holds the moves; `esp-capsules`
 holds a task ZA, Z0, P0 and TPIDR2_EL0 across 200 yields each; each
 task has its own TPIDR2_EL0, and a foreign exec starts with none of it
-([`fresh_image`](../../src/arch/aarch64/fpu/sme_tpidr2.rs#L52 "fresh_image")). A foreign signal is refused while streaming mode or ZA
-is live ([`guest.rs:34`](../../src/arch/aarch64/fpu/guest.rs#L34 "refuse_if_sme_live")). HWCAP2 names SME, SME2 and SME2p1 at spawn
+([`fresh_image`](../../src/arch/aarch64/fpu/sme_tpidr2.rs#L52 "fresh_image")). A foreign signal handler while streaming mode or ZA
+is live ends its thread ([`guest.rs:34`](../../src/arch/aarch64/fpu/guest.rs#L34 "refuse_if_sme_live")). HWCAP2 names SME, SME2 and SME2p1 at spawn
 ([`hwcap.rs:69`](../../src/arch/aarch64/cpu/hwcap.rs#L69 "sme"), [`src/arch/aarch64/cpu/start_words.rs:34`](../../src/arch/aarch64/cpu/start_words.rs#L34 "put")). A
 core without SME refuses, and says why ([`refuse_sme`](../../src/arch/aarch64/exceptions/handlers/sync.rs#L98 "refuse_sme")). Tide `sme` class
 tiles sixteen rows and sixteen activations an instruction through the

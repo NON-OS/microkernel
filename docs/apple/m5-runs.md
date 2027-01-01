@@ -28,7 +28,7 @@ two commands that change the disk, from `tools/nonos-install-mac`
         --sha256 <boot.bin SHA-256> --dev-trust "$A1"
 
 then the recovery script in the recoveryOS of NONOS (step 6 there), and a
-boot of `NONOS` from the startup options. Passes, on the panel, top left
+boot of `NONOS` from the startup options. Passes, on the panel, top left, among other lines and in this order
 ([`stage/boot.rs:68`](../../nonos-apple-stage1/src/stage/boot.rs#L68 "NONOS"), [`survey.rs:30`](../../nonos-apple-stage1/src/survey.rs#L30 "panel"), [`stage/memory.rs:116`](../../nonos-apple-stage1/src/stage/memory.rs#L116 "arena"),
 [`stage/tree.rs:54`](../../nonos-apple-stage1/src/stage/tree.rs#L54 "kernel"), [`stage/stop.rs:35`](../../nonos-apple-stage1/src/stage/stop.rs#L35 "NoKernel")):
 

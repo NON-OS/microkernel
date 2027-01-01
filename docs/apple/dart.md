@@ -61,14 +61,15 @@ last changed each target: `dart_entries` 15.2 million inputs, `dart_table`
 million inputs, none failing, after the stuck-attach case it found was
 fixed ([`set_domains.rs:41`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L41 "attach"), [test](../../userland/apple_proofs/src/dart_set_tests.rs#L137 "a_stream_whose_attach_flush_stuck_is_off_at_once_and_its_tables_wait")).
 
+The broker rounds and aligns each grant to the 16 KiB leaf of a DART
+([`grant_unit`](../../src/hardware/broker/dma/unit_rule.rs#L31 "grant_unit")); the set refuses a smaller map ([`dart_set_tests.rs:175`](../../userland/apple_proofs/src/dart_set_tests.rs#L175 "a_4k_grant_is_refused_and_leaves_nothing_mapped")).
+
 Not yet shown:
 
 - the driver on the M5;
 - PARAMS1 and PARAMS2, which the driver does not read: the page size is
   required to be 16 KiB ([`PAGE_SHIFT`](../../src/arch/aarch64/iommu/dart/geometry.rs#L23 "PAGE_SHIFT")), which the device map records, and bypass
-  is never used;
-- grants smaller than 16 KiB: the broker places grants on 4 KiB pages, and
-  the set refuses them ([`dart_set_tests.rs:175`](../../userland/apple_proofs/src/dart_set_tests.rs#L175 "a_4k_grant_is_refused_and_leaves_nothing_mapped")).
+  is never used.
 - DARTs of several DART windows. The stage describes each window as a
   DART of its own but takes none of its mappers, since the ADT does not
   say which instance a mapper stream is on, so a device behind one gets

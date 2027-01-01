@@ -20,8 +20,8 @@ registers, read back, match the record of the boot CPU
 ([`record.rs`](../../src/arch/aarch64/user_cpu/record.rs#L109 "refusal")). One that differs, which includes a core of the
 other kind with other caches or features, runs no user code and prints what
 differs ([`user_setup_aarch64.rs`](../../src/smp/ap/user_setup_aarch64.rs#L18 "differs")). Missing: a run on the machine, which
-says whether the two kinds match; a way to keep background work on efficiency
-cores; cluster frequency and idle states, which go through the power
+says whether the two kinds match; a way to keep background work on the efficiency
+cores it is offered to first ([`on_cpu_wake.rs`](../../src/process/scheduler/selection/on_cpu_wake.rs#L58 "wake_idle_for")); cluster frequency and idle states, which go through the power
 manager and `pmp@70E00000`.
 
 **A-AIC.** Nodes: `aic@71000000` (`aic,3`, 0x1cc000 long, [`adt.tsv:87`](../hardware/apple-m5-j813-adt.tsv#L87 "aic")),
@@ -51,8 +51,8 @@ geometry, 16 KiB page tables, reset, attach, TLB flush, retire and fault
 read, tested and fuzzed on the host ([dart.md](dart.md)); the DARTs and
 their mappers read from the ADT into the tree of the kernel, a device
 `iommus` resolved from its `iommu-parent`; the DARTs behind
-`memory::iommu` when no SMMU is in service. Missing: a run on the M5, and
-grants placed on 16 KiB pages by the broker. No DMA device is turned on before it, since DMA goes
+`memory::iommu` when no SMMU is in service. Missing: a run on the M5.
+No DMA device is turned on before it, since DMA goes
 through an IOMMU or not at all.
 
 **A-RTK.** The coprocessors are `iop,ascwrap-v6` nodes: `ans@71600000`
