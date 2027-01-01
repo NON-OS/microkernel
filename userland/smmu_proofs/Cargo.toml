@@ -1,9 +1,9 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 #
-# Host-runnable proofs for the SMMUv3 driver's pure parts: ID register
-# decoding, queue arithmetic, and the command, STE, CD and page table
-# encodings. The kernel's own source is included via #[path].
+# Host-runnable proofs for the SMMUv3 driver: ID register decoding, queue
+# arithmetic, the command, STE, CD and page table encodings, and its domains
+# over a model of the unit. The kernel's own source is included via #[path].
 [package]
 name = "smmu_proofs"
 version = "0.3.0"
@@ -12,4 +12,5 @@ edition = "2021"
 [lib]
 path = "src/lib.rs"
 
-[dependencies]
+[dev-dependencies]
+spin = { version = "0.9", default-features = false, features = ["once", "mutex", "spin_mutex"] }

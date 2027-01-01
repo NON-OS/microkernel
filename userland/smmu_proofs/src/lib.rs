@@ -1,8 +1,23 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Host proofs for the SMMUv3 driver's pure parts. `smmu` mirrors the
+//! Host proofs for the SMMUv3 driver. `smmu` mirrors the
 //! kernel's module layout so the mounted files sit where they do there.
 
 pub mod smmu;
+
+#[cfg(test)]
+mod bench;
+#[cfg(test)]
+mod domain_end_tests;
+#[cfg(test)]
+mod driver_tests;
+#[cfg(test)]
+mod frames;
+#[cfg(test)]
+mod kernel;
+#[cfg(test)]
+mod memory;
+#[cfg(test)]
+use kernel::{arch, log, sys};
 
 #[cfg(test)]
 mod encode_tests;
