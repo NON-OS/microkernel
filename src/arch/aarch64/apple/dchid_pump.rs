@@ -100,9 +100,12 @@ impl Pump {
                 let hdr: [u8; HDR_LEN] = self.rx[..HDR_LEN].try_into().unwrap_or([0; HDR_LEN]);
                 match rest_len(&hdr) {
                     Ok(rest) => self.want = HDR_LEN + rest,
+                    // The step ends here: a FIFO that reads as all ones
+                    // would hand out such headers for ever.
                     Err(_) => {
                         self.refused = self.refused.saturating_add(1);
                         self.have = 0;
+                        return Ok(true);
                     }
                 }
             }

@@ -107,6 +107,8 @@ mod dchid_frame_tests;
 #[cfg(test)]
 mod dchid_pad_tests;
 #[cfg(test)]
+mod dchid_pump_dead_tests;
+#[cfg(test)]
 mod dchid_pump_tests;
 #[cfg(test)]
 mod dchid_send_tests;
