@@ -65,10 +65,26 @@ fn a_read_that_fails_releases_every_key_and_is_said_once() {
     take_lines();
     serve_as("driver.usb_hid0");
     assert_eq!(mac.turn(), ["-a"]);
+    assert_eq!(take_lines(), ["driver.apple_hid: a read failed (-1)\n"], "at once");
     assert_eq!(mac.turn().len(), 0);
-    assert_eq!(take_lines(), ["driver.apple_hid: a read failed (-1)\n"]);
+    assert_eq!(take_lines(), [""; 0], "and once");
     assert_eq!(mac.driver.turn(&mut crate::read::buffer()), 500);
     serve_as("driver.apple_hid0");
     mac.hold(0, &[B]);
     assert_eq!(mac.turn(), ["+b"], "its interfaces are kept");
+}
+
+#[test]
+fn a_flood_of_records_is_taken_a_part_a_turn_in_order() {
+    let mut mac = Mac::off();
+    mac.open();
+    for _ in 0..50 {
+        mac.hold(0, &[A]);
+        mac.hold(0, &[]);
+    }
+    // The descriptor, then 63 reports; the transport is up by the first.
+    assert_eq!(mac.turn().len(), 63);
+    assert_eq!(take_lines(), ["driver.apple_hid: the keyboard transport is up\n"]);
+    assert_eq!(mac.turn().len(), 37);
+    assert_eq!(mac.driver.interfaces.counts, Default::default());
 }

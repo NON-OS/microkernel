@@ -92,3 +92,16 @@ fn a_burst_longer_than_a_turn_is_all_taken_in_order() {
     }
     assert_eq!(seen, ["+a", "-a"].repeat(100));
 }
+
+#[test]
+fn a_volume_key_held_repeats_until_it_comes_up() {
+    let mut mac = Mac::up();
+    mac.report(KEYBOARD_AT, &media(VOLUME_UP));
+    let first = mac.turn();
+    assert_eq!(first.len(), 1);
+    let held: Vec<String> = (0..500).flat_map(|_| mac.turn()).collect();
+    assert!(held.len() > 2 && held.iter().all(|e| *e == first[0]), "{held:?}");
+    mac.report(KEYBOARD_AT, &media(0));
+    assert_eq!(mac.turn(), [first[0].replace('+', "-")]);
+    assert_eq!((0..500).map(|_| mac.turn().len()).sum::<usize>(), 0);
+}
