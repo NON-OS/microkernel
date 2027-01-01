@@ -88,7 +88,7 @@ class Steps(unittest.TestCase):
         for step in rs.STEPS.values():
             every += step.get("steps", [])
         for s in every:
-            if s in (rs.MARK, rs.RESTART, rs.READ, rs.QUIET, rs.REVIEWED):
+            if s in (rs.MARK, rs.RESTART, rs.READ, rs.QUIET, rs.STILL, rs.REVIEWED):
                 continue
             kind, _, arg = s.partition(":")
             self.assertIn(kind, KINDS, s)
@@ -170,6 +170,20 @@ class Waits(unittest.TestCase):
         self.assertTrue(row.quiet(drive, 100, lambda s: None))
         self.assertEqual(len(asked), 10 + row.QUIET_S + 1, "the job that followed is waited for")
         self.assertFalse(row.quiet(lambda s: (True, sync + owed), 50, lambda s: None))
+
+    def test_a_look_has_ended_once_no_further_account_is_read(self):
+        w, slept = row.Walk(row_node.Heard()), []
+
+        def rest(secs):
+            slept.append(secs)
+            if len(slept) < 200:
+                one = len(slept) if len(slept) <= 20 else 1
+                w.heard.call({"method": "eth_getBalance", "params": [f"0x{one:040x}", "latest"]})
+        self.assertFalse(row.still(w, 50, rest))
+        slept.clear()
+        w.heard = row_node.Heard()
+        self.assertTrue(row.still(w, 190, rest), "its own account read again is no look")
+        self.assertEqual(len(slept), 20 + row.STILL_S + 1)
 
     def test_a_long_wait_keeps_the_desktop_awake(self):
         keys = []

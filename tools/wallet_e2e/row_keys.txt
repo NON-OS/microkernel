@@ -298,6 +298,7 @@ key:tab
 key:ret
 wait:3
 wait:5
+row:still:900
 row:mark
 key:tab
 key:left
@@ -308,6 +309,9 @@ wait:90
 # receive on both sides
 key:esc
 wait:2
+key:tab
+key:ret
+wait:3
 key:tab
 key:tab
 key:tab
@@ -586,6 +590,7 @@ key:pgdn
 wait:2
 hold:ret:2500
 wait:20
+shot:deposit-held
 then:job pool sync: starting:600
 then:job pool sync: done:900
 row:quiet:900

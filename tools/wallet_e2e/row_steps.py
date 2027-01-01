@@ -23,7 +23,8 @@ clipboard pasted into it ([ROW-CLIP]). A step `row:mark` takes a mark
 of what was heard, so a proof can tell what came after the wipe from
 what came before it; `row:read:S` waits until the wallet has read an
 account since the last mark, `row:quiet:S` until no job of the shield
-runs, as a job holds the buttons of Notes and the removal of a wallet, and
+runs, as a job holds the buttons of Notes and the removal of a wallet,
+`row:still:S` until it reads no further account for a while, and
 `row:review:S` until the answer to a review's batch went back to the
 wallet since the last mark: a call of the pool is reviewed on fresh reads
 of the node once its job is done, and a hold before the review is up signs
@@ -53,6 +54,7 @@ LOCK = "walletlock1"
 MARK = "row:mark"
 READ = "row:read:300"
 QUIET = "row:quiet:900"
+STILL = "row:still:900"
 REVIEWED = "row:review:300"
 RESTART = "row:restart"
 CLIP = re.compile(r"\[ROW-CLIP\] (\S+) (\d+)")
@@ -126,7 +128,9 @@ DEV_CHAIN = ["key:esc", "wait:2", *press(0), *press(7), *press(10), *press(2), "
 # A restore begins one on the network it was made on, Mainnet here, and one
 # that could not read there is not asked again on another; the settle
 # account is the old path's second address, read with the third batch.
-LOOK = [*press(1), "wait:3", *press(9), "wait:5", MARK, *last(), READ, "wait:90"]
+# The press stops a look under way (scan_run.rs press), so it waits until
+# no further account was read for a while.
+LOOK = [*press(1), "wait:3", *press(9), "wait:5", STILL, MARK, *last(), READ, "wait:90"]
 
 
 def clip():
@@ -352,7 +356,7 @@ STEPS = {
         "proof": proof_words,
     },
     "receive on both sides": {
-        "steps": ["key:esc", "wait:2", *press(3), "wait:60", "key:ret", "wait:3", *clip(),
+        "steps": ["key:esc", "wait:2", *press(0), *press(3), "wait:60", "key:ret", "wait:3", *clip(),
                   *press(1), "wait:5", "key:ret", "wait:3", *clip()],
         "proof": proof_receive,
     },
@@ -364,7 +368,7 @@ STEPS = {
     },
     "deposit into the pool": {
         "steps": [*PRIVATE, *NOTES, *press(8), *EMPTY, "type:0.005", MARK, "key:ret",
-                  "then:job pool deposit: done:600", REVIEWED, *held(), *CONFIRMED,
+                  "then:job pool deposit: done:600", REVIEWED, *held(), "shot:deposit-held", *CONFIRMED,
                   MARK, *press(8), "then:job pool prove: done:900", REVIEWED, *held(),
                   *CONFIRMED],
         "proof": proof_deposit,

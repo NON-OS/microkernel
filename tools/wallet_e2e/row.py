@@ -58,6 +58,7 @@ NET_LANE = ("--lane", "iommu=intel")
 INSTALL_STEPS = ROOT / "tools/nonos_test_image/kept/install.steps"
 OFF_WAIT_S = 180
 QUIET_S = 15
+STILL_S = 60
 # Payments from outside the wallet, made on the fork with anvil methods.
 FUND_ETH = 10**18
 FUND_NOX = 10 * 10**18
@@ -94,6 +95,20 @@ def was_read(w, since, wait_s, rest=None):
     `wait_s`."""
     for _ in range(wait_s):
         if w.heard.mark()[0] > since:
+            return True
+        (rest or time.sleep)(1)
+    return False
+
+
+def still(w, wait_s, rest=None):
+    """Whether the wallet reads no account it had not read for STILL_S
+    within `wait_s`: a look for further accounts asks about the next ones a
+    second after the last were answered (accounts/scan_run.rs)."""
+    at, since = w.heard.known(), 0
+    for _ in range(wait_s):
+        now = w.heard.known()
+        at, since = now, since + 1 if now == at else 0
+        if since > STILL_S:
             return True
         (rest or time.sleep)(1)
     return False
@@ -214,6 +229,8 @@ def one_case(i, name, step, w, drive):
                 at = w.marks[-1] if w.marks else mark
                 if kind == "quiet":
                     done = quiet(drive, wait_s, rest)
+                elif kind == "still":
+                    done = still(w, wait_s, rest)
                 elif kind == "review":
                     done = reviewed(w, at[2], wait_s, rest)
                 else:

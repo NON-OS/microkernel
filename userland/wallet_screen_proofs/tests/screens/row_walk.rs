@@ -226,7 +226,9 @@ fn from_the_words() {
 
 fn received() {
     let mut w = case("receive on both sides");
-    w.on(side_states::private_home());
+    /* The case before leaves the wallet on the Ethereum side. */
+    w.on(side_states::public_home());
+    assert_eq!(w.to("wait:3"), [Some(Side(0))]);
     assert_eq!(w.to("wait:60"), [Some(Place(1))]);
     assert_eq!(w.at(), (VIEW_RECEIVE, Private));
     assert_eq!(w.to("wait:3"), [None], "Enter copies");
