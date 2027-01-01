@@ -16,7 +16,10 @@
 
 //! One run: the sealed test approved, then tries until it passes, the tries
 //! run out, or the person stops it. Each try asks the model for the target
-//! file, writes it in the folder, and runs the sealed test in the box.
+//! file, writes it in the folder, and runs the sealed test in the box. A
+//! coder that hands back, byte for byte, a file the reviewer rejected has
+//! no more to give: the run stops trying and waits for the person, who
+//! ships it as it is or not (`decide`). It never ships by itself.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -38,6 +41,14 @@ pub enum Ended {
     NotShipped(String),
 }
 
+/// A file the sealed test passed and the reviewer rejected, handed back
+/// the same by the coder: what the person sees before deciding.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Objection {
+    pub text: String,
+    pub why: String,
+}
+
 /// What a call left the run doing.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Step {
@@ -45,6 +56,9 @@ pub enum Step {
     Waiting,
     /// A try failed and another is left: call `step` again.
     Again,
+    /// The coder handed back the file the reviewer rejected: the person
+    /// decides (`objection`, then `decide`).
+    Deciding,
     Ended(Ended),
 }
 
@@ -66,6 +80,10 @@ pub struct Run {
     /// The text last written to the target, for the diff of the next.
     written: String,
     tries: u8,
+    /// The last file the reviewer rejected, and why.
+    rejected: Option<Objection>,
+    /// The same file handed back: the person decides.
+    deciding: Option<Objection>,
 }
 
 impl Run {
@@ -93,6 +111,8 @@ impl Run {
             review: false,
             written: String::new(),
             tries: 0,
+            rejected: None,
+            deciding: None,
         }
     }
 
@@ -100,6 +120,26 @@ impl Run {
     pub fn with_review(mut self) -> Run {
         self.review = true;
         self
+    }
+
+    /// What the person decides on, while the run waits for them.
+    pub fn objection(&self) -> Option<&Objection> {
+        self.deciding.as_ref()
+    }
+
+    /// The person decides on a file the reviewer rejected and the coder
+    /// handed back the same: yes ships it, and the log says the person
+    /// shipped it over the reviewer; no ends the run unshipped with why.
+    pub fn decide(&mut self, t: u64, yes: bool, show: &mut dyn Show) -> Step {
+        let Some(o) = self.deciding.take() else { return self.now() };
+        let digest = nonos_hash::sha256(o.text.as_bytes());
+        self.log.decided(t, yes, digest, &self.target, &o.why);
+        if !yes {
+            let why = format!("the reviewer rejected it and the person did not ship it: {}", o.why);
+            return self.end_shown(show, t, Outcome::Refused, &why);
+        }
+        show.line(Role::Run, &format!("the person ships {} over the reviewer", self.target));
+        self.ship(t, &o.text, show)
     }
 
     /// How the run ended, once it has.
@@ -198,7 +238,7 @@ impl Run {
     /// the run waits for the person or has ended. Several runs share one
     /// engine by asking this, then handing the answer to `answered`.
     pub fn coder_ask(&mut self, show: &mut dyn Show) -> Option<String> {
-        if self.ended.is_some() || !self.approved {
+        if self.ended.is_some() || !self.approved || self.deciding.is_some() {
             return None;
         }
         self.tries += 1;
@@ -217,7 +257,7 @@ impl Run {
         show: &mut dyn Show,
         t: u64,
     ) -> Step {
-        if self.ended.is_some() || !self.approved {
+        if self.ended.is_some() || !self.approved || self.deciding.is_some() {
             return self.now();
         }
         let answer = match answer {
@@ -290,6 +330,16 @@ impl Run {
             return self.end_shown(show, t, Outcome::Refused, why);
         }
         if v.failed == 0 && v.passed > 0 && self.review {
+            if let Some(o) = self.rejected.as_ref().filter(|o| o.text == text) {
+                // Asking again would only spend the tries left on the same file.
+                let o = o.clone();
+                show.line(
+                    Role::Run,
+                    "the coder handed back the file the reviewer rejected; the person decides",
+                );
+                self.deciding = Some(o);
+                return Step::Deciding;
+            }
             show.line(Role::Reviewer, &format!("reads {}", self.target));
             let ask = review::ask(&self.goal, &self.target, &text, &self.sealed);
             let said = engine.ask_shown(&ask, REVIEW_NEW, &mut |p| show.words(Role::Reviewer, p));
@@ -300,6 +350,7 @@ impl Run {
                 }
                 Ok(Said::Reject(why)) => {
                     show.line(Role::Reviewer, &format!("rejects it: {why}"));
+                    self.rejected = Some(Objection { text: text.clone(), why: why.clone() });
                     let said = format!("The test passed, but the reviewer rejected it: {why}");
                     return self.again_shown(show, t, said);
                 }
@@ -307,15 +358,19 @@ impl Run {
             }
         }
         if v.failed == 0 && v.passed > 0 {
-            let digest = nonos_hash::sha256(text.as_bytes());
-            self.log.close(t, Outcome::Done);
-            self.log.done(t, true, digest, &self.target);
-            let ended = Ended::Shipped { path: self.target.clone(), digest };
-            self.ended = Some(ended.clone());
-            show.block(Role::Run, &format!("shipped {}", self.target), &text);
-            return Step::Ended(ended);
+            return self.ship(t, &text, show);
         }
         self.again_shown(show, t, v.said)
+    }
+
+    fn ship(&mut self, t: u64, text: &str, show: &mut dyn Show) -> Step {
+        let digest = nonos_hash::sha256(text.as_bytes());
+        self.log.close(t, Outcome::Done);
+        self.log.done(t, true, digest, &self.target);
+        let ended = Ended::Shipped { path: self.target.clone(), digest };
+        self.ended = Some(ended.clone());
+        show.block(Role::Run, &format!("shipped {}", self.target), text);
+        Step::Ended(ended)
     }
 
     fn again_shown(&mut self, show: &mut dyn Show, t: u64, said: String) -> Step {
@@ -360,6 +415,7 @@ impl Run {
     fn now(&self) -> Step {
         match &self.ended {
             Some(e) => Step::Ended(e.clone()),
+            None if self.deciding.is_some() => Step::Deciding,
             None if self.approved => Step::Again,
             None => Step::Waiting,
         }

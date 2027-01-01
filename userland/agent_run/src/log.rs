@@ -52,6 +52,23 @@ impl Log {
         self.put(t, &Event::SealedApproval(SealedApproval { approved, digest, suite }));
     }
 
+    /// The person decided on a file the reviewer rejected, whose bytes
+    /// hash to `digest`: shipped over the reviewer, or not. The town hall
+    /// of the City counts it with the approvals and rejections of the
+    /// person, and the suite names the file, the decision and the reason.
+    pub fn decided(&mut self, t: u64, yes: bool, digest: [u8; 32], target: &str, why: &str) {
+        let suite = match yes {
+            true => alloc::format!("{target}: the person shipped it over the reviewer: {why}"),
+            false => {
+                alloc::format!("{target}: the person did not ship it over the reviewer: {why}")
+            }
+        };
+        self.put(
+            t,
+            &Event::SealedApproval(SealedApproval { approved: yes, digest, suite: &suite }),
+        );
+    }
+
     pub fn open(&mut self, t: u64, title: &str) {
         let e = TaskOpen { task: TASK, agent: AGENT, role: Role::Builder, parent: TASK, title };
         self.put(t, &Event::TaskOpen(e));

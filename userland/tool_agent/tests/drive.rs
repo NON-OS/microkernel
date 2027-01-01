@@ -29,7 +29,9 @@ use std::rc::Rc;
 use agent_run::run::Ended;
 use agent_run::tide::{Clock, Together};
 use agent_run::{Answer, BoxEnd, Engine, Folder, Sealed, TestBox, Verdict};
-use nonos_agent::drive::{goal, is_yes, Boxes, Coder, Logs, Person, Ports, NOT_SHIPPED, NO_PLAN};
+use nonos_agent::drive::{
+    goal, is_yes, Boxes, Coder, Logs, Person, Ports, NOT_SHIPPED, NO_PLAN, SHIP_ASK,
+};
 use nonos_agent::print::Printer;
 use nonos_agent::script::{driver_in, verdict};
 use nonos_eventlog::{Event, LogHeader, LogReader};
@@ -38,6 +40,8 @@ const PLAN_ONE: &str = "TASK calc.py\nFILE: test_calc.py\n```python\nimport unit
 const PLAN_TWO: &str = "TASK calc.py\nFILE: test_calc.py\n```python\nimport unittest\nimport calc\n\nclass T(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(calc.add(2, 3), 5)\n```\nTASK words.py\nFILE: test_words.py\n```python\nimport unittest\nimport words\n\nclass T(unittest.TestCase):\n    def test_up(self):\n        self.assertEqual(words.up('ab'), 'AB')\n```\n";
 const WRONG: &str = "FILE: calc.py\n```python\ndef add(a, b):\n    return a - b\n```\n";
 const RIGHT: &str = "FILE: calc.py\n```python\ndef add(a, b):\n    return a + b\n```\n";
+/// RIGHT written another way: a changed file, which goes to the reviewer.
+const RIGHT2: &str = "FILE: calc.py\n```python\ndef add(a, b):\n    \"\"\"The sum of a and b.\"\"\"\n    return a + b\n```\n";
 const UP: &str = "FILE: words.py\n```python\ndef up(s):\n    return s.upper()\n```\n";
 
 /// The stand-in coder: each role answers from its own list, in order.
@@ -93,10 +97,11 @@ impl Coder for Model {
     }
 }
 
-struct Says(Option<&'static str>);
+/// The person: each answer in turn, then the end of input.
+struct Says(VecDeque<&'static str>);
 impl Person for Says {
     fn answer(&mut self) -> Option<String> {
-        self.0.take().map(String::from)
+        self.0.pop_front().map(String::from)
     }
 }
 
@@ -180,7 +185,11 @@ struct Goal {
     box_runs: u32,
 }
 
-fn run(case: &'static str, mut model: Model, yes: Option<&'static str>) -> Goal {
+fn run(case: &'static str, model: Model, yes: Option<&'static str>) -> Goal {
+    run_says(case, model, yes.as_slice())
+}
+
+fn run_says(case: &'static str, mut model: Model, says: &[&'static str]) -> Goal {
     let mut printer = Printer::new(Vec::new());
     let mut files = Files::default();
     let runs = Rc::new(RefCell::new(0));
@@ -188,7 +197,8 @@ fn run(case: &'static str, mut model: Model, yes: Option<&'static str>) -> Goal 
     let mut kept = Kept::default();
     let mut clock = Tick(0);
     let ports = Ports { folder: &mut files, boxes: &mut boxes, logs: &mut kept, clock: &mut clock };
-    let done = goal("add numbers", &mut model, &mut Says(yes), ports, &mut printer);
+    let mut person = Says(says.iter().copied().collect());
+    let done = goal("add numbers", &mut model, &mut person, ports, &mut printer);
     let out = String::from_utf8(printer.out).unwrap();
     let box_runs = *runs.borrow();
     Goal { code: done.code, ended: done.ended, out, files, kept, model, box_runs }
@@ -377,14 +387,115 @@ fn a_goal_met_in_part_says_how_many_files_shipped() {
 fn a_reviewer_that_rejects_sends_the_coder_back() {
     let model = Model {
         plans: [Ok(PLAN_ONE.into())].into(),
-        files: files(&[("calc.py", &[RIGHT, RIGHT])]),
+        files: files(&[("calc.py", &[RIGHT, RIGHT2])]),
         reviews: [Ok("REJECT: it has no docstring".into()), Ok("APPROVE".into())].into(),
         ..Model::default()
     };
     let g = run("review", model, Some("yes"));
     assert_eq!(g.code, 0);
     assert!(g.out.contains("reviewer: rejects it: it has no docstring"));
+    assert!(!g.out.contains(SHIP_ASK), "a changed file goes round, not to the person");
+    assert_eq!(reviews_asked(&g.model), 2);
     assert_eq!(g.box_runs, 3);
+}
+
+fn reviews_asked(m: &Model) -> usize {
+    m.asked.iter().filter(|a| a.starts_with("You review")).count()
+}
+
+/// The texts of the decisions of the person in a log, and whether each shipped.
+fn decisions(log: &[u8]) -> Vec<(bool, String)> {
+    let mut r = LogReader::new(log).unwrap();
+    let mut out = vec![];
+    r.all(|x| {
+        if let Ok(Event::SealedApproval(a)) = x.unwrap().event() {
+            if a.suite.contains("over the reviewer") {
+                out.push((a.approved, a.suite.to_string()));
+            }
+        }
+        true
+    });
+    out
+}
+
+/// The coder hands back the file the reviewer rejected, byte for byte.
+fn same_twice() -> Model {
+    Model {
+        plans: [Ok(PLAN_ONE.into())].into(),
+        files: files(&[("calc.py", &[RIGHT, RIGHT, RIGHT, RIGHT])]),
+        reviews: [Ok("REJECT: the test does not cover negative numbers".into())].into(),
+        ..Model::default()
+    }
+}
+
+#[test]
+fn the_same_file_handed_back_goes_to_the_person_and_a_yes_ships_it() {
+    let g = run_says("same-yes", same_twice(), &["yes", "yes"]);
+    assert_eq!(g.code, 0, "{}", g.out);
+    assert!(matches!(&g.ended[0], (t, Ended::Shipped { .. }) if t == "calc.py"));
+    for said in [
+        "reviewer: rejects it: the test does not cover negative numbers",
+        "coder: writes calc.py (try 2)",
+        "run: the coder handed back the file the reviewer rejected; the person decides",
+        "run: calc.py, handed back the same after the reviewer rejected it",
+        "tester: test_calc.py passed with this file",
+        "reviewer: rejected it: the test does not cover negative numbers",
+        SHIP_ASK,
+        "run: the person ships calc.py over the reviewer",
+        "run: calc.py: shipped, sha256 ",
+    ] {
+        assert!(g.out.contains(said), "missing {said:?} in:\n{}", g.out);
+    }
+    assert!(!g.out.contains("try 3"), "no try is spent on the same file:\n{}", g.out);
+    assert_eq!(reviews_asked(&g.model), 1, "the reviewer is not asked the same again");
+    assert_eq!(g.files.0["calc.py"], b"def add(a, b):\n    return a + b\n");
+    let d = decisions(&g.kept.0[&1]);
+    assert_eq!(d.len(), 1);
+    assert!(d[0].0, "shipped");
+    assert!(d[0].1.starts_with("calc.py: the person shipped it over the reviewer: "), "{d:?}");
+}
+
+#[test]
+fn the_same_file_handed_back_and_a_no_ends_it_unshipped() {
+    for (case, says) in [("same-no", &["yes", "no"][..]), ("same-eof", &["yes"][..])] {
+        let g = run_says(case, same_twice(), says);
+        assert_eq!(g.code, NOT_SHIPPED, "{case}: {}", g.out);
+        let want = "the reviewer rejected it and the person did not ship it: the test does not cover negative numbers";
+        assert!(
+            matches!(&g.ended[0], (_, Ended::NotShipped(w)) if w == want),
+            "{case}: {:?}",
+            g.ended
+        );
+        assert!(g.out.contains(SHIP_ASK), "{case}");
+        assert!(!g.out.contains("try 3"), "{case}: {}", g.out);
+        let d = decisions(&g.kept.0[&1]);
+        assert_eq!(d.len(), 1, "{case}");
+        assert!(!d[0].0, "{case}: not shipped");
+    }
+}
+
+#[test]
+fn with_two_tasks_each_is_decided_on_its_own() {
+    let model = Model {
+        plans: [Ok(PLAN_TWO.into())].into(),
+        files: files(&[("calc.py", &[RIGHT, RIGHT]), ("words.py", &[UP, UP])]),
+        reviews: [Ok("REJECT: calc is too short".into()), Ok("REJECT: words is too short".into())]
+            .into(),
+        room: 2,
+        ..Model::default()
+    };
+    let g = run_says("same-two", model, &["yes", "yes", "no"]);
+    assert_eq!(g.code, NOT_SHIPPED, "{}", g.out);
+    assert!(matches!(&g.ended[0], (t, Ended::Shipped { .. }) if t == "calc.py"), "{:?}", g.ended);
+    assert!(
+        matches!(&g.ended[1], (t, Ended::NotShipped(w)) if t == "words.py" && w.contains("words is too short")),
+        "{:?}",
+        g.ended
+    );
+    assert_eq!(g.out.matches(SHIP_ASK).count(), 2, "{}", g.out);
+    assert_eq!(decisions(&g.kept.0[&1]).len(), 1);
+    assert_eq!(decisions(&g.kept.0[&2]).len(), 1);
+    assert!(decisions(&g.kept.0[&1])[0].0 && !decisions(&g.kept.0[&2])[0].0);
 }
 
 #[test]

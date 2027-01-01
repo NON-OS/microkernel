@@ -1,0 +1,58 @@
+[
+ {
+  "name": "same-file-goes-to-the-reviewer-again",
+  "file": "userland/agent_run/src/run.rs",
+  "old": ".filter(|o| o.text == text)",
+  "new": ".filter(|_| false)",
+  "crate": "userland/agent_run",
+  "test": "the_same_file_handed_back"
+ },
+ {
+  "name": "a-yes-over-the-reviewer-does-not-ship",
+  "file": "userland/agent_run/src/run.rs",
+  "old": "        self.ship(t, &o.text, show)\n    }\n\n    /// How the run ended",
+  "new": "        self.end_shown(show, t, Outcome::Refused, &o.why)\n    }\n\n    /// How the run ended",
+  "crate": "userland/agent_run",
+  "test": "the_same_file_handed_back"
+ },
+ {
+  "name": "coder-asked-while-the-person-decides",
+  "file": "userland/agent_run/src/run.rs",
+  "old": "if self.ended.is_some() || !self.approved || self.deciding.is_some() {\n            return None;",
+  "new": "if self.ended.is_some() || !self.approved {\n            return None;",
+  "crate": "userland/agent_run",
+  "test": "waits_for_the_person"
+ },
+ {
+  "name": "decision-left-out-of-the-log",
+  "file": "userland/agent_run/src/log.rs",
+  "old": "&Event::SealedApproval(SealedApproval { approved: yes, digest, suite: &suite }),",
+  "new": "&Event::Unknown { kind: 0, body: &digest[..usize::from(yes) * 0] },",
+  "crate": "userland/agent_run",
+  "test": "the_same_file"
+ },
+ {
+  "name": "sealed-test-text-back-in-the-review",
+  "file": "userland/agent_run/src/review.rs",
+  "old": "        path = sealed.path,\n    )",
+  "new": "        path = sealed.path,\n    ) + &sealed.text",
+  "crate": "userland/agent_run",
+  "test": "the_reviewer_reads_the_file_alone"
+ },
+ {
+  "name": "the-person-is-never-asked",
+  "file": "userland/tool_agent/src/drive.rs",
+  "old": "if decide(r, person, &mut Shown { to: out, task: tag(i) }, clock.now_ms()) {",
+  "new": "if false && decide(r, person, &mut Shown { to: out, task: tag(i) }, clock.now_ms()) {",
+  "crate": "userland/tool_agent",
+  "test": "the_same_file_handed_back"
+ },
+ {
+  "name": "end-of-input-ships-it",
+  "file": "userland/tool_agent/src/drive.rs",
+  "old": "    let yes = person.answer().is_some_and(|l| is_yes(&l));\n    run.decide",
+  "new": "    let yes = person.answer().is_none_or(|l| is_yes(&l));\n    run.decide",
+  "crate": "userland/tool_agent",
+  "test": "a_no_ends_it_unshipped"
+ }
+]

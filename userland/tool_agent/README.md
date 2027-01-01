@@ -10,15 +10,20 @@ with no network. `agent` alone says how ([words.rs](src/words.rs#L23 "USAGE")).
    printed with what came of it, and each opened and not used is closed.
 2. The planner splits the goal into one or two tasks, each a file and the
    sealed test that proves it, and the tests are shown whole
-   ([drive.rs](src/drive.rs#L103 "plan_of")).
+   ([drive.rs](src/drive.rs#L106 "plan_of")).
 3. Nothing is written until the person types yes; then each sealed test runs
    in the box before any code and must fail there, or it proves nothing and
-   the task ends refused ([drive.rs](src/drive.rs#L97 "is_yes")).
+   the task ends refused ([drive.rs](src/drive.rs#L100 "is_yes")).
 4. The coder writes each file; with two tasks, both answers come from
    sessions open at the same time, in the same waves of engine.tide
    (agent_run `Tide::ask_together`). The tester runs the sealed test in the
    Linux box, the reviewer reads a version that passed, and a failure goes
-   back to the coder with what the test said, up to four tries.
+   back to the coder with what the test said, up to four tries. A coder
+   that hands back, byte for byte, the file the reviewer rejected stops
+   trying: the person sees the file, that the sealed test passed and the
+   words of the reviewer, and types yes to ship it as it is; anything else,
+   or the end of input, ends the task unshipped. The log records the
+   decision of the person ([drive.rs](src/drive.rs#L241 "decide")).
 5. Each step is printed as it happens: who works, the words of the model as
    they come, each diff, each test run with its output, each retry and its
    reason, and the file shipped ([print.rs](src/print.rs#L28 "Printer")).
@@ -65,7 +70,7 @@ memory for a coder model, or engine.tide is not running, so nothing was started
 memory, stops half way, or runs past its time: the line of agent_run says so.
 A goal with a file not shipped ends with "The goal was not met: nothing was
 shipped." or "The goal was met in part: 1 of 2 files shipped."
-([drive.rs](src/drive.rs#L228 "goal_sentence")).
+([drive.rs](src/drive.rs#L255 "goal_sentence")).
 A box that does not start says why ([boxed.rs](src/boxed.rs#L58 "not_started")); one killed at its
 time limit or that ends with no verdict costs the try. Ctrl+C ends the
 program: the box ends with it, since a box is a run of its caller, and

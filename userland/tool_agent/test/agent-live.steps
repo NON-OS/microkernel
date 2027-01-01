@@ -18,7 +18,9 @@
 # coder-1.5b was held in memory, a sealed test failed in the box before any
 # code, the same test passed after the coder wrote, and the file shipped
 # (tools/nonos_test_image/rows.toml). The last wait also ends on a run that
-# did not ship or did not start, so the row is judged at once.
+# did not ship or did not start, or that waits for the person to ship over
+# the reviewer a file the coder handed back the same, which is never typed
+# here, so the row is judged at once.
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
 key:ret
@@ -81,6 +83,6 @@ type:agent --model coder-1.5b add two numbers
 key:ret
 upto:run: type yes to have the coder write|run: not started:|agent: :3600
 reply:run: type yes to have the coder write|run: not started:|agent: :yes
-upto:: shipped, sha256 |not shipped: |run: not started::7200
+upto:: shipped, sha256 |not shipped: |run: not started:|type yes to ship it as it is:7200
 wait:5
 shot:agent

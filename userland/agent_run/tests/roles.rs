@@ -29,6 +29,9 @@ use nonos_eventlog::LogHeader;
 const TEST: &str = "import unittest\nfrom adder import add\n\nclass T(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(2, 3), 5)\n";
 const GOOD: &str = "FILE: adder.py\n```python\ndef add(a, b):\n    return a + b\n```\n";
 const BAD: &str = "FILE: adder.py\n```python\ndef add(a, b):\n    return a - b\n```\n";
+/// GOOD written another way: a changed file, which goes to the reviewer.
+const GOOD2: &str =
+    "FILE: adder.py\n```python\ndef add(a, b):\n    total = a + b\n    return total\n```\n";
 
 struct Model(VecDeque<Answer>, Vec<String>);
 impl Engine for Model {
@@ -174,7 +177,7 @@ fn a_rejected_version_is_tried_again_with_the_reason_and_an_approved_one_ships()
         VecDeque::from([
             Ok(GOOD.into()),
             Ok("REJECT: it only adds 2 and 3".into()),
-            Ok(GOOD.into()),
+            Ok(GOOD2.into()),
             Ok("APPROVE".into()),
         ]),
         vec![],
@@ -259,4 +262,100 @@ fn the_diff_shows_what_changed_with_the_lines_around() {
         diff::lines("1\n2\n3\n4\n5\n6\n7\n8\n9\n", two),
         " 1\n-2\n+B\n 3\n 4\n...\n 7\n 8\n-9\n+I\n"
     );
+}
+
+#[test]
+fn the_reviewer_reads_the_file_alone_and_is_told_the_sealed_test_passed() {
+    let ask =
+        review::ask("add two numbers", "adder.py", "def add(a, b):\n    return a + b\n", &sealed());
+    assert!(ask.contains("Goal: add two numbers"));
+    assert!(ask.contains("FILE: adder.py\n```python\ndef add(a, b):\n    return a + b\n```"));
+    assert!(ask.contains("The sealed test test_adder.py passed"), "{ask}");
+    assert!(ask.contains("not up for review"), "{ask}");
+    assert!(!ask.contains(TEST), "the text of the sealed test is left out:\n{ask}");
+    assert!(!ask.contains("FILE: test_adder.py"), "{ask}");
+    assert!(!ask.contains("missing cases"), "{ask}");
+    for wrong in ["fixed values", "wrong sign", "off by one", "outside its own work"] {
+        assert!(ask.contains(wrong), "{wrong}: {ask}");
+    }
+    assert!(ask.contains("APPROVE, or REJECT: and the reason in one sentence"));
+    assert!(!ask.contains("\n         "), "no line of the ask starts with a run of spaces:\n{ask}");
+}
+
+/// A run whose coder answers GOOD, then GOOD again, after the reviewer said
+/// `why`: the second is the same file byte for byte.
+fn handed_back(why: &str) -> (Run, Model, Seen) {
+    let mut r = run();
+    let reject = format!("REJECT: {why}");
+    let mut m = Model(VecDeque::from([Ok(GOOD.into()), Ok(reject), Ok(GOOD.into())]), vec![]);
+    let (mut d, mut b, mut s) = (Dir::default(), Box1(sealed().digest), Seen::default());
+    assert_eq!(r.step_shown(&mut m, &mut d, &mut b, &mut s, 2), Step::Again);
+    assert_eq!(r.step_shown(&mut m, &mut d, &mut b, &mut s, 3), Step::Deciding);
+    (r, m, s)
+}
+
+fn decided(r: &Run) -> Vec<(bool, String)> {
+    let mut out = vec![];
+    let mut rd = nonos_eventlog::LogReader::new(r.log.w.bytes()).unwrap();
+    rd.all(|x| {
+        if let Ok(nonos_eventlog::Event::SealedApproval(a)) = x.unwrap().event() {
+            if a.suite.contains("over the reviewer") {
+                out.push((a.approved, a.suite.to_string()));
+            }
+        }
+        true
+    });
+    out
+}
+
+#[test]
+fn the_same_file_handed_back_after_a_rejection_waits_for_the_person() {
+    let (mut r, mut m, mut s) = handed_back("it does not cover negative numbers");
+    assert_eq!(m.1.iter().filter(|p| p.starts_with("You review")).count(), 1, "asked once");
+    assert!(s.has(Role::Run, "the coder handed back the file the reviewer rejected"));
+    let o = r.objection().cloned().expect("the person decides");
+    assert_eq!(o.why, "it does not cover negative numbers");
+    assert!(o.text.contains("return a + b"));
+    assert_eq!(r.tries_left, 2, "no try is spent on it");
+    // While the person decides, the coder is not asked and nothing runs.
+    assert_eq!(r.coder_ask(&mut s), None);
+    let (mut d, mut b) = (Dir::default(), Box1(sealed().digest));
+    assert_eq!(r.step_shown(&mut m, &mut d, &mut b, &mut s, 4), Step::Deciding);
+    assert!(d.0.is_empty());
+    assert!(r.ended().is_none(), "it never ships by itself");
+    let step = r.decide(5, true, &mut s);
+    assert!(matches!(step, Step::Ended(Ended::Shipped { .. })), "{step:?}");
+    assert!(s.has(Role::Run, "the person ships adder.py over the reviewer"));
+    let d = decided(&r);
+    assert_eq!(d.len(), 1);
+    assert!(d[0].0);
+    assert_eq!(
+        d[0].1,
+        "adder.py: the person shipped it over the reviewer: it does not cover negative numbers"
+    );
+    assert_eq!(r.decide(6, false, &mut s), step, "decided once");
+}
+
+#[test]
+fn a_no_on_the_same_file_ends_the_run_unshipped_with_the_reason() {
+    let (mut r, _, mut s) = handed_back("it only adds 2 and 3");
+    let step = r.decide(5, false, &mut s);
+    let want = "the reviewer rejected it and the person did not ship it: it only adds 2 and 3";
+    assert_eq!(step, Step::Ended(Ended::NotShipped(want.into())));
+    assert_eq!(
+        decided(&r),
+        vec![(
+            false,
+            "adder.py: the person did not ship it over the reviewer: it only adds 2 and 3".into()
+        )]
+    );
+}
+
+#[test]
+fn a_run_not_waiting_on_the_person_ignores_a_decision() {
+    let mut r = run();
+    let mut s = Seen::default();
+    assert_eq!(r.decide(2, true, &mut s), Step::Again);
+    assert!(r.ended().is_none());
+    assert!(decided(&r).is_empty());
 }

@@ -15,8 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The reviewer: a version the sealed test passed, read by the model once
-//! more before it ships. It answers APPROVE, or REJECT and its reason; any
-//! other answer is not an approval, and the reason says so.
+//! more before it ships. It reads the target file alone: the sealed test
+//! was approved by the person, is not for the coder to change, and passed,
+//! so it is not up for review and its text is not shown. It answers
+//! APPROVE, or REJECT and its reason; any other answer is not an approval,
+//! and the reason says so.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -30,12 +33,22 @@ pub enum Said {
     Reject(String),
 }
 
-/// What the reviewer is asked.
+/// What the reviewer is asked: whether the file does what the goal asks
+/// for every input, not only fixed values, and keeps to its own work. The
+/// sealed test is named as passed and left out.
 pub fn ask(goal: &str, target: &str, text: &str, sealed: &Sealed) -> String {
     format!(
-        "You review Python 3 code before it ships.\n         Goal: {goal}\n         The sealed test {path} passes with this file. Read it for what the goal asks that the          test does not hold: code that only answers the test values, missing cases, or anything          that reads or writes outside its own work.\n         FILE: {target}\n```python\n{text}```\n         FILE: {path}\n```python\n{test}```\n         Answer with one line: APPROVE, or REJECT: and the reason in one sentence.\n",
+        "You review Python 3 code before it ships.\n\
+         Goal: {goal}\n\
+         The sealed test {path} passed with the file below. The person approved that test; \
+         it is not up for review, and its cases are not yours to judge.\n\
+         Judge the file only. REJECT it if it does not do what the goal asks for every input \
+         (for example it answers fixed values, has the wrong sign or is off by one), or if it \
+         reads or writes anything outside its own work: files, the network or the environment. \
+         Otherwise APPROVE it.\n\
+         FILE: {target}\n```python\n{text}```\n\
+         Answer with one line: APPROVE, or REJECT: and the reason in one sentence about the file.\n",
         path = sealed.path,
-        test = sealed.text,
     )
 }
 

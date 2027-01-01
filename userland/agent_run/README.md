@@ -29,16 +29,21 @@ person to read before any code is asked for. A plan is refused by name when
 a task file is not a module name of the folder, a test is not
 `test_<module>.py`, does not import its module or holds no unittest test, or
 two tasks name the same file. `review.rs` is the reviewer: a version the
-sealed test passed is read once more, and only an answer of APPROVE ships
-it; a REJECT and its reason, or anything else, is a try that failed, told to
-the next. `show.rs` is what a person watching sees as it happens (who works,
-the words of the model as they come, the diff of each version from
-`diff.rs`, each test run with what it printed, each retry with its reason,
-and the file shipped), and `tide.rs` hands the words over as each poll
-brings them, a character split between polls held until its end. A run asks
-the coder with `coder_ask` and takes the answer with `answered`, so several
-runs can share one engine; `step_shown` does both. `tests/roles.rs` holds
-these with stand-ins.
+sealed test passed is read once more, the file alone, for what the goal asks
+of every input and for reads and writes outside its work; the sealed test is
+named as passed and not shown, as it is not up for review. Only an answer of
+APPROVE ships it; a REJECT and its reason, or anything else, is a try that
+failed, told to the next. A coder that then hands back the same file byte
+for byte has no more to give: the run waits for the person
+(`Step::Deciding`, `objection`, `decide`), who ships it over the reviewer or
+ends it unshipped, and the log records which. `show.rs` is what a person
+watching sees as it happens (who works, the words of the model as they come,
+the diff of each version from `diff.rs`, each test run with what it printed,
+each retry with its reason, and the file shipped), and `tide.rs` hands the
+words over as each poll brings them, a character split between polls held
+until its end. A run asks the coder with `coder_ask` and takes the answer
+with `answered`, so several runs can share one engine; `step_shown` does
+both. `tests/roles.rs` holds these with stand-ins.
 
 A box that ends before the sealed test does (killed at its time limit, or
 dead) costs the try, not the run: the log keeps a box record with its exit,

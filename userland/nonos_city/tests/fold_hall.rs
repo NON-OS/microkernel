@@ -61,3 +61,64 @@ fn a_sealed_suite_waits_for_the_owner_until_approved_or_refused() {
         "an approval of no pending suite still counts"
     );
 }
+
+/// A run the person shipped, or not, over the reviewer, as agent_run
+/// writes it: no Terminal line is needed; the town hall counts the
+/// decision, and the task and its ship are drawn as for any run.
+#[test]
+fn a_decision_over_the_reviewer_counts_at_the_hall_and_the_run_is_drawn() {
+    for yes in [true, false] {
+        let mut c = City::new();
+        let digest = [5; 32];
+        let suite = match yes {
+            true => "calc.py: the person shipped it over the reviewer: no negative cases",
+            false => "calc.py: the person did not ship it over the reviewer: no negative cases",
+        };
+        let outcome = if yes { Outcome::Done } else { Outcome::Refused };
+        let title = "add numbers (calc.py)";
+        let events = [
+            Event::TestSealed(TestSealed { digest: [1; 32], suite: "test_calc.py" }),
+            Event::SealedApproval(SealedApproval {
+                approved: true,
+                digest: [1; 32],
+                suite: "test_calc.py",
+            }),
+            Event::TaskOpen(TaskOpen { task: 1, agent: 1, role: Role::Builder, parent: 1, title }),
+            Event::Edit(Edit {
+                task: 1,
+                agent: 1,
+                added: 30,
+                removed: 0,
+                size: 30,
+                path: "calc.py",
+            }),
+            Event::TestRun(TestRun {
+                task: 1,
+                passed: 5,
+                failed: 0,
+                ignored: 0,
+                duration_ms: 9,
+                sealed: true,
+                suite: "test_calc.py",
+            }),
+            Event::SealedApproval(SealedApproval { approved: yes, digest, suite }),
+            Event::TaskClose(TaskClose { task: 1, agent: 1, outcome }),
+            Event::BuildDone(BuildDone {
+                task: 1,
+                ok: yes,
+                duration_ms: 0,
+                artifact: if yes { digest } else { [0; 32] },
+                receipt: [0; 32],
+                target: "calc.py",
+            }),
+        ];
+        for (t, e) in events.iter().enumerate() {
+            c.apply_event(t as u64 + 1, e);
+        }
+        assert!(c.hall.pending.is_empty(), "the sealed suite was approved before");
+        assert_eq!((c.hall.approvals, c.hall.rejections), if yes { (2, 0) } else { (1, 1) });
+        assert_eq!(c.tasks[&1].outcome, Some(outcome));
+        let ship = c.ships.last().expect("the end of the run is drawn");
+        assert_eq!((ship.ok, ship.target.as_str()), (yes, "calc.py"));
+    }
+}

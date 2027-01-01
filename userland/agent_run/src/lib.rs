@@ -47,6 +47,6 @@ pub use tide_wire::errno_line;
 pub mod watch;
 
 pub use ports::{Answer, BoxEnd, Engine, Folder, TestBox, Verdict};
-pub use run::{Ended, Run, Step};
+pub use run::{Ended, Objection, Run, Step};
 pub use sealed::Sealed;
 pub use show::{Role, Show, Unseen};

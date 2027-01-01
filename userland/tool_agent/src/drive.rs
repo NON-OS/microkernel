@@ -19,7 +19,10 @@
 //! is tried until its sealed test passes and the reviewer approves, its
 //! tries run out, or it is refused. With two tasks, the coder is asked for
 //! both from sessions open at the same time; the box runs one test at a
-//! time. The log of each task is kept after each step.
+//! time. A task whose coder hands back the very file the reviewer rejected
+//! stops trying, and the person decides whether it ships as it is; each
+//! such task is asked on its own. The log of each task is kept after each
+//! step.
 
 use std::io::Write;
 
@@ -219,8 +222,32 @@ pub fn goal<W: Write>(
             runs[*i].answered(answer, coder.engine(), folder, tbox.as_mut(), &mut shown, now);
             logs.keep(i + 1, runs[*i].log.w.bytes());
         }
+        for (i, r) in runs.iter_mut().enumerate() {
+            if decide(r, person, &mut Shown { to: out, task: tag(i) }, clock.now_ms()) {
+                logs.keep(i + 1, r.log.w.bytes());
+            }
+        }
     }
     finish(&runs, out, clock.now_ms().saturating_sub(begun))
+}
+
+/// The line that asks the person to decide over the reviewer.
+pub const SHIP_ASK: &str = "type yes to ship it as it is; anything else stops here";
+
+/// When `run` waits for the person on a file the reviewer rejected and the
+/// coder handed back the same: they see the file, that the sealed test
+/// passed and the words of the reviewer, and a yes ships it; anything
+/// else, or the end of input, ends it unshipped. Whether they were asked.
+pub fn decide(run: &mut Run, person: &mut dyn Person, show: &mut dyn Show, t: u64) -> bool {
+    let Some(o) = run.objection().cloned() else { return false };
+    let title = format!("{}, handed back the same after the reviewer rejected it", run.target);
+    show.block(Role::Run, &title, &o.text);
+    show.line(Role::Tester, &format!("{} passed with this file", run.sealed.path));
+    show.line(Role::Reviewer, &format!("rejected it: {}", o.why));
+    show.line(Role::Run, SHIP_ASK);
+    let yes = person.answer().is_some_and(|l| is_yes(&l));
+    run.decide(t, yes, show);
+    true
 }
 
 /// What a person reads at the end of a goal that failed, whole or in part:
