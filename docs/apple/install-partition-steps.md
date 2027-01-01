@@ -8,7 +8,7 @@ installer to adding the areas.
 With the source unpacked as in [install-a1-dev.md](install-a1-dev.md),
 step 2, and `A1` naming the folder with the public keys:
 
-    cd ~/nonos/tools/nonos-install-mac
+    cd ~/nonos-a1/tools/nonos-install-mac
     NONOS_TRUST_ANCHOR_PUBKEY="$A1/ed25519.pub" \
     NONOS_MLDSA65_PUBKEY="$A1/mldsa65.pub" \
     SDKROOT=$(xcrun --sdk macosx26.5 --show-sdk-path) \

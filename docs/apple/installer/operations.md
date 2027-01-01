@@ -60,8 +60,8 @@ tests that use it:
   a partition list that fails once after an add.
 
 `recovery.sh` is run by `/bin/sh` in [`recovery_tests.rs`](../../../tools/nonos-install-mac/src/tests/recovery_tests.rs#L6 "diskutil") against stand-in
-`diskutil`, `bputil`, `kmutil`, `shasum` and `openssl`, on a `PATH` holding
-nothing else, including a system volume that moves between `bputil` and
+`diskutil`, `bputil`, `kmutil` and SHA-256 tools, on a `PATH` holding only
+these and a few text tools of the host, including a system volume that moves between `bputil` and
 `kmutil`.
 
 ## Recording another machine

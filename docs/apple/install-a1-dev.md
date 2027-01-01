@@ -13,8 +13,8 @@ The installer adds one APFS volume, `NONOS`, to the container macOS runs
 from; macOS is then installed onto it, which makes it a volume group of its
 own. The boot policy of only that install is lowered, in its own recoveryOS.
 The macOS volume group, its volumes and its Full Security policy are never
-named by any command the installer runs: every step reads the macOS group
-from the running system first and refuses it
+named by a command that changes anything: each step that changes a disk reads
+the macOS group from the running system first and refuses it
 ([`nonos_group`](../../tools/nonos-install-mac/src/guard.rs#L101 "nonos_group"), [`plan_remove`](../../tools/nonos-install-mac/src/guard.rs#L130 "plan_remove"); tested in
 [`m5_tests.rs:89`](../../tools/nonos-install-mac/src/tests/m5_tests.rs#L89 "a_record_naming_the_decoy_or_macos_group_removes_nothing") on the recorded `diskutil` output of the M5).
 

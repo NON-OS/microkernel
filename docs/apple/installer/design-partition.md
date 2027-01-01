@@ -21,8 +21,9 @@ apfs list`, [`apfs.rs:84`](../../../tools/nonos-install-mac/src/apfs.rs#L84 "Loc
 It changes only the layout of Apple ([`layout.rs`](../../../tools/nonos-install-mac/src/layout.rs#L20 "not_apple")): the disk of the store holds
 the iSC container, the macOS container and the Recovery container in that
 order and nothing else, and the macOS container lives on that one store and
-spans all of it. The partitions of another system, space already carved out, or
-a container on several stores are refused before anything changes.
+spans all of it. The partitions of another system, a container that does not fill
+its store, or one on several stores are refused before anything changes. Free
+space between two partitions is not looked for.
 A partition it adds is looked for only on the disk of the store itself, and more
 than one new partition of the type there stops the run.
 

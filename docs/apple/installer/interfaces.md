@@ -30,19 +30,23 @@ refused ([`cli.rs:17-25`](../../../tools/nonos-install-mac/src/cli.rs#L17-L25 "h
 
 | Program | Commands | By |
 |---|---|---|
-| `diskutil` | `info -plist`, `list -plist`, `apfs list -plist`, `apfs listVolumeGroups -plist` | every command |
+| `diskutil` | `info -plist`, `apfs list -plist`, `apfs listVolumeGroups -plist` | every command but verify |
+| `diskutil` | `list -plist` | partition, uninstall in the partition build, `--adopt-user-record` |
 | `diskutil` | `apfs addVolume <container> APFS NONOS` | prepare |
-| `diskutil` | `apfs unlockVolume <device>` (asks the person) | stage, for a FileVault data volume |
+| `diskutil` | `apfs unlockVolume <device>` (asks the person) | stage, for a data volume not mounted; `mount <device>` if that fails |
 | `diskutil` | `apfs deleteVolumeGroup <group>`, `apfs deleteVolume <uuid>` ([`flow_uninstall.rs:38`](../../../tools/nonos-install-mac/src/flow_uninstall.rs#L38 "deleteVolumeGroup")) | uninstall |
 | `diskutil` | `apfs resizeContainer <store> <n>B`, `addPartition <after> %<type>% %noformat% <n>B`, `eraseVolume free free`; every size in bytes with its `B`, or `0` to grow back | partition, and uninstall in the partition build |
 | `diskutil`, `sysctl` | `info -plist` of the Preboot volume, `-n hw.model` | stage given `--trackpad-firmware`, which then reads three files of macOS ([`flow_firmware.rs`](../../../tools/nonos-install-mac/src/flow_firmware.rs#L44 "take")) |
+| `sysctl` | `-n machdep.cpu.brand_string` | stage |
 | `tmutil` | `latestbackup` | prepare, partition |
+| `tmutil`, `pmset` | `status`, `-g batt` ([`preflight.rs`](../../../tools/nonos-install-mac/src/preflight.rs#L28 "pmset")) | partition |
 | `curl` | `--fail --silent --show-error --location --proto =https <url>` | stage, verify given a URL |
 
 Every run is written to the log before its output is read ([`mac.rs:82`](../../../tools/nonos-install-mac/src/mac.rs#L82 "log")).
 `recovery.sh` runs `bputil -d -v`, `bputil -nc -v`, `kmutil configure-boot
 -c <boot.bin> --raw --entry-point 2048 --lowest-virtual-address 0 -v
-<volume>`, `diskutil info`, `diskutil mount` and `diskutil apfs
+<volume>` (on M4-class and later `-c <stage1.macho> --compress -v
+<volume>`), `diskutil info`, `diskutil mount` and `diskutil apfs
 unlockVolume` in recoveryOS.
 
 ## What it writes

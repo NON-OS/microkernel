@@ -38,8 +38,8 @@ SHA-256 of `recovery.sh`: write that SHA-256 down.
 Options in the startup options starts the recoveryOS paired with the
 current startup disk, not with the volume selected in the list. On the M5,
 with `Macintosh HD` as startup disk, Options gave the 26.6 recoveryOS of
-macOS, and the script stopped at its first check, "not NONOS paired
-recoveryOS", with nothing changed. So first, in the default macOS: System
+macOS, and the script stopped at its first check, which
+asks to choose NONOS at startup, with nothing changed. So first, in the default macOS: System
 Settings, General, Startup Disk, choose `NONOS` and authenticate, without
 restarting from there.
 
@@ -62,12 +62,12 @@ It must print the SHA-256 from step 5; if it does not, stop here. Then run:
     sh "/Volumes/NONOS - Data/nonos-install/recovery.sh"
 
 The script checks that this is NONOS paired one true recoveryOS, that
-each volume it names is in the group of NONOS, and that `boot.bin` is still the
-verified one ([`recovery.rs:89`](../../tools/nonos-install-mac/src/recovery.rs#L89 "Paired"), [`recovery.rs:127`](../../tools/nonos-install-mac/src/recovery.rs#L127 "digest")). `bputil` then warns that it is lowering
+each volume it names is in the group of NONOS, and that the object it
+registers is still the verified one ([`recovery.rs:89`](../../tools/nonos-install-mac/src/recovery.rs#L89 "Paired"), [`recovery.rs:127`](../../tools/nonos-install-mac/src/recovery.rs#L127 "digest")). `bputil` then warns that it is lowering
 the security of this one installation and asks for an administrator
 user name and password; `kmutil configure-boot` asks for a password again.
 It ends with "done" ([`recovery.rs:138`](../../tools/nonos-install-mac/src/recovery.rs#L138 "done")). However it ends once
-the data volume is mounted, its log is kept beside `boot.bin` as `recovery.log`
+the data volume is mounted, its log is kept beside that object as `recovery.log`
 ([`recovery.rs:82`](../../tools/nonos-install-mac/src/recovery.rs#L82 "LOG")); a stop before that leaves it only in
 `/tmp/nonos-recovery.log` of that recoveryOS.
 

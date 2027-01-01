@@ -7,10 +7,10 @@ File names are under `tools/nonos-install-mac/src/`; the tests named are in
 
 ## macOS group, read first
 
-Every command starts by reading the volume group macOS is running from
+Every command that changes a disk first reads the volume group macOS is running from
 ([`running`](../../../tools/nonos-install-mac/src/flow.rs#L41 "running")). From macOS 11 the root is the System volume
 sealed snapshot, which `diskutil info /` may give with no group; the
-the parent volume of the snapshot is then asked ([`snapshot_parent`](../../../tools/nonos-install-mac/src/flow.rs#L59 "snapshot_parent")). Which volume
+parent volume of the snapshot is then asked ([`snapshot_parent`](../../../tools/nonos-install-mac/src/flow.rs#L59 "snapshot_parent")). Which volume
 belongs to which group comes from `diskutil apfs listVolumeGroups`
 ([`apfs_groups.rs`](../../../tools/nonos-install-mac/src/apfs_groups.rs#L22 "members")), the one listing that says so. That group is refused by
 every decision below, and `prepare` and `partition` hold a view of it (each
@@ -34,7 +34,7 @@ stateDiagram-v2
 
 - **prepare** ([`flow_prepare.rs`](../../../tools/nonos-install-mac/src/flow_prepare.rs#L14 "prepare"), [`guard.rs::plan_add`](../../../tools/nonos-install-mac/src/guard.rs#L78 "plan_add")) adds the volume
   only when no volume named `NONOS` exists, Time Machine names a completed
-  backup (or the person waives it), and at least 60 GB stays free. It
+  backup (or the person waives it), and at least 60 GB is free. It
   records the added volume by the UUID that appeared, not by name.
 - **stage** ([`flow_stage.rs`](../../../tools/nonos-install-mac/src/flow_stage.rs#L70 "check")) checks `boot.bin` first ([`verify.rs`](../../../tools/nonos-install-mac/src/verify.rs#L80 "check")): its
   SHA-256 against the one given, then both signatures, Ed25519 and
@@ -48,8 +48,9 @@ stateDiagram-v2
   ([`m5_tests.rs:188`](../../../tools/nonos-install-mac/src/tests/m5_tests.rs#L188 "a_volume_mounted_over_the_staging_folder_is_never_written")).
 - **recovery.sh** ([`recovery.rs`](../../../tools/nonos-install-mac/src/recovery.rs#L89 "Paired")) runs in 1TR. Before `bputil` it checks
   that `bputil -d` reports a paired one true recoveryOS, that each volume
-  UUID it names has NONOS group and name, and that `boot.bin` still has
-  the verified SHA-256. Before `kmutil` it checks the system volume again.
+  UUID it names has NONOS group and name, and that the object it
+  registers (`stage1.macho` on M4-class and later, else `boot.bin`) still has
+  the SHA-256 the installer recorded. Before `kmutil` it checks the system volume again.
   An exit trap copies its log beside `boot.bin` ([`recovery.rs:85`](../../../tools/nonos-install-mac/src/recovery.rs#L85 "trap")). A stop after `bputil`
   prints the policy and the command that finishes or undoes the step.
 - **uninstall** ([`flow_uninstall.rs`](../../../tools/nonos-install-mac/src/flow_uninstall.rs#L15 "uninstall"), [`guard.rs::plan_remove`](../../../tools/nonos-install-mac/src/guard.rs#L130 "plan_remove")) removes the
@@ -63,12 +64,13 @@ stateDiagram-v2
 
 ## Files and the record
 
-Every path is walked from `/` one component at a time with
+Every path it writes, and every record or file of macOS it reads, is walked from `/` one component at a time with
 `openat(O_NOFOLLOW | O_DIRECTORY)`, each step relative to the folder the
 last opened, so no symbolic link is followed and no check races its use
 ([`files_at.rs`](../../../tools/nonos-install-mac/src/files_at.rs#L14 "O_NOFOLLOW")). A write creates a new file exclusively beside the target,
 syncs it (`F_FULLFSYNC` on macOS), renames it over the target and syncs the
-folder ([`files.rs`](../../../tools/nonos-install-mac/src/files.rs#L49 "write_in")). Folders made in the home of the person are theirs, mode
+folder ([`files.rs`](../../../tools/nonos-install-mac/src/files.rs#L49 "write_in")). The folders given as `--from` and `--dev-trust` are read as they are named.
+Folders made in the home of the person are theirs, mode
 0700; the person is `SUDO_UID` and `SUDO_GID` ([`files_at.rs:21`](../../../tools/nonos-install-mac/src/files_at.rs#L21 "SUDO_UID")).
 
 The install record ([`record.rs`](../../../tools/nonos-install-mac/src/record.rs#L12 "Record")) is kept twice: in the Library of the person,

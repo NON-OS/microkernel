@@ -12,8 +12,8 @@ a Mac already has. It prepares a second macOS installation, `NONOS`, in
 its own APFS volume group, places the first stage of NØNOS (`boot.bin`) on that
 installation data volume after checking it, and writes the script that
 registers the stage as the boot object of that installation from recoveryOS.
-It also removes all of it again. The macOS own installation stays the
-default and is never named by a command the installer runs
+It also removes all of it again. The installation of macOS itself stays
+the default and is never named by a command that changes anything
 ([`nonos_group`](../../../tools/nonos-install-mac/src/guard.rs#L101 "nonos_group"), [`plan_remove`](../../../tools/nonos-install-mac/src/guard.rs#L130 "plan_remove")).
 
 The Apple boot policy is per installation: lowering it, and registering a
