@@ -37,6 +37,11 @@ pub fn map_device_memory(_: PhysAddr, len: usize) -> Result<PhysAddr, ()> {
 
 /// An SMMUv3 as the one of QEMU describes itself, and the driver on it.
 pub fn start() {
+    describe_unit();
+    bring_up().unwrap();
+}
+
+pub fn describe_unit() {
     reg(0x00, 1 << 1 | 0b10 << 2 | 1 << 4 | 1 << 12 | 0b01 << 27);
     reg(0x04, 16 | 8 << 21 | 7 << 16);
     reg(0x14, 1 << 4 | 0b101);
@@ -47,15 +52,14 @@ pub fn start() {
         let info = SmmuInfo { base, size, phandle: 1, coherent: true, eventq_intid, gerror_intid };
         describe(info, None);
     }
-    bring_up().unwrap();
 }
 
-fn reg(offset: u64, value: u32) {
+pub fn reg(offset: u64, value: u32) {
     // SAFETY: inside the window of this thread (`mapped`).
     unsafe { mapped::<u32>(REGS.with(|r| *r as u64), offset).write_volatile(value) }
 }
 
-fn get<T>(offset: u64) -> T {
+pub fn get<T>(offset: u64) -> T {
     // SAFETY: inside the window of this thread (`mapped`).
     unsafe { mapped::<T>(REGS.with(|r| *r as u64), offset).read_volatile() }
 }

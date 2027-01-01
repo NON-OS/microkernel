@@ -39,8 +39,9 @@ pub unsafe fn describe(info: SmmuInfo, map: Option<IommuMap>) {
     DESCRIBED.call_once(|| (info, map));
 }
 
-/// Map, check and enable the unit. On any refusal it stays off, every
-/// device keeps physical addresses, and the reason is the caller to state.
+/// Map, check and enable the unit, or say why not. A unit refused for what
+/// it is was not written to. One that fails its reset may be left aborting
+/// every stream, and its tables stay allocated, as it may still read them.
 pub fn bring_up() -> Result<(), &'static str> {
     let &(info, map) = DESCRIBED.get().ok_or("the device tree names no SMMUv3")?;
     if !info.coherent {

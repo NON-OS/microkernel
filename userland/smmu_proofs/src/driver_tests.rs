@@ -13,15 +13,19 @@ pub const PAGE: usize = 4096;
 const LAST: u64 = 0x1f_f000;
 pub const PA: u64 = 0x1_2345_6000;
 
-/// One test on a unit of its own: the driver holds one for the process.
+/// One test on a unit in service: the driver holds one for the process.
 pub fn alone(test: impl FnOnce() + Send) {
-    static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
-    let run = || {
+    unit_alone(|| {
         start();
         test();
-    };
-    std::thread::scope(|s| s.spawn(run).join()).unwrap();
+    });
+}
+
+/// One test on a unit of its own, not yet up.
+pub fn unit_alone(test: impl FnOnce() + Send) {
+    static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    std::thread::scope(|s| s.spawn(test).join()).unwrap();
 }
 
 pub fn map(domain: &IommuDomain, iova: u64, size: usize) -> Result<(), IommuError> {

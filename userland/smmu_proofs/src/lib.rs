@@ -17,6 +17,8 @@ mod kernel;
 #[cfg(test)]
 mod memory;
 #[cfg(test)]
+mod refusal_tests;
+#[cfg(test)]
 use kernel::{arch, log, sys};
 
 #[cfg(test)]
