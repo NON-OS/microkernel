@@ -28,5 +28,6 @@ pub(super) fn reason(why: Unusable) -> &'static str {
         Unusable::NotLittleEndian => "the SMMUv3 walks big-endian tables only",
         Unusable::NotCoherent => "the SMMUv3 cannot snoop the CPU caches",
         Unusable::No4kGranule => "the SMMUv3 has no 4 KiB granule",
+        Unusable::FixedTables => "the SMMUv3 keeps its tables or queues at fixed addresses",
     }
 }

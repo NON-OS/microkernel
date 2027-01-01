@@ -41,6 +41,7 @@ pub enum Unusable {
     NotLittleEndian,
     NotCoherent,
     No4kGranule,
+    FixedTables,
 }
 
 pub fn decode(idr0: u32, idr1: u32, idr5: u32) -> Result<Features, Unusable> {
@@ -63,6 +64,12 @@ pub fn decode(idr0: u32, idr1: u32, idr5: u32) -> Result<Features, Unusable> {
     }
     if idr5 & (1 << 4) == 0 {
         return Err(Unusable::No4kGranule);
+    }
+    // TABLES_PRESET, QUEUES_PRESET and REL: the unit has its tables or its
+    // queues at addresses of its own and ignores those the driver writes
+    // (IDR1, drivers/iommu/arm/arm-smmu-v3/arm-smmu-v3.h, Linux v6.12).
+    if idr1 & (0b111 << 28) != 0 {
+        return Err(Unusable::FixedTables);
     }
     Ok(Features {
         sid_bits: (idr1 & 0x3f) as u8,

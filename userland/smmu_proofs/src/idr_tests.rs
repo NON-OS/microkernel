@@ -26,6 +26,10 @@ fn each_missing_feature_is_named() {
     assert_eq!(without(1 << 4), Err(Unusable::NotCoherent));
     assert_eq!(decode(IDR0 | 0b11 << 21, IDR1, IDR5), Err(Unusable::NotLittleEndian));
     assert_eq!(decode(IDR0, IDR1, IDR5 & !(1 << 4)), Err(Unusable::No4kGranule));
+    // TABLES_PRESET, QUEUES_PRESET, REL: any of them alone.
+    for bit in [30, 29, 28] {
+        assert_eq!(decode(IDR0, IDR1 | 1 << bit, IDR5), Err(Unusable::FixedTables));
+    }
     // Mixed-endian walks (0b00) are fine; so are both table formats.
     assert!(decode(IDR0 & !(0b11 << 21), IDR1, IDR5).is_ok());
     assert!(decode(IDR0 | 0b11 << 2, IDR1, IDR5).is_ok());
