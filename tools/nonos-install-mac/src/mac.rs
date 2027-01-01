@@ -59,19 +59,17 @@ impl Mac for System {
     fn run(&mut self, prog: &str, args: &[&str]) -> Ran {
         self.log(&format!("run: {prog} {}", args.join(" ")));
         let out = Command::new(prog).args(args).stdin(Stdio::null()).output();
-        let ran = match out {
-            Ok(o) => Ran { ok: o.status.success(), out: o.stdout },
-            Err(e) => {
-                self.log(&format!("  could not start {prog}: {e}"));
-                Ran { ok: false, out: Vec::new() }
-            }
+        let (ok, out, said) = match out {
+            Ok(o) => (o.status.success(), o.stdout, o.stderr),
+            Err(e) => (false, Vec::new(), format!("could not start {prog}: {e}").into_bytes()),
         };
-        self.log(&format!(
-            "  {} ({} bytes out)",
-            if ran.ok { "ok" } else { "failed" },
-            ran.out.len()
-        ));
-        ran
+        self.log(&format!("  {} ({} bytes out)", if ok { "ok" } else { "failed" }, out.len()));
+        // The reason a command gives is on its stderr alone; 20 lines hold it.
+        if !ok {
+            let said = String::from_utf8_lossy(&said);
+            said.lines().take(20).for_each(|l| self.log(&format!("  {l}")));
+        }
+        Ran { ok, out }
     }
 
     fn interactive(&mut self, prog: &str, args: &[&str]) -> bool {
@@ -120,10 +118,8 @@ impl Mac for System {
 
     fn make_dir(&mut self, path: &str) -> bool {
         let ok = crate::files::make_dir(std::path::Path::new(path), self.owner_of(path));
-        self.log(&format!(
-            "make folder {path}: {}",
-            if ok { "ok" } else { "failed (a link on the path?)" }
-        ));
+        let said = if ok { "ok" } else { "failed (a link on the path?)" };
+        self.log(&format!("make folder {path}: {said}"));
         ok
     }
 }

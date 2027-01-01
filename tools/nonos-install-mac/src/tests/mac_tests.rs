@@ -50,3 +50,26 @@ fn a_terminal_that_is_gone_stops_no_step() {
     std::fs::remove_file(&path).unwrap();
     assert!(log.contains("one step") && log.contains("and the next"), "{log:?}");
 }
+
+/// What a command that fails says of it is in the log, a program that is
+/// not there among them; one that succeeds adds nothing but its outcome.
+#[test]
+fn a_command_that_fails_leaves_its_own_words_in_the_log() {
+    let path = scratch("words");
+    let mut mac = logging_to(&path);
+    let ran = mac.run("sh", &["-c", "echo shown; echo Error: -69 >&2; echo in use >&2; exit 1"]);
+    assert!(!ran.ok && ran.out == b"shown\n");
+    assert!(!mac.run("nonos-no-such-program", &[]).ok);
+    assert!(mac.run("sh", &["-c", "echo a warning >&2"]).ok);
+    let many = "i=0; while [ $i -lt 99 ]; do echo line $i >&2; i=$((i+1)); done; exit 1";
+    assert!(!mac.run("sh", &["-c", many]).ok);
+    let log = std::fs::read_to_string(&path).unwrap();
+    std::fs::remove_file(&path).unwrap();
+    // Past the time each line starts with.
+    let said: Vec<&str> = log.lines().filter_map(|l| l.split_once(' ')).map(|l| l.1).collect();
+    assert_eq!(said[1..4], ["  failed (6 bytes out)", "  Error: -69", "  in use"]);
+    assert!(said[6].starts_with("  could not start nonos-no-such-program: "), "{said:?}");
+    assert!(said[8] == "  ok (0 bytes out)" && !said.contains(&"  a warning"), "{said:?}");
+    let lines = said.iter().filter(|l| l.starts_with("  line ")).count();
+    assert_eq!(lines, 20, "a flood is cut short");
+}
