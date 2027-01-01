@@ -15,6 +15,8 @@ pub mod arch;
 pub mod dma_bench;
 #[cfg(test)]
 mod dma_run_tests;
+#[cfg(test)]
+mod dma_wide_tests;
 pub mod hid_call;
 #[cfg(test)]
 pub mod irq_bench;

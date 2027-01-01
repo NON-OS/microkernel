@@ -28,13 +28,20 @@ thread_local! {
     static OUT: RefCell<[bool; FRAMES]> = const { RefCell::new([false; FRAMES]) };
     /// Allocations left before the next ones fail.
     static LEFT: Cell<usize> = const { Cell::new(usize::MAX) };
-    static REGS: &'static Regs = Box::leak(Box::new(Regs::new(P3_36, 8)));
+    /// The PARAMS3 of the DART, read once, when it is first used.
+    static WIDE: Cell<u32> = const { Cell::new(P3_36) };
+    static REGS: &'static Regs = Box::leak(Box::new(Regs::new(WIDE.get(), 8)));
     static SET: RefCell<DartSet<&'static Regs>> =
         RefCell::new(DartSet::new(vec![Unit::probe(DART.0, regs()).unwrap()]));
 }
 
 pub fn alone(test: impl FnOnce() + Send) {
     std::thread::scope(|s| s.spawn(test).join()).unwrap();
+}
+
+/// A DART of this PARAMS3, said before anything else of the bench is used.
+pub fn params(params3: u32) {
+    WIDE.set(params3);
 }
 
 pub fn regs() -> &'static Regs {
