@@ -37,7 +37,7 @@ python3 -m nonos_linux_pack image --package nodejs --release v3.25 --with npm \
 python3 -m nonos_linux_pack image --package go --release v3.25 --with musl-dev --with binutils \
   --with gcc --mask 'FILES_HOME EXEC TTY' --program /usr/lib/go/bin/go --out OUT --cache CACHE
 python3 -m nonos_linux_pack image --package rust --release v3.25 --with cargo --with musl-dev \
-  --with gcc --mask 'FILES_HOME EXEC TTY' --program /usr/bin/rustc \
+  --with gcc --with make --mask 'FILES_HOME EXEC TTY' --program /usr/bin/rustc \
   --vendor ripgrep@15.2.0=nix/locks/ripgrep-15.2.0.Cargo.lock --out OUT --cache CACHE
 python3 -m nonos_linux_pack image --package clang23 --release v3.25 --with lld23 --with musl-dev \
   --with binutils --with gcc --mask 'FILES_HOME EXEC TTY' --program /usr/lib/llvm23/bin/clang++ \
@@ -52,7 +52,7 @@ The sizes are the `image_size` of each entry under `nonos-data/market/images/` (
 | `linux.nonos-image-python3` | 3.14.11-r0 | 17148619 bytes | 22 | `python`, `python3` |
 | `linux.nonos-image-nodejs` | 26.15.1-r0 | 24489477 bytes | 22 | `node`, `npm`, `npx` |
 | `linux.nonos-image-go` | 1.27.5-r0 | 81275177 bytes | 17 | `go` |
-| `linux.nonos-image-rust` | 1.100.1-r0 | 162722946 bytes | 35 | `cargo`, `rustc` |
+| `linux.nonos-image-rust` | 1.100.1-r0 | 162822774 bytes | 36 | `cargo`, `rustc` |
 | `linux.nonos-image-clang23` | 23.1.6-r0 | 126107062 bytes | 29 | `clang` |
 
 `gcc` and `go` are larger than one pack, so the image cuts each into

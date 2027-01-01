@@ -45,7 +45,7 @@ IMAGES = {
                "--mask", "FILES_HOME EXEC TTY JIT", "--program", "/usr/bin/node"],
     "go": ["--release", "v3.25", "--with", "musl-dev", "--with", "binutils", "--with", "gcc",
            "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/lib/go/bin/go"],
-    "rust": ["--release", "v3.25", "--with", "cargo", "--with", "musl-dev", "--with", "gcc",
+    "rust": ["--release", "v3.25", "--with", "cargo", "--with", "musl-dev", "--with", "gcc", "--with", "make",
              "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/bin/rustc",
              "--vendor", "ripgrep@15.2.0=" + str(ROOT / "tools/nix/locks/ripgrep-15.2.0.Cargo.lock")],
     "clang23": ["--release", "v3.25", "--with", "lld23", "--with", "musl-dev", "--with", "binutils",

@@ -4,11 +4,11 @@
   "name": "rust",
   "version": "1.100.1-r0",
   "release_id": "nonos-image-rust@1.100.1-r0",
-  "measurement": "bcea3e666dcf0aa94f56e0465c7abbf9d5b84938487930d13eab3ee30b273473",
-  "package_hash": "bcea3e666dcf0aa94f56e0465c7abbf9d5b84938487930d13eab3ee30b273473",
-  "package_url": "http://mirror.nonos.software:80/linux/bcea3e666dcf0aa94f56e0465c7abbf9d5b84938487930d13eab3ee30b273473.chunks",
-  "image_url": "http://mirror.nonos.software:80/linux/bcea3e666dcf0aa94f56e0465c7abbf9d5b84938487930d13eab3ee30b273473.image",
-  "image_size": 162722946,
+  "measurement": "e809fa99c966e3b71a5fe8e6ce6e154964cd15219990f7edfd169c86eb52c661",
+  "package_hash": "e809fa99c966e3b71a5fe8e6ce6e154964cd15219990f7edfd169c86eb52c661",
+  "package_url": "http://mirror.nonos.software:80/linux/e809fa99c966e3b71a5fe8e6ce6e154964cd15219990f7edfd169c86eb52c661.chunks",
+  "image_url": "http://mirror.nonos.software:80/linux/e809fa99c966e3b71a5fe8e6ce6e154964cd15219990f7edfd169c86eb52c661.image",
+  "image_size": 162822774,
   "list_size": 1280,
   "chunk": 4194304,
   "publisher_signature": "",
@@ -47,7 +47,8 @@
     "nghttp2-libs-1.71.0-r0",
     "c-ares-1.34.9-r0",
     "brotli-libs-1.2.1-r0",
-    "ca-certificates-bundle-20261020-r0"
+    "ca-certificates-bundle-20261020-r0",
+    "make-4.4.1-r4"
   ],
   "members": [
     {
@@ -307,6 +308,12 @@
       "codec": "xz",
       "stored": 102244,
       "raw": 190976
+    },
+    {
+      "name": "make",
+      "codec": "xz",
+      "stored": 99760,
+      "raw": 238592
     },
     {
       "name": "nonos-files-000b74e8c13448b8",
