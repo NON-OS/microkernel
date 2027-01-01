@@ -28,6 +28,7 @@ use super::job::{OnionJob, Outcome, Stage};
 const REASON_TIMEOUT: u8 = 7;
 
 pub fn tick(state: &mut Manager, now: u64) {
+    super::begun::tick(state, now);
     if state.onion.is_empty() {
         return;
     }

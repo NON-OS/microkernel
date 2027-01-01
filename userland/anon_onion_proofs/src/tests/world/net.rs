@@ -119,6 +119,9 @@ pub struct World {
     pub meets: bool,
     /// Whether its RENDEZVOUS1 MAC is spoiled.
     pub bad_rendezvous_mac: bool,
+    /// Rendezvous circuits on which the service takes a BEGIN and never
+    /// answers it.
+    pub deaf: Vec<u32>,
     circuits: BTreeMap<u32, SimCircuit>,
     cookies: BTreeMap<[u8; 20], u32>,
     draw: Draw,
@@ -171,6 +174,7 @@ impl World {
             service_reply: b"HTTP/1.0 200 OK\r\nContent-Type: application/json\r\n\r\n{\"status\":\"ok\",\"lander\":\"anyone\"}".to_vec(),
             meets: true,
             bad_rendezvous_mac: false,
+            deaf: Vec::new(),
             circuits: BTreeMap::new(),
             cookies: BTreeMap::new(),
             draw: Draw::new("world-ephemeral"),
@@ -311,6 +315,9 @@ impl World {
             (INTRODUCE1, Who::Relay(at)) => self.introduce1(id, hop, at, body),
             (BEGIN, Who::Service) => {
                 self.service_begins.push(body.to_vec());
+                if self.deaf.contains(&id) {
+                    return Vec::new();
+                }
                 self.circuits
                     .get_mut(&id)
                     .unwrap()

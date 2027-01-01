@@ -97,11 +97,19 @@ fn a_stream_its_service_carries_ends_with_the_link() {
     let id = n.open(n.address().as_bytes(), 80).unwrap();
     n.run(40);
     assert_eq!(n.stream(id).0, "open");
+    let answered = n.open(n.address().as_bytes(), 443).unwrap();
+    n.exchange();
+    assert_eq!(n.stream(answered).0, "open", "the kept circuit carried it");
     let waiting = n.open(n.address().as_bytes(), 81).unwrap();
     close(&mut n);
     pump_tick(&mut n.state, n.now);
     assert_eq!(n.stream(id).0, "gone");
-    assert_eq!(n.stream(waiting).0, "gone", "it had a circuit to the service");
+    assert_eq!(n.stream(answered).0, "gone", "the service carried it");
+    assert_eq!(n.stream(waiting).0, "opening", "its BEGIN reached nothing it heard from");
+    onion_tick(&mut n.state, n.now);
+    assert_eq!(n.state.onion.len(), 1, "looked up as any stream the link left");
+    assert_eq!(n.state.onion[0].stream, waiting);
+    connects(n, waiting);
 }
 
 #[test]

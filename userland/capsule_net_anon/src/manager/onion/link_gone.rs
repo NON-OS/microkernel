@@ -27,11 +27,15 @@ use super::job::{OnionJob, PowState, Stage};
 /// being looked up has reached its service, so the lookup starts over on
 /// the next link, inside the time it was first given; every responsible
 /// HSDir is asked anew, as none was at fault. A lookup already decided ends
-/// with its stream. The streams that go on, by id.
+/// with its stream. A stream whose BEGIN on a kept circuit had no answer
+/// reached nothing either, and is looked up at the next turn (begun.rs).
+/// The streams that go on, by id.
 pub fn link_gone(state: &mut Manager) -> Vec<u16> {
+    let mut going_on = super::begun::link_gone(state);
     state.onion.retain(|job| job.outcome.is_none());
     state.onion.iter_mut().for_each(start_over);
-    state.onion.iter().map(|job| job.stream).collect()
+    going_on.extend(state.onion.iter().map(|job| job.stream));
+    going_on
 }
 
 fn start_over(job: &mut OnionJob) {

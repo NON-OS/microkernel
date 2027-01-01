@@ -28,7 +28,7 @@ use crate::stream::Stream;
 
 use super::super::dir_job::DirWork;
 use super::super::guard::Guard;
-use super::super::onion::OnionJob;
+use super::super::onion::{Begun, OnionJob};
 use super::bootstrap::Bootstrap;
 use super::next::NextConsensus;
 use crate::onion::cache::DescCache;
@@ -76,6 +76,9 @@ pub struct Manager {
     pub srv_previous: Option<[u8; 32]>,
     /// Onion service lookups in progress, one per stream being opened.
     pub onion: Vec<OnionJob>,
+    /// Streams sent down a kept rendezvous circuit whose BEGIN the service
+    /// has not answered yet.
+    pub begun: Vec<Begun>,
     /// Descriptors fetched and checked, held in memory only.
     pub desc_cache: DescCache,
     /// Client authorization keys, each with the pid that gave it. Memory

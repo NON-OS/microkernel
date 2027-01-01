@@ -22,19 +22,20 @@ use nonos_libc::random_fill;
 use crate::circuit::CircuitStage;
 use crate::circuit::{may_ride, Isolation};
 use crate::onion::cells::COOKIE_BYTES;
-use crate::protocol::CIRCUIT_DIRTY_SECONDS;
 use crate::stream::Stream;
 
 use super::super::state::Manager;
+use super::super::warm_rule::spent;
 
-/// The index of a rendezvous circuit to `service` that is open, still fresh
-/// and carries an isolation key `iso` may ride.
+/// The index of a rendezvous circuit to `service` that is open, still fresh,
+/// not spent by a BEGIN it left unanswered (begun.rs), and carries an
+/// isolation key `iso` may ride.
 pub(super) fn kept(state: &Manager, service: &[u8; 32], iso: Isolation, now: u64) -> Option<usize> {
     state.circuits.iter().position(|c| {
         c.service == Some(*service)
             && may_ride(c.isolation, iso)
             && c.stage == CircuitStage::Open
-            && now < c.opened_at.saturating_add(CIRCUIT_DIRTY_SECONDS)
+            && !spent(c.warm, c.failures, c.opened_at, now)
     })
 }
 

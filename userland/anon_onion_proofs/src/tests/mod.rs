@@ -52,6 +52,7 @@ mod install_tests;
 mod isolation_key_tests;
 mod isolation_room_tests;
 mod isolation_tests;
+mod kept_silent_tests;
 mod link_gone_tests;
 mod log_tests;
 mod no_network_tests;

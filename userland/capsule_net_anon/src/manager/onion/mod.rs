@@ -25,6 +25,7 @@
 //! that fails ends its stream with a reason, as the END of an exit would.
 
 mod auth;
+mod begun;
 mod circuits;
 mod directory;
 mod hsdirs;
@@ -42,6 +43,7 @@ mod rendezvous;
 mod tick;
 
 pub use auth::{forget_client_key, set_client_key, KeyError};
+pub use begun::Begun;
 pub(super) use inbound::inbound;
 pub use job::OnionJob;
 pub(super) use link_gone::link_gone;

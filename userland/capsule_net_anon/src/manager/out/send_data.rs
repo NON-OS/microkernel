@@ -34,6 +34,11 @@ pub fn send_data(state: &mut Manager, id: u16, data: &[u8]) -> Result<usize, Sen
     if stream.circuit == 0 {
         return Err(SendError::WouldBlock);
     }
+    /* Nor before the service answers a BEGIN on a kept circuit: the stream
+     * may yet be looked up afresh, and must have sent nothing (onion/begun.rs). */
+    if state.begun.iter().any(|b| b.stream == id) {
+        return Err(SendError::WouldBlock);
+    }
     let circuit_id = stream.circuit;
     let index =
         state.circuits.iter().position(|c| c.id == circuit_id).ok_or(SendError::NoCircuit)?;

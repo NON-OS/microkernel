@@ -1,0 +1,98 @@
+[
+ {
+  "name": "silent-begin-waits-on",
+  "file": "userland/capsule_net_anon/src/manager/onion/begun.rs",
+  "old": "        silent(state, begun.circuit);\n        relook(state, &begun, now);\n",
+  "new": "        state.begun.push(begun);\n",
+  "crate": "userland/anon_onion_proofs",
+  "test": "kept_silent"
+ },
+ {
+  "name": "silent-circuit-takes-more-streams",
+  "file": "userland/capsule_net_anon/src/manager/onion/begun.rs",
+  "old": "        silent(state, begun.circuit);\n",
+  "new": "",
+  "crate": "userland/anon_onion_proofs",
+  "test": "kept_silent"
+ },
+ {
+  "name": "kept-ignores-a-spent-circuit",
+  "file": "userland/capsule_net_anon/src/manager/onion/kept.rs",
+  "old": "            && !spent(c.warm, c.failures, c.opened_at, now)\n",
+  "new": "            && now < c.opened_at.saturating_add(600)\n",
+  "crate": "userland/anon_onion_proofs",
+  "test": "kept_silent"
+ },
+ {
+  "name": "begin-waits-a-turn-too-long",
+  "file": "userland/capsule_net_anon/src/manager/onion/begun.rs",
+  "old": "        if now < begun.answer_by {",
+  "new": "        if now <= begun.answer_by {",
+  "crate": "userland/anon_onion_proofs",
+  "test": "kept_silent"
+ },
+ {
+  "name": "begin-waits-past-its-lookup",
+  "file": "userland/capsule_net_anon/src/manager/onion/begun.rs",
+  "old": "pub(super) const BEGUN_SECONDS: u64 = 10;",
+  "new": "pub(super) const BEGUN_SECONDS: u64 = 60;",
+  "crate": "userland/anon_onion_proofs",
+  "test": "kept_silent"
+ },
+ {
+  "name": "lookup-gets-a-fresh-time",
+  "file": "userland/capsule_net_anon/src/manager/onion/begun.rs",
+  "old": "begun.port, now, begun.deadline);",
+  "new": "begun.port, now, now + 45);",
+  "crate": "userland/anon_onion_proofs",
+  "test": "kept_silent"
+ },
+ {
+  "name": "stream-stays-on-the-silent-circuit",
+  "file": "userland/capsule_net_anon/src/manager/onion/begun.rs",
+  "old": "    stream.circuit = 0;\n    match started {",
+  "new": "    match started {",
+  "crate": "userland/anon_onion_proofs",
+  "test": "kept_silent"
+ },
+ {
+  "name": "answered-begin-looked-up-anyway",
+  "file": "userland/capsule_net_anon/src/manager/onion/begun.rs",
+  "old": " && s.stage == StreamStage::Opening\n",
+  "new": "\n",
+  "crate": "userland/anon_onion_proofs",
+  "test": "kept_silent"
+ },
+ {
+  "name": "bytes-go-before-the-answer",
+  "file": "userland/capsule_net_anon/src/manager/out/send_data.rs",
+  "old": "    if state.begun.iter().any(|b| b.stream == id) {\n        return Err(SendError::WouldBlock);\n    }\n",
+  "new": "",
+  "crate": "userland/anon_onion_proofs",
+  "test": "kept_silent"
+ },
+ {
+  "name": "unanswered-begin-ends-with-the-link",
+  "file": "userland/capsule_net_anon/src/manager/onion/link_gone.rs",
+  "old": "    let mut going_on = super::begun::link_gone(state);\n",
+  "new": "    let mut going_on = Vec::new();\n",
+  "crate": "userland/anon_onion_proofs",
+  "test": "link_gone"
+ },
+ {
+  "name": "link-leaves-the-stream-on-its-circuit",
+  "file": "userland/capsule_net_anon/src/manager/onion/begun.rs",
+  "old": "            s.circuit = 0;\n",
+  "new": "",
+  "crate": "userland/anon_onion_proofs",
+  "test": "link_gone"
+ },
+ {
+  "name": "kept-begin-not-remembered",
+  "file": "userland/capsule_net_anon/src/manager/onion/open.rs",
+  "old": "        state.begun.push(Begun {\n",
+  "new": "        let _ = (Begun {\n",
+  "crate": "userland/anon_onion_proofs",
+  "test": "kept_silent"
+ }
+]

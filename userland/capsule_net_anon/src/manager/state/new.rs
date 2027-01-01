@@ -49,6 +49,7 @@ impl Manager {
             srv_current: None,
             srv_previous: None,
             onion: alloc::vec::Vec::new(),
+            begun: alloc::vec::Vec::new(),
             desc_cache: Default::default(),
             client_keys: alloc::vec::Vec::new(),
             link: None,

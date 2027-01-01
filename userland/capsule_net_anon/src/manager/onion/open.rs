@@ -27,6 +27,7 @@ use crate::trace;
 use super::super::out::{free_id, send_relay, SendError};
 use super::super::ring_rule::ring_whole;
 use super::super::state::Manager;
+use super::begun::{Begun, BEGUN_SECONDS};
 use super::hsdirs::responsible;
 pub(super) use super::hsdirs::shuffle;
 use super::job::{OnionJob, PowState, Stage};
@@ -56,14 +57,43 @@ pub fn open(
     let id = free_id(state).ok_or(SendError::TableFull)?;
 
     /* A rendezvous circuit to this service that is still fresh takes the
-     * stream at once, as a general circuit does for a host name. */
+     * stream at once, as a general circuit does for a host name; until the
+     * service answers, the stream can still be looked up (begun.rs). */
+    let deadline = now.saturating_add(LOOKUP_SECONDS);
     if let Some(index) = kept(state, &identity, iso, now) {
         send_relay(state, index, RELAY_BEGIN, id, &begin_onion(port))?;
-        file_stream(state, id, state.circuits[index].id, owner, iso);
+        let circuit = state.circuits[index].id;
+        file_stream(state, id, circuit, owner, iso);
+        let answer_by = now.saturating_add(BEGUN_SECONDS);
+        state.begun.push(Begun {
+            stream: id,
+            circuit,
+            service: identity,
+            port,
+            answer_by,
+            deadline,
+        });
         trace::say_num(b"onion stream begin sent on a kept circuit", id as u64);
         return Ok(id);
     }
 
+    let job = job(state, &identity, id, port, now, deadline)?;
+    file_stream(state, id, 0, owner, iso);
+    state.onion.push(job);
+    trace::say_num(b"onion lookup started for stream", id as u64);
+    Ok(id)
+}
+
+/// The lookup of the service `identity` for stream `id` on `port`, given
+/// up at `deadline`; the stream itself is filed by the caller.
+pub(super) fn job(
+    state: &mut Manager,
+    identity: &[u8; 32],
+    id: u16,
+    port: u16,
+    now: u64,
+    deadline: u64,
+) -> Result<OnionJob, SendError> {
     if state.onion.len() >= LOOKUPS_MAX {
         return Err(SendError::TableFull);
     }
@@ -71,7 +101,7 @@ pub fn open(
         valid_after: state.valid_after,
         interval: state.fresh_until.saturating_sub(state.valid_after),
     };
-    let lookup = Lookup::new(&identity, &clock).ok_or(SendError::BadOnion)?;
+    let lookup = Lookup::new(identity, &clock).ok_or(SendError::BadOnion)?;
     let ring_waits = !ring_whole(state.refreshing, state.dir.micro, state.missing);
     let hsdirs =
         if ring_waits { alloc::vec::Vec::new() } else { responsible(state, &lookup, &clock) };
@@ -93,13 +123,12 @@ pub fn open(
     let (mut intro_points, pow) = cached.unwrap_or_default();
     shuffle(&mut intro_points);
 
-    file_stream(state, id, 0, owner, iso);
-    state.onion.push(OnionJob {
+    Ok(OnionJob {
         stream: id,
         port,
         lookup,
         stage: if from_cache { Stage::Rendezvous } else { Stage::Directory },
-        deadline: now.saturating_add(LOOKUP_SECONDS),
+        deadline,
         step_deadline: 0,
         hsdirs,
         ring_waits,
@@ -119,7 +148,5 @@ pub fn open(
         pow_state: PowState::Idle,
         unreachable: 0,
         solve_until: None,
-    });
-    trace::say_num(b"onion lookup started for stream", id as u64);
-    Ok(id)
+    })
 }
