@@ -334,5 +334,11 @@
   "file": "userland/capsule_install/e2e/steps.py",
   "old": "time.sleep(let_go(len(keys), least=0.3))",
   "new": "time.sleep(0.3)"
+ },
+ {
+  "name": "another-status-waited-out",
+  "file": "tools/nonos_drive/step.py",
+  "old": "left[1] != wanted[2] else None",
+  "new": "False else None"
  }
 ]

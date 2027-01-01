@@ -144,6 +144,21 @@ def size(serial):
         return 0
 
 
+# The end of a program as the Terminal prints it, with the status it left.
+ENDED = re.compile(rb"(?s)(.* ended with status )(\d+)\Z")
+
+
+def ended_otherwise(needle, found):
+    """The status a program left in `found` when `needle` waits for another
+    of that same program, None while it has not ended or is not such a line:
+    a program that has ended does not end a second time."""
+    wanted = ENDED.match(needle)
+    if not wanted:
+        return None
+    left = re.search(re.escape(wanted[1]) + rb"(\d+)[^\d]", found)
+    return int(left[1]) if left and left[1] != wanted[2] else None
+
+
 def then(serial, start, text, secs):
     """TEXT printed since `start`, within SECS: after a key, the line that
     key brings about, though it came while the key step still ran."""
@@ -152,7 +167,7 @@ def then(serial, start, text, secs):
 
 def then_at(serial, start, text, secs):
     """`then`, with where in the log the line found ends: None when it did
-    not come within SECS."""
+    not come within SECS, or the program it waits for left another status."""
     end = CLOCK.time() + secs
     needle = text.encode(errors="replace")
     while True:
@@ -160,9 +175,14 @@ def then_at(serial, start, text, secs):
             with open(serial, "rb") as f:
                 at = start if start <= os.path.getsize(serial) else 0
                 f.seek(at)
-                found = f.read().find(needle)
+                since = f.read()
+                found = since.find(needle)
                 if found >= 0:
                     return at + found + len(needle)
+                status = ended_otherwise(needle, since)
+                if status is not None:
+                    print(f"  it ended with status {status} instead", flush=True)
+                    return None
         except FileNotFoundError:
             pass
         if CLOCK.time() >= end:
