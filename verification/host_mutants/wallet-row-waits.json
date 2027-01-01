@@ -31,5 +31,71 @@
    "-c",
    "cd tools/wallet_e2e && python3 -m unittest -q test_row"
   ]
+ },
+ {
+  "name": "review-before-the-mark",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "        if w.heard.mark()[2] > since:",
+  "new": "        if w.heard.mark()[2]:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "review-waited-as-a-read",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "                elif kind == \"review\":",
+  "new": "                elif kind == \"reviews\":",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "deposit-held-before-its-review",
+  "file": "tools/wallet_e2e/row_steps.py",
+  "old": "\"then:job pool deposit: done:600\", REVIEWED, *held()",
+  "new": "\"then:job pool deposit: done:600\", *held()",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "withdrawal-held-before-its-review",
+  "file": "tools/wallet_e2e/row_steps.py",
+  "old": "\"then:job pool prove: done:900\",\n                  REVIEWED, *held()",
+  "new": "\"then:job pool prove: done:900\",\n                  *held()",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "any-answer-a-review",
+  "file": "tools/wallet_e2e/row_node.py",
+  "old": "            if self.stream.asked and self.stream.asked.pop(0):",
+  "new": "            if self.stream.asked and (self.stream.asked.pop(0) or True):",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row_node"
+  ]
+ },
+ {
+  "name": "review-not-heard",
+  "file": "tools/wallet_e2e/row_node.py",
+  "old": "                review = review or method == REVIEW\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row_node"
+  ]
  }
 ]

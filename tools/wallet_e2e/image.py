@@ -48,7 +48,8 @@ def rpc(method, *params, port=None):
 class Relay:
     """127.0.0.1:FRONT to the fork on BACK, each chunk held `delay` seconds.
     Given `heard` (row_node.Heard), what the image asks is cut into its
-    requests there (row_node.Stream) on the way to the node."""
+    requests there (row_node.Stream) on the way to the node, and what the
+    node answers into its answers (row_node.Answers) once carried back."""
 
     def __init__(self, front=FRONT, back=BACK, heard=None):
         self.back, self.delay, self.up, self.heard = back, 0.0, True, heard
@@ -70,17 +71,24 @@ class Relay:
                 peer.close()  # the node is down: this one fails, the next is tried
                 continue
             node.settimeout(None)
-            for a, b, asked in ((peer, node, True), (node, peer, False)):
-                threading.Thread(target=self._pipe, args=(a, b, asked), daemon=True).start()
+            asked = row_node.Stream(self.heard) if self.heard is not None else None
+            answers = row_node.Answers(asked) if asked else None
+            for a, b, cut in ((peer, node, asked), (node, peer, answers)):
+                threading.Thread(target=self._pipe, args=(a, b, cut), daemon=True).start()
 
-    def _pipe(self, src, dst, asked=False):
-        stream = row_node.Stream(self.heard) if asked and self.heard is not None else None
+    def _pipe(self, src, dst, cut=None):
+        """`src` to `dst`, each chunk held `delay` and fed to `cut`: a request
+        as it comes (row_node.Stream), an answer once it went on, so a review
+        counts as answered only when the image has its answer."""
+        answers = isinstance(cut, row_node.Answers)
         try:
             while chunk := src.recv(65536):
-                if stream:
-                    stream.feed(chunk)
+                if cut and not answers:
+                    cut.feed(chunk)
                 time.sleep(self.delay)
                 dst.sendall(chunk)
+                if answers:
+                    cut.feed(chunk)
         except OSError:
             pass
         finally:

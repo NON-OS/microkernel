@@ -7,7 +7,8 @@ A fork of mainnet is read through the public nodes of row_public.NODES,
 each request by any of them that answers it; when none does, NoNode names
 each one and why, and the row is red by that name. What the wallet asks through the
 relay the image dials (image.Relay) is heard here: the accounts whose
-balance or nonce it reads, and each raw transaction it sends. What a case
+balance or nonce it reads, each raw transaction it sends, and how many
+reviews it asked for have had their answers carried back. What a case
 did is then read back from the fork itself: the balances, the
 transactions of an account and their receipts, and the code at an
 address. Every call goes through fork.post, so only 127.0.0.1 is asked."""
@@ -32,6 +33,9 @@ START_S = 180
 # The methods whose first parameter is the account the wallet holds.
 ACCOUNT_READS = ("eth_getBalance", "eth_getTransactionCount")
 ACCOUNT = re.compile(r"^0x[0-9a-fA-F]{40}$")
+# The one read of a review that nothing else asks (act/review.rs): the
+# review is on screen once the answer to its batch is back.
+REVIEW = "eth_estimateGas"
 
 
 class NoNode(RuntimeError):
@@ -98,9 +102,12 @@ class Heard:
         self.reads = []
         self.sent = []
         self.methods = {}
+        self.reviews = 0
 
     def call(self, body):
-        """One JSON-RPC request or batch, as the relay carried it."""
+        """One JSON-RPC request or batch, as the relay carried it; whether
+        it asks for a review."""
+        review = False
         for one in body if isinstance(body, list) else [body]:
             if not isinstance(one, dict) or not isinstance(one.get("method"), str):
                 continue
@@ -115,30 +122,39 @@ class Heard:
                         self.accounts.append(first.lower())
                 if method == "eth_sendRawTransaction" and isinstance(first, str):
                     self.sent.append(first)
+                review = review or method == REVIEW
+        return review
+
+    def answered(self):
+        """The answer to a review's batch went back to the image."""
+        with self.lock:
+            self.reviews += 1
 
     def mark(self):
         """Where the lists stand now, to read what came after."""
         with self.lock:
-            return len(self.reads), len(self.sent)
+            return len(self.reads), len(self.sent), self.reviews
 
 
-class Stream:
-    """The requests of one connection to the node, cut from its bytes:
-    HTTP/1.1 requests one after another, each with a Content-Length."""
+class Framed:
+    """HTTP/1.1 messages one after another, each with a Content-Length, cut
+    from the bytes of one side of a connection."""
 
     LIMIT = 1 << 22
 
-    def __init__(self, heard):
-        self.heard, self.held = heard, b""
+    def __init__(self):
+        self.held = b""
 
-    def feed(self, chunk):
+    def bodies(self, chunk):
+        """The body of each message `chunk` makes whole."""
         self.held += chunk
+        out = []
         while True:
             head, gap, rest = self.held.partition(b"\r\n\r\n")
             if not gap:
                 if len(self.held) > self.LIMIT:
                     self.held = b""
-                return
+                return out
             length = 0
             for line in head.split(b"\r\n")[1:]:
                 name, _, value = line.partition(b":")
@@ -146,14 +162,41 @@ class Stream:
                     length = int(value.strip())
             if length > self.LIMIT:
                 self.held = b""
-                return
+                return out
             if len(rest) < length:
-                return
+                return out
             body, self.held = rest[:length], rest[length:]
+            out.append(body)
+
+
+class Stream(Framed):
+    """The requests of one connection to the node, each heard, and in order
+    whether each asked for a review."""
+
+    def __init__(self, heard):
+        super().__init__()
+        self.heard, self.asked = heard, []
+
+    def feed(self, chunk):
+        for body in self.bodies(chunk):
             try:
-                self.heard.call(json.loads(body))
+                self.asked.append(self.heard.call(json.loads(body)))
             except ValueError:
-                pass
+                self.asked.append(False)
+
+
+class Answers(Framed):
+    """The node's answers on the connection of `stream`, one to each of its
+    requests in turn: the answer to a review's is heard."""
+
+    def __init__(self, stream):
+        super().__init__()
+        self.stream = stream
+
+    def feed(self, chunk):
+        for _ in self.bodies(chunk):
+            if self.stream.asked and self.stream.asked.pop(0):
+                self.stream.heard.answered()
 
 
 def rpc(port, method, *params):

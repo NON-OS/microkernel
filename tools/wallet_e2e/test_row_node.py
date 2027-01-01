@@ -126,6 +126,24 @@ class Streams(unittest.TestCase):
         self.assertEqual(heard.methods, {"eth_getBalance": 1})
 
 
+class Reviews(unittest.TestCase):
+    def test_an_answer_counts_for_a_review_only_when_it_answers_one(self):
+        heard = row_node.Heard()
+        asked = row_node.Stream(heard)
+        answers = row_node.Answers(asked)
+        asked.feed(request({"method": "eth_getBalance", "params": [ME, "latest"]}))
+        asked.feed(request([{"method": "eth_chainId"}, {"method": row_node.REVIEW}]))
+        answer = b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n[]"
+        answers.feed(answer)
+        self.assertEqual(heard.mark()[2], 0, "the balance's answer is no review's")
+        answers.feed(answer[:9])
+        self.assertEqual(heard.mark()[2], 0, "not yet whole")
+        answers.feed(answer[9:])
+        self.assertEqual(heard.mark()[2], 1)
+        answers.feed(answer)
+        self.assertEqual(heard.mark()[2], 1, "an answer to nothing asked counts for nothing")
+
+
 class ThroughTheRelay(unittest.TestCase):
     def test_the_relay_hears_what_the_image_asks_and_carries_it(self):
         with socket.socket() as s:
@@ -152,6 +170,7 @@ class ThroughTheRelay(unittest.TestCase):
                 self.assertEqual(c.recv(16), b"ok")
             self.assertEqual(b"".join(got), body)
             self.assertEqual(heard.accounts, [ME])
+            self.assertEqual(heard.mark()[2], 0, "no review was asked")
         finally:
             relay.close()
             back.close()

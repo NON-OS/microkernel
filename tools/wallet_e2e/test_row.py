@@ -48,6 +48,9 @@ class Machine:
     def __call__(self, steps):
         for s in steps:
             self.taken.append(s)
+            # A call of the pool is reviewed once its job is done.
+            if s.startswith(("then:job pool deposit: done", "then:job pool prove: done")):
+                self.heard.answered()
             if s.startswith("shot:case-"):
                 self.case = int(s[len("shot:case-"):])
                 if self.case == self.fail_at:
@@ -85,7 +88,7 @@ class Steps(unittest.TestCase):
         for step in rs.STEPS.values():
             every += step.get("steps", [])
         for s in every:
-            if s in (rs.MARK, rs.RESTART, rs.READ, rs.QUIET):
+            if s in (rs.MARK, rs.RESTART, rs.READ, rs.QUIET, rs.REVIEWED):
                 continue
             kind, _, arg = s.partition(":")
             self.assertIn(kind, KINDS, s)
@@ -122,6 +125,27 @@ class Waits(unittest.TestCase):
         self.assertFalse(row.was_read(w, 1, 3, slept.append))
         self.assertEqual(slept, [1, 1, 1])
         self.assertTrue(row.was_read(w, 0, 3, slept.append))
+
+    def test_a_review_counts_once_its_answer_went_back_past_the_mark(self):
+        w, slept = row.Walk(row_node.Heard()), []
+        w.heard.answered()
+        self.assertFalse(row.reviewed(w, 1, 3, slept.append))
+        self.assertEqual(slept, [1, 1, 1])
+        self.assertTrue(row.reviewed(w, 0, 3, slept.append))
+
+    def test_each_hold_of_a_pool_call_waits_for_its_review(self):
+        for name in ("deposit into the pool", "withdraw"):
+            steps = rs.STEPS[name]["steps"]
+            holds = [i for i, s in enumerate(steps) if s.startswith("hold:")]
+            self.assertTrue(holds, name)
+            for i in holds:
+                before = steps[:i]
+                at = len(before) - before[::-1].index(rs.REVIEWED) - 1
+                self.assertTrue(before[at - 1].startswith("then:job pool "), name)
+                start = len(before) - before[::-1].index(rs.MARK) - 1
+                self.assertLess(start, at, "the mark comes before the press that asks")
+                self.assertIn("key:ret", before[start:at], name)
+                self.assertNotIn("hold:ret:2500", before[start:at], "one hold to each review")
 
     def test_the_shield_is_quiet_once_no_job_follows_the_last(self):
         sync = "[shield 1 ms] job pool sync: starting\n[shield 2 ms] job pool sync: done\n"

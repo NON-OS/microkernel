@@ -22,8 +22,12 @@ program run in the Terminal prints on serial, as `cpython` prints the
 clipboard pasted into it ([ROW-CLIP]). A step `row:mark` takes a mark
 of what was heard, so a proof can tell what came after the wipe from
 what came before it; `row:read:S` waits until the wallet has read an
-account since the last mark, and `row:quiet:S` until no job of the shield
-runs, as a job holds the buttons of Notes and the removal of a wallet.
+account since the last mark, `row:quiet:S` until no job of the shield
+runs, as a job holds the buttons of Notes and the removal of a wallet, and
+`row:review:S` until the answer to a review's batch went back to the
+wallet since the last mark: a call of the pool is reviewed on fresh reads
+of the node once its job is done, and a hold before the review is up signs
+nothing.
 The keys are played on the wallet's own screens by wallet_screen_proofs
 (tests/screens/row_walk.rs) from row_keys.txt, which
 `python3 tools/wallet_e2e/row_steps.py` prints.
@@ -49,6 +53,7 @@ LOCK = "walletlock1"
 MARK = "row:mark"
 READ = "row:read:300"
 QUIET = "row:quiet:900"
+REVIEWED = "row:review:300"
 RESTART = "row:restart"
 CLIP = re.compile(r"\[ROW-CLIP\] (\S+) (\d+)")
 TRANSFER = "a9059cbb"
@@ -341,17 +346,18 @@ STEPS = {
         "proof": proof_send,
     },
     "deposit into the pool": {
-        "steps": [*PRIVATE, *NOTES, *press(8), *EMPTY, "type:0.005", "key:ret",
-                  "then:job pool deposit: done:600", *held(), *CONFIRMED,
-                  *press(8), "then:job pool prove: done:900", *held(), *CONFIRMED],
+        "steps": [*PRIVATE, *NOTES, *press(8), *EMPTY, "type:0.005", MARK, "key:ret",
+                  "then:job pool deposit: done:600", REVIEWED, *held(), *CONFIRMED,
+                  MARK, *press(8), "then:job pool prove: done:900", REVIEWED, *held(),
+                  *CONFIRMED],
         "proof": proof_deposit,
     },
     "private send to a second wallet, from the settle account": {"cannot": SECOND_WALLET},
     "the second wallet receives it": {"cannot": SECOND_WALLET},
     "withdraw": {
         "steps": ["key:esc", "wait:2", *NOTES, *press(9), f"type:{THIRD}", "key:tab",
-                  *EMPTY, "type:0.001", "key:ret", "then:job pool prove: done:900", *held(),
-                  *CONFIRMED],
+                  *EMPTY, "type:0.001", MARK, "key:ret", "then:job pool prove: done:900",
+                  REVIEWED, *held(), *CONFIRMED],
         "proof": proof_withdraw,
     },
     "Activity on both sides after a restart": {

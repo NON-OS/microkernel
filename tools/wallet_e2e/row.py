@@ -98,6 +98,17 @@ def was_read(w, since, wait_s, rest=None):
     return False
 
 
+def reviewed(w, since, wait_s, rest=None):
+    """Whether the answer to a review's batch went back to the wallet past
+    the first `since` within `wait_s`: the review is on screen then, and a
+    hold before it signs nothing (screen/shield/pool_form.rs)."""
+    for _ in range(wait_s):
+        if w.heard.mark()[2] > since:
+            return True
+        (rest or time.sleep)(1)
+    return False
+
+
 JOB = re.compile(r"\] job ([^:\n]+): (starting|done|failed|no thread)\n")
 
 
@@ -182,8 +193,13 @@ def one_case(i, name, step, w, drive):
                 w.serial_marks.append(len(text))
             elif own:
                 kind, wait_s = own.split(":")[1], int(own.rpartition(":")[2])
-                since = (w.marks[-1] if w.marks else mark)[0]
-                done = quiet(drive, wait_s) if kind == "quiet" else was_read(w, since, wait_s)
+                at = w.marks[-1] if w.marks else mark
+                if kind == "quiet":
+                    done = quiet(drive, wait_s)
+                elif kind == "review":
+                    done = reviewed(w, at[2], wait_s)
+                else:
+                    done = was_read(w, at[0], wait_s)
                 say_own(own, done)
                 if not done:
                     break

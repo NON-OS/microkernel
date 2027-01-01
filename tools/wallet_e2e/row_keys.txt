@@ -552,8 +552,10 @@ key:backspace
 key:backspace
 key:backspace
 type:0.005
+row:mark
 key:ret
 then:job pool deposit: done:600
+row:review:300
 wait:3
 key:pgdn
 wait:2
@@ -570,6 +572,7 @@ key:tab
 key:tab
 key:ret
 wait:3
+row:mark
 key:tab
 key:tab
 key:tab
@@ -582,6 +585,7 @@ key:tab
 key:ret
 wait:3
 then:job pool prove: done:900
+row:review:300
 wait:3
 key:pgdn
 wait:2
@@ -652,8 +656,10 @@ key:backspace
 key:backspace
 key:backspace
 type:0.001
+row:mark
 key:ret
 then:job pool prove: done:900
+row:review:300
 wait:3
 key:pgdn
 wait:2
