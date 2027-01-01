@@ -86,5 +86,27 @@
    "-c",
    "cd userland/capsule_linux_proofs && cargo test -q --offline -- modes_tests"
   ]
+ },
+ {
+  "name": "start-not-told-jitless",
+  "file": "userland/capsule_linux/src/linux/start_guest.rs",
+  "old": "    let env = super::call::spawn::exec_jit::told(env);\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- exec_jit_tests"
+  ]
+ },
+ {
+  "name": "jitless-not-added",
+  "file": "userland/capsule_linux/src/linux/call/spawn/exec_jit.rs",
+  "old": "None => env.push([KEY, JITLESS].concat()),",
+  "new": "None => {}",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- exec_jit_tests"
+  ]
  }
 ]
