@@ -84,6 +84,13 @@ ANS has no DART: its DMA is bounded by a SART (`sart,coastguard`), whose
 layout is not sourced (release row A-SART, [sart.md](sart.md)). ANS DMA stays
 off until it is.
 
+Some DARTs of the M5 carry a property `pt-region-N`, the 16 bytes of a
+physical range that m1n1 takes page-table memory from (`dart_setup_pt_region`,
+src/dart.c, AsahiLinux/m1n1 at e7183b6). In the device tree read under macOS
+on the M5 those are the DARTs of AOP, PMP, DCP, the two external DCPs and the
+three displays. `dart-mtp`, `dart-sio` and the USB and PCIe DARTs have none,
+so the driver reads no such property.
+
 ## Parts
 
 - [Geometry, entries and one address space](dart-tables.md)
