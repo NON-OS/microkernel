@@ -45,7 +45,7 @@ The console hears that the transport came up, whether the trackpad is read, that
 - F1 to F9 are F keys with Fn and without it: nothing here acts on the pictures printed on them yet.
 - That the keyboard of an M5 sends Fn and the top row this way is taken from Asahi Linux for earlier machines; no report of an M5 was read.
 - The Caps Lock light is not driven: the relay carries records one way.
-- A driver started again hears no descriptor until MTP is started again, as the one before it took them. Its reports are counted as unknown until then.
+- A driver started again is given what each interface last said of itself ([`read_by`](../../src/arch/aarch64/apple/hid_relay.rs#L92 "read_by")); an interface whose records the kernel had no room to keep is not read until MTP is started again.
 
 ## Images
 
