@@ -50,3 +50,10 @@ path = "fuzz_targets/sae_rx.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "link_rx"
+path = "fuzz_targets/link_rx.rs"
+test = false
+doc = false
+bench = false
