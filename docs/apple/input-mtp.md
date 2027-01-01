@@ -5,13 +5,16 @@ it exchanges, and the events and reports that come out.
 
 ## Bringing MTP up
 
-[`mtp::start`](../../src/arch/aarch64/apple/mtp/driver.rs#L72 "start") gives MTP its own IOMMU domain, attached to the DART
-and stream the tree names ([`driver.rs:79`](../../src/arch/aarch64/apple/mtp/driver.rs#L79 "attach_device")), and every buffer its RTKit asks for
-is mapped there ([`driver.rs:48`](../../src/arch/aarch64/apple/mtp/driver.rs#L48 "CpuAndMemory")); nothing
+[`mtp::start`](../../src/arch/aarch64/apple/mtp/driver.rs#L74 "start") gives MTP its own IOMMU domain, attached to the DART
+and stream the tree names ([`driver.rs:81`](../../src/arch/aarch64/apple/mtp/driver.rs#L81 "attach_device")), and every buffer its RTKit asks for
+is mapped there ([`driver.rs:50`](../../src/arch/aarch64/apple/mtp/driver.rs#L50 "CpuAndMemory")); nothing
 is mapped one to one or bypasses the DART. MTP mailbox and DockChannel windows
 are mapped as device memory by the boot, with the interrupt controller
 ([`boot_devices.rs:49`](../../src/arch/aarch64/mmu/boot_devices.rs#L49 "mtp")), and the driver reaches them at their device
-alias. The stage takes the stream from the ADT of the machine.
+alias. The stage takes the stream from the ADT of the machine. Device
+addresses come from the `vm-base` and `vm-size` of that DART ([`find`](../../nonos-apple-stage1/src/adt_mtp_range.rs#L26 "find")), past
+40 bits on the M5, where that DART reaches them, else from below and
+clear of the firmware of MTP; none is cut to fit ([`window`](../../src/arch/aarch64/apple/mtp_range.rs#L38 "window")).
 
 iBoot loads the firmware of MTP and leaves its CPU halted, and a halted CPU
 answers no wake. So [`Cpu::start`](../../src/arch/aarch64/apple/asc_cpu.rs#L80 "start") sets the run bit of the ASC window, as

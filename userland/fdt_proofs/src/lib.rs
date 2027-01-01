@@ -74,6 +74,8 @@ mod msi_tests;
 #[cfg(test)]
 mod mtp_asc_tests;
 #[cfg(test)]
+mod mtp_range_tests;
+#[cfg(test)]
 mod mtp_tests;
 #[cfg(test)]
 mod mutate_tests;

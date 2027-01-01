@@ -87,6 +87,8 @@ mod hwcap_rules;
 pub mod mtp_bring_up;
 #[path = "../../../../src/arch/aarch64/apple/mtp_hold.rs"]
 pub mod mtp_hold;
+#[path = "../../../../src/arch/aarch64/apple/mtp_range.rs"]
+pub mod mtp_range;
 #[path = "../../../../src/arch/aarch64/apple/mtp_state.rs"]
 pub mod mtp_state;
 #[path = "../../../../src/arch/aarch64/apple/mtp_state_words.rs"]

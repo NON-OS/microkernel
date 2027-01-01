@@ -20,6 +20,7 @@
 use spin::Mutex;
 
 use super::super::asc_cpu::Words;
+use super::super::mtp_range::Window;
 use super::super::mtp_state::{Off, Reached};
 use super::super::mtp_state_words::words;
 use crate::sys::serial::Line;
@@ -56,4 +57,12 @@ pub(super) fn say_cpu(found: Words, left: Words) {
 pub(super) fn say_power(iop: u16, ap: u16) {
     let mut l = Line::new();
     l.str(b"[MTP] power iop=").hex(u64::from(iop)).str(b" ap=").hex(u64::from(ap)).end();
+}
+
+/// The device addresses its buffers come from, and why those.
+pub(super) fn say_range(window: Window) {
+    let (start, end) = window.bounds();
+    let mut l = Line::new();
+    l.str(b"[MTP] device addresses ").hex(start).str(b" to ").hex(end);
+    l.str(b", ").str(window.words().as_bytes()).end();
 }

@@ -188,6 +188,8 @@ mod mtp_model;
 #[cfg(test)]
 mod mtp_model_fifo;
 #[cfg(test)]
+mod mtp_range_tests;
+#[cfg(test)]
 mod mtp_state_tests;
 #[cfg(test)]
 mod packing_tests;

@@ -86,6 +86,7 @@ pub mod hid_take;
 pub mod mtp;
 pub mod mtp_bring_up;
 pub mod mtp_hold;
+pub mod mtp_range;
 pub mod mtp_state;
 pub mod mtp_state_words;
 pub mod pad_firmware;

@@ -1918,6 +1918,7 @@
    "nonos-apple-stage1/src/adt_dart_types.rs",
    "nonos-apple-stage1/src/adt_lineage.rs",
    "nonos-apple-stage1/src/adt_mtp.rs",
+   "nonos-apple-stage1/src/adt_mtp_range.rs",
    "nonos-apple-stage1/src/adt_node.rs",
    "nonos-apple-stage1/src/adt_power.rs",
    "nonos-apple-stage1/src/adt_power_table.rs",

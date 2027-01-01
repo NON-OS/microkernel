@@ -85,6 +85,8 @@ pub struct BootInfo {
     /// The keyboard and the coprocessor of the trackpad, MTP, on an Apple machine:
     /// None without one, or why its nodes were refused.
     pub mtp: Result<Option<MtpInfo>, FdtError>,
+    /// The device addresses its DART is meant for, base and length.
+    pub mtp_range: Option<(u64, u64)>,
     /// The watchdog window of an Apple machine, which a reboot goes through.
     pub wdt: Result<Option<(u64, u64)>, FdtError>,
     /// The SMC of an Apple machine: its ASC window, the mailbox at +0x8000.

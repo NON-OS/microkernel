@@ -87,6 +87,8 @@ pub struct Machine {
     pub darts: Result<Darts, DartError>,
     /// The keyboard and the coprocessor of the trackpad, None when the ADT has none.
     pub mtp: Option<Result<crate::adt_mtp::Mtp, crate::adt_mtp::MtpError>>,
+    /// The device addresses its DART is meant to hand out, base and length.
+    pub mtp_range: Option<(u64, u64)>,
     /// The window of the watchdog, which the kernel restarts the machine through.
     pub wdt: Option<(u64, u64)>,
     /// The ASC window of the SMC, which the kernel wakes the SMC through.
@@ -164,6 +166,8 @@ pub fn read(adt: &Adt) -> Result<Machine, MachineError> {
     }
     let darts = crate::adt_dart::find(adt);
     let mtp = crate::adt_mtp::find(adt);
+    let parent = mtp.and_then(Result::ok).map(|m| m.iommu_parent);
+    let mtp_range = parent.and_then(|p| crate::adt_mtp_range::find(adt, p));
     let wdt = crate::kernel_tree_wdt::find(adt);
     let smc = crate::kernel_tree_smc::find(adt);
     Ok(Machine {
@@ -177,6 +181,7 @@ pub fn read(adt: &Adt) -> Result<Machine, MachineError> {
         cpu_count,
         darts,
         mtp,
+        mtp_range,
         wdt,
         smc,
         power: crate::adt_power::find(adt),

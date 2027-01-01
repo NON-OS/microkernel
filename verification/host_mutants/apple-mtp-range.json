@@ -1,0 +1,112 @@
+[
+ {
+  "name": "mtp-range-past-the-reach-taken",
+  "file": "src/arch/aarch64/apple/mtp_range.rs",
+  "old": "Some(end) if end <= reach =>",
+  "new": "Some(end) if base < reach && end > base =>",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_range_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-range-at-the-reach-refused",
+  "file": "src/arch/aarch64/apple/mtp_range.rs",
+  "old": "end <= reach",
+  "new": "end < reach",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_range_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-range-cut-to-the-reach",
+  "file": "src/arch/aarch64/apple/mtp_range.rs",
+  "old": "_ => Window::Short(PAST_FIRMWARE, reach)",
+  "new": "_ => Window::Told(base.min(reach), reach)",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_range_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-range-short-over-the-firmware",
+  "file": "src/arch/aarch64/apple/mtp_range.rs",
+  "old": "Window::Short(PAST_FIRMWARE, reach)",
+  "new": "Window::Short(0, reach)",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_range_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-range-of-another-dart",
+  "file": "nonos-apple-stage1/src/adt_mtp_range.rs",
+  "old": "darts.find(holds)?",
+  "new": "darts.next()?",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_mtp_range_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-range-of-no-length",
+  "file": "nonos-apple-stage1/src/adt_mtp_range.rs",
+  "old": "(len > 0 && base",
+  "new": "(base",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_mtp_range_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-range-past-64-bits",
+  "file": "nonos-apple-stage1/src/adt_mtp_range.rs",
+  "old": " && base.checked_add(len).is_some()",
+  "new": "",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_mtp_range_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-range-base-and-length-swapped",
+  "file": "nonos-apple-stage1/src/kernel_tree_mtp.rs",
+  "old": "&reg2(base, len))?;\n    }\n    w.end_node",
+  "new": "&reg2(len, base))?;\n    }\n    w.end_node",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_mtp_range_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-range-of-the-tree-of-no-length",
+  "file": "src/arch/fdt/find/mtp.rs",
+  "old": "(len > 0 && base.checked_add(len).is_some()).then_some((base, len))",
+  "new": "base.checked_add(len).is_some().then_some((base, len))",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_range_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-range-of-the-tree-past-64-bits",
+  "file": "src/arch/fdt/find/mtp.rs",
+  "old": "(len > 0 && base.checked_add(len).is_some()).then_some((base, len))",
+  "new": "(len > 0).then_some((base, len))",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_range_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

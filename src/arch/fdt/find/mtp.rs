@@ -88,6 +88,19 @@ fn asc(fdt: &Fdt, mailbox: (u64, u64), dma: (u32, u8)) -> Result<Option<(u64, u6
     (held && stream(fdt, &node)? == dma).then_some(Some(w)).ok_or(FdtError::BadCells)
 }
 
+/// The device addresses the DART of MTP is meant to hand out, base and
+/// length, from `nonos,dma-range` of the ASC node; None when the tree has none
+/// or one out of form.
+pub fn range(fdt: &Fdt) -> Option<(u64, u64)> {
+    let node = only(fdt, ASC).ok()??;
+    let told = fdt.property(&node, b"nonos,dma-range").ok()??;
+    let bytes: &[u8; 16] = told.data.try_into().ok()?;
+    let (base, len) = bytes.split_at(8);
+    let (base, len) =
+        (u64::from_be_bytes(base.try_into().ok()?), u64::from_be_bytes(len.try_into().ok()?));
+    (len > 0 && base.checked_add(len).is_some()).then_some((base, len))
+}
+
 /// MTP, None when the tree has neither node, refused when it has one alone
 /// or any out of form.
 pub fn find(fdt: &Fdt) -> Result<Option<MtpInfo>, FdtError> {

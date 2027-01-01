@@ -29,6 +29,7 @@
 use apple_stage1_proofs::adt::Adt;
 use apple_stage1_proofs::adt_dart::{PHANDLE_BASE, STREAMS};
 use apple_stage1_proofs::arch::fdt::find::dart as kernel_dart;
+use apple_stage1_proofs::arch::fdt::find::mtp as kernel_mtp;
 use apple_stage1_proofs::arch::fdt::find::wdt as kernel_wdt;
 use apple_stage1_proofs::arch::fdt::parser::Fdt;
 use apple_stage1_proofs::kernel_tree;
@@ -77,6 +78,7 @@ fuzz_target!(|data: &[u8]| {
         Some(Ok(mtp)) => {
             assert!(mtp.fifo > 0 && mtp.fifo <= 0x1_0000);
             assert_eq!(written, iommus(&m.darts, mtp.iommu_parent).is_some());
+            assert_eq!(kernel_mtp::range(&fdt), m.mtp_range.filter(|_| written), "its range");
         }
         _ => assert!(!written, "MTP written though not read"),
     }

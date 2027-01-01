@@ -27,7 +27,8 @@
 //! is halted, every run is unmapped and then freed (`mtp_hold`), and only then
 //! is the domain dropped, which turns the stream off and frees its tables.
 
-use crate::memory::iommu::{capabilities, DeviceAddress, IommuDomain};
+use crate::arch::aarch64::iommu::dart::backend::address_width;
+use crate::memory::iommu::{DeviceAddress, IommuDomain};
 
 use super::super::asc_cpu::Cpu;
 use super::super::asc_cpu_window::AscCpuWindow;
@@ -38,9 +39,10 @@ use super::super::dockchannel::Channel;
 use super::super::dockchannel_window::ChannelWindow;
 use super::super::mtp_bring_up::{BringUp, Came};
 use super::super::mtp_hold::CpuAndMemory;
+use super::super::mtp_range;
 use super::super::mtp_state::{Off, Reached};
 use super::super::rtkit_session::Session;
-use super::described;
+use super::described::{described, range};
 use super::state;
 use super::windows::{windows, Windows};
 
@@ -77,9 +79,11 @@ pub fn start(now: u64) -> Result<Option<Starting>, Off> {
     };
     let domain = IommuDomain::allocate().map_err(|_| Off::NoDomain)?;
     domain.attach_device(DeviceAddress::dart(info.dart, info.stream)).map_err(|_| Off::Attach)?;
-    let reach = 1u64.checked_shl(u32::from(capabilities().address_width_bits)).unwrap_or(0);
-    let memory =
-        CoprocMemory::new(DomainSpace(domain), RunFrames, (0, reach)).ok_or(Off::NoMemory)?;
+    let reach = 1u64.checked_shl(u32::from(address_width(info.dart).unwrap_or(0))).unwrap_or(0);
+    let window = mtp_range::window(range(), reach);
+    state::say_range(window);
+    let memory = CoprocMemory::new(DomainSpace(domain), RunFrames, window.bounds());
+    let memory = memory.ok_or(Off::NoMemory)?;
     let Windows { mailbox, channel, asc } = windows(&info)?;
     let cpu = Cpu::start(asc).map_err(|_| Off::NothingThere)?;
     let bring_up = match cpu.started_here() {

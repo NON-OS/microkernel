@@ -34,6 +34,7 @@ mod adt_dart;
 mod adt_dart_types;
 mod adt_lineage;
 mod adt_mtp;
+mod adt_mtp_range;
 mod adt_node;
 mod adt_power;
 mod adt_power_table;

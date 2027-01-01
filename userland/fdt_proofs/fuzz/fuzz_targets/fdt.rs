@@ -110,6 +110,9 @@ fn finders(fdt: &Fdt) {
         assert!(m.mailbox.1 >= 0x840 && m.config.1 >= 8 && m.data.1 >= 0x30);
         assert!(m.fifo > 0 && m.fifo <= 0x1_0000 && m.dart != 0);
     }
+    if let Some((base, len)) = mtp::range(fdt) {
+        assert!(len > 0 && base.checked_add(len).is_some());
+    }
     if let Ok(Some(w)) = smc::find(fdt) {
         assert!(w.1 >= smc::WINDOW_LEN && w.0.checked_add(w.1).is_some());
     }

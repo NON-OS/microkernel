@@ -25,8 +25,13 @@ use crate::arch::fdt::find::mtp::MtpInfo;
 use crate::arch::fdt::FdtError;
 
 static DESCRIBED: Once<Result<Option<MtpInfo>, FdtError>> = Once::new();
+static RANGE: Once<(u64, u64)> = Once::new();
 
-pub fn describe(mtp: Result<Option<MtpInfo>, FdtError>) {
+/// `range` is the device addresses its DART is meant for, base and length.
+pub fn describe(mtp: Result<Option<MtpInfo>, FdtError>, range: Option<(u64, u64)>) {
+    if let Some(range) = range {
+        RANGE.call_once(|| range);
+    }
     DESCRIBED.call_once(|| mtp);
 }
 
@@ -34,4 +39,8 @@ pub fn describe(mtp: Result<Option<MtpInfo>, FdtError>) {
 /// boot recorded either.
 pub fn described() -> Option<&'static Result<Option<MtpInfo>, FdtError>> {
     DESCRIBED.get()
+}
+
+pub(super) fn range() -> Option<(u64, u64)> {
+    RANGE.get().copied()
 }

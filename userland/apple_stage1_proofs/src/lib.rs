@@ -20,6 +20,8 @@ pub mod adt_dart_types;
 pub mod adt_lineage;
 #[path = "../../../nonos-apple-stage1/src/adt_mtp.rs"]
 pub mod adt_mtp;
+#[path = "../../../nonos-apple-stage1/src/adt_mtp_range.rs"]
+pub mod adt_mtp_range;
 #[path = "../../../nonos-apple-stage1/src/adt_node.rs"]
 pub mod adt_node;
 #[path = "../../../nonos-apple-stage1/src/adt_power.rs"]

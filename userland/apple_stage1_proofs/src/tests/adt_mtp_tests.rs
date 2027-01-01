@@ -20,9 +20,9 @@ use crate::machine;
 use super::kernel_tree_tests::PLAN;
 /// Where arm-io child address 0 lands in the fixture.
 const IO: u64 = 0x2_1000_0000;
-const OFFSETS: [u64; 6] = [0, 0x14000, 0x30000, 0x34000, 0x28000, 0x2c000];
+pub(super) const OFFSETS: [u64; 6] = [0, 0x14000, 0x30000, 0x34000, 0x28000, 0x2c000];
 
-fn nodes(offsets: [u64; 6], transport_parent: u32) -> Vec<N> {
+pub(super) fn nodes(offsets: [u64; 6], transport_parent: u32) -> Vec<N> {
     let mtp = node(
         "mtp",
         vec![

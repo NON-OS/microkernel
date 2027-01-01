@@ -20,8 +20,9 @@
 //! (`apple,rtk-helper-asc4`, `asc`; at 8488d50bbc52) and the HID transport FIFOs
 //! (`apple,dockchannel-hid`, `config` and `data`, `apple,fifo-size`). All
 //! carry the `iommus` of the mapper of MTP. When that does not resolve to a DART
-//! the stage kept, no node is written: The DMA of MTP goes through its DART
-//! or MTP is not described.
+//! the stage kept, no node is written: the DMA of MTP goes through its DART
+//! or MTP is not described. `nonos,dma-range` on the ASC is the range of device
+//! addresses that DART is meant for, base and length (adt_mtp_range.rs).
 
 use crate::adt_dart::{DartError, Darts};
 use crate::adt_mtp::Mtp;
@@ -33,6 +34,7 @@ use crate::kernel_tree_dart::iommus;
 pub fn write(
     w: &mut FdtWriter<'_>,
     mtp: &Mtp,
+    range: Option<(u64, u64)>,
     darts: &Result<Darts, DartError>,
 ) -> Result<bool, FdtWriteError> {
     let Some(dma) = iommus(darts, mtp.iommu_parent) else { return Ok(false) };
@@ -41,6 +43,9 @@ pub fn write(
     w.prop_cells("reg", &reg2(mtp.asc.0, mtp.asc.1))?;
     w.prop_strings("reg-names", &["asc"])?;
     w.prop_cells("iommus", &dma)?;
+    if let Some((base, len)) = range {
+        w.prop_cells("nonos,dma-range", &reg2(base, len))?;
+    }
     w.end_node()?;
     let (base, len) = mtp.mailbox;
     w.begin_node(Name::new("mailbox", Some(base)).as_str())?;
