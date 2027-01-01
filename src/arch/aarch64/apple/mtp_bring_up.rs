@@ -29,7 +29,8 @@ use super::mtp_hold::Hold;
 use super::rtkit_boot::Phase;
 use super::rtkit_session::{Event, Session, SessionError};
 
-/// The longest a bring-up may take without a word from the coprocessor.
+/// From the start: past this a bring-up ends at the first step that hears
+/// nothing.
 pub const BRING_UP_NS: u64 = 2_000_000_000;
 /// Messages one step takes, so a coprocessor that never stops talking holds
 /// nobody.

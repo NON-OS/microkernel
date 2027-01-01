@@ -20,15 +20,15 @@ iBoot loads the firmware of MTP and leaves its CPU halted, and a halted CPU
 answers no wake. So [`Cpu::start`](../../src/arch/aarch64/apple/asc_cpu.rs#L80 "start") sets the run bit of the ASC window, as
 Asahi Linux does for the MTP of the M2 (`drivers/soc/apple/rtkit-helper.c` at
 8488d50bbc52), once the stream is attached. The bit that opens the FIFO from MTP
-is set before it, and nothing is sent after it until MTP says hello ([`listen`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L75 "listen")).
+is set before it, and nothing is sent after it until MTP says hello ([`listen`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L76 "listen")).
 Both are as macOS 26.7.3 (25G342) was observed to do on this machine, and have not
 run on the bare M5. An MTP found running is sent the wake and is never halted.
 
 A kernel that carries the driver of the keyboard starts MTP from the loop of init
 ([`service.rs`](../../src/arch/aarch64/apple/mtp/service.rs#L44 "step")); any other kernel leaves it alone. No step waits:
-[`mtp_bring_up.rs`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L91 "step") takes at most 16 messages and returns, until RTKit runs. An MTP not
-running after 2 seconds fails at the first step that hears nothing ([`BRING_UP_NS`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L33 "BRING_UP_NS")), and so has one past them that
-said 1024 messages without running ([`BRING_UP_MESSAGES`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L38 "BRING_UP_MESSAGES")). On a crash, a refused
+[`mtp_bring_up.rs`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L92 "step") takes at most 16 messages and returns, until RTKit runs. From
+2 seconds after the start, a step that hears nothing ends it ([`BRING_UP_NS`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L34 "BRING_UP_NS")), and so
+does the 1024th message without running ([`BRING_UP_MESSAGES`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L39 "BRING_UP_MESSAGES")). On a crash, a refused
 message or a timeout the CPU that was started is halted ([`release`](../../src/arch/aarch64/apple/mtp_hold.rs#L50 "release")), every run is
 unmapped, then freed, and then the domain is dropped, which turns the stream off and
 frees its tables. A run whose unmap failed is never freed
