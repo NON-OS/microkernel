@@ -118,6 +118,8 @@ mod dart_unit_model;
 #[cfg(test)]
 mod dart_unit_tests;
 #[cfg(test)]
+mod dchid_again_tests;
+#[cfg(test)]
 mod dchid_event_tests;
 #[cfg(test)]
 mod dchid_frame_tests;

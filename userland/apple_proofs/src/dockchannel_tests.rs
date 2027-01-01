@@ -75,6 +75,17 @@ fn an_empty_fifo_arms_its_threshold() {
 }
 
 #[test]
+fn nothing_is_armed_when_bytes_moved_or_none_were_asked_for() {
+    let m = Model::default();
+    let c = Channel::new(&m, 0x80).unwrap();
+    assert_eq!((c.send(&[]), c.recv(&mut [])), (0, 0));
+    *m.room.borrow_mut() = 1;
+    m.inbound.borrow_mut().push_back(9);
+    assert_eq!((c.send(&[1, 2]), c.recv(&mut [0; 2])), (1, 1));
+    assert!(m.config.borrow().is_empty(), "{:?}", m.config.borrow());
+}
+
+#[test]
 fn bytes_come_in_in_order_bounded_by_the_count_the_fifo_and_the_buffer() {
     let m = Model::default();
     let c = Channel::new(&m, 8).unwrap();
