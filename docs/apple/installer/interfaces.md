@@ -39,7 +39,7 @@ refused ([`cli.rs:17-25`](../../../tools/nonos-install-mac/src/cli.rs#L17-L25 "h
 | `tmutil` | `latestbackup` | prepare, partition |
 | `curl` | `--fail --silent --show-error --location --proto =https <url>` | stage, verify given a URL |
 
-Every run is written to the log before its output is read ([`mac.rs:86`](../../../tools/nonos-install-mac/src/mac.rs#L86 "log")).
+Every run is written to the log before its output is read ([`mac.rs:84`](../../../tools/nonos-install-mac/src/mac.rs#L84 "log")).
 `recovery.sh` runs `bputil -d -v`, `bputil -nc -v`, `kmutil configure-boot
 -c <boot.bin> --raw --entry-point 2048 --lowest-virtual-address 0 -v
 <volume>`, `diskutil info`, `diskutil mount` and `diskutil apfs

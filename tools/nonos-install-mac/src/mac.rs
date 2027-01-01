@@ -48,9 +48,7 @@ impl System {
     fn owner_of(&self, path: &str) -> crate::files::Owner {
         self.owner.filter(|_| path.starts_with(&format!("{}/", self.home)))
     }
-}
 
-impl System {
     fn stamp() -> String {
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
         format!("{}", now.map(|d| d.as_secs()).unwrap_or(0))
@@ -84,7 +82,9 @@ impl Mac for System {
     }
 
     fn log(&mut self, line: &str) {
-        println!("{line}");
+        // Not println!, which panics once the terminal is gone: a run must not
+        // end between a change and its record for want of a reader.
+        let _ = writeln!(std::io::stdout(), "{line}");
         let _ = writeln!(self.log, "{} {line}", Self::stamp());
     }
 
