@@ -55,3 +55,31 @@ fn one_copy_alone_stops_every_command() {
     let mut mac = Recorded::new(&[MACOS.as_slice(), &NONOS].concat(), MIN_FREE, true);
     assert_eq!(uninstall(&mut mac, REC), Err(Stop::Refused(Refusal::NoRecord)));
 }
+
+/// Root copy a line ahead is a run killed before it wrote the other, and is
+/// the record; a line of the person that root lacks still stops the run.
+#[test]
+fn roots_copy_is_the_record_only_when_it_has_every_line_of_the_persons() {
+    let other = "11111111-2222-4333-8444-555555555555";
+    let ours = Record { volume: Some(uuid_of("disk3s7")), ..Default::default() };
+    let whole = Record { group: Some(NONOS_GROUP.into()), ..ours.clone() };
+    for (person, root, goes_on) in [
+        (ours.clone(), whole.clone(), true),
+        (whole, ours.clone(), false),
+        (Record { group: Some(other.into()), ..ours.clone() }, ours.clone(), false),
+        (Record { volume: Some(other.into()), ..Default::default() }, ours, false),
+    ] {
+        let mut mac = Recorded::new(&[MACOS.as_slice(), &NONOS].concat(), MIN_FREE, true);
+        mac.put_record(REC, render(&root));
+        mac.files.insert(REC.into(), render(&person).into_bytes());
+        let r = uninstall(&mut mac, REC);
+        if goes_on {
+            assert_eq!(r, Ok(()));
+            assert_eq!(mac.vols, MACOS.to_vec());
+            assert_eq!(mac.files[ROOT_RECORD], mac.files[REC]);
+        } else {
+            assert_eq!(r, Err(Stop::Refused(Refusal::RecordsDiffer)), "{person:?}");
+            assert!(changes(&mac).is_empty() && mac.written.is_empty(), "{person:?}");
+        }
+    }
+}

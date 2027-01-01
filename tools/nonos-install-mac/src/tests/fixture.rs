@@ -273,6 +273,11 @@ pub struct Recorded {
     pub store_renamed_at_list: Option<usize>,
     lists: usize,
     list_fails: bool,
+    /// The steps taken, each a command run, a folder made or a file
+    /// written, and the one, counted from 0, the run is killed at before it
+    /// is taken.
+    pub steps: usize,
+    pub dies_at: Option<usize>,
     pub logged: Vec<String>,
 }
 
@@ -310,12 +315,20 @@ impl Recorded {
             store_renamed_at_list: None,
             lists: 0,
             list_fails: false,
+            steps: 0,
+            dies_at: None,
             logged: Vec::new(),
         }
     }
 }
 
 impl Recorded {
+    /// Count a step, or die at it.
+    fn step(&mut self) {
+        assert!(self.dies_at != Some(self.steps), "killed at step {}", self.steps);
+        self.steps += 1;
+    }
+
     /// The slice after disk3 highest, where addVolume puts a new volume.
     fn next_slice(&self) -> &'static str {
         let slice = |d: &str| d.strip_prefix("disk3s").and_then(|n| n.parse::<u32>().ok());
@@ -458,6 +471,7 @@ pub fn through_link(path: &str) -> bool {
 
 impl Mac for Recorded {
     fn run(&mut self, prog: &str, args: &[&str]) -> Ran {
+        self.step();
         self.ran.push(format!("{prog} {}", args.join(" ")));
         let out = match (prog, args) {
             // macOS 11 and later: the root is the System volume sealed
@@ -558,6 +572,7 @@ impl Mac for Recorded {
     }
 
     fn write(&mut self, path: &str, bytes: &[u8], exec: bool) -> bool {
+        self.step();
         if self.fail_writes || self.writes_ok.is_some_and(|n| self.written.len() >= n) {
             return false;
         }
@@ -593,6 +608,7 @@ impl Mac for Recorded {
     }
 
     fn make_dir(&mut self, path: &str) -> bool {
+        self.step();
         self.ran.push(format!("make folder {path}"));
         !self.fail_writes
     }

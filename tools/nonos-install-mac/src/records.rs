@@ -5,7 +5,9 @@
 //! Uninstall drives the diskutil of the root from the record, so a record the
 //! the account of person could have rewritten is never enough on its own: both
 //! are read, and anything but two identical copies (or neither) stops the
-//! installer before it acts. Every update writes the copy of the root first.
+//! installer before it acts. Every update writes the copy of the root first,
+//! so a run killed between the two leaves that copy ahead: where it holds
+//! every line of the other and more, it is the record.
 
 use crate::flow::Stop;
 use crate::guard::Refusal;
@@ -18,8 +20,8 @@ use crate::record::{parse, render, Record};
 pub const ROOT_RECORD: &str = "/private/var/db/nonos-install/install-record.txt";
 
 /// The record, if there is one: None when neither copy exists; refused
-/// when only one does, they differ, or they are not a record this program
-/// writes.
+/// when only one does, they differ (but for `ahead`), or they are not a
+/// record this program writes.
 pub fn load<M: Mac>(mac: &mut M, at: &str) -> Result<Option<Record>, Stop> {
     let (user, root) = (mac.read(at), mac.read(ROOT_RECORD));
     let same = match (&user, &root) {
@@ -27,7 +29,13 @@ pub fn load<M: Mac>(mac: &mut M, at: &str) -> Result<Option<Record>, Stop> {
         (Some(u), Some(r)) => u == r,
         _ => false,
     };
-    if let Some(record) = user.filter(|_| same).as_deref().and_then(parse) {
+    if let Some(record) = user.as_deref().filter(|_| same).and_then(parse) {
+        return Ok(Some(record));
+    }
+    if let Some(record) = user.as_deref().zip(root.as_deref()).and_then(|(u, r)| ahead(u, r)) {
+        mac.log(&format!(
+            "a run stopped before it wrote {at}: going on by {ROOT_RECORD}, which has all its lines"
+        ));
         return Ok(Some(record));
     }
     mac.log(&format!(
@@ -38,6 +46,15 @@ pub fn load<M: Mac>(mac: &mut M, at: &str) -> Result<Option<Record>, Stop> {
          checks it against the disk, keeps it as root's copy too, and uninstalls",
     );
     Err(Stop::Refused(Refusal::RecordsDiffer))
+}
+
+/// The record in the copy of the root, when it has every line of the copy of
+/// the person, which names something, and more.
+fn ahead(user: &[u8], root: &[u8]) -> Option<Record> {
+    let (mine, record) = (render(&parse(user)?), parse(root)?);
+    let theirs = render(&record);
+    let held = mine.lines().all(|l| theirs.lines().any(|t| t == l));
+    (!mine.is_empty() && held).then_some(record)
 }
 
 /// Write `record` to both copies, root first; false if either fails.

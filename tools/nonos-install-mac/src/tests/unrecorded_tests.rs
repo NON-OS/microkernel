@@ -8,6 +8,7 @@ use super::flow_tests::REC;
 use crate::area::{Area, AREAS, OLD_DATA_TYPE};
 use crate::disks::Partition;
 use crate::flow_partition::partition;
+use crate::flow_prepare::prepare;
 use crate::flow_uninstall::uninstall;
 use crate::record::{parse, render, Record};
 
@@ -87,4 +88,26 @@ fn an_area_out_of_order_after_the_store_is_never_taken() {
     mac.renumber("disk0");
     let _ = uninstall(&mut mac, REC);
     assert_eq!(nonos_left(&mac).len(), 2, "{:?}", mac.ran);
+}
+
+/// The record is two files, so a kill can fall between them, with the copy
+/// of root a line ahead. Wherever a run is killed, uninstall goes on by
+/// that copy and macOS has its whole disk back.
+#[test]
+fn a_run_killed_at_any_step_is_undone_by_uninstall() {
+    for step in 0.. {
+        let mut mac = Recorded::m5();
+        let before = (mac.parts.clone(), mac.vols.clone());
+        prepare(&mut mac, false, REC).unwrap();
+        (mac.steps, mac.dies_at) = (0, Some(step));
+        let run = std::panic::AssertUnwindSafe(|| partition(&mut mac, REC, NOW));
+        if let Ok(whole) = std::panic::catch_unwind(run) {
+            assert_eq!(whole, Ok(()));
+            assert!(step > 30, "every step was killed at: {step}");
+            break;
+        }
+        mac.dies_at = None;
+        assert_eq!(uninstall(&mut mac, REC), Ok(()), "killed at step {step}");
+        assert_eq!((mac.parts, mac.vols), before, "killed at step {step}");
+    }
 }
