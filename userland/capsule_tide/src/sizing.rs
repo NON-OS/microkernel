@@ -18,6 +18,8 @@
 //! resident caches, and a slack for the working memory of the engine taken out of
 //! the reserve of the system, so the heap still fits the free memory of the class.
 
+use tide_engine::catalogue::MODELS;
+use tide_engine::gguf::Gguf;
 use tide_engine::tiers::{model_mib, Class, Mode, Refusal, RESERVE_MIB};
 
 /// The working memory of the engine beside the class models and caches:
@@ -43,6 +45,25 @@ pub fn model_bytes(class: &Class) -> Result<u64, Refusal> {
     }
     Ok(sum * MIB)
 }
+
+/// The bytes the held models of the class take as a host lays them, each
+/// part at its `Gguf::part_starts` and each model in whole pages: the room
+/// heap_back.rs keeps for their weights. Inside `model_bytes`, so inside
+/// the heap of the class.
+pub fn held_bytes(class: &Class) -> Result<u64, Refusal> {
+    let mut sum = 0;
+    for m in class.members.iter().filter(|m| m.mode == Mode::Held) {
+        let lens: alloc::vec::Vec<u64> =
+            MODELS.iter().filter(|e| e.tier == m.tier).map(|e| e.bytes).collect();
+        let (Some(&start), Some(&len)) = (Gguf::part_starts(&lens).last(), lens.last()) else {
+            return Err(Refusal::Unknown(m.tier));
+        };
+        sum += (start + len).next_multiple_of(PAGE);
+    }
+    Ok(sum)
+}
+
+const PAGE: u64 = 4096;
 
 /// The bytes of heap backed once the disk is read: the heap of the class
 /// whose models it carries, inside the one reserved, and none when it

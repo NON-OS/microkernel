@@ -38,5 +38,7 @@ fn the_heap_is_backed_after_the_disk_is_read() {
     assert!(MAIN.contains("server::run(memory::back(on_disk::settle(sized)))"));
     let init = MEMORY.find("pub fn init()").expect("init");
     assert!(!MEMORY[init..].contains("heap_back::back("), "nothing backed before the disk");
-    assert!(MEMORY.contains("let backed = want.is_some_and(crate::heap_back::back);"));
+    assert!(
+        MEMORY.contains("let backed = want.is_some_and(|w| crate::heap_back::back(w, weights));")
+    );
 }

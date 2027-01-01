@@ -21,7 +21,7 @@
 //! models up to half the heap are held in memory; larger ones ride the
 //! tide, which needs only a layer or two of the model at a time.
 
-use crate::sizing::{heap_bytes, model_bytes};
+use crate::sizing::{heap_bytes, held_bytes, model_bytes};
 use crate::stats::{note, say};
 use core::mem::size_of;
 use nonos_libc::procstat::PROC_STAT_VERSION;
@@ -62,7 +62,8 @@ pub struct Sized {
 pub fn back(sized: Sized) -> Sized {
     let Some((first, heap, free_mib)) = sized.reserved else { return sized };
     let want = crate::sizing::to_back(sized.class.and_then(|c| heap_bytes(c).ok()), heap);
-    let backed = want.is_some_and(crate::heap_back::back);
+    let weights = sized.class.and_then(|c| held_bytes(c).ok()).unwrap_or(0);
+    let backed = want.is_some_and(|w| crate::heap_back::back(w, weights));
     if want.is_some() && !backed {
         crate::heap_steps::say_where();
     }
@@ -72,6 +73,13 @@ pub fn back(sized: Sized) -> Sized {
         first.name,
         heap >> 20
     ));
+    if weights > 0 {
+        say(format_args!(
+            "[TIDE] weights: {} MiB of the heap kept for the held models, {} MiB asked\n",
+            crate::host::ROOM.bytes() >> 20,
+            weights >> 20
+        ));
+    }
     sized
 }
 

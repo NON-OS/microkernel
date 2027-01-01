@@ -14,5 +14,21 @@
   "new": "crate::gate::run(&mut host, &mut service);",
   "crate": "userland/capsule_tide_proofs",
   "test": "weights_tests"
+ },
+ {
+  "name": "weights-never-in-their-room",
+  "file": "userland/capsule_tide/src/host/weights.rs",
+  "old": "    if let Some(w) = room.take(span) {\n",
+  "new": "    if let Some(w) = room.take(span).filter(|_| false) {\n",
+  "crate": "userland/capsule_tide_proofs",
+  "test": "weights_tests"
+ },
+ {
+  "name": "a-run-given-back-joins-nothing-after-it",
+  "file": "userland/capsule_tide/src/host/weights.rs",
+  "old": "let after = i < self.count && at + len == self.free[i].0;",
+  "new": "let after = false;",
+  "crate": "userland/capsule_tide_proofs",
+  "test": "weights_tests"
  }
 ]

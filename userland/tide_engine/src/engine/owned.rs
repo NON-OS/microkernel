@@ -27,19 +27,22 @@ use crate::model::{Config, ModelRefs, Resident as Whole};
 use crate::pool::Pool;
 use crate::tide::IoError;
 use alloc::vec::Vec;
+use core::ops::Deref;
 
-pub struct Held<P> {
+/// `F` is the memory the host read the files into: a `Vec` of the heap, or
+/// pages the host keeps for weights alone.
+pub struct Held<P, F = Vec<u8>> {
     pub pool: P,
     pub kernels: &'static Kernels,
     /// The files of the model laid where `Gguf::part_starts` places them.
-    pub file: Vec<u8>,
+    pub file: F,
     pub cfg: Config,
     pub refs: ModelRefs,
     /// The head adapter a drafter runs with, if one was kept.
     pub head: Option<Head>,
 }
 
-impl<P: Pool> Runner for Held<P> {
+impl<P: Pool, F: Deref<Target = [u8]>> Runner for Held<P, F> {
     fn run(
         &mut self,
         rows: &[Row],

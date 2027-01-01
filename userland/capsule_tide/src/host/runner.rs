@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! How the weights of an opened model are kept: held in memory when the class
-//! and the heap allow, or riding the tide from the volume, a fitted
+//! and the heap allow, in the room of the weights when it has a run for
+//! them (weights.rs), or riding the tide from the volume, a fitted
 //! mixture keeping the experts the work of the machine chooses.
 
 use super::keep::Keep;
@@ -59,6 +60,14 @@ pub(super) fn runner(
     let span = parts.len();
     if keep.holds(span) {
         let mut file = super::weights::room_for(span)?;
+        let room = &super::weights::ROOM;
+        if !file.in_room() && room.bytes() > 0 {
+            crate::stats::say(format_args!(
+                "[TIDE] open: the room of the weights has no run of {} MiB, {} MiB the largest free; held in the heap\n",
+                span >> 20,
+                room.largest() >> 20
+            ));
+        }
         parts.read_into(0, &mut file).map_err(|_| errno::EIO)?;
         Ok((
             Box::new(Held { pool: Hands, kernels, file, cfg, refs, head: None }),

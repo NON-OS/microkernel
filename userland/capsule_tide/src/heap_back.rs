@@ -19,6 +19,12 @@
 //! memory then: what it leaves unmapped, other capsules map, and a held
 //! model asked for later finds no room. One block of nearly the whole heap,
 //! given back at once, maps it as one run, which libc never unmaps.
+//! Before that block, while the heap is still empty, the room of the
+//! weights of the held models is taken as one block of its own and handed
+//! to host/weights.rs, which alone places weights in it: a model no longer
+//! needs one free piece of a heap every other block shares, and a small
+//! block that outlives a model cannot split the room the next one needs.
+//! The room is part of the heap, so the class and its peak are as before.
 
 use alloc::alloc::{alloc, dealloc, Layout};
 
@@ -27,15 +33,16 @@ use alloc::alloc::{alloc, dealloc, Layout};
 const KEEP_OFF: u64 = (8 << 20) + (64 << 10);
 const PAGE: usize = 4096;
 
-/// Maps and backs `heap` bytes of heap now; whether it could.
-pub fn back(heap: u64) -> bool {
+/// Maps and backs `heap` bytes of heap now, `weights` of them the room of
+/// the weights when there is a block for it; whether it could back the heap.
+pub fn back(heap: u64, weights: u64) -> bool {
     let Some(size) = heap.checked_sub(KEEP_OFF).and_then(|b| usize::try_from(b).ok()) else {
         return false;
     };
+    let room = room(usize::try_from(weights).unwrap_or(usize::MAX), size);
+    // The room is smaller than the bytes to back (`room`), so some are left.
+    let size = size - room;
     let Ok(layout) = Layout::from_size_align(size, PAGE) else { return false };
-    if layout.size() == 0 {
-        return false;
-    }
     // SAFETY: the layout is not zero sized; a null answer is checked.
     let p = unsafe { alloc(layout) };
     if p.is_null() {
@@ -49,7 +56,34 @@ pub fn back(heap: u64) -> bool {
     // SAFETY: `p` came from `alloc` with `layout` just now and nothing else
     // holds it.
     unsafe { dealloc(p, layout) };
-    // The block was never used: the peak the gate reads starts after it.
+    // The block was never used: the peak the gate reads starts after it,
+    // the room counted in it as the held models were before.
     nonos_libc::heap_reset_peak();
     true
+}
+
+/// The room of `weights` bytes taken as one block of the heap, kept for
+/// the run and handed to the weights, when the `size` bytes to back have
+/// it; the bytes kept, 0 when none.
+fn room(weights: usize, size: usize) -> usize {
+    let weights = weights / PAGE * PAGE;
+    if weights == 0 || weights >= size {
+        return 0;
+    }
+    let Ok(layout) = Layout::from_size_align(weights, PAGE) else { return 0 };
+    // SAFETY: the layout is not zero sized; a null answer is checked.
+    let p = unsafe { alloc(layout) };
+    if p.is_null() {
+        return 0;
+    }
+    // SAFETY: `p` is a fresh page-aligned block of `weights` bytes that is
+    // never given back, so it lives for the run; the room lends it to
+    // weights alone.
+    if unsafe { crate::host::ROOM.hand(p, weights) } {
+        return weights;
+    }
+    // SAFETY: a room was handed already; this block came from `alloc`
+    // with `layout` just now and nothing holds it.
+    unsafe { dealloc(p, layout) };
+    0
 }

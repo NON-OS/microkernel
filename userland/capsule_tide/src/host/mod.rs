@@ -25,3 +25,4 @@ mod state;
 mod weights;
 
 pub use state::{Opened, TideHost};
+pub use weights::ROOM;
