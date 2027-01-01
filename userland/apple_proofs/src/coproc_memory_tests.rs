@@ -161,3 +161,16 @@ fn a_file_lent_is_written_whole_before_it_is_mapped_and_kept_until_stop() {
     assert_eq!(m.stop(), 0);
     assert!(m.frames.out.is_empty());
 }
+
+#[test]
+fn the_lowest_gap_that_fits_is_found_between_runs() {
+    let mut m = memory();
+    for at in [2 * RUN, 5 * RUN, 9 * RUN] {
+        assert_eq!(m.give(1, RUN, Some(at)), Some(at));
+    }
+    let given: Vec<_> = [1, 2, 3, 1, 1].map(|n| m.give(1, n * RUN, None).unwrap() / RUN).into();
+    assert_eq!(given, [1, 3, 6, 10, 11], "each gap filled to its last run");
+    let mut odd = CoprocMemory::new(Space::default(), Frames::default(), (1, 3 * RUN + 5)).unwrap();
+    let all: Vec<_> = std::iter::from_fn(|| odd.give(1, RUN, None)).collect();
+    assert_eq!(all, [RUN, 2 * RUN], "whole runs of the window alone");
+}

@@ -55,7 +55,7 @@ fn a_feature_report_is_carried_as_one() {
 }
 
 /// Everything `reader` is given, as (kind, interface, bytes).
-fn all(r: &mut Relay, reader: u32) -> Vec<(u8, u8, Vec<u8>)> {
+pub fn all(r: &mut Relay, reader: u32) -> Vec<(u8, u8, Vec<u8>)> {
     r.read_by(reader);
     std::iter::from_fn(|| r.take(HDR + BYTES_MAX).ok())
         .map(|out| record(&out).map(|(k, i, _, b)| (k, i, b.to_vec())).unwrap())

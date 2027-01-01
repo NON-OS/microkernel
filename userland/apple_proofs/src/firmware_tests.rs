@@ -102,3 +102,24 @@ fn a_hidf_file_gives_its_payload_only_when_its_header_holds() {
     }
     assert_eq!(payload(&f, 7, &mut [0u8; 3]), Err(HidfError::Bounds), "past the caller's buffer");
 }
+
+#[test]
+fn each_length_is_taken_to_its_bound_and_not_past_it() {
+    let h = hex(digest(b"a"));
+    let text = |macos: &str, hash: &str, name: &str| {
+        format!("NONOS-FIRMWARE 1\nmacos {macos} 25F71\nfile {hash} 1 {name}\n")
+    };
+    assert!(Manifest::parse(text(&"2".repeat(32), &h, &"x".repeat(64)).as_bytes()).is_ok());
+    for (bad, line) in [
+        (text(&"2".repeat(33), &h, "a"), 2),
+        (text("26.5", &h, &"x".repeat(65)), 3),
+        (text("26.5", &h[..62], "a"), 3),
+        (text("26.5", &h[..63], "a"), 3),
+        (text("26.5", "", "a"), 3),
+        (text("26.5", &(h.clone() + "00"), "a"), 3),
+    ] {
+        assert_eq!(Manifest::parse(bad.as_bytes()), Err(Refused::Manifest(line)), "{bad:?}");
+    }
+    // At the bound the text is read, and refused for its first line.
+    assert_eq!(Manifest::parse(&[b'x'; 4096]), Err(Refused::Manifest(1)));
+}

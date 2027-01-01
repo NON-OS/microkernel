@@ -123,3 +123,17 @@ fn the_fields_sit_where_the_registers_put_them() {
     assert_eq!(UPMCR0_IMODE_FIQ, 0x4_0000);
     assert_eq!((TIMER_ENABLE, TIMER_IMASK, TIMER_ISTATUS), (1, 2, 4));
 }
+
+#[test]
+fn any_one_source_alone_is_some_source() {
+    let none = Raised::default();
+    for one in [
+        Raised { fast_ipi: true, ..none },
+        Raised { phys_timer: true, ..none },
+        Raised { virt_timer: true, ..none },
+        Raised { core_pmc: true, ..none },
+        Raised { uncore_pmc: true, ..none },
+    ] {
+        assert!(one.any(), "{one:?}");
+    }
+}
