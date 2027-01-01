@@ -172,7 +172,7 @@ def one_case(i, name, step, w, drive):
         _, text = drive([])
         w.serial_at = 0 if step["steps"][:1] == [row_steps.RESTART] else len(text)
         done = True
-        for seg, own in segments(step["steps"] + [f"shot:case-{i:02}"]):
+        for seg, own in segments(step["steps"]):
             if seg:
                 done, text = drive(seg)
                 if not done:
@@ -187,6 +187,11 @@ def one_case(i, name, step, w, drive):
                 say_own(own, done)
                 if not done:
                     break
+        # The drive stops at a step that fails, so the shot goes on its own:
+        # a case cut short keeps the shot its verdict points at.
+        shot_done, shot_text = drive([f"shot:case-{i:02}"])
+        if done:
+            done, text = shot_done, shot_text
         if undo:
             undo, it = None, undo
             it()

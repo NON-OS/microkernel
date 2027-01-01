@@ -1,0 +1,24 @@
+[
+ {
+  "name": "no-shot-after-the-steps",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "        shot_done, shot_text = drive([f\"shot:case-{i:02}\"])\n",
+  "new": "        shot_done, shot_text = done, text\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "shot-only-when-every-step-happened",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "        shot_done, shot_text = drive([f\"shot:case-{i:02}\"])\n",
+  "new": "        shot_done, shot_text = drive([f\"shot:case-{i:02}\"]) if done else (done, text)\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ }
+]

@@ -231,6 +231,25 @@ class Walking(unittest.TestCase):
         self.assertEqual(len(lines), len(cases.CASES))
         self.assertIn("shot:case-15", m.taken, "the cases after it are walked")
 
+    def test_a_case_cut_short_by_a_step_keeps_its_shot(self):
+        heard, taken = row_node.Heard(), []
+
+        def drive(steps):
+            """As nonos_drive: each step in turn, none past one that fails."""
+            for s in steps:
+                taken.append(s)
+                if s == "key:r":
+                    return False, ""
+            return True, ""
+        step = {"steps": ["key:tab", "key:r", "wait:3"], "proof": lambda *a: ("PASS", "")}
+        with mock.patch.object(row_node, "head", lambda port: 100):
+            verdict, why = row.one_case(7, "a case", step, row.Walk(heard, Relay()), drive)
+        self.assertEqual(verdict, "FAIL")
+        self.assertIn("its shot", why)
+        self.assertEqual(taken[-1], "shot:case-07", "the shot the verdict points at")
+        self.assertNotIn("wait:3", taken, "nothing after the step that failed")
+        self.assertEqual(taken.count("shot:case-07"), 1)
+
     def test_a_wallet_that_reads_after_its_wipe_is_not_restored(self):
         heard = row_node.Heard()
         w = row.Walk(heard)
