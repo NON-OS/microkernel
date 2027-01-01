@@ -1469,6 +1469,10 @@
       "target": "installer_trackpad"
     },
     {
+      "crate": "userland/apple_stage1_proofs",
+      "target": "kernel_load"
+    },
+    {
       "crate": "userland/tide_engine",
       "target": "gguf_header"
     },

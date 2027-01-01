@@ -14,6 +14,7 @@ under `ci`.
 | `installer_im4p` | The IM4P the installer opens |
 | `installer_plist` | A property list the installer reads |
 | `installer_trackpad` | The list in the trackpad image, to the file read back by the stage and the kernel |
+| `kernel_load` | The ELF of the kernel the stage reads and places, whole or behind a header it takes |
 
 Run one locally with a nightly toolchain and cargo-fuzz:
 
