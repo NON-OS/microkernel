@@ -41,6 +41,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "adt_power"
+path = "fuzz_targets/adt_power.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "carry_firmware"
 path = "fuzz_targets/carry_firmware.rs"
 test = false

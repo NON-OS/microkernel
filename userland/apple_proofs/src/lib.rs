@@ -35,6 +35,8 @@ pub mod log {
 #[cfg(test)]
 pub mod memory;
 #[cfg(test)]
+mod power_state_tests;
+#[cfg(test)]
 pub mod process;
 #[cfg(test)]
 pub mod sys;

@@ -1,0 +1,122 @@
+[
+ {
+  "name": "power-other-die",
+  "file": "nonos-apple-stage1/src/adt_power.rs",
+  "old": "if word >> 28 != 0 {",
+  "new": "if false {",
+  "test": "adt_power",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "power-id-again",
+  "file": "nonos-apple-stage1/src/adt_power.rs",
+  "old": "if self.at[..self.count].contains(&id) {",
+  "new": "if false {",
+  "test": "adt_power",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "power-parents-left-out",
+  "file": "nonos-apple-stage1/src/adt_power.rs",
+  "old": "filter(|id| *id != 0)",
+  "new": "filter(|_| false)",
+  "test": "adt_power",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "power-none-as-some",
+  "file": "nonos-apple-stage1/src/adt_power.rs",
+  "old": "if kept == 0 {",
+  "new": "if false {",
+  "test": "adt_power",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "power-id-twice",
+  "file": "nonos-apple-stage1/src/adt_power_table.rs",
+  "old": "if id == 0 || with.next().is_some() {",
+  "new": "if id == 0 {",
+  "test": "adt_power",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "power-id-zero",
+  "file": "nonos-apple-stage1/src/adt_power_table.rs",
+  "old": "if id == 0 || with.next().is_some() {",
+  "new": "if with.next().is_some() {",
+  "test": "adt_power",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "power-past-window",
+  "file": "nonos-apple-stage1/src/adt_power_table.rs",
+  "old": "if at + 4 > size {",
+  "new": "if at > size {",
+  "test": "adt_power",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "power-off-a-word",
+  "file": "nonos-apple-stage1/src/adt_power_table.rs",
+  "old": ".filter(|a| a % 4 == 0)",
+  "new": "",
+  "test": "adt_power",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "power-wide-as-short",
+  "file": "nonos-apple-stage1/src/adt_power_table.rs",
+  "old": "if a != b)",
+  "new": "if a == b)",
+  "test": "adt_power",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "power-group-with-register",
+  "file": "nonos-apple-stage1/src/adt_power_table.rs",
+  "old": "if e[0] & NO_REGISTER == 0 {",
+  "new": "if true {",
+  "test": "adt_power",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "power-register-short",
+  "file": "src/arch/fdt/find/power/read.rs",
+  "old": "w.1 >= 4 && ",
+  "new": "",
+  "test": "power",
+  "crate": "userland/fdt_proofs"
+ },
+ {
+  "name": "power-register-unaligned",
+  "file": "src/arch/fdt/find/power/read.rs",
+  "old": " && w.0 % 4 == 0",
+  "new": "",
+  "test": "power",
+  "crate": "userland/fdt_proofs"
+ },
+ {
+  "name": "power-name-any-byte",
+  "file": "src/arch/fdt/find/power/read.rs",
+  "old": "if !from.iter().all(|b| matches!(b, b' '..=b'~')) {",
+  "new": "if false {",
+  "test": "power",
+  "crate": "userland/fdt_proofs"
+ },
+ {
+  "name": "power-auto-not-on",
+  "file": "src/arch/aarch64/apple/power_state.rs",
+  "old": " || (value & 0xf == ON && value & AUTO_ENABLE != 0)",
+  "new": "",
+  "test": "power_state",
+  "crate": "userland/apple_proofs"
+ },
+ {
+  "name": "power-asked-as-on",
+  "file": "src/arch/aarch64/apple/power_state.rs",
+  "old": "value >> ACTUAL_SHIFT & 0xf == ON",
+  "new": "value & 0xf == ON",
+  "test": "power_state",
+  "crate": "userland/apple_proofs"
+ }
+]

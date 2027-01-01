@@ -74,6 +74,7 @@ pub(super) fn bring_up(boot_info: &BootInfo) {
         super::refuse(b"interrupt controller", reason.as_bytes());
     }
     super::start_clock::start_clock(boot_info);
+    crate::arch::aarch64::apple::power_report::say(&boot_info.power);
     if super::multicore::roster::len() > 1 {
         super::multicore::start_secondary_cpus(boot_info);
     }

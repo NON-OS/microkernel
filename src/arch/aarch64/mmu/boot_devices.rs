@@ -59,6 +59,12 @@ pub(super) unsafe fn map_devices(boot_info: &BootInfo) {
         let (offset, len) = crate::arch::aarch64::apple::smc_window::MAILBOX;
         map_device_range(base + offset, len, &attrs);
     }
+    // The register of each power domain an Apple machine names, to be read.
+    if let Ok(power) = &boot_info.power {
+        for reg in power.domains[..power.count].iter().filter_map(|d| d.reg) {
+            map_device_range(reg, 4, &attrs);
+        }
+    }
     // The MSI controller is the third part of the interrupt controller: an ITS
     // is two 64 KiB frames, which can straddle a block boundary.
     if let Some((msi, _)) = boot_info.msi {

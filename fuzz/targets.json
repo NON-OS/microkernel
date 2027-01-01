@@ -1462,6 +1462,10 @@
     },
     {
       "crate": "userland/apple_stage1_proofs",
+      "target": "adt_power"
+    },
+    {
+      "crate": "userland/apple_stage1_proofs",
       "target": "carry_firmware"
     },
     {

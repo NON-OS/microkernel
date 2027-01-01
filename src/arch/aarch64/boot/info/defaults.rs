@@ -22,6 +22,7 @@ use super::types::BootInfo;
 use super::virt_ram::{memory_map, RAM_BASE, RAM_SIZE};
 use super::virt_uart::VIRT_UART;
 use crate::arch::fdt::find::dart::Darts;
+use crate::arch::fdt::find::power::Power;
 use crate::arch::fdt::reserved_set::Reserved;
 
 impl Default for BootInfo {
@@ -75,6 +76,7 @@ impl Default for BootInfo {
             mtp: Ok(None),
             wdt: Ok(None),
             smc: Ok(None),
+            power: Ok(Power::NONE),
             msi: None, // with no tree there is no msi-map to bind through
             memory_regions: memory_map(),
             memory_region_count: 1,

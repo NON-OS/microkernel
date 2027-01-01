@@ -5,7 +5,11 @@
 #[path = "../../../../../../src/arch/aarch64/boot/info/memory.rs"]
 mod memory;
 
+#[path = "../../../../../../src/arch/fdt/find/power/info.rs"]
+mod power;
+
 pub use memory::{MemoryRegion, MemoryType};
+pub use power::Power;
 
 /// A window by base and size: the console and the shape of the MSI controller.
 #[derive(Debug, Clone, Copy, Default)]
@@ -54,6 +58,7 @@ pub struct BootInfo {
     pub mtp: Found<Mtp>,
     pub wdt: Found<(u64, u64)>,
     pub smc: Found<(u64, u64)>,
+    pub power: Result<Power, ()>,
 }
 
 impl Default for BootInfo {
@@ -76,6 +81,7 @@ impl Default for BootInfo {
             mtp: Ok(None),
             wdt: Ok(None),
             smc: Ok(None),
+            power: Ok(Power::NONE),
         }
     }
 }

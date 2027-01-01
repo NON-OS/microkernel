@@ -92,6 +92,10 @@ for Apple silicon, mounted by `#[path]`:
   physical timer, FIQ 2), the stage pages reserved and not mapped, and the
   console named in `/chosen` when there is a UART.
 
+- `adt_power.rs` and `adt_power_table.rs`: the power domains behind a device,
+  from a `devices` table in each form m1n1 reads, a register outside its window
+  and a second die refused, and the tree written read back by the kernel.
+
 - `start.rs`: the writes that start a core, worked out before any is made:
   RVBAR at the implementation registers of the core, left alone when iBoot locked
   it to the entry already, then its system bit and the start of its cluster bit at

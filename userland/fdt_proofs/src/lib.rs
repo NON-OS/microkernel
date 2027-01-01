@@ -86,6 +86,8 @@ mod platform_hostile_tests;
 #[cfg(test)]
 mod platform_tests;
 #[cfg(test)]
+mod power_tests;
+#[cfg(test)]
 mod psci_tests;
 #[cfg(test)]
 mod reserve_tests;

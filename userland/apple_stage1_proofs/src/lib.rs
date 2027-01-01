@@ -22,6 +22,10 @@ pub mod adt_lineage;
 pub mod adt_mtp;
 #[path = "../../../nonos-apple-stage1/src/adt_node.rs"]
 pub mod adt_node;
+#[path = "../../../nonos-apple-stage1/src/adt_power.rs"]
+pub mod adt_power;
+#[path = "../../../nonos-apple-stage1/src/adt_power_table.rs"]
+pub mod adt_power_table;
 #[path = "../../../nonos-apple-stage1/src/boot_args.rs"]
 pub mod boot_args;
 #[path = "../../../nonos-apple-stage1/src/carry.rs"]
@@ -87,6 +91,8 @@ pub mod kernel_tree_dart;
 pub mod kernel_tree_mtp;
 #[path = "../../../nonos-apple-stage1/src/kernel_tree_name.rs"]
 pub mod kernel_tree_name;
+#[path = "../../../nonos-apple-stage1/src/kernel_tree_power.rs"]
+pub mod kernel_tree_power;
 #[path = "../../../nonos-apple-stage1/src/kernel_tree_smc.rs"]
 pub mod kernel_tree_smc;
 #[path = "../../../nonos-apple-stage1/src/kernel_tree_wdt.rs"]

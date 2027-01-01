@@ -91,6 +91,8 @@ pub struct Machine {
     pub wdt: Option<(u64, u64)>,
     /// The ASC window of the SMC, which the kernel wakes the SMC through.
     pub smc: Option<(u64, u64)>,
+    /// The power domains behind the devices drivers will need.
+    pub power: crate::adt_power::Power,
 }
 
 /// A CPU node `reg`: core in bits 7:0, cluster in 10:8, die in 14:11.
@@ -177,5 +179,6 @@ pub fn read(adt: &Adt) -> Result<Machine, MachineError> {
         mtp,
         wdt,
         smc,
+        power: crate::adt_power::find(adt),
     })
 }

@@ -25,6 +25,7 @@ use crate::arch::fdt::find::aic::AicInfo;
 use crate::arch::fdt::find::dart::Darts;
 use crate::arch::fdt::find::msi::MsiController;
 use crate::arch::fdt::find::mtp::MtpInfo;
+use crate::arch::fdt::find::power::Power;
 use crate::arch::fdt::find::smmu::{IommuMap, SmmuInfo};
 use crate::arch::fdt::find::uart::UartInfo;
 use crate::arch::fdt::reserved_set::Reserved;
@@ -88,6 +89,9 @@ pub struct BootInfo {
     pub wdt: Result<Option<(u64, u64)>, FdtError>,
     /// The SMC of an Apple machine: its ASC window, the mailbox at +0x8000.
     pub smc: Result<Option<(u64, u64)>, FdtError>,
+    /// The power domains an Apple machine has behind the devices drivers will
+    /// need, or why they were refused.
+    pub power: Result<Power, FdtError>,
     /// The MSI controller the functions of the host bridge write to, and its map.
     pub msi: Option<(MsiController, IommuMap)>,
     /// Fixed storage: filled in `kernel_entry`, before the heap, so no `Vec`.

@@ -94,6 +94,8 @@ pub mod mtp_state_words;
 pub mod packing;
 #[path = "../../../../src/arch/aarch64/apple/pad_firmware.rs"]
 pub mod pad_firmware;
+#[path = "../../../../src/arch/aarch64/apple/power_state.rs"]
+pub mod power_state;
 #[path = "../../../../src/arch/aarch64/apple/rtkit.rs"]
 pub mod rtkit;
 #[path = "../../../../src/arch/aarch64/apple/rtkit_boot.rs"]

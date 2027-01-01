@@ -88,6 +88,8 @@ pub mod mtp_hold;
 pub mod mtp_state;
 pub mod mtp_state_words;
 pub mod pad_firmware;
+pub mod power_report;
+pub mod power_state;
 pub mod rtkit;
 pub mod rtkit_boot;
 pub mod rtkit_endpoints;
