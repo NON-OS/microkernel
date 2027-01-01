@@ -36,8 +36,6 @@ pub enum Reached {
     Running,
     /// The transport named the keyboard, not all of it yet.
     Named,
-    /// Named in full, and not enabled until STM is ready (dchid_start.rs).
-    WaitsForStm,
     Enabling,
     NotEnabled,
     Enabled,
@@ -80,7 +78,6 @@ impl Reached {
         match keyboard.map(|i| i.phase) {
             None => Reached::Running,
             Some(Of::Announcing) => Reached::Named,
-            Some(Of::Deferred) => Reached::WaitsForStm,
             Some(Of::Enabling) => Reached::Enabling,
             Some(Of::Enabled | Of::Ready) => Reached::Enabled,
             Some(Of::Failed) => Reached::NotEnabled,

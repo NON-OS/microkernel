@@ -22,17 +22,6 @@
   ]
  },
  {
-  "name": "mtp-state-stm-wait-not-told",
-  "file": "src/arch/aarch64/apple/mtp_state.rs",
-  "old": "Some(Of::Deferred) => Reached::WaitsForStm",
-  "new": "Some(Of::Deferred) => Reached::Enabling",
-  "crate": "userland/apple_proofs",
-  "test": "mtp_state_tests",
-  "args": [
-   "--offline"
-  ]
- },
- {
   "name": "mtp-state-a-refused-enable-is-up",
   "file": "src/arch/aarch64/apple/mtp_state.rs",
   "old": "Some(Of::Failed) => Reached::NotEnabled",

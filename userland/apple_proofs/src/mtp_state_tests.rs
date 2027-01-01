@@ -14,14 +14,13 @@ use crate::apple::rtkit_session::SessionError;
 use crate::asc_mailbox_tests::Model;
 use crate::coproc_memory_tests::{Frames, Space, WINDOW};
 
-const STEPS: [Reached; 10] = [
+const STEPS: [Reached; 9] = [
     Reached::Nothing,
     Reached::Started,
     Reached::Hello,
     Reached::Endpoints,
     Reached::Running,
     Reached::Named,
-    Reached::WaitsForStm,
     Reached::Enabling,
     Reached::NotEnabled,
     Reached::Enabled,
@@ -51,7 +50,7 @@ fn every_standstill_has_its_own_code_and_a_sentence_that_fits() {
     let said = said.chain(ENDS.iter().filter_map(|&o| words(Reached::Running, Some(o))));
     let said: Vec<_> =
         said.chain(late.iter().filter_map(|&r| words(r, Some(Off::Timeout)))).collect();
-    assert_eq!(said.len(), 9 + ENDS.len() + late.len());
+    assert_eq!(said.len(), 8 + ENDS.len() + late.len());
     assert_eq!(said.iter().map(|s| code(s)).collect::<BTreeSet<_>>().len(), said.len());
     for s in said {
         assert!(s.len() <= WORDS_MAX && s.starts_with("built-in: "), "{s}");
@@ -90,7 +89,6 @@ fn of_what_the_transport_names_only_the_keyboard_counts() {
     assert_eq!(Reached::of(&[None, iface("multi-touch", Of::Ready)]), Reached::Running);
     for (phase, then) in [
         (Of::Announcing, Reached::Named),
-        (Of::Deferred, Reached::WaitsForStm),
         (Of::Enabling, Reached::Enabling),
         (Of::Failed, Reached::NotEnabled),
         (Of::Enabled, Reached::Enabled),

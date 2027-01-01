@@ -50,9 +50,9 @@ impl Mtp {
         m
     }
 
-    fn packet(&mut self, channel: u8, seq: u8, iface: u8, flags: u8, data: &[u8]) {
+    fn packet(&mut self, ret: u8, channel: u8, seq: u8, iface: u8, flags: u8, data: &[u8]) {
         let len = (data.len() as u16).to_le_bytes();
-        let mut body = vec![flags, 0, len[0], len[1], 0, 0, 0, 0];
+        let mut body = vec![flags, 0, len[0], len[1], ret, 0, 0, 0];
         body.extend_from_slice(data);
         body.resize(body.len().next_multiple_of(4), 0);
         let len = (body.len() as u16).to_le_bytes();
@@ -81,11 +81,16 @@ impl Mtp {
     }
 
     pub fn event(&mut self, d: &[u8]) {
-        self.packet(CHANNEL_REPORT, 0, 0, 0, d);
+        self.packet(0, CHANNEL_REPORT, 0, 0, 0, d);
     }
 
     /// Answer the command that is out; false when none is.
     pub fn answer(&mut self) -> bool {
+        self.answer_with(0)
+    }
+
+    /// The same, with `retcode`.
+    pub fn answer_with(&mut self, retcode: u8) -> bool {
         self.step();
         let out = std::mem::take(&mut *self.fifo.out.borrow_mut());
         if out.is_empty() {
@@ -96,7 +101,7 @@ impl Mtp {
         let p = decode(&out).expect("a packet");
         self.sent.push(sub_header(p.body).unwrap().1.to_vec());
         let first = out[16];
-        self.packet(CHANNEL_CMD, out[4], out[5], COMM_FLAGS, &[first]);
+        self.packet(retcode, CHANNEL_CMD, out[4], out[5], COMM_FLAGS, &[first]);
         true
     }
 
@@ -119,7 +124,7 @@ impl Mtp {
 
     pub fn keyboard_types(&mut self) -> bool {
         let before = self.reports;
-        self.packet(CHANNEL_REPORT, 0, KEYBOARD, 0, &[1, 0, 0, 4, 0, 0, 0, 0, 0, 0]);
+        self.packet(0, CHANNEL_REPORT, 0, KEYBOARD, 0, &[1, 0, 0, 4, 0, 0, 0, 0, 0, 0]);
         let phase = self.start.ifaces[usize::from(KEYBOARD)].unwrap().phase;
         phase == Phase::Ready && self.reports == before + 1
     }

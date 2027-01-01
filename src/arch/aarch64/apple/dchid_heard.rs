@@ -14,10 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Which events of MTP came besides init and ready, and which of any kind
+//! Which events of MTP came besides init and a good ready, and which of any kind
 //! were dropped, counted by kind. One is said when its count is a power of
-//! two, so a flood says at most 32 lines of a kind. Only its kind, its interface
-//! and the name of a function called are kept, never another byte.
+//! two, so a flood says at most 32 lines of a kind. Only its kind, its interface,
+//! the name of a function called and the status of a ready are kept, never
+//! another byte.
 
 use super::dchid_event::{EVENT_CALL, EVENT_GPIO_CMD, EVENT_INIT, EVENT_READY};
 
@@ -32,8 +33,17 @@ pub struct Note {
     pub iface: Option<u8>,
     /// The function called, when every byte up to its NULs is printable.
     pub name: Option<[u8; 8]>,
+    /// What an interface that is ready says went wrong, not 0.
+    pub status: Option<u16>,
     pub dropped: bool,
     pub count: u32,
+}
+
+/// The status of a ready event, le16 at 2 and 0 when all is well (macOS
+/// 26.7.3, 25G342). Asahi Linux reads none, so an event without one is good.
+pub fn ready_status(raw: &[u8]) -> u16 {
+    let byte = |at: usize| raw.get(at).copied().unwrap_or(0);
+    u16::from_le_bytes([byte(2), byte(3)])
 }
 
 /// The counts of KINDS, and last of every other kind together: of those
@@ -45,7 +55,8 @@ impl Heard {
     /// Count the event `raw`; what to say of it, if anything.
     pub fn event(&mut self, raw: &[u8], dropped: bool) -> Option<Note> {
         let kind = *raw.first()?;
-        if !dropped && matches!(kind, EVENT_INIT | EVENT_READY) {
+        let status = Some(ready_status(raw)).filter(|&s| kind == EVENT_READY && s != 0);
+        if !dropped && status.is_none() && matches!(kind, EVENT_INIT | EVENT_READY) {
             return None;
         }
         let at = KINDS.iter().position(|&k| k == kind).unwrap_or(KINDS.len());
@@ -61,6 +72,7 @@ impl Heard {
             kind,
             iface: iface.copied(),
             name: (kind == EVENT_CALL).then(|| printable(raw)).flatten(),
+            status,
             dropped,
             count: *count,
         })

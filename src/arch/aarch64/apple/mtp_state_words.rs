@@ -49,7 +49,6 @@ fn waiting(reached: Reached) -> Option<&'static str> {
         Reached::Endpoints => "built-in: MTP named its endpoints, not powered on yet (K3)",
         Reached::Running => "built-in: MTP runs and has not named the keyboard (K4)",
         Reached::Named => "built-in: MTP has not named the whole keyboard yet (K5)",
-        Reached::WaitsForStm => "built-in: the keyboard waits for STM to be ready (K6)",
         Reached::Enabling => "built-in: the keyboard is asked for, no answer yet (K7)",
         Reached::NotEnabled => "built-in: MTP did not enable the keyboard (K8)",
         Reached::Enabled => return None,

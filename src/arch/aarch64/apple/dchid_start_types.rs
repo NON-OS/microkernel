@@ -40,8 +40,6 @@ pub const GPIO_PULSE: u8 = 3;
 pub enum Phase {
     /// Announced, with more init packets to come.
     Announcing,
-    /// Announced in full, waiting for the STM interface to be ready.
-    Deferred,
     Enabling,
     Enabled,
     Ready,

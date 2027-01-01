@@ -33,7 +33,7 @@ frees its tables. A run whose unmap failed is never freed
 
 The boot census shows this: its keyboard row is up once MTP enabled the keyboard,
 until then missing with one sentence and a code for the step ([`words`](../../src/arch/aarch64/apple/mtp_state_words.rs#L26 "words")).
-K0 to K8 name what is waited for, K20 to K26 what stopped the start, K27 to K29 what
+K0 to K5, K7 and K8 name what is waited for, K20 to K26 what stopped the start, K27 to K29 what
 a silent MTP had said, K30 to K33 how one that talked failed. No key is told.
 
 The layout is that of Asahi the Linux driver (AsahiLinux/linux at 201be96,
@@ -105,9 +105,12 @@ interface of 16 or more, or a field cut short, is refused.
 
 ## The start
 
-Each interface MTP announces is enabled once its announcement is whole:
-STM at once, every other only after STM says it is ready, as Linux
-does ([`dchid_start.rs:89`](../../src/arch/aarch64/apple/dchid_start.rs#L89 "stm_ready")). Commands go out one at a time. Those of the transport go to
+Each interface MTP announces is enabled once its announcement is whole, in the
+order they come and whatever becomes of another ([`dchid_start.rs:87`](../../src/arch/aarch64/apple/dchid_start.rs#L87 "enable")), as
+macOS 26.7.3 (25G342) was seen to do on the M5. Linux enables STM first and the
+rest once STM is ready. Whether the firmware keeps the keyboard quiet until STM
+runs is not known. A ready event with a status other than 0 is said and not
+counted as ready ([`ready_status`](../../src/arch/aarch64/apple/dchid_heard.rs#L44 "ready_status")). Commands go out one at a time. Those of the transport go to
 interface 0 as feature report sets (flags 0x80, [`COMM_FLAGS`](../../src/arch/aarch64/apple/dchid_start_types.rs#L28 "COMM_FLAGS")): enable is `0xb4, interface`
 ([`CMD_ENABLE_INTERFACE`](../../src/arch/aarch64/apple/dchid_start_types.rs#L24 "CMD_ENABLE_INTERFACE")). A driver may send an
 interface a command of its own ([`send`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L50 "send")), such as the request for a

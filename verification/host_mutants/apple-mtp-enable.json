@@ -1,0 +1,112 @@
+[
+ {
+  "name": "mtp-enable-only-stm",
+  "file": "src/arch/aarch64/apple/dchid_start.rs",
+  "old": "if !more {",
+  "new": "if !more && name == b\"stm\" {",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_no_stm_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-enable-held-until-stm-is-ready",
+  "file": "src/arch/aarch64/apple/dchid_start.rs",
+  "old": "if !more {",
+  "new": "if !more && (name == b\"stm\" || self.ifaces.iter().flatten().any(|f| f.name() == b\"stm\" && f.phase == Phase::Ready)) {",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_no_stm_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-enable-not-once-stm-failed",
+  "file": "src/arch/aarch64/apple/dchid_start_cmd.rs",
+  "old": "f.phase = if ok { Phase::Enabled } else { Phase::Failed };",
+  "new": "f.phase = if ok { Phase::Enabled } else { Phase::Failed };\n                    if !ok {\n                        (self.queue, self.queued) = ([None; QUEUE], 0);\n                    }",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_no_stm_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-enable-before-announced-whole",
+  "file": "src/arch/aarch64/apple/dchid_start.rs",
+  "old": "if !more {",
+  "new": "if !more || name == b\"multi-touch\" {",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_start_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-ready-before-whole-never-enabled",
+  "file": "src/arch/aarch64/apple/dchid_start.rs",
+  "old": "f.phase != Phase::Announcing && ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_start_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-ready-with-an-error-counted",
+  "file": "src/arch/aarch64/apple/dchid_start.rs",
+  "old": " && ready_status(raw) == 0",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_no_stm_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-ready-status-of-one-byte",
+  "file": "src/arch/aarch64/apple/dchid_heard.rs",
+  "old": "u16::from_le_bytes([byte(2), byte(3)])",
+  "new": "u16::from(byte(2))",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_no_stm_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-ready-with-an-error-not-said",
+  "file": "src/arch/aarch64/apple/dchid_heard.rs",
+  "old": "!dropped && status.is_none() && matches",
+  "new": "!dropped && matches",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_no_stm_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-good-ready-said",
+  "file": "src/arch/aarch64/apple/dchid_heard.rs",
+  "old": "kind == EVENT_READY && s != 0",
+  "new": "kind == EVENT_READY",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_no_stm_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-enable-in-the-order-of-the-numbers",
+  "file": "src/arch/aarch64/apple/dchid_start_cmd.rs",
+  "old": "        self.queued += 1;\n",
+  "new": "        self.queued += 1;\n        let last = self.queued;\n        if let Some(q) = self.queue.get_mut(..last) {\n            q.sort_by_key(|c| c.map(|c| c.bytes[1]));\n        }\n",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_start_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

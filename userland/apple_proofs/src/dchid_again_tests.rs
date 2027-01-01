@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The start of the HID transport when the coprocessor says things twice or
 //! early: an interface announced again is not enabled again, one ready
-//! before STM opens nothing for the others, and no command goes out while
+//! twice or never announced starts nothing, and no command goes out while
 //! another has no answer.
 
 use crate::apple::dchid_event::event;
@@ -40,21 +40,15 @@ fn an_interface_announced_again_is_enabled_once() {
 }
 
 #[test]
-fn only_stm_ready_lets_the_others_start() {
+fn what_is_ready_twice_or_never_announced_starts_nothing() {
     let mut s = Start::default();
-    feed(&mut s, &init(2, "keyboard"));
-    feed(&mut s, &init(3, "multi-touch"));
-    feed(&mut s, &[0xf1, 2]);
-    feed(&mut s, &[0xf1, 9]);
-    assert!(s.idle(), "a keyboard ready early, and one never announced");
     feed(&mut s, &init(1, "stm"));
     assert_eq!(sent(&mut s), Some(vec![CMD_ENABLE_INTERFACE, 1]));
     s.timed_out();
-    feed(&mut s, &[0xf1, 1]);
-    feed(&mut s, &[0xf1, 1]);
-    assert_eq!(sent(&mut s), Some(vec![CMD_ENABLE_INTERFACE, 3]), "the one still waiting");
-    s.timed_out();
-    assert!(s.idle());
+    for i in [1, 1, 9] {
+        feed(&mut s, &[0xf1, i]);
+    }
+    assert!(s.idle() && s.ifaces[9].is_none());
 }
 
 #[test]

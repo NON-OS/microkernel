@@ -1,7 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The start of the HID transport: STM is enabled as soon as it is announced,
-//! every other interface only once STM is ready; commands go one at a
-//! time as feature report sets on interface 0, each closed only by a reply
+//! The start of the HID transport: each interface is enabled as soon as it is
+//! announced whole, in the order they come; commands go one at a time as feature report sets on interface 0, each closed only by a reply
 //! of its sequence, flags and first byte, or by a timeout, and the
 //! sequence moves on either way; a GPIO command for the GPIO the interface
 //! asked for is pulsed and acknowledged with 0, any other refused.
@@ -47,26 +46,24 @@ fn answer(s: &mut Start, seq: u8, flags: u8, first: u8, retcode: u32) -> Option<
 }
 
 #[test]
-fn stm_is_enabled_first_and_the_others_once_it_is_ready() {
+fn each_interface_is_enabled_once_announced_whole_in_the_order_they_come() {
     let mut s = Start::default();
-    feed(&mut s, &init(2, "keyboard", false, None));
     feed(&mut s, &init(3, "multi-touch", true, None));
-    assert_eq!(sent(&mut s), None, "nothing before STM");
+    feed(&mut s, &[0xf1, 3]);
+    assert_eq!(sent(&mut s), None, "its announcement is not whole");
+    feed(&mut s, &init(2, "keyboard", false, None));
     feed(&mut s, &init(1, "stm", false, None));
-    assert_eq!(sent(&mut s), Some((0, vec![CMD_ENABLE_INTERFACE, 1])));
-    assert_eq!(sent(&mut s), None, "one command at a time");
-    assert_eq!(answer(&mut s, 0, COMM_FLAGS, CMD_ENABLE_INTERFACE, 0), Some(0));
-    feed(&mut s, &[0xf1, 1]);
-    assert_eq!(sent(&mut s), Some((1, vec![CMD_ENABLE_INTERFACE, 2])), "the deferred keyboard");
-    assert_eq!(answer(&mut s, 1, COMM_FLAGS, CMD_ENABLE_INTERFACE, 0), Some(0));
-    assert_eq!(sent(&mut s), None, "multi-touch's announcement is not whole");
     feed(&mut s, &init(3, "multi-touch", false, None));
-    assert_eq!(sent(&mut s), Some((2, vec![CMD_ENABLE_INTERFACE, 3])));
-    let phase = |s: &Start, i: usize| s.ifaces[i].unwrap().phase;
-    assert_eq!(
-        (phase(&s, 1), phase(&s, 2), phase(&s, 3)),
-        (Phase::Ready, Phase::Enabled, Phase::Enabling)
-    );
+    for (seq, i) in [(0, 2), (1, 1), (2, 3)] {
+        assert_eq!(sent(&mut s), Some((seq, vec![CMD_ENABLE_INTERFACE, i])));
+        assert_eq!(sent(&mut s), None, "one command at a time");
+        assert_eq!(answer(&mut s, seq, COMM_FLAGS, CMD_ENABLE_INTERFACE, 0), Some(0));
+        assert_eq!(s.ifaces[usize::from(i)].unwrap().phase, Phase::Enabled);
+    }
+    feed(&mut s, &[0xf1, 1, 0, 0]);
+    feed(&mut s, &[0xf1, 2]);
+    let phase = |i: usize| s.ifaces[i].unwrap().phase;
+    assert_eq!([phase(1), phase(2), phase(3)], [Phase::Ready, Phase::Ready, Phase::Enabled]);
 }
 
 #[test]
@@ -92,12 +89,14 @@ fn a_gpio_command_for_the_asked_gpio_is_pulsed_and_any_other_refused() {
     let mut s = Start::default();
     s.gpio_pulse = true;
     feed(&mut s, &init(3, "multi-touch", false, Some(7)));
+    assert_eq!(sent(&mut s), Some((0, vec![CMD_ENABLE_INTERFACE, 3])));
+    s.timed_out();
     let ev = [0xa0, 3, 7, 0, GPIO_PULSE];
     assert_eq!(feed(&mut s, &ev), Some(Action::PulseGpio { iface: 3, gpio: 7 }));
     let (_, ack) = sent(&mut s).unwrap();
     assert_eq!(ack[..5], [CMD_ACK_GPIO_CMD, 0, 0, 0, 0]);
     assert_eq!(ack[5..], ev);
-    answer(&mut s, 0, COMM_FLAGS, CMD_ACK_GPIO_CMD, 0).unwrap();
+    answer(&mut s, 1, COMM_FLAGS, CMD_ACK_GPIO_CMD, 0).unwrap();
     for bad in [[0xa0, 3, 8, 0, GPIO_PULSE], [0xa0, 3, 7, 0, 1], [0xa0, 5, 7, 0, GPIO_PULSE]] {
         assert_eq!(feed(&mut s, &bad), None);
         let (_, ack) = sent(&mut s).unwrap();
@@ -113,6 +112,8 @@ fn a_gpio_command_for_the_asked_gpio_is_pulsed_and_any_other_refused() {
 fn without_a_gpio_to_pulse_every_gpio_command_is_refused() {
     let mut s = Start::default();
     feed(&mut s, &init(3, "multi-touch", false, Some(7)));
+    assert_eq!(sent(&mut s), Some((0, vec![CMD_ENABLE_INTERFACE, 3])));
+    s.timed_out();
     assert_eq!(feed(&mut s, &[0xa0, 3, 7, 0, GPIO_PULSE]), None);
     let (_, ack) = sent(&mut s).unwrap();
     assert_eq!(ack[1..5], GPIO_REFUSED.to_le_bytes(), "never acknowledged as done");

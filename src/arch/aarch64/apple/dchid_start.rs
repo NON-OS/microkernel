@@ -14,10 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The start of the HID transport, as Asahi Linux runs it (AsahiLinux/linux at
-//! 201be96, dockchannel-hid.c): each interface MTP announces (init) is
-//! enabled once its announcement is whole, STM first and every other
-//! only after STM says it is ready; what MTP asks of the host is answered
+//! The start of the HID transport, over the commands of Asahi Linux
+//! (AsahiLinux/linux at 201be96, dockchannel-hid.c): each interface MTP
+//! announces (init) is enabled once its announcement is whole, in the order
+//! they come and whatever becomes of another, as macOS 26.7.3 (25G342) does.
+//! Linux enables STM first and holds the rest until STM is ready, which an
+//! STM that fails never is. What MTP asks of the host is answered
 //! (dchid_asks.rs). Commands go out one at a time: those of the transport to
 //! interface 0, each a feature report set, and those a driver sends an
 //! interface of its own (`send`). The reply on the command channel must
@@ -26,7 +28,7 @@
 //! or timed out. Pure: the caller moves the bytes and keeps the clock.
 
 use super::dchid_event::{Block, Event};
-use super::dchid_heard::Heard;
+use super::dchid_heard::{ready_status, Heard};
 pub use super::dchid_start_types::*;
 
 pub struct Start {
@@ -38,7 +40,6 @@ pub struct Start {
     /// The sequence of the next command, one for each interface.
     pub(super) seq: [u8; 16],
     pub(super) answer: Option<Answer>,
-    stm_ready: bool,
     /// The caller can pulse the GPIO of an interface. Without it every GPIO
     /// command is refused: an acknowledgement says only what was done.
     pub gpio_pulse: bool,
@@ -54,7 +55,6 @@ impl Default for Start {
             outstanding: None,
             seq: [0; 16],
             answer: None,
-            stm_ready: false,
             gpio_pulse: false,
             heard: Heard::default(),
         }
@@ -83,26 +83,17 @@ impl Start {
                         f.gpio = Some(id);
                     }
                 }
-                if more {
-                    return Ok(None);
-                }
-                if self.stm_ready || name == b"stm" {
+                if !more {
                     self.enable(iface)?;
-                } else {
-                    f.phase = Phase::Deferred;
                 }
                 Ok(None)
             }
             Event::Ready { iface } => {
-                let Some(f) = self.ifaces[usize::from(iface)].as_mut() else { return Ok(None) };
-                f.phase = Phase::Ready;
-                if f.name() == b"stm" && !self.stm_ready {
-                    self.stm_ready = true;
-                    for i in 0..16u8 {
-                        if self.ifaces[usize::from(i)].is_some_and(|f| f.phase == Phase::Deferred) {
-                            self.enable(i)?;
-                        }
-                    }
+                // Ready before it is announced whole, it is still to be enabled.
+                let f = self.ifaces[usize::from(iface)].as_mut();
+                let f = f.filter(|f| f.phase != Phase::Announcing && ready_status(raw) == 0);
+                if let Some(f) = f {
+                    f.phase = Phase::Ready;
                 }
                 Ok(None)
             }

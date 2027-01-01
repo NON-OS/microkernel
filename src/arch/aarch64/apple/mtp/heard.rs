@@ -30,6 +30,9 @@ pub(super) fn say(action: Action) {
     if let Some(name) = n.name {
         l.str(b" name=").str(&name[..name.iter().position(|&b| b == 0).unwrap_or(8)]);
     }
+    if let Some(status) = n.status {
+        l.str(b" status=").hex(u64::from(status));
+    }
     l.str(if n.dropped { b" dropped=" } else { b" count=" }).dec(u64::from(n.count));
     l.end();
 }

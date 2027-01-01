@@ -34,7 +34,7 @@ interface and a resource that are known, and actions 3, 4, 5, 7 and 9
 dropped.
 
 Action 3 pulses the line, when the interface asked for that line and the
-kernel can pulse it. It cannot yet: [`gpio_pulse`](../../src/arch/aarch64/apple/dchid_start.rs#L44 "gpio_pulse") stays unset, so every
+kernel can pulse it. It cannot yet: [`gpio_pulse`](../../src/arch/aarch64/apple/dchid_start.rs#L45 "gpio_pulse") stays unset, so every
 answer is the refusal 0xe000f00d ([`GPIO_REFUSED`](../../src/arch/aarch64/apple/dchid_start_types.rs#L35 "GPIO_REFUSED")), as an
 acknowledgement says only what was done. A call gets the same result: no
 function of the host is run by a name MTP sends. That 0xb6 goes out as a
@@ -43,7 +43,7 @@ feature report set, as 0xa1 does in Linux, is inferred.
 ## What the console says
 
 One line for an event, when the count of its kind is a power of two
-([`Heard::event`](../../src/arch/aarch64/apple/dchid_heard.rs#L46 "event")), so at most 32 lines of a kind however many come:
+([`Heard::event`](../../src/arch/aarch64/apple/dchid_heard.rs#L56 "event")), so at most 32 lines of a kind however many come:
 
 ```
 [MTP] event kind=0x00000000000000B5 iface=1 name=fn-name count=1
