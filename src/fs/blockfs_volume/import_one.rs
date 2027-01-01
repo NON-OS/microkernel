@@ -23,7 +23,7 @@ use super::import_record::record;
 use super::import_stream::stream_in;
 use super::imported::Imported;
 use super::state::VOLUME;
-use crate::fs::blockfs::{self, FileStream, MODE_FILE};
+use crate::fs::blockfs::{self, FileStream};
 
 pub(super) fn import_from(
     name: &[u8],
@@ -50,10 +50,12 @@ pub(super) fn import_from(
         );
         return Err(VolumeError::DigestMismatch);
     }
-    let lba = blockfs::create_path(key, mount, name, MODE_FILE).map_err(VolumeError::BlockFs)?;
+    let lba = blockfs::new_file(key, mount).map_err(VolumeError::BlockFs)?;
     let mut node = blockfs::read_node(key, lba).map_err(VolumeError::BlockFs)?;
     stream.finish(key, mount, lba, &mut node).map_err(VolumeError::BlockFs)?;
     record(key, mount, name, want)?;
+    /* The name last, so a cut before it leaves no file of that name. */
+    blockfs::link_path(key, mount, name, lba).map_err(VolumeError::BlockFs)?;
     let line = alloc::format!("[DATA] imported {} bytes, sha256 {}", bytes, as_str(&hex32(want)));
     super::say::say(&line);
     Ok(Imported { bytes, sha256: *want, fresh: true })

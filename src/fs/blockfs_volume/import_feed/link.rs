@@ -14,17 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A finished stream linked under its name and recorded as verified, but only
-//! when what the volume gives back hashes to the pin. Anything that fails
-//! after the name is taken takes the name and its record away again, so no
-//! empty or unverified file blocks the name, and the mark, left in place,
-//! lets the next finish link it again.
+//! A finished stream recorded as verified and linked under its name, but only
+//! when what the volume gives back hashes to the pin. The name is put on
+//! last: a power cut at any point before leaves no file of that name, never
+//! an empty or part written one, and a record alone is taken away by the
+//! next begin. Anything that fails takes the record away again, and the
+//! mark, left in place, lets the next finish link it again.
 
 use super::super::error::VolumeError;
 use super::super::hex::{as_str, hex32};
 use super::super::import_record::{record, suffixed};
 use super::reread::reread;
-use crate::fs::blockfs::{self, BlockFsMount, FileStream, MODE_FILE};
+use crate::fs::blockfs::{self, BlockFsMount, FileStream};
 use alloc::boxed::Box;
 
 type Key = [u8; 32];
@@ -37,11 +38,12 @@ pub(super) fn link(
     want: &[u8; 32],
 ) -> Result<(), VolumeError> {
     let bs = VolumeError::BlockFs;
-    let lba = blockfs::create_path(k, m, name, MODE_FILE).map_err(bs)?;
-    let linked = seal(k, m, lba, stream, want).and_then(|()| record(k, m, name, want));
+    let lba = blockfs::new_file(k, m).map_err(bs)?;
+    let linked = seal(k, m, lba, stream, want)
+        .and_then(|()| record(k, m, name, want))
+        .and_then(|()| blockfs::link_path(k, m, name, lba).map_err(bs));
     if linked.is_err() {
-        /* Best effort: a failed unlink leaves what the next begin refuses. */
-        blockfs::unlink_path(k, m, name).ok();
+        /* Best effort: a record left alone is one the next begin forgets. */
         let (rec, len) = suffixed(name, b".sha256")?;
         blockfs::unlink_path(k, m, &rec[..len]).ok();
     }

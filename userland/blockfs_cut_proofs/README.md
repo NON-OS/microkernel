@@ -79,6 +79,13 @@ The tests ([`src/cut/tests.rs`](src/cut/tests.rs)):
   back in, with its unflushed sectors lost, the volume mounts with every call
   that returned still there and then takes a new file.
 
+- `a_name_holds_the_whole_import_or_is_not_there_at_every_cut`
+  (`src/cut/import_tests.rs`): the end of an import, mounted from the kernel
+  ([`link`](../../src/fs/blockfs_volume/import_feed/link.rs)), is cut at every
+  request, for a file of 109 bytes and two longer ones. The name then holds
+  every byte with its record, or is not there, and the next import of the
+  name goes through. A kept home counts its records by these names.
+
 Four orderings were broken by hand in the kernel source to check the judge.
 Each made cuts fail, and each was put back: no flush in a cryptoblock write,
 the node before the commit in a file close, no commit before a create links
@@ -92,8 +99,8 @@ failure rather than one gone fails 134.
 - The model is a drive that writes each 512-byte sector whole and may lose
   or reorder whatever it cached since the last flush. A drive that tears a
   sector is held to the measured count above, not to a whole tree.
-- BlockFS and cryptoblock only. The key header, the disk plan, imports and
-  the capsule store are not cut here. Neither is the flush of each block
+- BlockFS, cryptoblock and the end of an import. The key header, the disk
+  plan, the feeding of an import and the capsule store are not cut here. Neither is the flush of each block
   driver, which is its own proof.
 - A host run, not a boot. The booted tier (a VM killed under load) is
   separate.

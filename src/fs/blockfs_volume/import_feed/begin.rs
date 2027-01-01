@@ -19,14 +19,17 @@
 //! from nothing. A probe says where one would start and holds nothing. A
 //! record or mark name is never streamed: the kernel writes every one.
 
+use super::super::error::VolumeError;
 use super::super::import_guard::is_kept;
 use super::super::import_record::recorded;
 use super::super::open_machine::open_machine_volume;
+use super::super::remove_import::forget_record;
 use super::error::StreamError;
 use super::live::{Live, LIVE, NAME_MAX};
 use super::owner::alive;
 use super::pause::pause;
 use super::resume::resume;
+use crate::fs::blockfs::BlockFsError;
 
 /* Where a stream stands when it begins. */
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -49,8 +52,12 @@ pub fn stream_begin(
         return Err(StreamError::NotBegun);
     }
     open_machine_volume()?;
-    if let Some(size) = recorded(name, want)? {
-        return Ok(Begun::Done(size));
+    match recorded(name, want) {
+        Ok(Some(size)) => return Ok(Begun::Done(size)),
+        Ok(None) => {}
+        /* A record with no file under its name: an import or a removal cut short. */
+        Err(VolumeError::BlockFs(BlockFsError::NotFound)) => forget_record(name)?,
+        Err(e) => return Err(e.into()),
     }
     let mut live = crate::smp::lock_responsive(&LIVE);
     if let Some(l) = live.as_mut() {

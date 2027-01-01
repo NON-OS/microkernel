@@ -19,4 +19,5 @@
 
 #[path = "../../../../src/fs/blockfs/mod.rs"]
 pub mod blockfs;
+pub mod blockfs_volume;
 pub mod cryptoblock;

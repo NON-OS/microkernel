@@ -40,7 +40,7 @@ use crate::hardware::block_device::BlockDeviceError;
 pub fn import(name: &[u8], want: &[u8; 32], want_bytes: u64) -> Result<Imported, VolumeError> {
     open_machine_volume()?;
     let recorded = match recorded(name, want) {
-        /* A record with no file under its name: a removal cut short. */
+        /* A record with no file under its name: an import or a removal cut short. */
         Err(VolumeError::BlockFs(BlockFsError::NotFound)) => {
             forget_record(name)?;
             None

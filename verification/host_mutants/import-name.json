@@ -1,0 +1,26 @@
+[
+ {
+  "name": "import-named-before-its-bytes",
+  "file": "src/fs/blockfs_volume/import_feed/link.rs",
+  "old": "    let linked = seal(k, m, lba, stream, want)\n        .and_then(|()| record(k, m, name, want))\n        .and_then(|()| blockfs::link_path(k, m, name, lba).map_err(bs));",
+  "new": "    let linked = blockfs::link_path(k, m, name, lba)\n        .map_err(bs)\n        .and_then(|()| seal(k, m, lba, stream, want))\n        .and_then(|()| record(k, m, name, want));",
+  "test": "cut::import_tests::a_name_holds_the_whole_import_or_is_not_there_at_every_cut",
+  "crate": "userland/blockfs_cut_proofs"
+ },
+ {
+  "name": "import-named-before-its-record",
+  "file": "src/fs/blockfs_volume/import_feed/link.rs",
+  "old": "        .and_then(|()| record(k, m, name, want))\n        .and_then(|()| blockfs::link_path(k, m, name, lba).map_err(bs));",
+  "new": "        .and_then(|()| blockfs::link_path(k, m, name, lba).map_err(bs))\n        .and_then(|()| record(k, m, name, want));",
+  "test": "cut::import_tests::a_name_holds_the_whole_import_or_is_not_there_at_every_cut",
+  "crate": "userland/blockfs_cut_proofs"
+ },
+ {
+  "name": "import-record-alone-takes-the-name",
+  "file": "src/fs/blockfs_volume/import_record.rs",
+  "old": "    let lba = blockfs::resolve(&s.key, &s.mount, name).map_err(VolumeError::BlockFs)?;\n    if !held {\n        return Err(VolumeError::NameTaken);\n    }\n",
+  "new": "    if !held {\n        return Err(VolumeError::NameTaken);\n    }\n    let lba = blockfs::resolve(&s.key, &s.mount, name).map_err(VolumeError::BlockFs)?;\n",
+  "test": "cut::import_tests::a_name_holds_the_whole_import_or_is_not_there_at_every_cut",
+  "crate": "userland/blockfs_cut_proofs"
+ }
+]

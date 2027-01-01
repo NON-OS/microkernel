@@ -22,4 +22,4 @@ macro_rules! error {
         let _ = format_args!($($t)*);
     }};
 }
-pub(crate) use error;
+pub(crate) use {error, error as warn};

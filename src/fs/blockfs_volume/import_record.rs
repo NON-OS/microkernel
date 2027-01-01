@@ -39,19 +39,23 @@ pub(super) fn suffixed(name: &[u8], suffix: &[u8]) -> Result<([u8; NAME_MAX], us
 }
 
 /// The file's size when `name` was imported and verified as `want` before.
-/// A name that holds another digest is taken, not overwritten.
+/// A name that holds another digest is taken, not overwritten. A record with
+/// no file under its name, of this digest or another, is NotFound: a cut left
+/// it, and the caller takes it away (remove_import.rs forget_record).
 pub(super) fn recorded(name: &[u8], want: &[u8; 32]) -> Result<Option<u64>, VolumeError> {
     let (rec, len) = suffixed(name, SUFFIX)?;
     let guard = VOLUME.read();
     let s = guard.as_ref().ok_or(VolumeError::NotMounted)?;
     let mut got = [0u8; 32];
-    match blockfs::read_path(&s.key, &s.mount, &rec[..len], &mut got) {
-        Ok(32) if &got == want => {}
-        Ok(_) => return Err(VolumeError::NameTaken),
+    let held = match blockfs::read_path(&s.key, &s.mount, &rec[..len], &mut got) {
+        Ok(n) => n == 32 && &got == want,
         Err(BlockFsError::NotFound) => return Ok(None),
         Err(e) => return Err(VolumeError::BlockFs(e)),
-    }
+    };
     let lba = blockfs::resolve(&s.key, &s.mount, name).map_err(VolumeError::BlockFs)?;
+    if !held {
+        return Err(VolumeError::NameTaken);
+    }
     let node = blockfs::read_node(&s.key, lba).map_err(VolumeError::BlockFs)?;
     Ok(Some(node.size))
 }
