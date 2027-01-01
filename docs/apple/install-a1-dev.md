@@ -55,8 +55,9 @@ changes nothing after the step named ([`main.rs:171`](../../tools/nonos-install-
 | Reason | Meaning | What to do |
 |---|---|---|
 | `Refused(NoBackup)` | `tmutil latestbackup` names none | Let Time Machine finish a backup, or pass `--go-on-without-backup` to `prepare` |
-| `Refused(TooLittleFree { .. })` | under 60 GB would be left free | Free space in macOS first |
-| `Refused(AlreadyThere(..))` | a NONOS volume, or a record, is already there | Run `uninstall` first, or continue at step 4 |
+| `Refused(TooLittleFree { .. })` | under 60 GB is free now ([`guard.rs:93`](../../tools/nonos-install-mac/src/guard.rs#L93 "MIN_FREE")) | Free space in macOS first |
+| `Refused(AlreadyThere(..))` | a NONOS volume, or a record, is already there | Run `uninstall` first, or continue at step 4. If `uninstall` says `Refused(NoRecord)`, no record names that volume and the installer never removes it: if a `prepare` cut off partway left it, `sudo diskutil apfs deleteVolume <device>` does |
+| `Refused(NoRecord)` | neither copy of the record is there, or both are empty ([`flow_uninstall.rs:17`](../../tools/nonos-install-mac/src/flow_uninstall.rs#L17 "NoRecord")) | Do step 3 first; at `uninstall`, there is nothing to remove |
 | `Refused(NoGroupYet)` | macOS is not yet installed onto NONOS | Do step 4 |
 | `Refused(RecordsDiffer)` | your copy of the record and root differ | See "Removing it" |
 | `Verify(..)` | `boot.bin` fails its SHA-256 or a signature | Copy the files again from the build host |

@@ -65,7 +65,8 @@ the steps below run it from that folder. Its log is
 records what it makes twice, in `~/Library/Application Support/NONOS/`
 ([`main.rs:102`](../../tools/nonos-install-mac/src/main.rs#L102 "state")) and in the root copy,
 `/private/var/db/nonos-install/install-record.txt` ([`ROOT_RECORD`](../../tools/nonos-install-mac/src/records.rs#L20 "ROOT_RECORD")), and
-acts only when the two are the same record ([`records.rs:5`](../../tools/nonos-install-mac/src/records.rs#L5 "record")).
+acts only when the two are the same record, or when a run killed between the
+two writes left the root copy ahead ([`ahead`](../../tools/nonos-install-mac/src/records.rs#L55 "ahead"); [`records.rs:5`](../../tools/nonos-install-mac/src/records.rs#L5 "record")).
 
 ## 3. Add the NONOS volume
 
@@ -79,7 +80,7 @@ to the container macOS runs from, and writes the install record (in
 `/private/var/db/nonos-install/`). Nothing else: no existing volume is
 resized, renamed or written ([`guard.rs:96`](../../tools/nonos-install-mac/src/guard.rs#L96 "addVolume")). To undo it before step 4, run
 `sudo target/release/nonos-install-mac uninstall`, which removes exactly
-that volume and the record.
+that volume and empties both copies of the record ([`flow_uninstall.rs:60`](../../tools/nonos-install-mac/src/flow_uninstall.rs#L60 "save")).
 
     cd ~/nonos-a1/tools/nonos-install-mac
     sudo target/release/nonos-install-mac prepare

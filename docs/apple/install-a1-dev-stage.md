@@ -66,8 +66,10 @@ each volume it names is in the group of NONOS, and that `boot.bin` is still the
 verified one ([`recovery.rs:89`](../../tools/nonos-install-mac/src/recovery.rs#L89 "Paired"), [`recovery.rs:127`](../../tools/nonos-install-mac/src/recovery.rs#L127 "digest")). `bputil` then warns that it is lowering
 the security of this one installation and asks for an administrator
 user name and password; `kmutil configure-boot` asks for a password again.
-It ends with "done" ([`recovery.rs:138`](../../tools/nonos-install-mac/src/recovery.rs#L138 "done")). Its log is kept beside
-`boot.bin` as `recovery.log` however it ends ([`recovery.rs:82`](../../tools/nonos-install-mac/src/recovery.rs#L82 "LOG")).
+It ends with "done" ([`recovery.rs:138`](../../tools/nonos-install-mac/src/recovery.rs#L138 "done")). However it ends once
+the data volume is mounted, its log is kept beside `boot.bin` as `recovery.log`
+([`recovery.rs:82`](../../tools/nonos-install-mac/src/recovery.rs#L82 "LOG")); a stop before that leaves it only in
+`/tmp/nonos-recovery.log` of that recoveryOS.
 
 On an M4-class or later Mac, where iBoot refuses a raw boot object with
 "the version of macOS on the selected disk needs to be reinstalled",

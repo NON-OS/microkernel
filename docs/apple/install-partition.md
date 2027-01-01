@@ -75,10 +75,12 @@ the step named. Every refusal below comes before anything is written
 | `Refused(TooLittleFree { .. })` | Free space in macOS |
 | `Refused(StoreMoved(..))` | Something changed the disk during the run; run again |
 | `Refused(ShrunkAlready(..))` | Run `uninstall` first |
+| `Refused(AlreadyThere(..))` | The NONOS partition named has no record: erase it with the command the stop prints ([`flow_partition.rs:80`](../../tools/nonos-install-mac/src/flow_partition.rs#L80 "AlreadyThere")) |
 
 A stop after the resize says so and prints how to restore macOS. Running
 `uninstall` restores it in every such case, including a run cut off by a
-power loss between adding an area and recording it ([`adopt_unrecorded`](../../tools/nonos-install-mac/src/flow_unrecorded.rs#L18 "adopt_unrecorded")).
+power loss between adding an area and recording it, or between the two
+copies of the record ([`adopt_unrecorded`](../../tools/nonos-install-mac/src/flow_unrecorded.rs#L18 "adopt_unrecorded"), [`ahead`](../../tools/nonos-install-mac/src/records.rs#L55 "ahead")).
 
 ## Removing it
 

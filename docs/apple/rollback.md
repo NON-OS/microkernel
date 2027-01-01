@@ -21,14 +21,15 @@ options 1 and 2 together.
   physical presence and those credentials cannot replace.
 - Once stage 1 loads kernels from disk (the row of the program 0), the kernel
   can change without a trip to recoveryOS. The rollback question is then
-  about the kernel slots on the NONOS volume, not about the stage.
+  about the kernel slots in the NONOS boot area, a raw partition
+  ([`slots.rs:2`](../../nonos-apple-stage1/src/slots.rs#L2 "slots")), not about the stage.
 
 ## Who the floor is against
 
 | Attacker | Can | Cannot |
 |---|---|---|
-| A. Code running as root in NØNOS | write the NONOS volume, its kernel slots and any file there | change the stage, enter 1TR |
-| B. Code running as root in the user macOS | mount and write the NONOS volume | change the stage without the credentials of the user in 1TR |
+| A. Code running as root in NØNOS | write the boot area with its kernel slots, and the NONOS volume | change the stage, enter 1TR |
+| B. Code running as root in the user macOS | write the boot area, and mount and write the NONOS volume | change the stage without the credentials of the user in 1TR |
 | C. Someone holding the machine, without the credentials | boot the startup options, replace the disk contents from another Mac | change the LocalPolicy |
 | D. The user, with the credentials | everything | (a downgrade by the user is allowed by design) |
 
@@ -45,8 +46,8 @@ be.
    object they cannot change. Cost: each raise is a recoveryOS trip, so
    the floor moves only at security releases, and between raises any
    signed kernel at or above it boots.
-2. **A floor file on the NONOS volume.** The stage raises it after each
-   verified boot and refuses below it. The stage has no secret to seal it
+2. **A floor recorded in the boot area.** The kernel raises it once it has
+   come up, and the stage only reads it ([`slots.rs:26`](../../nonos-apple-stage1/src/slots.rs#L26 "writes")). There is no secret to seal it
    with (its image is readable), so A and B can rewrite it. It catches an
    accidental downgrade and a careless attacker, nothing more.
 3. **A floor in the system NVRAM.** macOS root can write NVRAM (B), and
@@ -58,7 +59,7 @@ be.
 ## Options 1 and 2 together
 
 Option 1 as the guarantee, with option 2 beside it as a warning: a kernel
-below the floor of the file but at or above the stage is booted only on the
+below the recorded floor but at or above the stage is booted only on the
 user word at the boot menu, and refused outright under the Hardened and
 Air-Gapped profiles, as a PC without a TPM is today. A security release
 that must stop an older kernel raises the floor of the stage and ships a new
@@ -81,7 +82,7 @@ does not offer NØNOS.
   kernel index ([`stage/admit.rs:51`](../../nonos-apple-stage1/src/stage/admit.rs#L51 "floor")). Every build must name it: an unset or
   empty floor stops the build rather than meaning 0
   ([`build.rs:60`](../../nonos-apple-stage1/build.rs#L60 "named")), and `make nonos-mk-apple-stage1-check` proves that
-  refusal each run ([`mk/20-build.mk:2050`](../../mk/20-build.mk#L2050 "floor")).
+  refusal each run ([`mk/20-build.mk:2033`](../../mk/20-build.mk#L2033 "NONOS_APPLE_ROLLBACK_FLOOR")).
 - Option 2: the header of the boot area carries the recorded floor, the
   highest signed rollback index a kernel from the area has come up at
   ([`slots.rs:37`](../../nonos-apple-stage1/src/slots.rs#L37 "FLOOR_AT"), at byte 16 of each header copy, under the hash of
