@@ -42,6 +42,7 @@ pub mod fdt;
 mod firmware_cpus;
 mod firmware_entropy;
 pub mod firmware_table;
+pub(crate) mod go_tool_images;
 #[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 pub mod guest;
 pub mod halt;

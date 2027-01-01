@@ -34,8 +34,8 @@ CAPSULE_CAPS_CEILING       := 0x159
 # release catalogue (scripts/check_tool_start_caps.py).
 CAPSULE_DEV_OPTIONAL_CAPS  := 0x100200000000
 CAPSULE_FEATURE            := nonos-capsule-go-test
-# x86_64 alone: the pack of named images is that of nonos/amd64.
-GO_TEST_OUT                := target/upstream-go-test
+GO_TEST_ARCH               := $(if $(filter aarch64,$(NONOS_UPSTREAM_ARCH)),arm64,amd64)
+GO_TEST_OUT                := target/upstream-go-test$(NONOS_UPSTREAM_SUFFIX)
 CAPSULE_PREBUILT_BIN       := $(GO_TEST_OUT)/bin/go-test
 CAPSULE_METADATA           := the go tool on NONOS, with compile, asm and link started by name
 
@@ -47,12 +47,12 @@ include nonos-mk/capsule.mk
 
 # The make build of the program the Nix build makes in go-test.nix: the
 # toolchain of the port ($(GO_NONOS), mk/20-build.mk), then the go tool,
-# compile, asm and link for nonos/amd64 by build-tools.sh, each kept only
+# compile, asm and link of its machine by build-tools.sh, each kept only
 # once tools/nonos_go_probe/check.py holds it. The kernel carries the three
-# tool images of pack/ by name (src/security/local_build/named_go.rs).
+# tool images of pack/ by name (src/arch/go_tool_images.rs).
 $(GO_TEST_OUT)/bin/go-test: $(GO_NONOS) userland/nonos_go/build-tools.sh $(wildcard tools/nonos_go_probe/*.py)
 	bash userland/nonos_go/build-tools.sh $(GO_NONOS_DIR) $(GO_TEST_OUT)/tools
 	mkdir -p $(@D) $(GO_TEST_OUT)/pack
 	for t in compile asm link; do \
-		cp $(GO_TEST_OUT)/tools/nonos_amd64/go/pkg/tool/nonos_amd64/$$t.elf $(GO_TEST_OUT)/pack/$$t.elf; done
-	cp $(GO_TEST_OUT)/tools/nonos_amd64/go/bin/go.elf $@
+		cp $(GO_TEST_OUT)/tools/nonos_$(GO_TEST_ARCH)/go/pkg/tool/nonos_$(GO_TEST_ARCH)/$$t.elf $(GO_TEST_OUT)/pack/$$t.elf; done
+	cp $(GO_TEST_OUT)/tools/nonos_$(GO_TEST_ARCH)/go/bin/go.elf $@

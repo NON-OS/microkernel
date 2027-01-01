@@ -15,11 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The pack of go-test (ADR 0006, conditions C1 and C7 of the go run page):
-//! the compile, asm and link images of nonos/amd64 that build-tools.sh
-//! writes (userland/capsule_go_test/Capsule.mk), carried in the kernel so a
+//! the compile, asm and link images for the machine of the kernel
+//! (src/arch/go_tool_images.rs), carried in the kernel so a
 //! child that writes the tree of a run cannot change what the next start of
 //! the compiler runs. Compiled on a development kernel built with go-test
 //! alone (mod.rs); a tool image built in empty does not compile.
+
+use crate::arch::go_tool_images::COMPILE_ASM_LINK;
 
 use super::named_pack::{Image, Pack};
 use super::tool_trees::{ToolTree, TOOL_TREES};
@@ -28,12 +30,9 @@ use super::tool_trees::{ToolTree, TOOL_TREES};
 const GO: &ToolTree = &TOOL_TREES[2];
 
 const IMAGES: [Image; 3] = [
-    Image {
-        name: "compile",
-        bytes: include_bytes!("../../../target/upstream-go-test/pack/compile.elf"),
-    },
-    Image { name: "asm", bytes: include_bytes!("../../../target/upstream-go-test/pack/asm.elf") },
-    Image { name: "link", bytes: include_bytes!("../../../target/upstream-go-test/pack/link.elf") },
+    Image { name: "compile", bytes: COMPILE_ASM_LINK[0] },
+    Image { name: "asm", bytes: COMPILE_ASM_LINK[1] },
+    Image { name: "link", bytes: COMPILE_ASM_LINK[2] },
 ];
 
 /// The pack only a caller of the tree of go-test finds a name in.

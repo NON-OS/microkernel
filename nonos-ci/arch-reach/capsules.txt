@@ -29,10 +29,10 @@ userland/capsule_go_proof riscv64-nonos-user
 userland/capsule_go_std riscv64-nonos-user
     Batches of the Go standard library tests built by the same Go port as go-proof
     (userland/nonos_go), which has no nonos/riscv64, so it waits on the same runtime port.
-userland/capsule_go_test aarch64-nonos-user,riscv64-nonos-user
-    the kernel carries the compile, asm and link images of nonos/amd64 alone by name
-    (src/security/local_build/named_go.rs); build-tools.sh builds the arm64 images too, but no
-    arm64 pack is named here, and the port has no riscv64.
+userland/capsule_go_test riscv64-nonos-user
+    The go tool and the compile, asm and link images the kernel carries for it by name
+    (src/security/local_build/named_go.rs) are built by the Go port of go-proof
+    (userland/nonos_go), which has no nonos/riscv64.
 userland/capsule_go_tests riscv64-nonos-user
     Built by the same Go port as go-proof (userland/nonos_go), which has no nonos/riscv64, so it
     waits on the same runtime port.
