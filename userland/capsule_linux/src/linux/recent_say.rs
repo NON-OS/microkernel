@@ -14,8 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `say` logs the last-calls ring oldest first, only numbers when the console is held
-//! except for mmap, mprotect, munmap, brk and mremap; `died` logs a signal death first.
+//! `say` logs the last-calls ring oldest first, never on a terminal's run, whose
+//! person is shown only the program and what went wrong; `died` says a signal
+//! death first.
 
 /*
  * Saying the ring `recent` keeps: after the death of a guest thread on a signal,
@@ -30,16 +31,10 @@ use super::recent::{CALLS, KEEP, NEXT};
 
 #[path = "recent_rule.rs"]
 mod recent_rule;
-use crate::linux::abi::{nr, nr_high};
 pub use recent_rule::worth;
-
-fn lays_out_memory(number: u64) -> bool {
-    matches!(number, nr::MMAP | nr::MPROTECT | nr::MUNMAP | nr::BRK | nr_high::MREMAP)
-}
 
 /// `[LINUX] last calls: 9(0)=0x100000000 12 ...`, oldest first.
 pub fn say() {
-    let held = crate::linux::console::private();
     let mut line = String::from("[LINUX] last calls:");
     for i in 0..KEEP {
         let at = (NEXT.load(Relaxed) + i) % KEEP * 3;
@@ -47,13 +42,10 @@ pub fn say() {
         if number == u64::MAX {
             continue;
         }
-        let _ = match !held || lays_out_memory(number) {
-            true => write!(line, " {number}({arg0:#x})={result:#x}"),
-            false => write!(line, " {number}"),
-        };
+        let _ = write!(line, " {number}({arg0:#x})={result:#x}");
     }
     line.push('\n');
-    crate::linux::start::say(line.as_bytes());
+    crate::linux::start_say::routine(line.as_bytes());
 }
 
 /// A guest thread ended on a signal: that, then the calls before it.

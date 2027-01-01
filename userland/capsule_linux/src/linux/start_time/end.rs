@@ -34,5 +34,5 @@ pub fn say(how: &str) {
     at.iter_mut().zip(&AT).for_each(|(to, from)| *to = from.load(Relaxed));
     let end = since().map_or(0, |ms| ms - 1);
     let text = line(up, &at, MAPPED.load(Relaxed), end, how);
-    let _ = nonos_libc::slice::bytes::debug_line(text.as_ref());
+    crate::linux::start_say::routine(text.as_bytes());
 }

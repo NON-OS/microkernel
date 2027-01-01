@@ -18,9 +18,12 @@
 
 pub(crate) mod clock;
 
-/// A line that only narrates a healthy run. A terminal's run shows the
-/// person what went wrong, not the personality's own progress: a tier run on
-/// a terminal keeps it here, and the terminal's `linux` command in `note`.
+/// A line for the log alone: the personality's own account of a run, its
+/// progress, its binding and how its processes exited. A terminal's run shows
+/// the person the program's output and what went wrong, nothing of this: a
+/// tier run on a terminal keeps it here, and the terminal's `linux` command
+/// in `note`. No line of such a run reaches the serial console either
+/// (src/syscall/microkernel/debug.rs).
 pub(crate) fn routine(line: &[u8]) {
     let cli = matches!(super::request::run_request(), Some((_, super::run_mode::Mode::Cli)));
     if !cli && !super::console::private() {

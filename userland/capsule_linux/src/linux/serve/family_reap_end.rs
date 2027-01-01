@@ -15,12 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Ending each process that has exited: its threads are killed, its end is
-//! said in the log, a vfork parent waiting on it is let go, and its parent is
-//! told as family_reap tells it.
+//! said as family_end_line.rs says it, a vfork parent waiting on it is let
+//! go, and its parent is told as family_reap tells it.
 
 use nonos_libc::mk_kill;
 
 use super::family::Family;
+use super::family_end_line::{end_line, Heard};
 use super::family_reap::tell_parent;
 use super::family_wait::answer;
 
@@ -53,11 +54,10 @@ impl Family {
             }
             let (code, signo) = ((status >> 8) & 0xff, status & 0x7f);
             let shown = crate::linux::serve::guest_pid(gone.pid);
-            let line = match signo {
-                0 => alloc::format!("[LINUX] process {shown} exited, status {code}\n"),
-                s => alloc::format!("[LINUX] process {shown} ended by signal {s}\n"),
-            };
-            let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
+            match end_line(shown, code, signo) {
+                (line, Heard::Log) => crate::linux::start_say::routine(line.as_bytes()),
+                (line, Heard::Person) => crate::linux::start::say(line.as_bytes()),
+            }
             if crate::linux::recent_say::worth(code, signo) {
                 crate::linux::recent_say::say();
             }

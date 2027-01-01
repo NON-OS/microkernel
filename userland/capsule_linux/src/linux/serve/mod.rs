@@ -33,6 +33,7 @@ mod dispatch;
 mod family;
 mod family_answer;
 mod family_died;
+mod family_end_line;
 mod family_exit;
 mod family_futex;
 mod family_interrupt;

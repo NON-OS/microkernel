@@ -20,6 +20,7 @@ mod allow_fuzz_tests;
 mod app_line_tests;
 mod bound_line_tests;
 mod connected_tests;
+mod family_end_line_tests;
 mod frames_tests;
 mod fuzz_tests;
 mod hash_bytes_tests;
