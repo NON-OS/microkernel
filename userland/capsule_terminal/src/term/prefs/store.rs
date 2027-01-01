@@ -60,6 +60,9 @@ pub fn save(p: &Prefs) {
     if !gate::live() {
         return;
     }
+    // vfs keeps a file for its maker alone, and the one read from the disk at
+    // boot has none, so it is unlinked and written afresh.
+    let _ = vfs::unlink(pid, paths::PREFS);
     if let Err(err) = vfs::write_file(pid, paths::PREFS, &codec::encode(p)) {
         gate::note(err);
         return;
