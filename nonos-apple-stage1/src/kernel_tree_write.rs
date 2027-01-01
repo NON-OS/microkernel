@@ -106,8 +106,14 @@ pub fn write(
     if let Some(smc) = m.smc {
         crate::kernel_tree_smc::write(&mut w, smc, m.smc_region)?;
     }
-    if let Some(Ok(mtp)) = &m.mtp {
-        crate::kernel_tree_mtp::write(&mut w, mtp, m.mtp_range, &m.darts)?;
+    match &m.mtp {
+        Some(Ok(mtp)) => {
+            if !crate::kernel_tree_mtp::write(&mut w, mtp, m.mtp_range, &m.darts)? {
+                crate::kernel_tree_mtp::left_out(&mut w, 2)?;
+            }
+        }
+        Some(Err(_)) => crate::kernel_tree_mtp::left_out(&mut w, 1)?,
+        None => {}
     }
     crate::kernel_tree_power::write(&mut w, &m.power)?;
     w.end_node()?;

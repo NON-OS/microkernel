@@ -22,10 +22,14 @@
 use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
 use crate::arch::fdt::find::mtp::MtpInfo;
+use crate::arch::fdt::find::mtp_left_out::LeftOut;
 use crate::arch::fdt::FdtError;
+
+use super::super::mtp_state::Off;
 
 static DESCRIBED: Once<Result<Option<MtpInfo>, FdtError>> = Once::new();
 static RANGE: Once<(u64, u64)> = Once::new();
+static LEFT_OUT: Once<LeftOut> = Once::new();
 
 /// `range` is the device addresses its DART is meant for, base and length.
 pub fn describe(mtp: Result<Option<MtpInfo>, FdtError>, range: Option<(u64, u64)>) {
@@ -43,4 +47,18 @@ pub fn described() -> Option<&'static Result<Option<MtpInfo>, FdtError>> {
 
 pub(super) fn range() -> Option<(u64, u64)> {
     RANGE.get().copied()
+}
+
+pub fn describe_left_out(why: Option<LeftOut>) {
+    if let Some(why) = why {
+        LEFT_OUT.call_once(|| why);
+    }
+}
+
+/// Why the first stage left MTP out of the tree, on a machine that has one.
+pub fn left_out() -> Option<Off> {
+    LEFT_OUT.get().map(|why| match why {
+        LeftOut::Unread => Off::Unread,
+        LeftOut::NoDart => Off::NoDart,
+    })
 }

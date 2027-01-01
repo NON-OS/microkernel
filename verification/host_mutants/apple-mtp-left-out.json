@@ -1,0 +1,57 @@
+[
+ {
+  "name": "mtp-left-out-unread-not-told",
+  "file": "nonos-apple-stage1/src/kernel_tree_write.rs",
+  "old": "Some(Err(_)) => crate::kernel_tree_mtp::left_out(&mut w, 1)?,",
+  "new": "Some(Err(_)) => {}",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_mtp_left_out_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-left-out-no-dart-not-told",
+  "file": "nonos-apple-stage1/src/kernel_tree_write.rs",
+  "old": "                crate::kernel_tree_mtp::left_out(&mut w, 2)?;\n",
+  "new": "",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_mtp_left_out_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-left-out-reasons-swapped",
+  "file": "nonos-apple-stage1/src/kernel_tree_write.rs",
+  "old": "left_out(&mut w, 2)",
+  "new": "left_out(&mut w, 1)",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_mtp_left_out_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-left-out-told-of-a-machine-without-one",
+  "file": "nonos-apple-stage1/src/kernel_tree_write.rs",
+  "old": "        None => {}\n",
+  "new": "        None => crate::kernel_tree_mtp::left_out(&mut w, 1)?,\n",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_mtp_left_out_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-left-out-only-with-a-reason-known",
+  "file": "src/arch/fdt/find/mtp_left_out.rs",
+  "old": "    Some(if why == Some(2) { LeftOut::NoDart } else { LeftOut::Unread })",
+  "new": "    why.map(|w| if w == 2 { LeftOut::NoDart } else { LeftOut::Unread })",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_left_out_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

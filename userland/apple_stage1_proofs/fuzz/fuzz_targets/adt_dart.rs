@@ -30,6 +30,7 @@ use apple_stage1_proofs::adt::Adt;
 use apple_stage1_proofs::adt_dart::{PHANDLE_BASE, STREAMS};
 use apple_stage1_proofs::arch::fdt::find::dart as kernel_dart;
 use apple_stage1_proofs::arch::fdt::find::mtp as kernel_mtp;
+use apple_stage1_proofs::arch::fdt::find::mtp_left_out as kernel_left_out;
 use apple_stage1_proofs::arch::fdt::find::wdt as kernel_wdt;
 use apple_stage1_proofs::arch::fdt::parser::Fdt;
 use apple_stage1_proofs::kernel_tree;
@@ -74,6 +75,8 @@ fuzz_target!(|data: &[u8]| {
     assert_eq!(kernel_wdt::find(&fdt).ok().flatten(), m.wdt, "the watchdog read back");
     // MTP is written only behind a DART the stage kept, its FIFO in range.
     let written = fdt.nodes().flatten().any(|n| n.name.starts_with(b"input@"));
+    let left_out = m.mtp.is_some() && !written;
+    assert_eq!(kernel_left_out::find(&fdt).is_some(), left_out, "MTP missing and not told");
     match &m.mtp {
         Some(Ok(mtp)) => {
             assert!(mtp.fifo > 0 && mtp.fifo <= 0x1_0000);

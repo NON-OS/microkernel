@@ -25,7 +25,9 @@ const STEPS: [Reached; 9] = [
     Reached::NotEnabled,
     Reached::Enabled,
 ];
-const ENDS: [Off; 11] = [
+const ENDS: [Off; 13] = [
+    Off::Unread,
+    Off::NoDart,
     Off::Tree,
     Off::NoAsc,
     Off::NoDomain,

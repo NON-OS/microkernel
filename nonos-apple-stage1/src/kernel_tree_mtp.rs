@@ -30,6 +30,16 @@ use crate::fdt_write::{FdtWriteError, FdtWriter};
 use crate::kernel_tree::{reg2, Name};
 use crate::kernel_tree_dart::iommus;
 
+/// Say that the ADT has an MTP the kernel is not handed, and why: 1 for one
+/// read wrongly, 2 for one whose DART the stage did not keep. Said nowhere,
+/// the keyboard would be missing with no word of it.
+pub fn left_out(w: &mut FdtWriter<'_>, why: u32) -> Result<(), FdtWriteError> {
+    w.begin_node("mtp-left-out")?;
+    w.prop_strings("compatible", &["nonos,mtp-left-out"])?;
+    w.prop_u32("nonos,why", why)?;
+    w.end_node()
+}
+
 /// Whether the nodes were written.
 pub fn write(
     w: &mut FdtWriter<'_>,

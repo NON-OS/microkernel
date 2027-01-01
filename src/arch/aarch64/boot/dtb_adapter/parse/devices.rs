@@ -77,6 +77,7 @@ pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u
     // the devices behind them are refused DMA, never given it unconfined.
     info.darts = dart::find(fdt).and_then(|all| dart::named(fdt, &all));
     info.mtp = crate::arch::fdt::find::mtp::find(fdt);
+    info.mtp_left_out = crate::arch::fdt::find::mtp_left_out::find(fdt);
     info.mtp_range = crate::arch::fdt::find::mtp::range(fdt);
     info.wdt = crate::arch::fdt::find::wdt::find(fdt);
     info.smc = crate::arch::fdt::find::smc::find(fdt);

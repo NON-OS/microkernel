@@ -27,6 +27,8 @@ pub fn words(reached: Reached, off: Option<Off>) -> Option<&'static str> {
     let Some(off) = off else { return waiting(reached) };
     Some(match off {
         Off::Tree => "built-in: the device tree describes MTP wrongly (K20)",
+        Off::Unread => "built-in: the boot loader could not read what describes MTP (K34)",
+        Off::NoDart => "built-in: the boot loader kept no DART for MTP (K35)",
         Off::NoAsc => "built-in: the boot loader did not hand over what starts MTP (K21)",
         Off::NoDomain => "built-in: no IOMMU domain for MTP (K22)",
         Off::Attach => "built-in: the DART stream of MTP would not attach (K23)",

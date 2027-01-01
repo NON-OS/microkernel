@@ -42,7 +42,7 @@ use super::super::mtp_hold::CpuAndMemory;
 use super::super::mtp_range;
 use super::super::mtp_state::{Off, Reached};
 use super::super::rtkit_session::Session;
-use super::described::{described, range};
+use super::described::{described, left_out, range};
 use super::state;
 use super::windows::{windows, Windows};
 
@@ -74,7 +74,7 @@ pub enum Stepped {
 pub fn start(now: u64) -> Result<Option<Starting>, Off> {
     let info = match described() {
         Some(Ok(Some(info))) => *info,
-        Some(Ok(None)) | None => return Ok(None),
+        Some(Ok(None)) | None => return left_out().map_or(Ok(None), Err),
         Some(Err(_)) => return Err(Off::Tree),
     };
     let domain = IommuDomain::allocate().map_err(|_| Off::NoDomain)?;

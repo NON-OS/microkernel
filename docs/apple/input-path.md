@@ -6,7 +6,7 @@ through the transport, to the HID capsule.
 ## From the ADT to the kernel
 
 The first stage reads MTP and its DockChannel ([`adt_mtp.rs:75`](../../nonos-apple-stage1/src/adt_mtp.rs#L75 "find")) and writes
-them into the kernel tree ([`kernel_tree_mtp.rs:34`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L34 "write")):
+them into the kernel tree ([`kernel_tree_mtp.rs:44`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L44 "write")):
 
 | Node written | From | Holds |
 |---|---|---|
@@ -21,7 +21,7 @@ there), 0x14000 the interrupt registers, 0x30000 config, 0x34000 data,
 0x28000 and 0x2c000 the side of the coprocessor ([`WINDOWS`](../../nonos-apple-stage1/src/adt_mtp.rs#L38 "WINDOWS")). A node whose
 windows lie elsewhere is refused, not guessed at. All three nodes carry the
 `iommus` of the mapper of MTP, and none is written unless the DART of
-that mapper is one the stage kept ([`kernel_tree_mtp.rs:40`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L40 "iommus")), or when MTP and
+that mapper is one the stage kept ([`kernel_tree_mtp.rs:31`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L31 "iommus")), or when MTP and
 the transport name different mappers ([`adt_mtp.rs:63`](../../nonos-apple-stage1/src/adt_mtp.rs#L63 "iommu")).
 
 The kernel reads them back with [`arch::fdt::find::mtp`](../../src/arch/fdt/find/mtp.rs#L106 "find"): one node of each,

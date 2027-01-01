@@ -37,12 +37,13 @@ frees its tables. A run whose unmap failed is never freed
 The boot census shows this: its keyboard row is up once MTP enabled the keyboard,
 until then missing with one sentence and a code for the step ([`words`](../../src/arch/aarch64/apple/mtp_state_words.rs#L26 "words")).
 K0 to K5, K7 and K8 name what is waited for, K20 to K26 what stopped the start, K27 to K29 what
-a silent MTP had said, K30 to K33 how one that talked failed. No key is told.
+a silent MTP had said, K30 to K33 how one that talked failed. K34 and K35 tell that the
+first stage left MTP out, unread or without its DART
+([`left_out`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L36 "left_out")). No key is told.
 
 The layout is that of Asahi the Linux driver (AsahiLinux/linux at 201be96,
-`drivers/soc/apple/dockchannel.c`). A DockChannel has a config window and
-a data window; the device tree gives both, and the size of the FIFO as
-`apple,fifo-size`.
+`drivers/soc/apple/dockchannel.c`). The device tree gives its config window,
+its data window and the size of the FIFO (`apple,fifo-size`).
 
 | Register | Window | Offset | Use |
 |---|---|---|---|
@@ -82,8 +83,7 @@ MTP frames its HID traffic as Asahi the Linux `dockchannel-hid.c` (at
 its length, its body length and its interface; [`decode`](../../src/arch/aarch64/apple/dchid_frame.rs#L77 "decode") checks the whole
 packet and its sum. A packet with a header of another length, a body not
 whole words, an interface of 16 or more, too few bytes or a wrong sum is
-refused. Linux logs an interface past its table and indexes it all the
-same; here it is refused before anything reads it. [`encode_cmd`](../../src/arch/aarch64/apple/dchid_frame.rs#L95 "encode_cmd") frames a
+refused before anything reads it. [`encode_cmd`](../../src/arch/aarch64/apple/dchid_frame.rs#L95 "encode_cmd") frames a
 command, and [`sub_header`](../../src/arch/aarch64/apple/dchid_frame.rs#L122 "sub_header") reads those of a reply.
 
 ## Events and reports
@@ -102,9 +102,8 @@ that interface.
 The blocks of an init event are each a le16 type, a le16 length and that many
 bytes: 0 the HID descriptor of the interface, 1 a GPIO it needs (an id and a
 32-byte name), 2 the terminator, 7 its product name, NUL terminated
-([`dchid_event_blocks.rs:54`](../../src/arch/aarch64/apple/dchid_event_blocks.rs#L54 "kind")). The
-blocks end at the terminator or at a block longer than what is left. An
-interface of 16 or more, or a field cut short, is refused.
+([`dchid_event_blocks.rs:54`](../../src/arch/aarch64/apple/dchid_event_blocks.rs#L54 "kind")). The blocks end at the terminator or at
+a block longer than what is left. An interface of 16 or more, or a field cut short, is refused.
 
 ## The start
 
@@ -122,6 +121,5 @@ up to 32 bytes, until the driver takes it ([`answered`](../../src/arch/aarch64/a
 a command only if it comes from the interface the command went to, with
 its sequence, flags and first byte ([`reply`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L85 "reply")); a timeout
 closes it as failed. Each interface has its own sequence, which moves on
-either way. What MTP asks of the host, a line worked or a function called, and
-what it is answered, is on [its own page](input-mtp-asks.md); no event ends
-the transport.
+either way. What MTP asks of the host and what it is answered is on
+[its own page](input-mtp-asks.md); no event ends the transport.

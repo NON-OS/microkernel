@@ -26,7 +26,7 @@ mod service;
 mod state;
 mod windows;
 
-pub use described::{describe, described};
+pub use described::{describe, describe_left_out, described, left_out};
 pub use run::RELAY;
 pub use service::step;
 pub use state::keyboard_waits_for;

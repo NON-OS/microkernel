@@ -6,6 +6,7 @@ mod adt_dart_instance_tests;
 mod adt_dart_iommus_tests;
 mod adt_dart_m5_tests;
 mod adt_dart_tests;
+mod adt_mtp_left_out_tests;
 mod adt_mtp_range_tests;
 mod adt_mtp_tests;
 mod adt_power_refused_tests;

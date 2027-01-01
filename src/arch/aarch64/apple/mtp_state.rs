@@ -44,6 +44,10 @@ pub enum Reached {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Off {
     Tree,
+    /// The first stage could not read MTP in the tree it was given.
+    Unread,
+    /// The first stage kept no DART for it.
+    NoDart,
     /// The tree of a stage that does not hand over the ASC window.
     NoAsc,
     NoDomain,
