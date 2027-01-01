@@ -67,6 +67,14 @@ pub struct Machine {
     pub hold: Cell<bool>,
     pub waiting: RefCell<VecDeque<u32>>,
     pub disk: RefCell<BTreeMap<u64, u8>>,
+    /// The whole disk, when a test gives one; `disk` is then not read.
+    pub image: RefCell<Vec<u8>>,
+    /// A block whose read fails with this status.
+    pub bad: Cell<Option<(u64, u16)>>,
+    /// A block whose read is said to be done and writes nothing.
+    pub lie: Cell<Option<u64>>,
+    /// No memory is left to take.
+    pub full: Cell<bool>,
     pub cpu: Cell<u32>,
     pub held: Cell<bool>,
     pub sart: RefCell<BTreeMap<u32, u32>>,
@@ -90,6 +98,9 @@ pub struct Frames<'a> {
 
 impl DmaFrames for Frames<'_> {
     fn take(&mut self, len: u64) -> Option<u64> {
+        if self.m.full.get() {
+            return None;
+        }
         let pa = 0x8_0000_0000 + self.next;
         self.next += len;
         self.m.dirty.set(true);

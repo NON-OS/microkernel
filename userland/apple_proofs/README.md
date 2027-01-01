@@ -45,7 +45,8 @@ Unit tests for the pure parts of the Apple silicon support of the kernel, mounte
   read of namespace 1, on DMA the TCB does not name, on a tag used while its
   TCB stands, and on memory given back while the SART allows it. A fault at
   each step of the start leaves nothing in the SART; memory is kept only when
-  the part that could reach it was not seen to stop.
+  the part that could reach it was not seen to stop. Any run of 512-byte
+  sectors is read as it is on the disk.
 
 These pin the decisions and register writes against the register fields and offsets Linux AIC
 driver and Apple PMU header give. They say nothing about the hardware itself:

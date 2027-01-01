@@ -88,6 +88,10 @@ mod ans_ring_tests;
 #[cfg(test)]
 mod ans_sart_tests;
 #[cfg(test)]
+mod ans_sectors_fault_tests;
+#[cfg(test)]
+mod ans_sectors_tests;
+#[cfg(test)]
 mod ans_start_tests;
 #[cfg(test)]
 mod ans_stop_tests;

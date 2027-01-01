@@ -39,6 +39,8 @@ pub mod ans_queue;
 pub mod ans_queue_types;
 pub mod ans_read;
 pub mod ans_regs;
+pub mod ans_sectors;
+pub mod ans_sectors_types;
 pub mod ans_send;
 pub mod ans_start;
 pub mod ans_start_types;

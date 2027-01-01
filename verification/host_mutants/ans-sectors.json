@@ -1,0 +1,98 @@
+[
+ {
+  "name": "ans-sectors-end-not-held-to-the-disk",
+  "file": "src/arch/aarch64/apple/ans_sectors.rs",
+  "old": "end.is_none_or(|end| end > sectors)",
+  "new": "end.is_none()",
+  "crate": "userland/apple_proofs",
+  "test": "ans_sectors"
+ },
+ {
+  "name": "ans-sectors-one-past-the-end",
+  "file": "src/arch/aarch64/apple/ans_sectors.rs",
+  "old": "end > sectors",
+  "new": "end > sectors + 1",
+  "crate": "userland/apple_proofs",
+  "test": "ans_sectors"
+ },
+ {
+  "name": "ans-sectors-end-that-wraps",
+  "file": "src/arch/aarch64/apple/ans_sectors.rs",
+  "old": "sector.checked_add((to.len() / SECTOR) as u64)",
+  "new": "Some(sector.wrapping_add((to.len() / SECTOR) as u64))",
+  "crate": "userland/apple_proofs",
+  "test": "ans_sectors"
+ },
+ {
+  "name": "ans-sectors-part-of-a-sector",
+  "file": "src/arch/aarch64/apple/ans_sectors.rs",
+  "old": "to.is_empty() || !to.len().is_multiple_of(SECTOR)",
+  "new": "to.is_empty()",
+  "crate": "userland/apple_proofs",
+  "test": "ans_sectors"
+ },
+ {
+  "name": "ans-sectors-nothing-asked-for",
+  "file": "src/arch/aarch64/apple/ans_sectors.rs",
+  "old": "to.is_empty() || ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "ans_sectors"
+ },
+ {
+  "name": "ans-sectors-start-of-the-block-given",
+  "file": "src/arch/aarch64/apple/ans_sectors.rs",
+  "old": "from: pa + skip as u64",
+  "new": "from: pa",
+  "crate": "userland/apple_proofs",
+  "test": "ans_sectors"
+ },
+ {
+  "name": "ans-sectors-failed-read-given",
+  "file": "src/arch/aarch64/apple/ans_sectors.rs",
+  "old": "if done.status != 0",
+  "new": "if false",
+  "crate": "userland/apple_proofs",
+  "test": "ans_sectors"
+ },
+ {
+  "name": "ans-sectors-old-bytes-left",
+  "file": "src/arch/aarch64/apple/ans_sectors.rs",
+  "old": "        self.ans.port.store(pa, &ZEROS[..bytes]);\n",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "ans_sectors"
+ },
+ {
+  "name": "ans-sectors-memory-back-while-a-read-is-out",
+  "file": "src/arch/aarch64/apple/ans_sectors.rs",
+  "old": "if out == back {",
+  "new": "if out >= back {",
+  "crate": "userland/apple_proofs",
+  "test": "ans_sectors"
+ },
+ {
+  "name": "ans-sectors-memory-never-back",
+  "file": "src/arch/aarch64/apple/ans_sectors.rs",
+  "old": "                self.ans.memory.frames.give_back(pa, MEMORY_BYTES);\n",
+  "new": "                let _ = pa;\n",
+  "crate": "userland/apple_proofs",
+  "test": "ans_sectors"
+ },
+ {
+  "name": "ans-sectors-failure-answered-with-reads-out",
+  "file": "src/arch/aarch64/apple/ans_sectors.rs",
+  "old": "if self.out.iter().all(Option::is_none) {",
+  "new": "if failed.is_some() || self.out.iter().all(Option::is_none) {",
+  "crate": "userland/apple_proofs",
+  "test": "ans_sectors"
+ },
+ {
+  "name": "ans-sectors-sends-past-a-failure",
+  "file": "src/arch/aarch64/apple/ans_sectors.rs",
+  "old": "while let (None, true, Some(slot)) = (failed, ",
+  "new": "while let (_, true, Some(slot)) = (failed, ",
+  "crate": "userland/apple_proofs",
+  "test": "ans_sectors"
+ }
+]

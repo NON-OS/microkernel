@@ -93,8 +93,17 @@ impl Machine {
         let blocks = u64::from(c.dwords[2]) + 1;
         let page = |i: u64| [c.prp1, c.prp2][i as usize];
         assert!(lba + blocks <= BLOCKS);
-        for i in 0..blocks {
+        let names = |b: u64| (lba..lba + blocks).contains(&b);
+        if let Some((_, status)) = self.bad.get().filter(|&(b, _)| names(b)) {
+            return self.complete(false, tag as u16, status);
+        }
+        for i in (0..blocks).filter(|_| !self.lie.get().is_some_and(names)) {
             assert!(page(i) != 0 && page(i) % 4096 == 0);
+            let image = self.image.borrow();
+            if let Some(block) = image.chunks(4096).nth((lba + i) as usize) {
+                self.put(page(i), block);
+                continue;
+            }
             let disk = self.disk.borrow();
             self.put(page(i), &[disk.get(&(lba + i)).copied().unwrap_or(0)]);
         }

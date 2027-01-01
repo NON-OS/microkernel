@@ -24,6 +24,10 @@ pub mod ans_queue_types;
 pub mod ans_read;
 #[path = "../../../../src/arch/aarch64/apple/ans_regs.rs"]
 pub mod ans_regs;
+#[path = "../../../../src/arch/aarch64/apple/ans_sectors.rs"]
+pub mod ans_sectors;
+#[path = "../../../../src/arch/aarch64/apple/ans_sectors_types.rs"]
+pub mod ans_sectors_types;
 #[path = "../../../../src/arch/aarch64/apple/ans_send.rs"]
 pub mod ans_send;
 #[path = "../../../../src/arch/aarch64/apple/ans_start.rs"]
