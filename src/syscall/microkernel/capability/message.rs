@@ -19,7 +19,7 @@
 
 use super::args::{fits, landing, msg_len};
 use crate::capabilities::calls::Caller;
-use crate::capabilities::core::deadline::{deadline as core_deadline, Deadline};
+use crate::capabilities::core::deadline::{deadline_ns as core_deadline, Deadline};
 use crate::capabilities::core::ipc::Msg;
 use crate::capabilities::core::msg_wire::{decode, encode, MSG_BYTES};
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_SRCH};
@@ -97,7 +97,7 @@ pub(super) fn info_out(info: u64, badge: u64, landed: u32) -> Result<(), i64> {
 /// A timeout in nanoseconds as a deadline in milliseconds of the kernel
 /// clock (core::deadline); the flag is true for a poll.
 pub(super) fn deadline(timeout_ns: u64) -> (Option<u64>, bool) {
-    match core_deadline(crate::time::timestamp_millis(), timeout_ns) {
+    match core_deadline(crate::time::monotonic_ns(), timeout_ns) {
         Deadline::Poll(now) => (Some(now), true),
         Deadline::At(at) => (Some(at), false),
         Deadline::Never => (None, false),

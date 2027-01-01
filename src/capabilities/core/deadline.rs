@@ -39,3 +39,20 @@ pub fn deadline(now_ms: u64, timeout_ns: u64) -> Deadline {
         ns => Deadline::At(now_ms.saturating_add(ns.div_ceil(1_000_000))),
     }
 }
+
+/* A deadline counted from the millisecond the call began in, as if it
+ * began at its start, ended a wait made late in that millisecond up to a
+ * millisecond before its time. It is counted from the nanosecond instead,
+ * and rounded up: the first whole millisecond at or past now and timeout. */
+/// The same from a clock read in nanoseconds; a poll answers at the
+/// millisecond now is in.
+pub fn deadline_ns(now_ns: u64, timeout_ns: u64) -> Deadline {
+    match timeout_ns {
+        0 => Deadline::Poll(now_ns / 1_000_000),
+        u64::MAX => Deadline::Never,
+        ns => {
+            let end = now_ns as u128 + ns as u128;
+            Deadline::At(u64::try_from(end.div_ceil(1_000_000)).unwrap_or(u64::MAX))
+        }
+    }
+}

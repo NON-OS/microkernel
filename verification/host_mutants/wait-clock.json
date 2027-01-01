@@ -1,0 +1,26 @@
+[
+ {
+  "name": "deadline-from-the-millisecond-begun",
+  "file": "src/capabilities/core/deadline.rs",
+  "old": "            let end = now_ns as u128 + ns as u128;\n            Deadline::At(u64::try_from(end.div_ceil(1_000_000)).unwrap_or(u64::MAX))",
+  "new": "            let end = (now_ns / 1_000_000 * 1_000_000) as u128 + ns as u128;\n            Deadline::At(u64::try_from(end.div_ceil(1_000_000)).unwrap_or(u64::MAX))",
+  "crate": "userland/kernel_proofs",
+  "test": "deadline"
+ },
+ {
+  "name": "program-reads-the-wall-clocks-rate",
+  "file": "src/syscall/microkernel/time/read.rs",
+  "old": "    crate::time::timestamp_millis().min(i64::MAX as u64) as i64",
+  "new": "    crate::sys::clock::since_boot_ms().min(i64::MAX as u64) as i64",
+  "crate": "userland/kernel_proofs",
+  "test": "deadline"
+ },
+ {
+  "name": "wait-counted-from-the-millisecond",
+  "file": "src/syscall/microkernel/capability/message.rs",
+  "old": "core_deadline(crate::time::monotonic_ns(), timeout_ns)",
+  "new": "core_deadline(crate::time::timestamp_millis() * 1_000_000, timeout_ns)",
+  "crate": "userland/kernel_proofs",
+  "test": "deadline"
+ }
+]

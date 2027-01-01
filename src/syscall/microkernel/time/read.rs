@@ -34,8 +34,13 @@ pub fn sys_time_millis() -> i64 {
 // the wall clock `sys_time_millis` returns. Zero at boot, which is what the
 // `mk_uptime_ms` contract promises and what a caller reading it as an absolute
 // uptime needs; callers that only take differences are unaffected.
+//
+// It is the clock every timeout of a call is measured on (crate::time), so a
+// program that times a wait reads the clock that ended it. The wall clock's
+// own rate (sys::clock) is calibrated apart, and read through it a wait of
+// 200 ms could end after 198.
 pub fn sys_time_monotonic() -> i64 {
-    crate::sys::clock::since_boot_ms().min(i64::MAX as u64) as i64
+    crate::time::timestamp_millis().min(i64::MAX as u64) as i64
 }
 
 fn clock_ready() -> bool {
