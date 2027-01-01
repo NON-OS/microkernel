@@ -75,7 +75,7 @@ impl<'a, const N: usize> Lineage<'a, N> {
             return Err(AdtError::BadValue);
         }
         let parent = self.nodes[self.len - 2].ok_or(AdtError::BadValue)?;
-        let (ac, sc) = parent.cells();
+        let (ac, sc) = parent.cells()?;
         let reg = self.node().prop("reg").ok_or(AdtError::BadValue)?;
         let stride = (ac + sc) * 4;
         if stride == 0 {
@@ -105,8 +105,8 @@ fn translate(bus: Node<'_>, above: Node<'_>, addr: u64, size: u64) -> Result<u64
     let Some(ranges) = bus.prop("ranges") else {
         return Ok(addr);
     };
-    let (child_ac, child_sc) = bus.cells();
-    let (parent_ac, _) = above.cells();
+    let (child_ac, child_sc) = bus.cells()?;
+    let (parent_ac, _) = above.cells()?;
     let entry = (child_ac + parent_ac + child_sc) * 4;
     if entry == 0 || ranges.len() % entry != 0 {
         return Err(AdtError::BadValue);

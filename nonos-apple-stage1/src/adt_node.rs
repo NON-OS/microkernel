@@ -106,9 +106,8 @@ impl<'a> Node<'a> {
 
     /// Cells per address and per size for the children of this node: its own
     /// `#address-cells` and `#size-cells`, 2 and 2 when absent.
-    pub fn cells(&self) -> (usize, usize) {
-        let a = self.u32("#address-cells").unwrap_or(2) as usize;
-        let s = self.u32("#size-cells").unwrap_or(2) as usize;
-        (a, s)
+    pub fn cells(&self) -> Result<(usize, usize), AdtError> {
+        let count = |name| self.prop(name).map_or(Ok(2), |_| self.u32(name));
+        Ok((count("#address-cells")? as usize, count("#size-cells")? as usize))
     }
 }

@@ -87,3 +87,13 @@ fn a_dart_is_read_at_its_own_window_whatever_its_name() {
     let d = find(&Adt::new(&adt_with(vec![other])).unwrap()).unwrap();
     assert_eq!(d.units[0], Some(Dart { base: 0x2_8500_0000, size: 0x4000 }), "not the AIC");
 }
+
+#[test]
+fn a_bus_with_a_cell_count_of_another_size_describes_no_dart() {
+    use crate::fixture::{at, bytes, m5_tree, set, u64s};
+    let mut t = m5_tree();
+    at(&mut t, &["arm-io"]).children.push(dart("dart-x", 0x0_7500_0000, 1, vec![]));
+    set(at(&mut t, &["arm-io"]), "#size-cells", u64s(&[2]));
+    let d = find(&Adt::new(&bytes(&t)).unwrap()).unwrap();
+    assert_eq!((d.count, d.refused_count), (0, 1));
+}

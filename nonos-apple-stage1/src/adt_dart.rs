@@ -130,7 +130,7 @@ fn read(
     if !matches!(node.prop("vm-base").map(<[u8]>::len), None | Some(4) | Some(8)) {
         return Err(DartError::VmBase);
     }
-    let (ac, sc) = arm_io.cells();
+    let (ac, sc) = arm_io.cells().map_err(DartError::Adt)?;
     let stride = (ac + sc) * 4;
     let reg = node.prop("reg").map_or(0, <[u8]>::len);
     if stride == 0 || reg == 0 || !reg.is_multiple_of(stride) {

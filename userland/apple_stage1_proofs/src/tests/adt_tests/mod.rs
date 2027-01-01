@@ -8,6 +8,7 @@
 use crate::adt::*;
 use crate::fixture::*;
 
+mod cells;
 mod m5_tree;
 mod real_tree;
 mod refusals;
