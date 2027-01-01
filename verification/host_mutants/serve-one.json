@@ -249,5 +249,29 @@
   "new": "run == b\"run\" && ",
   "test": "console::run_word_tests::no_word_without_the_kernel_s_spelling",
   "crate": "userland/capsule_linux_proofs"
+ },
+ {
+  "name": "serve-one-shell-save-refused",
+  "file": "src/services/registry/held_gate.rs",
+  "old": "        let saves = held_to.is_some() && callers_of(name).is_none() && owns(SAVER);",
+  "new": "        let saves = false;",
+  "test": "ipc_held_tests::held_to::a_send_to_the_holder_by_pid_or_its_role_takes_the_hold",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "serve-one-anyone-saves",
+  "file": "src/services/registry/held_gate.rs",
+  "old": "        let saves = held_to.is_some() && callers_of(name).is_none() && owns(SAVER);",
+  "new": "        let saves = held_to.is_some() && callers_of(name).is_none();",
+  "test": "ipc_held_tests::held_to::a_send_to_the_holder_by_pid_or_its_role_takes_the_hold",
+  "crate": "userland/kernel_proofs"
+ },
+ {
+  "name": "serve-one-shell-past-a-list",
+  "file": "src/services/registry/held_gate.rs",
+  "old": "        let saves = held_to.is_some() && callers_of(name).is_none() && owns(SAVER);",
+  "new": "        let saves = held_to.is_some() && owns(SAVER);",
+  "test": "ipc_held_tests::held_to::a_send_to_the_holder_by_pid_or_its_role_takes_the_hold",
+  "crate": "userland/kernel_proofs"
  }
 ]

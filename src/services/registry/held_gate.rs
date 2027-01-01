@@ -26,6 +26,9 @@
 
 use super::callers_of;
 
+/// Who asks a run to save what it keeps (nonos_serve_wire::save).
+const SAVER: &str = "desktop_shell";
+
 /// Whether a caller may send to `endpoint`, held at run time to `held_to`,
 /// given `owns`, which says whether the caller owns an endpoint of that name.
 pub(crate) fn endpoint_admits(
@@ -46,6 +49,11 @@ pub(crate) fn endpoint_admits(
 /// (registry/policy.rs caps_admit), so a send by pid admits no caller a send
 /// by name would refuse, and refuses none it would admit.
 ///
+/// The desktop shell passes a run-time hold here, and only here: it asks the
+/// run to save what it keeps before a lock and before Power Off, which the
+/// hold refused. By the served name it is refused as anyone is, and the run
+/// answers it that one request alone (capsule_linux serve_one/pump.rs).
+///
 /// Every endpoint a process serves is read from that one inbox, so a send by
 /// pid is a send to each of them and must pass each one's gate: its
 /// capabilities, its list and its hold. Before this, MkIpcSendToPid checked
@@ -57,6 +65,7 @@ pub(crate) fn inbox_admits<'a>(
     owns: impl Fn(&str) -> bool,
 ) -> bool {
     served.into_iter().all(|(name, required, held_to)| {
-        caps(name, required) && endpoint_admits(name, held_to, &owns)
+        let saves = held_to.is_some() && callers_of(name).is_none() && owns(SAVER);
+        caps(name, required) && (endpoint_admits(name, held_to, &owns) || saves)
     })
 }

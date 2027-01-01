@@ -62,6 +62,12 @@ fn a_send_to_the_holder_by_pid_or_its_role_takes_the_hold() {
     };
     assert!(!by_role(&["app.attack"]), "app.linux.run.net let another capsule in");
     assert!(by_role(&["app.simplex"]));
+    // The shell asks for a save before Power Off, by the run's own name; by
+    // the served name it is refused still, and a listed driver stays shut.
+    assert!(by_role(&["desktop_shell"]), "the shell could not ask for a save");
+    assert!(!endpoint_admits(SERVED, HOLD, owner(&["desktop_shell"])), "the served name");
+    let driver = [("driver.e1000_0", IPC, HOLD)];
+    assert!(!inbox_admits(driver, holding(IPC | NETWORK), owner(&["desktop_shell"])), "a driver");
     // Before it serves, the run is reached as it was.
     assert!(inbox_admits(RUN[..2].iter().copied(), holding(IPC), owner(&[])));
 }
