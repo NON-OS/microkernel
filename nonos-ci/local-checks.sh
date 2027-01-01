@@ -12,7 +12,8 @@
 # on the host, the documentation standard on every changed page, the demo
 # screens built when the change touches an app or libc, every proof crate
 # the change reaches built and tested, every capsule it reaches checked
-# for its own target, the extraction families current, and
+# for its own target, the kernel for both of its own, the extraction
+# families current, and
 # every fuzz target of the tree named in fuzz/targets.json, no admission of
 # unsupported work beyond the baseline, every crate's tests in a lane, no
 # kernel pub fn left without a caller, the README figures matching the
@@ -158,6 +159,9 @@ step "capsule builds given what build scripts need" python3 nonos-ci/build_env.p
 # (tools/nonos_capsule_check). One that needs an input only the image build
 # makes is named as unchecked, not passed.
 step "capsules build for their target" python3 -m tools.nonos_capsule_check --base "$base"
+# The kernel itself, which no proof crate compiles, for both machines it
+# ships on.
+step "kernel compiles" bash nonos-ci/kernel-check.sh "$base"
 step "extraction family readmes" families
 step "extracted modules current" extracted
 # The nightly fuzz workflow plans from fuzz/targets.json and stops when a

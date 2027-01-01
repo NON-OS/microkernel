@@ -27,3 +27,20 @@ extraction_inert() { # BASE
     done < <(git diff --name-only --no-renames "$1..HEAD")
     return 0
 }
+
+# Whether no file of the unit BASE..HEAD is one the kernel is made from: only
+# pages and pictures outside src, the checks themselves and crates that no
+# kernel links. Any other file, one no rule names too, has it checked.
+kernel_inert() { # BASE
+    local f
+    gate_full && return 1
+    while IFS= read -r f; do
+        case "$f" in
+            src/* | nonos-ci/kernel-check.sh) return 1 ;;
+            docs/* | adr/* | nonos-ci/* | nonos-apple-stage1/* | userland/*_proofs/*) ;;
+            *.md | *.png | *.svg | *.jpg) ;;
+            *) return 1 ;;
+        esac
+    done < <(git diff --name-only --no-renames "$1..HEAD")
+    return 0
+}
