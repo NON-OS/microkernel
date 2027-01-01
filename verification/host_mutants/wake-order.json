@@ -1,0 +1,26 @@
+[
+ {
+  "name": "wake-background-on-fast-cores",
+  "file": "src/smp/topology/core_kind.rs",
+  "old": "1 - self.wake_pass()",
+  "new": "self.wake_pass()",
+  "test": "wake_order",
+  "crate": "userland/secondary_proofs"
+ },
+ {
+  "name": "wake-normal-on-slow-cores",
+  "file": "src/smp/ipi_handler.rs",
+  "old": "wake_one_idle(CoreKind::wake_pass)",
+  "new": "wake_one_idle(CoreKind::background_pass)",
+  "test": "wake_order",
+  "crate": "userland/secondary_proofs"
+ },
+ {
+  "name": "wake-normal-band-as-background",
+  "file": "src/process/scheduler/selection/band_choice.rs",
+  "old": "band >= 3",
+  "new": "band >= 2",
+  "test": "sched_pick",
+  "crate": "userland/kernel_proofs"
+ }
+]

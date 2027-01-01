@@ -33,7 +33,7 @@ The three state queries each bound the index by `MAX_CPUS` first and then read t
 | `BSP_INITIALIZING` taken by compare-exchange; a second caller spins until `SMP_INITIALIZED` | [`src/smp/init/bsp.rs:65-73`](../../src/smp/init/bsp.rs#L65-L73 "claim_bsp_init") |
 | `CPUS_ONLINE` plus one, after the descriptor reads `Online` (x86_64 AP) | `publish` ([`src/smp/ap/online.rs:41-45`](../../src/smp/ap/online.rs#L41-L45 "publish")) |
 | `CPUS_ONLINE` set to the arch count (aarch64) | [`src/smp/init/start.rs:35-39`](../../src/smp/init/start.rs#L35-L39 "CPUS_ONLINE") |
-| `CPUS_ONLINE` minus one, on a stop IPI | [`src/smp/ipi_handler.rs:77-84`](../../src/smp/ipi_handler.rs#L77-L84 "handle_stop_ipi") |
+| `CPUS_ONLINE` minus one, on a stop IPI | [`src/smp/ipi_handler.rs:87-94`](../../src/smp/ipi_handler.rs#L87-L94 "handle_stop_ipi") |
 
 ## The descriptor
 
@@ -50,7 +50,7 @@ The three state queries each bound the index by `MAX_CPUS` first and then read t
 
 `set_identity` stores `stack_size` and `cpu_id` relaxed and then `apic_id` with release, so a reader that acquires the APIC id also sees the CPU number ([`src/smp/cpu_descriptor.rs:80-84`](../../src/smp/cpu_descriptor.rs#L80-L84 "set_identity")). `state` reads the stored byte through `CpuState::from`, which maps any value above 4 to `Offline` ([`src/smp/types.rs:33-44`](../../src/smp/types.rs#L33-L44 "From")).
 
-`CpuState` has five values: `Offline` 0, `Starting` 1, `Online` 2, `GoingOffline` 3 and `Halted` 4 ([`src/smp/types.rs:25-31`](../../src/smp/types.rs#L25-L31 "CpuState")). A panic IPI moves a CPU to `Halted`, a stop IPI moves it through `GoingOffline` to `Halted` ([`src/smp/ipi_handler.rs:64-73`](../../src/smp/ipi_handler.rs#L64-L73 "handle_panic_ipi")).
+`CpuState` has five values: `Offline` 0, `Starting` 1, `Online` 2, `GoingOffline` 3 and `Halted` 4 ([`src/smp/types.rs:25-31`](../../src/smp/types.rs#L25-L31 "CpuState")). A panic IPI moves a CPU to `Halted`, a stop IPI moves it through `GoingOffline` to `Halted` ([`src/smp/ipi_handler.rs:74-85`](../../src/smp/ipi_handler.rs#L74-L85 "handle_panic_ipi")).
 
 `in_service_seen` holds three kinds of value: 0 for never looked, 1 for looked and found nothing, and the lowest in-service vector plus 2 otherwise ([`src/smp/types.rs:103-107`](../../src/smp/types.rs#L103-L107 "in_service_seen")). The local APIC report writes it ([`src/sys/apic/local/report.rs:117`](../../src/sys/apic/local/report.rs#L117 "in_service_seen")) and the shootdown report prints it as `isr=unread`, `isr=none` or `isr=` and the vector ([`src/memory/paging/manager/shootdown/report_cpu.rs:57-60`](../../src/memory/paging/manager/shootdown/report_cpu.rs#L57-L60 "in_service_seen")).
 

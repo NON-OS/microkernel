@@ -27,3 +27,4 @@ mod loop_tests;
 mod race_tests;
 mod record_tests;
 mod stop_tests;
+mod wake_order_tests;

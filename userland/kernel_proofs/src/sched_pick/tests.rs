@@ -73,3 +73,10 @@ fn hand_off_goes_to_the_partner_in_the_best_ready_band() {
     assert_eq!(prefer(&[(12, 3)], 12), Some((12, 3)));
     assert_eq!(prefer(&[], 1), None);
 }
+
+#[test]
+fn only_the_low_and_idle_bands_are_background() {
+    let background: Vec<_> =
+        (0..BANDS).filter(|&band| super::band_choice::is_background(band)).collect();
+    assert_eq!(background, [3, 4]);
+}

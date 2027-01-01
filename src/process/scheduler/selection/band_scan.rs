@@ -50,7 +50,7 @@ pub(super) fn candidates(sorted: &[u32], current: u32) -> Vec<(u32, usize)> {
     out
 }
 
-fn band_of(prio: Priority) -> usize {
+pub(super) fn band_of(prio: Priority) -> usize {
     let band = match prio {
         Priority::RealTime => 0,
         Priority::High => 1,

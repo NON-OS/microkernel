@@ -76,6 +76,7 @@ fn all_ten_run_with_their_own_block_tick_and_fast_ipi() {
             let index = roster::index_of(affinity).unwrap();
             assert_eq!(core_kind(index), kind, "core {affinity:#x}");
             assert_eq!(kind.wake_pass(), usize::from(affinity < 6), "woken first");
+            assert_eq!(kind.background_pass(), usize::from(affinity > 5), "left asleep");
         }
         assert!(is_hybrid());
         // Every core to every other, within its cluster and across.

@@ -20,6 +20,11 @@
 /// RealTime, High, Normal, Low, Idle: band 0 is taken first.
 pub(crate) const BANDS: usize = 5;
 
+/// Low and Idle: work nobody waits on, which an efficiency core does as well.
+pub(crate) const fn is_background(band: usize) -> bool {
+    band >= 3
+}
+
 /// `candidates` holds each pid this CPU may take, with its band. The choice
 /// is the highest band that has one, and within it the lowest pid above
 /// that band's last pick, or its lowest pid once every pid has had a turn.

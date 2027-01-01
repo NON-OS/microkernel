@@ -29,6 +29,8 @@
 //! the pid becomes claimable. A pid nobody names goes to any idle CPU, as
 //! before. The single-CPU image keeps the old path, which has nobody to wake.
 
+use super::band_choice::is_background;
+use super::band_scan::band_of;
 use super::on_cpu::{this_cpu, LEAVING, OWNED, TRACKED};
 use super::on_cpu_slots::{self, Tell};
 use crate::smp::MAX_CPUS;
@@ -43,16 +45,32 @@ pub(crate) fn wake_for(pid: u32) {
     match on_cpu_slots::tell(&OWNED[..cpus], &LEAVING[..cpus], this_cpu(), pid) {
         Tell::Owner(cpu) => crate::smp::send_reschedule_ipi(cpu),
         Tell::Itself | Tell::Nobody => {}
-        Tell::AnyIdle => crate::smp::wake_idle_cpu(),
+        Tell::AnyIdle => wake_idle_for(pid),
     }
 }
 
 /// This CPU has stopped naming `left`. If it is queued, it is claimable only
 /// from now on, so an idle CPU is told.
 pub(super) fn left_claimable(left: u32) {
-    on_cpu_slots::announce(
-        left,
-        super::super::dispatch::is_in_run_queue,
-        crate::smp::wake_idle_cpu,
-    );
+    on_cpu_slots::announce(left, super::super::dispatch::is_in_run_queue, || wake_idle_for(left));
+}
+
+fn wake_idle_for(pid: u32) {
+    if in_background(pid) {
+        crate::smp::wake_idle_cpu_for_background();
+    } else {
+        crate::smp::wake_idle_cpu();
+    }
+}
+
+/// Whether `pid` is background work, where that is told apart. The locks are
+/// tried and never waited for, as an interrupt wakes too; a busy one reads as
+/// no.
+fn in_background(pid: u32) -> bool {
+    if !crate::arch::BACKGROUND_ON_EFFICIENCY || !crate::smp::topology::is_hybrid() {
+        return false;
+    }
+    let pcb = crate::process::nonos_core::PROCESS_TABLE.try_find_by_pid(pid).flatten();
+    pcb.and_then(|pcb| pcb.priority.try_lock().map(|prio| is_background(band_of(*prio))))
+        .unwrap_or(false)
 }

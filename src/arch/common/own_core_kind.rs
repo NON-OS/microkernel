@@ -19,6 +19,10 @@
 
 use crate::smp::topology::CoreKind;
 
+/// Whether work nobody waits on is offered to an efficiency core first.
+/// x86_64 offers every wake in one order.
+pub(crate) const BACKGROUND_ON_EFFICIENCY: bool = cfg!(target_arch = "aarch64");
+
 /// The core kind of this CPU on a part whose cores differ, read on that CPU.
 ///
 /// x86_64: Intel hybrid parts, through CPUID. aarch64: Apple parts, by the

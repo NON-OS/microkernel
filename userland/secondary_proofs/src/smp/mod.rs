@@ -18,7 +18,10 @@ pub mod types;
 
 pub use ap::run_secondary;
 pub use cpu_stage::Stage;
-pub use ipi_handler::{handle_panic_ipi, handle_stop_ipi, send_reschedule_ipi, wake_idle_cpu};
+pub use ipi_handler::{
+    handle_panic_ipi, handle_stop_ipi, send_reschedule_ipi, wake_idle_cpu,
+    wake_idle_cpu_for_background,
+};
 
 #[test]
 fn only_a_claimed_start_counts_as_entered() {

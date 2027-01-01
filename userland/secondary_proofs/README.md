@@ -14,6 +14,7 @@ The model has no tick. A wait ends for an interrupt that is pending and for noth
 | SVE stays with EL1 whatever CPACR_EL1 held, and no other field of it changes | [`record_tests.rs`](src/record_tests.rs#L91 "sve_is_for_el1_alone_whatever_the_reset_left") |
 | All nine secondaries hold a process at the same time, and go idle after it | [`loop_tests.rs`](src/loop_tests.rs#L51 "every_secondary_runs_a_process_at_the_same_time") |
 | The four performance cores are woken first | [`loop_tests.rs`](src/loop_tests.rs#L68 "a_performance_core_is_woken_first") |
+| Background work is offered to the efficiency cores first, and to the performance cores once none is idle | [`wake_order_tests.rs`](src/wake_order_tests.rs#L37 "background_work_takes_them_last_and_still_takes_them") |
 | A core that differs takes nothing, never claims to be idle, and says once what differs | [`loop_tests.rs`](src/loop_tests.rs#L79 "a_core_that_differs_takes_nothing_and_says_what_differs") |
 | Nothing is taken before the boot CPU has published its record | [`loop_tests.rs`](src/loop_tests.rs#L105 "nothing_is_taken_before_the_boot_cpu_has_said_what_it_holds") |
 | Work queued between the look at the queue and the halt is taken, on each core | [`race_tests.rs`](src/race_tests.rs#L11 "work_queued_between_the_look_and_the_halt_is_taken") |

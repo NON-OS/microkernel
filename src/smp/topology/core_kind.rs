@@ -53,4 +53,9 @@ impl CoreKind {
             CoreKind::Performance | CoreKind::Unknown => 0,
         }
     }
+    /// As `wake_pass`, for background work: it starts on an E-core when one
+    /// is idle and leaves the P-cores asleep, and takes a P-core when none is.
+    pub(crate) fn background_pass(self) -> usize {
+        1 - self.wake_pass()
+    }
 }

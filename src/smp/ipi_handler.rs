@@ -20,6 +20,7 @@
 
 use super::cpu::{current_cpu, get_cpu};
 use super::state::CPUS_ONLINE;
+use super::topology::CoreKind;
 use super::types::CpuState;
 use crate::arch::interrupt_controller::{send_ipi, Ipi};
 use core::sync::atomic::Ordering;
@@ -41,12 +42,21 @@ pub fn send_reschedule_ipi(cpu_id: usize) {
 /// scheduler on its own timer tick regardless, and the idle loop tests the run
 /// queue rather than trusting the wake.
 pub fn wake_idle_cpu() {
-    let me = super::cpu::cpu_id();
     // On a hybrid part an idle P-core is offered the work before an E-core.
+    wake_one_idle(CoreKind::wake_pass);
+}
+
+/// As `wake_idle_cpu`, for work nobody waits on: an idle E-core comes first.
+pub fn wake_idle_cpu_for_background() {
+    wake_one_idle(CoreKind::background_pass);
+}
+
+fn wake_one_idle(pass_of: fn(CoreKind) -> usize) {
+    let me = super::cpu::cpu_id();
     let passes = if super::topology::is_hybrid() { 2 } else { 1 };
     for pass in 0..passes {
         for id in 0..super::state::cpu_count() {
-            if id == me || super::topology::core_kind(id).wake_pass() != pass {
+            if id == me || pass_of(super::topology::core_kind(id)) != pass {
                 continue;
             }
             let Some(cpu) = get_cpu(id) else { continue };

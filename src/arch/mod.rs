@@ -88,7 +88,7 @@ pub(crate) use active_page_table_root::active_page_table_root;
 pub(crate) use apple_hid::{apple_hid_described, apple_hid_from_init};
 pub(crate) use apple_hid::{apple_hid_open, apple_hid_take};
 pub(crate) use apple_keyboard::apple_keyboard;
-pub(crate) use common::own_core_kind::own_core_kind;
+pub(crate) use common::own_core_kind::{own_core_kind, BACKGROUND_ON_EFFICIENCY};
 pub use cpu::{cpu_yield, disable_interrupts, enable_interrupts, get_cpu_id, idle_cpu};
 pub(crate) use dma_snoops_caches::{
     dma_snoops_caches, pci_dma_coherent, uncached_grants_need_uncached_frames,
