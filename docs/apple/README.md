@@ -85,6 +85,8 @@ The M5 rows of 0.9.4, with the status words of [m5.md](../release/0.9.4/m5.md) (
 | [dart.md](dart.md) | The DART t8110: geometry, page tables, the unit, and how an unmapped page comes back |
 | [sart.md](sart.md) | The SART of the internal SSD: what is known, what one read could show, and why its DMA stays off |
 | [power-domains.md](power-domains.md) | The power domains behind a device: read from the Apple tree and printed, none switched |
+| [pcie.md](pcie.md) | The PCIe host in front of the wireless chip: the facts known, readable and missing |
+| [n1.md](n1.md) | The N1 Wi-Fi and Bluetooth chip: what is known, what macOS can say, and what is missing |
 | [firmware.md](firmware.md) | Firmware read from the macOS of the user at install, its manifest, and the check at boot |
 | [input.md](input.md) | The keyboard and trackpad: MTP and the DockChannel that carries HID |
 | [usb-ports.md](usb-ports.md) | The USB-C ports: windows, the order macOS starts them in, and the port controllers |

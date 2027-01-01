@@ -22,7 +22,7 @@ row by row.
 | SME | A-SME | Offered to tasks, saved per task with TPIDR2_EL0, kept across switches, power-down and an asynchronous redirect (ADR 0002), named in HWCAP2 with its sub-features ([`hwcap.rs:69`](../../src/arch/aarch64/cpu/hwcap.rs#L69 "sme")); Tide declares its SME class from those words ([sme.md](sme.md)) | The M5 run of the ZT0 moves of SME2 and of `tide-sme-check` |
 | Storage | A-NVMe | A driver core for the ANS controller and its SART that can only read, held by a model and called by nothing ([ans.md](ans.md)); it refuses the M5 by name and has not run on one | The layout of the M5 `coastguard` SART and the registers of its ANS, both undocumented; the windows of ANS; a first read on the M5 |
 | USB-C | A-USB | xHCI and the USB class drivers, for PC hardware; nothing on the M5 port nodes, whose start is written down ([usb-ports.md](usb-ports.md)) | In order: the SPMI controller and the SN201202x port controller, the ATC PHY USB2 and USB3 bring-up, the DWC3 in host mode, after which the existing xHCI driver runs on it |
-| Wi-Fi and Bluetooth | A-NET | Nothing: The Apple own N1 chip, with no public driver or documentation | The PCIe root complex (`apcie`), DART, and a driver written from the device behaviour. Until then, USB Ethernet |
+| Wi-Fi and Bluetooth | A-NET | Nothing, for the PCIe host ([pcie.md](pcie.md)) or for the N1 chip behind it ([n1.md](n1.md)) | The registers and the start of `apcie,t8142`, and every register of the N1, none of them documented. Until then, USB Ethernet, which needs the USB-C row |
 | Display coprocessor | A-DCP | Nothing | DCP over RTKit |
 
 ## Installing

@@ -95,8 +95,8 @@ folders, so it is elsewhere or held on the chip. `centauri` and `bluetooth` behi
 ([`adt.tsv:47`](../hardware/apple-m5-j813-adt.tsv#L47 "apcie")), PCIe IDs
 106b:1901, 106b:1902 and 106b:1903: The Apple own N1 chip, not the Broadcom
 parts earlier Macs used. No public driver or documentation exists for it,
-in Linux or elsewhere, so this is the hardest row: it needs the PCIe host
-(`apcie,t8142`), DART, and a driver written from the behaviour of the device. Until it exists, the M5 reaches a network over USB Ethernet.
+in Linux or elsewhere, so this is the hardest row. Today: nothing. The facts
+known and missing are in [pcie.md](pcie.md) for the host and [n1.md](n1.md) for the chip. Until a driver exists, the nearest route to a network is USB Ethernet.
 
 **A-DCP.** macOS: `AppleMobileDispH17G-DCP` (`IOMobileFramebufferShim`,
 `AppleDCPLinkServiceSoC`). Nodes: `dcp@76E00000` ([`adt.tsv:178`](../hardware/apple-m5-j813-adt.tsv#L178 "dcp")), `disp0@74000000`, `dart-dcp`,
