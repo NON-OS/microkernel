@@ -29,6 +29,7 @@ the top, beyond the absence of a panic. Every target here is registered in
 | `hid_relay` | The HID relay under any pushes and takes |
 | `hwcap` | AT_HWCAP and AT_HWCAP2 from any ID register values |
 | `mtp_bring_up` | A coprocessor bring-up over a mailbox and coprocessor that say anything, a domain whose maps and unmaps may fail, and any deadline |
+| `mtp_start` | The start of a coprocessor from its CPU on, found halted or running, over a mailbox that says anything and a domain that may fail |
 | `rtkit_boot` | RTKit boot handshake fed any sequence of management messages |
 | `rtkit_message` | Any two mailbox words read as RTKit reads them |
 | `rtkit_session` | One coprocessor session over a mailbox whose FIFOs say anything and a coprocessor that sends any words |

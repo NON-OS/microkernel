@@ -175,6 +175,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "mtp_start"
+path = "fuzz_targets/mtp_start.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "dchid_pad"
 path = "fuzz_targets/dchid_pad.rs"
 test = false

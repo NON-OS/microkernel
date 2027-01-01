@@ -1390,6 +1390,10 @@
     },
     {
       "crate": "userland/apple_proofs",
+      "target": "mtp_start"
+    },
+    {
+      "crate": "userland/apple_proofs",
       "target": "hid_relay"
     },
     {
