@@ -1,0 +1,6 @@
+# The Terminal reads the kernel's own log: the handoff line is found and said.
+type:log Handoff
+key:ret
+then:[LOG] [NONOS] Handoff OK:120
+wait:2
+shot:handoff

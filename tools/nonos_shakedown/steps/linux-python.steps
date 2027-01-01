@@ -1,0 +1,10 @@
+# Python from the packages drive adds the numbers to 100 in its box.
+# Needs: packages
+type:python3 --version
+key:ret
+then:[TERM-LANG] linux.nonos-image-python3: python3 ended with status 0:1800
+type:linux --in python3 python3 -c "assert sum(range(101)) == 5050; print('5050, as it should be')"
+key:ret
+then:[TERM-JOB] the job in front ended with status 0:180
+wait:2
+shot:ran

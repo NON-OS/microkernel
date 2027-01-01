@@ -1,0 +1,17 @@
+# A Rust package is made and built by cargo inside the system, and its program
+# runs: a Linux toolchain with no Linux kernel under it.
+# Needs: packages
+type:cargo --version
+key:ret
+then:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:2400
+type:cargo new --vcs none hi
+key:ret
+then:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:600
+type:cargo build --offline --manifest-path hi/Cargo.toml
+key:ret
+then:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:1800
+type:linux --in rust hi/target/debug/hi
+key:ret
+then:[TERM-JOB] the job in front ended with status 0:180
+wait:2
+shot:built

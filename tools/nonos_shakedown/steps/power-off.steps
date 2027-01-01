@@ -1,0 +1,9 @@
+# The Power key asks, Power Off is chosen, and the kernel leaves.
+key:power
+then:[SHELL] power off asked: Power Off or Cancel:300
+wait:2
+shot:asked
+key:tab
+wait:3
+key:ret
+then:[POWER] leave::300

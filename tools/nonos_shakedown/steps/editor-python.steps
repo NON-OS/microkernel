@@ -1,0 +1,27 @@
+# A program is typed in the Editor, saved, and run by the native Python: it
+# counts the primes below 1000.
+type:run editor
+key:ret
+then:[TERM-OPEN] Editor opened:60
+wait:3
+type:n = 1000
+key:ret
+type:ps = [p for p in range(2, n) if all(p % d for d in range(2, p))]
+key:ret
+type:print("counted", len(ps), "primes")
+key:ret
+wait:1
+shot:written
+key:ctrl+s
+wait:2
+type:/home/nonos/primes.py
+key:ret
+then:saved /home/nonos/primes.py:60
+key:alt+tab
+then:[APP] Terminal: window raised:60
+type:cpython /home/nonos/primes.py
+key:ret
+then:counted 168 primes:300
+then:[TERM-JOB] the job in front ended with status 0:60
+wait:2
+shot:ran

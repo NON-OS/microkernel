@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Run the shakedown of a booted image and keep what they showed.
+
+    tools/nonos-shakedown --image IMG --out DIR
+    tools/nonos-shakedown --image IMG --package-drive DRIVE --out DIR
+    tools/nonos-shakedown --image IMG --only terminal --out DIR
+    tools/nonos-shakedown --list
+
+Each test is a script of tools/nonos_shakedown/steps: keys sent to the
+machine one at a time, and the line the system must print for each. Every
+test has a boot of its own, from power on through setup to the Terminal. A
+test passes when every step of its script happened. One that needs the
+packages drive is skipped, and recorded as skipped, without it.
+
+DIR gets README.md, the table and the pictures; results.json, the same for a
+program; and a folder for each test, with its pictures and its serial log.
+The exit is 0 only when no test failed and at least one passed.
+"""
+
+import argparse
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+from nonos_shakedown import record, run, scripts  # noqa: E402
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--image", type=Path, help="the sealed image, booted as a stick")
+    ap.add_argument("--package-drive", type=Path, help="the packages drive the image reads, read-only")
+    ap.add_argument("--out", type=Path, help="the folder of the record, which must not exist")
+    ap.add_argument("--only", action="append", choices=scripts.names(), help="run this test alone (repeatable)")
+    ap.add_argument("--list", action="store_true", help="print each test and what it shows, and boot nothing")
+    a = ap.parse_args()
+    if a.list:
+        for s in scripts.every():
+            print(f"{s.name:<16} {s.shows}")
+        return 0
+    if not (a.image and a.out):
+        ap.error("--image and --out are both needed")
+    if a.out.exists():
+        ap.error(f"{a.out} exists: a record is never written over another")
+    picked = [s for s in scripts.every() if not a.only or s.name in a.only]
+    about = record.about(ROOT, a.image)
+    results = run.every(picked, a.image, a.package_drive, a.out)
+    record.write(a.out, about, results)
+    for r in results:
+        print(f"nonos-shakedown: {r['state']:<7} {r['name']}{': ' + r['why'] if r['why'] else ''}", flush=True)
+    return 0 if record.passed(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
