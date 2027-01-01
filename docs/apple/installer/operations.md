@@ -28,7 +28,7 @@ The release binary built without the feature contains no
 ## Testing
 
 Every decision that names a disk is made in code that runs on any host,
-against a recorded Mac ([`Recorded`](../../../tools/nonos-install-mac/src/tests/fixture.rs#L218 "Recorded")), which answers
+against a recorded Mac ([`Recorded`](../../../tools/nonos-install-mac/src/tests/fixture.rs#L221 "Recorded")), which answers
 each `diskutil` and `tmutil` command as the Mac did:
 
     cargo test                       # the build without partition

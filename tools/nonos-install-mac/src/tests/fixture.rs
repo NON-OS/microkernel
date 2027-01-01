@@ -11,6 +11,9 @@ use plist::{Dictionary, Value};
 pub const DEFAULT_GROUP: &str = "5A6F2D2B-1C3E-4F50-8A9B-0C1D2E3F4A5B";
 pub const NONOS_GROUP: &str = "9E8D7C6B-5A49-4837-8261-504F3E2D1C0B";
 
+/// What stands in the commands run after the step that failed.
+pub const FAILED: &str = "(that failed)";
+
 /// (device, name, roles, group, mounted at)
 pub type Vol = (
     &'static str,
@@ -276,9 +279,10 @@ pub struct Recorded {
     lists: usize,
     list_fails: bool,
     /// The steps taken, each a command run, a folder made or a file
-    /// written, and the one, counted from 0, the run is killed at before it
-    /// is taken.
+    /// written, and by number from 0 the one that fails, changing nothing,
+    /// and the one the run is killed at before it is taken.
     pub steps: usize,
+    pub fails_at: Option<usize>,
     pub dies_at: Option<usize>,
     pub logged: Vec<String>,
 }
@@ -319,6 +323,7 @@ impl Recorded {
             lists: 0,
             list_fails: false,
             steps: 0,
+            fails_at: None,
             dies_at: None,
             logged: Vec::new(),
         }
@@ -326,10 +331,15 @@ impl Recorded {
 }
 
 impl Recorded {
-    /// Count a step, or die at it.
-    fn step(&mut self) {
-        assert!(self.dies_at != Some(self.steps), "killed at step {}", self.steps);
+    /// Count a step, or die at it; false when it is the one that fails.
+    fn step(&mut self) -> bool {
+        let n = self.steps;
+        assert!(self.dies_at != Some(n), "killed at step {n}");
         self.steps += 1;
+        if self.fails_at == Some(n) {
+            self.ran.push(FAILED.into());
+        }
+        self.fails_at != Some(n)
     }
 
     /// The slice after disk3 highest, where addVolume puts a new volume.
@@ -474,8 +484,10 @@ pub fn through_link(path: &str) -> bool {
 
 impl Mac for Recorded {
     fn run(&mut self, prog: &str, args: &[&str]) -> Ran {
-        self.step();
         self.ran.push(format!("{prog} {}", args.join(" ")));
+        if !self.step() {
+            return Ran { ok: false, out: Vec::new() };
+        }
         let out = match (prog, args) {
             // macOS 11 and later: the root is the System volume sealed
             // snapshot, here with no group of its own.
@@ -575,8 +587,10 @@ impl Mac for Recorded {
     }
 
     fn write(&mut self, path: &str, bytes: &[u8], exec: bool) -> bool {
-        self.step();
-        if self.fail_writes || self.writes_ok.is_some_and(|n| self.written.len() >= n) {
+        if !self.step()
+            || self.fail_writes
+            || self.writes_ok.is_some_and(|n| self.written.len() >= n)
+        {
             return false;
         }
         if through_link(path) || self.refuses == Some(path) {
@@ -611,8 +625,7 @@ impl Mac for Recorded {
     }
 
     fn make_dir(&mut self, path: &str) -> bool {
-        self.step();
         self.ran.push(format!("make folder {path}"));
-        !self.fail_writes
+        self.step() && !self.fail_writes
     }
 }

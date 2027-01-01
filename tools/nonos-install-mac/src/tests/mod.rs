@@ -26,6 +26,9 @@ mod preflight_tests;
 mod records_tests;
 mod recovery_tests;
 mod root_tests;
+#[cfg(feature = "partition")]
+mod steps_partition_tests;
+mod steps_tests;
 mod trackpad_tests;
 mod uninstall_tests;
 #[cfg(feature = "partition")]
