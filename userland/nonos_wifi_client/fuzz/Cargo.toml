@@ -14,8 +14,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz target for the join and link messages between nonos_wifi_client and
-# the Wi-Fi drivers. Run it with: cargo +nightly-2026-01-16 fuzz run join_wire
+# Fuzz targets for the join and link messages between nonos_wifi_client and
+# the Wi-Fi drivers, and for their scan results. Run one with:
+# cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
 name = "nonos_wifi_client-fuzz"
@@ -32,6 +33,13 @@ libfuzzer-sys = "0.4"
 [[bin]]
 name = "join_wire"
 path = "fuzz_targets/join_wire.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "scan_wire"
+path = "fuzz_targets/scan_wire.rs"
 test = false
 doc = false
 bench = false
