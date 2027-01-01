@@ -42,6 +42,9 @@ esp-desktop        the ESP nonos-mk-arm-gui-esp lays out, with a framebuffer
                    on that framebuffer, the shell comes up, and the screen
                    shows more than one colour (a saved log has no picture to
                    judge)
+esp-tools          esp-desktop built with nonos-tool-selftest and every tool in
+                   ARM_TOOL_SLUGS, libc-test and cpython too: each tool of
+                   the self-test is attested, runs and ends with exit 0
 esp-userspace      the same ESP built with a scratch device policy key, so it
                    also carries the trailer from the loader and a boot-root record the
                    kernel trusts: the kernel admits the loader, enters

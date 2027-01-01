@@ -64,7 +64,7 @@ def main():
             if not (a.esp and a.firmware and a.vars):
                 ap.error("the esp cells need --esp, --firmware and --vars")
             args = esp_args(a.esp, a.firmware, a.vars)
-        elif a.cell == "esp-desktop":
+        elif a.cell in ("esp-desktop", "esp-tools"):
             if not (a.esp and a.firmware and a.vars):
                 ap.error("the esp cells need --esp, --firmware and --vars")
             sock = Path(tempfile.mkdtemp()) / "qmp.sock"

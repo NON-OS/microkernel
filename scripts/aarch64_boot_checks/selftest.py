@@ -27,11 +27,12 @@ from .test_early_boot import early_boot_cases
 from .test_firmware import firmware_cases
 from .test_processor import processor_cases
 from .test_stack import stack_cases
+from .tool_checks import tool_cases
 
 
 def self_test():
     """Check rejection cases, accepted logs and address/argument helpers."""
-    cases = desktop_cases() + early_boot_cases() + firmware_cases() + stack_cases() + processor_cases()
+    cases = desktop_cases() + tool_cases() + early_boot_cases() + firmware_cases() + stack_cases() + processor_cases()
     wrong = [(cell, i) for i, (cell, log, ok) in enumerate(cases)
              if (not CELLS[cell][0](log, None)) != ok]
     # The TTBR1 alias is the image only once the log says the kernel runs

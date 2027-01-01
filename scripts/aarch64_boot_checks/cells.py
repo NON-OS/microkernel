@@ -22,6 +22,7 @@ from .firmware_checks import BENCH_EL0, SME_REFUSED, USER_DONE, judge_capsules, 
 from .machine_checks import judge_aic, judge_high, judge_tera
 from .processor_checks import FIQ_TOOK, judge_sme, judge_sme_nofa64, judge_timer_fiq
 from .stack_checks import OVERFLOW_LINE, judge_overflow, judge_thread_stack
+from .tool_checks import judge_tools, tools_over
 
 
 CELLS = {
@@ -47,6 +48,7 @@ CELLS = {
                                                                        "[SME-EL0] FAIL", SME_REFUSED,
                                                                        "[SYSCALL-PROOF] FAIL", STOP, "[FATAL]", "[TRAP]"))),
     "esp-desktop": (judge_desktop, lambda lines: any(s in "\n".join(lines) for s in ENDS)),
+    "esp-tools": (judge_tools, tools_over),
     "uboot-userspace": (judge_uboot,
                         lambda lines: any(s in "\n".join(lines) for s in (USER_DONE, STOP, "[FATAL]", "[TRAP]"))),
 }
