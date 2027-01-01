@@ -92,7 +92,14 @@ class Relay:
         except OSError:
             pass
         finally:
+            # A close alone from this thread leaves the other blocked in its
+            # read and sends no FIN, so the image never heard that the node
+            # ended its answer; a shutdown carries the end on and wakes it.
             for s in (src, dst):
+                try:
+                    s.shutdown(socket.SHUT_RDWR)
+                except OSError:
+                    pass
                 try:
                     s.close()
                 except OSError:

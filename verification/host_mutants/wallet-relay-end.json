@@ -1,0 +1,13 @@
+[
+ {
+  "name": "relay-keeps-the-end-to-itself",
+  "file": "tools/wallet_e2e/image.py",
+  "old": "                    s.shutdown(socket.SHUT_RDWR)\n",
+  "new": "                    pass\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_image"
+  ]
+ }
+]

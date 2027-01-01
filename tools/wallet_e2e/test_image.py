@@ -71,6 +71,22 @@ class Relay(unittest.TestCase):
         self.assertEqual(ask(self.front), b"ping")
         self.assertGreaterEqual(time.monotonic() - began, 0.6, "both ways held")
 
+    def test_a_node_that_ends_its_answer_ends_it_at_the_image_too(self):
+        back = free_port()
+        node = socket.create_server((socket.gethostbyname("localhost"), back))
+        threading.Thread(target=lambda: _answer_and_close(node), daemon=True).start()
+        relay = image.Relay(free_port(), back)
+        try:
+            with socket.create_connection(relay.server.getsockname()[:2], timeout=5) as s:
+                s.sendall(b"ping")
+                got = b""
+                while chunk := s.recv(1024):
+                    got += chunk
+                self.assertEqual(got, b"pong", "the answer, then the end, within the timeout")
+        finally:
+            relay.close()
+            node.close()
+
     def test_down_it_answers_nothing(self):
         self.relay.up = False
         with socket.create_connection(("127.0.0.1", self.front), timeout=5) as s:
@@ -124,6 +140,13 @@ class Steps(unittest.TestCase):
         self.assertGreaterEqual(len(named), 4)
         for label in named:
             self.assertIn(f'"{label}"', drawn, label)
+
+
+def _answer_and_close(server):
+    peer, _ = server.accept()
+    with peer:
+        peer.recv(16)
+        peer.sendall(b"pong")
 
 
 if __name__ == "__main__":
