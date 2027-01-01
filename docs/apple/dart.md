@@ -27,7 +27,7 @@ All but `window.rs` only compute.
 Before the first reset of a DART, [`Left::read`](../../src/arch/aarch64/iommu/dart/left.rs#L50 "read") reads the PROTECT
 register and the TCR and TTBR of every stream, and writes nothing. The raw words
 go to the kernel log alone ([`backend/left.rs:24`](../../src/arch/aarch64/iommu/dart/backend/left.rs#L24 "say")), since a TTBR names physical
-memory. [`was_left`](../../src/arch/aarch64/iommu/dart/backend/query.rs#L63 "was_left") answers for one stream in words: was off, was
+memory. [`was_left`](../../src/arch/aarch64/iommu/dart/backend/query.rs#L70 "was_left") answers for one stream in words: was off, was
 translating, was bypass, or locked. No mapping of firmware is kept.
 
 ```mermaid
@@ -52,6 +52,7 @@ flowchart LR
 | Reset, TTBR before TCR, a barrier before each TLB command, retire flushes every stream on the space | [`dart_unit_tests.rs:47`](../../userland/apple_proofs/src/dart_unit_tests.rs#L47 "attach_orders_the_tables_then_the_ttbr_then_the_tcr_then_the_flush"); fuzz target [`dart_unit`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_unit.rs#L40 "fuzz_target") |
 | A stream is in one domain, whose DARTs walk one set of tables; maps whole pages, all or none; no stream on a freed root; tables freed once, never touched after | [`dart_set_tests.rs:46`](../../userland/apple_proofs/src/dart_set_tests.rs#L46 "a_dart_is_reset_for_its_first_device_only_and_a_stream_is_one_domains"); fuzz target [`userland/apple_proofs/fuzz/fuzz_targets/dart_set.rs:25`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_set.rs#L25 "fuzz_target") |
 | A device address past 40 bits, as the `vm-base` 0x10000004000 is, needs PARAMS3 to say at least 41 bits; three table levels reach it | [`dart_wide_tests.rs:18`](../../userland/apple_proofs/src/dart_wide_tests.rs#L18 "a_device_address_of_forty_one_bits_is_reached_by_a_dart_that_wide"), [`dma_wide_tests.rs:43`](../../userland/apple_proofs/src/dma_wide_tests.rs#L43 "bytes_lent_from_a_forty_one_bit_window_are_read_there_and_come_back") |
+| [`address_width`](../../src/arch/aarch64/iommu/dart/backend/query.rs#L64 "address_width") gives the width of one DART, which a narrower one beside it does not lower; `capabilities` gives the narrowest | [`dart_wide_tests.rs:43`](../../userland/apple_proofs/src/dart_wide_tests.rs#L43 "a_narrow_dart_beside_it_takes_no_bit_from_a_wide_one") |
 
 Fuzz runs on the build host with `cargo fuzz run <target> --
 -max_total_time=60` in `userland/apple_proofs/fuzz`, at the commit that

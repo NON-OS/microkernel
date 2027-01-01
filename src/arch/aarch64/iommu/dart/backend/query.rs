@@ -58,6 +58,13 @@ pub fn in_service(phandle: u32) -> bool {
     SET.lock().as_ref().is_some_and(|s| s.unit(phandle).is_some())
 }
 
+/// How many bits of device address the DART `phandle` names takes: for a
+/// device behind it alone, which a narrower DART elsewhere need not hold to
+/// less. None when it is not in service.
+pub fn address_width(phandle: u32) -> Option<u8> {
+    SET.lock().as_ref()?.width(phandle).map(|bits| bits as u8)
+}
+
 /// What firmware had stream `stream` of the DART `phandle` names doing
 /// before its first reset here; None while that is not known.
 pub fn was_left(phandle: u32, stream: u8) -> Option<Was> {

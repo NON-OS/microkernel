@@ -96,6 +96,12 @@ impl<R: DartRegs + Copy> DartSet<R> {
         self.domains.get(at).copied().flatten()?.space
     }
 
+    /// The device address width of the DART `phandle` names, in bits; None
+    /// when it is not in service.
+    pub fn width(&self, phandle: u32) -> Option<u32> {
+        Some(self.units[self.unit(phandle)?].geometry.ias)
+    }
+
     /// The narrowest device address width of the DARTs in service.
     pub fn ias(&self) -> Option<u32> {
         self.units.iter().map(|u| u.geometry.ias).min()

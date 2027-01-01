@@ -25,6 +25,8 @@ mod summary;
 mod tally;
 
 pub use calls::{allocate_domain, attach_device, detach_device, free_domain, map, unmap};
-pub use query::{capabilities, identity_devices, in_service, select_vendor, translates, was_left};
+pub use query::{
+    address_width, capabilities, identity_devices, in_service, select_vendor, translates, was_left,
+};
 pub use state::bring_up;
 pub use summary::summary;
