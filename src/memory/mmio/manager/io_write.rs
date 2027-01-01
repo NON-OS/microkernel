@@ -30,7 +30,7 @@ use crate::memory::addr::VirtAddr;
 /// memory. The caller vouches for the device: the register at `va + offset`
 /// may be written at this width now without breaking its protocol.
 pub unsafe fn write8(va: VirtAddr, offset: usize, value: u8) -> MmioResult<()> {
-    let m = MMIO_MANAGER.lock();
+    let m = crate::smp::lock_responsive(&MMIO_MANAGER);
     let at = m.validate_access(va, offset, ACCESS_SIZE_8)?;
     // SAFETY: `at` is inside a device mapping and aligned to 1
     // (validate_access), and the manager lock held across the access keeps
@@ -47,7 +47,7 @@ pub unsafe fn write8(va: VirtAddr, offset: usize, value: u8) -> MmioResult<()> {
 /// memory. The caller vouches for the device: the register at `va + offset`
 /// may be written at this width now without breaking its protocol.
 pub unsafe fn write16(va: VirtAddr, offset: usize, value: u16) -> MmioResult<()> {
-    let m = MMIO_MANAGER.lock();
+    let m = crate::smp::lock_responsive(&MMIO_MANAGER);
     let at = m.validate_access(va, offset, ACCESS_SIZE_16)?;
     // SAFETY: `at` is inside a device mapping and aligned to 2
     // (validate_access), and the manager lock held across the access keeps
@@ -64,7 +64,7 @@ pub unsafe fn write16(va: VirtAddr, offset: usize, value: u16) -> MmioResult<()>
 /// memory. The caller vouches for the device: the register at `va + offset`
 /// may be written at this width now without breaking its protocol.
 pub unsafe fn write32(va: VirtAddr, offset: usize, value: u32) -> MmioResult<()> {
-    let m = MMIO_MANAGER.lock();
+    let m = crate::smp::lock_responsive(&MMIO_MANAGER);
     let at = m.validate_access(va, offset, ACCESS_SIZE_32)?;
     // SAFETY: `at` is inside a device mapping and aligned to 4
     // (validate_access), and the manager lock held across the access keeps
@@ -81,7 +81,7 @@ pub unsafe fn write32(va: VirtAddr, offset: usize, value: u32) -> MmioResult<()>
 /// memory. The caller vouches for the device: the register at `va + offset`
 /// may be written at this width now without breaking its protocol.
 pub unsafe fn write64(va: VirtAddr, offset: usize, value: u64) -> MmioResult<()> {
-    let m = MMIO_MANAGER.lock();
+    let m = crate::smp::lock_responsive(&MMIO_MANAGER);
     let at = m.validate_access(va, offset, ACCESS_SIZE_64)?;
     // SAFETY: `at` is inside a device mapping and aligned to 8
     // (validate_access), and the manager lock held across the access keeps

@@ -31,10 +31,15 @@ fn flat(s: &str) -> String {
 fn every_access_is_made_under_the_lock_it_was_checked_under() {
     for (file, kind, n) in [(READS, "read", 4), (WRITES, "write", 4)] {
         let f = flat(file);
-        assert!(!f.contains("MMIO_MANAGER.lock().validate_access"), "{kind}: lock dropped after the check");
+        assert!(
+            !f.contains("crate::smp::lock_responsive(&MMIO_MANAGER).validate_access"),
+            "{kind}: lock dropped after the check"
+        );
+        assert!(!f.contains("MMIO_MANAGER.lock()"), "{kind}: a wait that answers no shootdown");
         let mut seen = 0;
         for body in f.split("pubunsafefn").skip(1) {
-            let lock = body.find("letm=MMIO_MANAGER.lock();").expect("locked");
+            let lock =
+                body.find("letm=crate::smp::lock_responsive(&MMIO_MANAGER);").expect("locked");
             let check = body.find("m.validate_access(").expect("checked");
             let access = body.find(&format!("ops::{kind}")).expect("the access");
             let drop = body.find("drop(m);").expect("released");
@@ -43,5 +48,6 @@ fn every_access_is_made_under_the_lock_it_was_checked_under() {
         }
         assert_eq!(seen, n, "{kind}");
     }
-    assert!(flat(API).contains("pubfnunmap_mmio(va:VirtAddr)->MmioResult<()>{MMIO_MANAGER.lock().unmap_region(va)"));
+    assert!(!flat(API).contains("MMIO_MANAGER.lock()"), "a wait that answers no shootdown");
+    assert!(flat(API).contains("pubfnunmap_mmio(va:VirtAddr)->MmioResult<()>{crate::smp::lock_responsive(&MMIO_MANAGER).unmap_region(va)"));
 }

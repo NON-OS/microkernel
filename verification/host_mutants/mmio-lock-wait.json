@@ -1,0 +1,29 @@
+[
+  {
+    "name": "mmio-access-after-the-guard",
+    "file": "src/memory/mmio/manager/io.rs",
+    "old": "    let v = unsafe { ops::read64_at(at) };\n    drop(m);",
+    "new": "    drop(m);\n    let v = unsafe { ops::read64_at(at) };",
+    "test": "mmio_hold",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  },
+  {
+    "name": "mmio-access-waits-deaf",
+    "file": "src/memory/mmio/manager/io.rs",
+    "old": "let m = crate::smp::lock_responsive(&MMIO_MANAGER);\n    let at = m.validate_access(va, offset, ACCESS_SIZE_64)?;",
+    "new": "let m = MMIO_MANAGER.lock();\n    let at = m.validate_access(va, offset, ACCESS_SIZE_64)?;",
+    "test": "mmio_hold",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  },
+  {
+    "name": "mmio-map-waits-deaf",
+    "file": "src/memory/mmio/manager/api.rs",
+    "old": "let mut mgr = crate::smp::lock_responsive(&MMIO_MANAGER);",
+    "new": "let mut mgr = MMIO_MANAGER.lock();",
+    "test": "mmio_hold",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  }
+]

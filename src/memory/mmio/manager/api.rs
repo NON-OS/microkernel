@@ -30,11 +30,11 @@ use spin::Mutex;
 pub(super) static MMIO_MANAGER: Mutex<MmioManager> = Mutex::new(MmioManager::new());
 
 pub fn init() -> MmioResult<()> {
-    MMIO_MANAGER.lock().init()
+    crate::smp::lock_responsive(&MMIO_MANAGER).init()
 }
 
 pub fn map_mmio(pa: PhysAddr, size: usize, flags: MmioFlags) -> MmioResult<VirtAddr> {
-    let mut mgr = MMIO_MANAGER.lock();
+    let mut mgr = crate::smp::lock_responsive(&MMIO_MANAGER);
     if !mgr.is_initialized() {
         mgr.init()?;
     }
@@ -50,16 +50,16 @@ pub fn map_framebuffer(pa: PhysAddr, size: usize) -> MmioResult<VirtAddr> {
 }
 
 pub fn unmap_mmio(va: VirtAddr) -> MmioResult<()> {
-    MMIO_MANAGER.lock().unmap_region(va)
+    crate::smp::lock_responsive(&MMIO_MANAGER).unmap_region(va)
 }
 
 pub fn list_regions() -> Vec<MmioRegion> {
-    MMIO_MANAGER.lock().regions().copied().collect()
+    crate::smp::lock_responsive(&MMIO_MANAGER).regions().copied().collect()
 }
 pub fn get_stats() -> MmioStatsSnapshot {
     MMIO_STATS.snapshot()
 }
 
 pub fn is_mmio_region(va: VirtAddr) -> bool {
-    MMIO_MANAGER.lock().find_region(va).is_some()
+    crate::smp::lock_responsive(&MMIO_MANAGER).find_region(va).is_some()
 }

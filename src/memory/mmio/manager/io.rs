@@ -30,7 +30,7 @@ use crate::memory::addr::VirtAddr;
 /// memory. The caller vouches for the device: the register at `va + offset`
 /// may be read at this width now without breaking its protocol.
 pub unsafe fn read8(va: VirtAddr, offset: usize) -> MmioResult<u8> {
-    let m = MMIO_MANAGER.lock();
+    let m = crate::smp::lock_responsive(&MMIO_MANAGER);
     let at = m.validate_access(va, offset, ACCESS_SIZE_8)?;
     // SAFETY: `at` is inside a device mapping and aligned to 1
     // (validate_access), and the manager lock held across the access keeps
@@ -47,7 +47,7 @@ pub unsafe fn read8(va: VirtAddr, offset: usize) -> MmioResult<u8> {
 /// memory. The caller vouches for the device: the register at `va + offset`
 /// may be read at this width now without breaking its protocol.
 pub unsafe fn read16(va: VirtAddr, offset: usize) -> MmioResult<u16> {
-    let m = MMIO_MANAGER.lock();
+    let m = crate::smp::lock_responsive(&MMIO_MANAGER);
     let at = m.validate_access(va, offset, ACCESS_SIZE_16)?;
     // SAFETY: `at` is inside a device mapping and aligned to 2
     // (validate_access), and the manager lock held across the access keeps
@@ -64,7 +64,7 @@ pub unsafe fn read16(va: VirtAddr, offset: usize) -> MmioResult<u16> {
 /// memory. The caller vouches for the device: the register at `va + offset`
 /// may be read at this width now without breaking its protocol.
 pub unsafe fn read32(va: VirtAddr, offset: usize) -> MmioResult<u32> {
-    let m = MMIO_MANAGER.lock();
+    let m = crate::smp::lock_responsive(&MMIO_MANAGER);
     let at = m.validate_access(va, offset, ACCESS_SIZE_32)?;
     // SAFETY: `at` is inside a device mapping and aligned to 4
     // (validate_access), and the manager lock held across the access keeps
@@ -81,7 +81,7 @@ pub unsafe fn read32(va: VirtAddr, offset: usize) -> MmioResult<u32> {
 /// memory. The caller vouches for the device: the register at `va + offset`
 /// may be read at this width now without breaking its protocol.
 pub unsafe fn read64(va: VirtAddr, offset: usize) -> MmioResult<u64> {
-    let m = MMIO_MANAGER.lock();
+    let m = crate::smp::lock_responsive(&MMIO_MANAGER);
     let at = m.validate_access(va, offset, ACCESS_SIZE_64)?;
     // SAFETY: `at` is inside a device mapping and aligned to 8
     // (validate_access), and the manager lock held across the access keeps
