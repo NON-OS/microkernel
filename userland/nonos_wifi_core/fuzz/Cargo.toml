@@ -64,3 +64,10 @@ path = "fuzz_targets/mgmt_mic.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "driver_wire"
+path = "fuzz_targets/driver_wire.rs"
+test = false
+doc = false
+bench = false

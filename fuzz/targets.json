@@ -486,6 +486,10 @@
       "target": "mgmt_mic"
     },
     {
+      "crate": "userland/nonos_wifi_core",
+      "target": "driver_wire"
+    },
+    {
       "crate": "userland/mt7921_proofs",
       "target": "mt7921_rx"
     },

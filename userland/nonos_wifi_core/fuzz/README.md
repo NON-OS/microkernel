@@ -12,6 +12,7 @@ Wi-Fi driver ([`Cargo.toml:32`](Cargo.toml#L32 "nonos_wifi_core")).
 | [`sae_rx`](fuzz_targets/sae_rx.rs#L74 "fuzz_target!(") | A WPA3 exchange is accepted on the confirm of the access point only, with the key it holds, and its answers are bounded. | nightly ([list](../../../fuzz/targets.json)) |
 | [`link_rx`](fuzz_targets/link_rx.rs#L73 "fuzz_target!(") | On a joined link only a frame sealed by the access point reaches the stack, whole and once. | nightly ([list](../../../fuzz/targets.json)) |
 | [`mgmt_mic`](fuzz_targets/mgmt_mic.rs#L74 "fuzz_target!(") | A signed management frame verifies, a changed or unsigned one does not. | nightly ([list](../../../fuzz/targets.json)) |
+| [`driver_wire`](fuzz_targets/driver_wire.rs#L65 "fuzz_target!(") | A reply answers its request at the length it says, in a buffer of any size. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## How it works
 
@@ -50,6 +51,8 @@ The other targets sign and seal with keys of their own, since random bytes never
   GCMP-256 ([`link_rx.rs:39`](fuzz_targets/link_rx.rs#L39 "fn seal")).
 - **`mgmt_mic`** signs the input, then changes one covered byte of it
   ([`mgmt_mic.rs:39`](fuzz_targets/mgmt_mic.rs#L39 "fn spoil")).
+- **`driver_wire`** gives the link protocol and the join request any bytes, and a reply buffer of any
+  length ([`driver_wire.rs:89`](fuzz_targets/driver_wire.rs#L89 "let mut out")).
 
 ## Limits
 
