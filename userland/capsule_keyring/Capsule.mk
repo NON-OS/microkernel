@@ -22,7 +22,7 @@ CAPSULE_KERNEL_MIRROR    := src/security/keyring_capsule
 
 # A development seal builds the developer key ops (src/devkey); a release
 # keyring has them refuse every caller.
-CAPSULE_DEV_CARGO_FEATURES := dev-publish
+CAPSULE_DEV_CARGO_FEATURES := dev-publish,devnet
 CAPSULE_IPC_PEERS        := app.* desktop_shell driver.bt_usb0 net.dns net.sockets payment power vfs_pool
 CAPSULE_LABEL            := Keyring
 CAPSULE_SUMMARY          := Holds keys in memory, each locked to its owner.

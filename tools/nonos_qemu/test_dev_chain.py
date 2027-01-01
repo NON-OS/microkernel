@@ -63,6 +63,18 @@ class Lane(unittest.TestCase):
         self.assertEqual(rust_const("DEVNET_RPC_HOST"), NAME)
         self.assertNotEqual(dev_chain.GUEST, "10.0.2.2", "QEMU forwards no guest connection to its host")
 
+    def test_the_keyring_signs_on_the_chain_the_wallet_lists(self):
+        """A development wallet offers chain 31337, and the keyring parses a
+        transaction by the same table (sign_tx_parse.rs): built without the
+        chain, it refused every payment of the test walk."""
+        for capsule, feature in (("capsule_wallet_nonos", "dev-chain"), ("capsule_keyring", "devnet")):
+            home = os.path.join(ROOT, "userland", capsule)
+            with open(os.path.join(home, "Capsule.mk")) as f:
+                line = re.search(r"^CAPSULE_DEV_CARGO_FEATURES := (.*)$", f.read(), re.M)
+            self.assertIn(feature, line[1].split(","), capsule)
+            with open(os.path.join(home, "Cargo.toml")) as f:
+                self.assertRegex(f.read(), rf'(?m)^{feature} = \[[^\]]*"nonos_nox_config/devnet"', capsule)
+
     def test_the_option_names_the_node_port_and_8545_by_default(self):
         self.assertEqual(dev_chain.DEFAULT_PORT, 8545)
         opt = dev_chain.netdev_option(8545, "/x/dev-chain.pem", python="/bin/python3")

@@ -6,7 +6,7 @@
  },
  {
   "slug": "keyring",
-  "dev_cargo_features": "dev-publish",
+  "dev_cargo_features": "dev-publish,devnet",
   "dev_optional_caps": ""
  },
  {

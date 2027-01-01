@@ -47,6 +47,9 @@ blake3 = { version = "=1.8.7", default-features = false, features = ["pure"], op
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"], optional = true }
 
 [features]
+# Signs on the local test chain too (chain 31337), which the wallet of a
+# development image lists. No release turns it on (check_devnet_feature.py).
+devnet = ["nonos_nox_config/devnet"]
 # The developer key ops answer only in a development seal (Capsule.mk).
 dev-publish = [
     "dep:nonos_ed25519",
