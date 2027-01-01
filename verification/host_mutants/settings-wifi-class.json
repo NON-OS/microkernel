@@ -1,0 +1,29 @@
+[
+ {
+  "name": "wifi-class-0d-not-seen",
+  "file": "userland/capsule_settings/src/wifi/wifi_class.rs",
+  "old": "PCI_SUBCLASS_80211.contains(&d.pci_subclass)",
+  "new": "false",
+  "test": "interface_tests",
+  "args": [],
+  "crate": "userland/capsule_settings_proofs"
+ },
+ {
+  "name": "wifi-class-bluetooth-seen",
+  "file": "userland/capsule_settings/src/wifi/wifi_class.rs",
+  "old": "PCI_SUBCLASS_80211.contains(&d.pci_subclass)",
+  "new": "true",
+  "test": "interface_tests",
+  "args": [],
+  "crate": "userland/capsule_settings_proofs"
+ },
+ {
+  "name": "wifi-class-wired-seen",
+  "file": "userland/capsule_settings/src/wifi/wifi_class.rs",
+  "old": "d.pci_subclass == PCI_SUBCLASS_WIRELESS",
+  "new": "true",
+  "test": "interface_tests",
+  "args": [],
+  "crate": "userland/capsule_settings_proofs"
+ }
+]

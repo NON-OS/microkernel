@@ -40,6 +40,17 @@ fn wired_ethernet_and_non_pci_are_not_wifi() {
 }
 
 #[test]
+fn a_wireless_class_chip_is_wifi_only_with_an_80211_subclass() {
+    // 0d/20 is how the Wi-Fi function of the Apple N1 (106b:1902) is classed,
+    // 0d/11 its Bluetooth function.
+    for subclass in 0..=u8::MAX {
+        let mut chip = wifi(0x106B, 0x1902);
+        (chip.pci_class, chip.pci_subclass) = (0x0D, subclass);
+        assert_eq!(is_wifi(&chip), matches!(subclass, 0x20 | 0x21), "0d/{subclass:02x}");
+    }
+}
+
+#[test]
 fn discover_lists_only_the_wifi_devices_and_names_them() {
     let devices = [
         wifi(0x8086, 0x51F0), // Intel AX210 CNVi

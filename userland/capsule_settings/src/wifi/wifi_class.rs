@@ -16,8 +16,9 @@
 
 //! A Wi-Fi controller known by its PCI class alone, not its brand: a
 //! network-class device (0x02) with the "other network controller"
-//! subclass (0x80), as wireless NICs are classed while wired Ethernet uses
-//! 0x00; and the adapters found in a device list.
+//! subclass (0x80), as most wireless NICs are classed while wired Ethernet
+//! uses 0x00, or a wireless-class device (0x0D) with one of the two 802.11
+//! subclasses; and the adapters found in a device list.
 
 use super::interface::{interface_of, WifiInterface};
 
@@ -27,6 +28,13 @@ pub const PCI_CLASS_NETWORK: u8 = 0x02;
 /// PCI subclass for "other" network controllers, which is where wireless NICs
 /// report (Ethernet is subclass 0x00).
 pub const PCI_SUBCLASS_WIRELESS: u8 = 0x80;
+
+/// PCI base class for wireless controllers. Its other subclasses are
+/// Bluetooth, infrared and broadband.
+pub const PCI_CLASS_WIRELESS: u8 = 0x0D;
+
+/// The 802.11a (5 GHz) and 802.11b (2.4 GHz) subclasses of that class.
+pub const PCI_SUBCLASS_80211: [u8; 2] = [0x20, 0x21];
 
 /// Bus kind tag for a PCI device, as `mk_device_list` reports it.
 pub const BUS_KIND_PCI: u8 = 1;
@@ -46,8 +54,11 @@ pub struct DeviceView {
 /// True when a device is a WiFi controller, judged by PCI class alone.
 pub fn is_wifi(d: &DeviceView) -> bool {
     d.bus_kind == BUS_KIND_PCI
-        && d.pci_class == PCI_CLASS_NETWORK
-        && d.pci_subclass == PCI_SUBCLASS_WIRELESS
+        && match d.pci_class {
+            PCI_CLASS_NETWORK => d.pci_subclass == PCI_SUBCLASS_WIRELESS,
+            PCI_CLASS_WIRELESS => PCI_SUBCLASS_80211.contains(&d.pci_subclass),
+            _ => false,
+        }
 }
 
 /// Fill `out` with the WiFi adapters found in `devices`, returning how many
