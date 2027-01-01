@@ -84,3 +84,15 @@ fn an_smc_not_ready_fails_without_sending() {
     assert_eq!(q.next(&mut s), None);
     assert_eq!(q.stage(), Stage::Failed(SmcError::NotReady));
 }
+
+#[test]
+fn an_answer_with_no_write_out_changes_nothing() {
+    for r in [Ok(Inbound::Answer { size: 0, data: 0 }), Err(SmcError::Refused(0x84))] {
+        let mut s = ready();
+        let mut q = Sequence::new(Power::Off);
+        let before = q.stage();
+        q.answered(r);
+        assert_eq!((q.stage(), q.notice_missed), (before, false), "{r:?}");
+        assert_eq!(q.next(&mut s).unwrap().shmem, *b"wffo", "the notice still goes first");
+    }
+}

@@ -94,3 +94,19 @@ fn only_an_announced_application_endpoint_starts_and_once() {
     s.start_app(ENDPOINT).unwrap();
     assert_eq!(model.to_iop.borrow().len(), 1, "started once");
 }
+
+#[test]
+fn another_endpoint_does_not_name_the_buffer_and_the_deadline_is_asked_each_time() {
+    let model = Model::new(16);
+    boot(&model);
+    model.to_ap.borrow_mut().push_back((0x2_3fe0_0000, 0x21));
+    model.to_ap.borrow_mut().push_back((0x2_3fe0_4000, u64::from(ENDPOINT)));
+    assert_eq!(probe(&model, || false).expect("probed").shmem, 0x2_3fe0_4000);
+    let asked = std::cell::Cell::new(0);
+    let late = || {
+        asked.set(asked.get() + 1);
+        asked.get() > 3
+    };
+    assert_eq!(probe(&Model::new(16), late).err(), Some(ProbeError::Timeout));
+    assert_eq!(asked.get(), 4, "no poll past the deadline");
+}

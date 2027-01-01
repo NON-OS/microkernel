@@ -55,3 +55,11 @@ fn one_command_at_a_time_closed_only_by_its_own_answer() {
     assert_eq!(ready().read_key(1, 256), Err(SmcError::Size));
     assert_eq!(ready().write_key(1, 0), Err(SmcError::Size));
 }
+
+#[test]
+fn a_size_is_taken_to_its_bound_and_never_nothing() {
+    assert!(ready().read_key(1, 255).is_ok() && ready().write_key(1, 255).is_ok());
+    assert!(ready().command(MSG_READ_KEY, 1, 255, 1).is_ok());
+    assert_eq!(ready().command(MSG_READ_KEY, 1, 256, 1), Err(SmcError::Size));
+    assert_eq!(ready().read_key(1, 0), Err(SmcError::Size));
+}
