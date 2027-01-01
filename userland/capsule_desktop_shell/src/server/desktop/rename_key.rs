@@ -17,6 +17,8 @@
 //! Apply one key press to the in-progress rename: Enter commits, Escape
 //! cancels, Backspace deletes, and printable keys are appended.
 
+use nonos_app_skeleton::input::text::text_char;
+
 use crate::state::Context;
 
 const KEY_BACKSPACE: u32 = 0x08;
@@ -42,13 +44,10 @@ pub fn rename_key(ctx: &mut Context, code: u32) {
         KEY_BACKSPACE => {
             ctx.desk_ui.rename_buf.pop();
         }
-        c if (0x20..=0x0010_FFFF).contains(&c) => {
-            if ctx.desk_ui.rename_buf.len() < MAX_NAME {
-                if let Some(ch) = char::from_u32(c) {
-                    ctx.desk_ui.rename_buf.push(ch);
-                }
+        c => {
+            if let Some(ch) = text_char(c).filter(|_| ctx.desk_ui.rename_buf.len() < MAX_NAME) {
+                ctx.desk_ui.rename_buf.push(ch);
             }
         }
-        _ => {}
     }
 }

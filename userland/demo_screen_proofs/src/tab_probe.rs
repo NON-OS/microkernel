@@ -49,3 +49,8 @@ pub fn each_tab(t: &Terminal) -> Vec<(u64, usize, bool)> {
 pub fn open_on_shell(t: &mut Terminal) {
     t.world.on = false;
 }
+
+/// What the search bar of the tab in front holds, if it is open.
+pub fn searched(t: &Terminal) -> Option<&str> {
+    t.cur_ref().find.as_ref().map(|f| f.query.as_str())
+}

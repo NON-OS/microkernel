@@ -22,6 +22,7 @@ use alloc::string::String;
 use alloc::vec;
 
 use city_agora::Address;
+use nonos_app_skeleton::input::text::text_char;
 use nonos_app_skeleton::{clipboard_paste, KEY_BACKSPACE, KEY_ENTER, KEY_ESC};
 use nonos_eventlog::{Command, CommandOp, Event};
 
@@ -121,7 +122,7 @@ pub fn draft_key(app: &mut CityApp, code: u32) {
             }
         }
         c => {
-            if let Some(ch) = char::from_u32(c).filter(|ch| !ch.is_control()) {
+            if let Some(ch) = text_char(c) {
                 draft.push(ch);
             }
         }

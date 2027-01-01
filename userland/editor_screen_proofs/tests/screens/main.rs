@@ -20,6 +20,7 @@
 mod census;
 #[path = "../../../boot_screen_proofs/tests/screens/deflate.rs"]
 mod deflate;
+mod find;
 #[path = "../../../setup_screen_proofs/tests/screens/golden.rs"]
 mod golden;
 mod keep;

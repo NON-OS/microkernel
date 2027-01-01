@@ -18,6 +18,7 @@
 //! Enter steps to the next older match and Shift+Enter to the newer one,
 //! Alt+C toggles case, Esc closes. The view follows the match.
 
+use nonos_app_skeleton::input::text::text_char;
 use nonos_app_skeleton::{
     EventOutcome, InputEvent, KEY_BACKSPACE, KEY_ENTER, KEY_ESC, MOD_ALT, MOD_SHIFT,
 };
@@ -54,7 +55,7 @@ pub fn key(state: &mut State, event: InputEvent) -> EventOutcome {
             f.hit = seek(state, &f, end(state), true);
         }
         c => {
-            let Some(ch) = char::from_u32(c).filter(|ch| !ch.is_control()) else {
+            let Some(ch) = text_char(c) else {
                 state.find = Some(f);
                 return EventOutcome::Idle;
             };

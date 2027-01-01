@@ -19,6 +19,8 @@
 //! typing edits the replacement instead, Enter rewrites the current match, and
 //! Tab flips between the query and replacement fields.
 
+use nonos_app_skeleton::input::text::text_char;
+
 use super::state::State;
 
 const KEY_BACKSPACE: u32 = 0x08;
@@ -61,9 +63,7 @@ pub(super) fn find_key(state: &mut State, code: u32) {
 }
 
 fn push_char(buf: &mut alloc::string::String, code: u32) {
-    if (0x20..=0x0010_FFFF).contains(&code) && buf.len() < MAX_QUERY {
-        if let Some(ch) = char::from_u32(code) {
-            buf.push(ch);
-        }
+    if let Some(ch) = text_char(code).filter(|_| buf.len() < MAX_QUERY) {
+        buf.push(ch);
     }
 }
