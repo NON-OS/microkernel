@@ -171,6 +171,33 @@ class Waits(unittest.TestCase):
         self.assertEqual(len(asked), 10 + row.QUIET_S + 1, "the job that followed is waited for")
         self.assertFalse(row.quiet(lambda s: (True, sync + owed), 50, lambda s: None))
 
+    def test_a_long_wait_keeps_the_desktop_awake(self):
+        keys = []
+
+        def drive(steps):
+            keys.extend(steps)
+            return True, "[shield 1 ms] job pool sync: starting\n"
+        with mock.patch.object(row.time, "sleep", lambda s: None):
+            rest = row.Awake(drive)
+            self.assertFalse(row.quiet(drive, row.KEEP_AWAKE_S - 1, rest))
+            self.assertEqual(keys, [], "a short wait sends nothing")
+            self.assertFalse(row.was_read(row.Walk(row_node.Heard()), 0, 1, rest))
+            self.assertEqual(keys, ["key:shift"], "one wait goes on from the last")
+
+    def test_every_wait_of_a_case_keeps_the_desktop_awake(self):
+        sent = []
+
+        def drive(steps):
+            sent.extend(steps)
+            return True, "[shield 1 ms] job pool sync: starting\n"
+        w = row.Walk(row_node.Heard())
+        for own in ("row:quiet:300", "row:read:300", "row:review:300"):
+            sent.clear()
+            with mock.patch.object(row.time, "sleep", lambda s: None), \
+                    mock.patch.object(row_node, "head", lambda port: 0):
+                row.one_case(1, "one", {"steps": [own]}, w, drive)
+            self.assertEqual(sent.count("key:shift"), 2, own)
+
     def test_a_receipt_not_there_yet_is_asked_for_less_and_less(self):
         asked, slept = [], []
         with mock.patch.object(row_node, "rpc", lambda *a: asked.append(a)):

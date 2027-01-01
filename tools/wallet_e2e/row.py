@@ -51,6 +51,7 @@ import image  # noqa: E402
 import row_node  # noqa: E402
 import row_public  # noqa: E402
 import row_steps  # noqa: E402
+from nonos_drive.step import KEEP_AWAKE_S  # noqa: E402
 
 FRONT, BACK = image.FRONT, image.BACK
 NET_LANE = ("--lane", "iommu=intel")
@@ -107,6 +108,22 @@ def reviewed(w, since, wait_s, rest=None):
             return True
         (rest or time.sleep)(1)
     return False
+
+
+class Awake:
+    """The sleep between two looks of a wait. The looks send no key, and a
+    desktop left alone for its auto-lock time locks, so a lone Shift goes in
+    every KEEP_AWAKE_S, as the drive's own waits send one."""
+
+    def __init__(self, drive):
+        self.drive, self.slept = drive, 0
+
+    def __call__(self, secs):
+        time.sleep(secs)
+        self.slept += secs
+        if self.slept >= KEEP_AWAKE_S:
+            self.slept = 0
+            self.drive(["key:shift"])
 
 
 JOB = re.compile(r"\] job ([^:\n]+): (starting|done|failed|no thread)\n")
@@ -181,6 +198,7 @@ def one_case(i, name, step, w, drive):
         block = row_node.head(w.port)
         w.marks, w.serial_marks, mark = [], [], w.heard.mark()
         _, text = drive([])
+        rest = Awake(drive)
         w.serial_at = 0 if step["steps"][:1] == [row_steps.RESTART] else len(text)
         done = True
         for seg, own in segments(step["steps"]):
@@ -195,11 +213,11 @@ def one_case(i, name, step, w, drive):
                 kind, wait_s = own.split(":")[1], int(own.rpartition(":")[2])
                 at = w.marks[-1] if w.marks else mark
                 if kind == "quiet":
-                    done = quiet(drive, wait_s)
+                    done = quiet(drive, wait_s, rest)
                 elif kind == "review":
-                    done = reviewed(w, at[2], wait_s)
+                    done = reviewed(w, at[2], wait_s, rest)
                 else:
-                    done = was_read(w, at[0], wait_s)
+                    done = was_read(w, at[0], wait_s, rest)
                 say_own(own, done)
                 if not done:
                     break
