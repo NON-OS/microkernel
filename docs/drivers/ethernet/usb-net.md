@@ -3,7 +3,7 @@
 Five USB network driver [capsules](../../overview/glossary-boot-root-record.md#capsule) (CDC-ECM,
 CDC-NCM, RNDIS, and ASIX AX88179 and Realtek RTL8153, both written again) sit in the tree on
 one shared core, `nonos_usbnet`. The Standard image carries CDC-ECM, CDC-NCM and RNDIS
-([`Cargo.toml:344-346`](../../../Cargo.toml#L344-L346 "nonos-capsule-driver-cdc-ecm")); AX88179
+([`Cargo.toml:349-351`](../../../Cargo.toml#L349-L351 "nonos-capsule-driver-cdc-ecm")); AX88179
 and RTL8153 build only through their own profiles. None has been booted on an adapter. This page
 says what kept them out of 0.9.2 and what changed; [what each binds](usb-net-binding.md) has its own page.
 
@@ -55,7 +55,7 @@ It is not in the Standard image: it is held from Standard the project decides wh
 
 It is not in the Standard image: it is held from Standard the project decides whether Linux-derived register programming may ship. Its own profile, `microkernel-driver-rtl8153`, builds it. Until then RTL8153 adapters are bound by the CDC-ECM capsule in their ECM configuration.
 
-It takes the vendor configuration of the adapter, as Linux does, and reads the version of the chip first: an RTL8152, RTL8153C, RTL8156 or RTL8156B behind a listed id is refused by name before the device is configured. It then wakes the chip (settings loaded, PHY powered, power saving off, receive aggregation off), writes the drawn station address into the chip, starts autonegotiation, and starts the MAC; the link word is read one request in 16, and receive and transmit go on only with the link. Every wait on the chip is a bounded number of looks (`bounds.rs`), a whole bind under 9.5 s, inside the 15 s bind budget. The length of every receive descriptor is bounded against the bytes that came. It is in Standard (`microkernel-full-gui`) and waits on the release seal like the others; it is host-proven and has not driven a real adapter ([test plan](../../hardware/real-hardware-checklist-usb-ethernet.md#realtek-rtl8153-usb-ethernet-adapter)).
+It takes the vendor configuration of the adapter, as Linux does, and reads the version of the chip first: an RTL8152, RTL8153C, RTL8156 or RTL8156B behind a listed id is refused by name before the device is configured. It then wakes the chip (settings loaded, PHY powered, power saving off, receive aggregation off), writes the drawn station address into the chip, starts autonegotiation, and starts the MAC; the link word is read one request in 16, and receive and transmit go on only with the link. Every wait on the chip is a bounded number of looks (`bounds.rs`), a whole bind under 9.5 s, inside the 15 s bind budget. The length of every receive descriptor is bounded against the bytes that came. It is host-proven and has not driven a real adapter ([test plan](../../hardware/real-hardware-checklist-usb-ethernet.md#realtek-rtl8153-usb-ethernet-adapter)).
 
 Many of these adapters offer a CDC-ECM configuration too. Whichever capsule configures the adapter first holds it, and the other finds its port claimed; both serve it. What this driver leaves out, though Linux does it: firmware patches, the EEE and analog tuning of the PHY, ALDPS, U1/U2 and the other power saving of the chip, receive aggregation, checksum offload ([BINDING.md](../../../userland/capsule_driver_rtl8153/BINDING.md)).
 
