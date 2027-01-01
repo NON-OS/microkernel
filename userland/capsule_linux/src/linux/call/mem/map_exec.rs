@@ -67,6 +67,17 @@ fn from_store(at: &[u8]) -> Result<Held, &'static str> {
     }
 }
 
+/// The program at `at` for an exec, in pages of its own like a library: read
+/// into the heap it was one allocation of its size, and the 42 MB of cc1
+/// found no room in one piece beside what the rustc of the same build keeps
+/// there. None when the store has no file there.
+pub(in crate::linux) fn program(at: &[u8]) -> Result<Option<Held>, &'static str> {
+    match store_stat(&key(at)) {
+        Ok((_, false)) => from_store(at).map(Some),
+        _ => Ok(None),
+    }
+}
+
 /// Said for the first refusals of a run only: a guest that asks again and
 /// again holds no line.
 const SAY_MOST: u32 = 8;

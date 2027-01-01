@@ -20,6 +20,7 @@ use alloc::vec::Vec;
 
 use crate::linux::abi::errno;
 use crate::linux::app::{bind_built_in, AppIdentity};
+use crate::linux::call::mem::map_exec_held::Held;
 
 use super::exec_resolve::Program;
 
@@ -40,5 +41,5 @@ pub fn built_in(
     }
     let bytes = crate::linux::built_in::built_in().bytes;
     let app = named.unwrap_or_else(|| bind_built_in(&bytes));
-    Ok(Program { path: b"/bin/busybox".to_vec(), bytes, argv, app })
+    Ok(Program { path: b"/bin/busybox".to_vec(), bytes: Held::Heap(bytes), argv, app })
 }

@@ -141,5 +141,16 @@
    "-c",
    "cd userland/capsule_linux_proofs && cargo test -q --offline -- exe_table_tests"
   ]
+ },
+ {
+  "name": "unread-program-answered-as-absent",
+  "file": "userland/capsule_linux/src/linux/call/spawn/exec_resolve.rs",
+  "old": "Err(why) => return Err(unread(&path, why)),",
+  "new": "Err(_) => return built_in(&path, args, named),",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- exec_held_tests"
+  ]
  }
 ]
