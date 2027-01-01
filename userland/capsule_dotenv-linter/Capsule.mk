@@ -19,7 +19,7 @@ CAPSULE_REPLY_ENDPOINT     := reply:4903:endpoint.tool.dotenv-linter.reply
 # serves only a holder of it.
 CAPSULE_REQUIRED_CAPS      := 0x59
 CAPSULE_CAPS_CEILING       := 0x59
-CAPSULE_PREBUILT_BIN       := target/upstream-dotenv-linter/bin/dotenv-linter
+CAPSULE_PREBUILT_BIN       := target/upstream-dotenv-linter$(NONOS_UPSTREAM_SUFFIX)/bin/dotenv-linter
 CAPSULE_METADATA           := crates.io dotenv-linter publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool

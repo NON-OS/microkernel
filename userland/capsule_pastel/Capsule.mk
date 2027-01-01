@@ -19,7 +19,7 @@ CAPSULE_REPLY_ENDPOINT     := reply:4905:endpoint.tool.pastel.reply
 # serves only a holder of it.
 CAPSULE_REQUIRED_CAPS      := 0x59
 CAPSULE_CAPS_CEILING       := 0x59
-CAPSULE_PREBUILT_BIN       := target/upstream-pastel/bin/pastel
+CAPSULE_PREBUILT_BIN       := target/upstream-pastel$(NONOS_UPSTREAM_SUFFIX)/bin/pastel
 CAPSULE_METADATA           := crates.io pastel publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool

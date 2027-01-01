@@ -176,7 +176,7 @@ CAPSULE_REPLY_ENDPOINT     := reply:$rp:endpoint.tool.$slug.reply
 # serves only a holder of it.
 CAPSULE_REQUIRED_CAPS      := 0x59
 CAPSULE_CAPS_CEILING       := 0x59
-CAPSULE_PREBUILT_BIN       := target/upstream-$bin/bin/$bin
+CAPSULE_PREBUILT_BIN       := target/upstream-$bin\$(NONOS_UPSTREAM_SUFFIX)/bin/$bin
 CAPSULE_METADATA           := crates.io $crate publisher
 CAPSULE_LABEL              := $slug
 CAPSULE_SUMMARY            := $slug from crates.io, for the Terminal.

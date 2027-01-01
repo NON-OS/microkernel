@@ -19,7 +19,7 @@ CAPSULE_REPLY_ENDPOINT     := reply:4907:endpoint.tool.jsonxf.reply
 # serves only a holder of it.
 CAPSULE_REQUIRED_CAPS      := 0x59
 CAPSULE_CAPS_CEILING       := 0x59
-CAPSULE_PREBUILT_BIN       := target/upstream-jsonxf/bin/jsonxf
+CAPSULE_PREBUILT_BIN       := target/upstream-jsonxf$(NONOS_UPSTREAM_SUFFIX)/bin/jsonxf
 CAPSULE_METADATA           := crates.io jsonxf publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool

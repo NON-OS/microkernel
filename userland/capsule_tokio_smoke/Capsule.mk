@@ -27,7 +27,7 @@ CAPSULE_REQUIRED_CAPS      := 0x1d
 CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_tokio_smoke
 CAPSULE_CAPS_CEILING       := 0x11d
-CAPSULE_PREBUILT_BIN       := target/upstream-tokio-smoke/tokio-smoke
+CAPSULE_PREBUILT_BIN       := target/upstream-tokio-smoke$(NONOS_UPSTREAM_SUFFIX)/tokio-smoke
 CAPSULE_METADATA           := nonos tokio-smoke v0.0.0 publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool

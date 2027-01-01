@@ -19,7 +19,7 @@ CAPSULE_REPLY_ENDPOINT     := reply:4911:endpoint.tool.tokei.reply
 # serves only a holder of it.
 CAPSULE_REQUIRED_CAPS      := 0x59
 CAPSULE_CAPS_CEILING       := 0x59
-CAPSULE_PREBUILT_BIN       := target/upstream-tokei/bin/tokei
+CAPSULE_PREBUILT_BIN       := target/upstream-tokei$(NONOS_UPSTREAM_SUFFIX)/bin/tokei
 CAPSULE_METADATA           := crates.io tokei publisher
 
 CAPSULE_IPC_PEERS        := net.dns net.sockets vfs_pool
