@@ -5,28 +5,31 @@ through the transport, to the HID capsule.
 
 ## From the ADT to the kernel
 
-The first stage reads MTP and its DockChannel ([`adt_mtp.rs:72`](../../nonos-apple-stage1/src/adt_mtp.rs#L72 "find")) and writes
-them into the kernel tree ([`kernel_tree_mtp.rs:32`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L32 "write")):
+The first stage reads MTP and its DockChannel ([`adt_mtp.rs:75`](../../nonos-apple-stage1/src/adt_mtp.rs#L75 "find")) and writes
+them into the kernel tree ([`kernel_tree_mtp.rs:33`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L33 "write")):
 
 | Node written | From | Holds |
 |---|---|---|
-| `mailbox@…`, `apple,asc-mailbox-v4` | the first window of `mtp` | the ASC mailbox, 0x8000 into it, as m1n1 `asc.c` (1c6e5d8) takes it ([`MAILBOX_AT`](../../nonos-apple-stage1/src/adt_mtp.rs#L34 "MAILBOX_AT")) |
-| `input@…`, `apple,dockchannel-hid` | `dockchannel-mtp` windows 2 and 3 | `config` and `data`, and `apple,fifo-size` ([`adt_mtp.rs:38`](../../nonos-apple-stage1/src/adt_mtp.rs#L38 "CONFIG")) |
+| `mtp@…`, `apple,rtk-helper-asc4` | the first window of `mtp` | the whole ASC window, which holds the register that starts its CPU, in the shape Asahi Linux gives it (`drivers/soc/apple/rtkit-helper.c` at 8488d50bbc52) |
+| `mailbox@…`, `apple,asc-mailbox-v4` | the first window of `mtp` | the ASC mailbox, 0x8000 into it, as m1n1 `asc.c` (1c6e5d8) takes it ([`MAILBOX_AT`](../../nonos-apple-stage1/src/adt_mtp.rs#L35 "MAILBOX_AT")) |
+| `input@…`, `apple,dockchannel-hid` | `dockchannel-mtp` windows 2 and 3 | `config` and `data`, and `apple,fifo-size` ([`adt_mtp.rs:39`](../../nonos-apple-stage1/src/adt_mtp.rs#L39 "CONFIG")) |
 
 `dockchannel-mtp` has six windows on the M5
 ([`adt.tsv:138`](../hardware/apple-m5-j813-adt.tsv#L138 "dockchannel")). They lie at the offsets
 Asahi the Linux t8112 tree (at 201be96) gives the same block: 0 (not named
 there), 0x14000 the interrupt registers, 0x30000 config, 0x34000 data,
-0x28000 and 0x2c000 the side of the coprocessor ([`WINDOWS`](../../nonos-apple-stage1/src/adt_mtp.rs#L37 "WINDOWS")). A node whose
-windows lie elsewhere is refused, not guessed at. Both nodes carry the
-`iommus` of the mapper of MTP, and neither is written unless the DART of
-that mapper is one the stage kept ([`kernel_tree_mtp.rs:37`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L37 "iommus")), or when MTP and
-the transport name different mappers ([`adt_mtp.rs:60`](../../nonos-apple-stage1/src/adt_mtp.rs#L60 "iommu")).
+0x28000 and 0x2c000 the side of the coprocessor ([`WINDOWS`](../../nonos-apple-stage1/src/adt_mtp.rs#L38 "WINDOWS")). A node whose
+windows lie elsewhere is refused, not guessed at. All three nodes carry the
+`iommus` of the mapper of MTP, and none is written unless the DART of
+that mapper is one the stage kept ([`kernel_tree_mtp.rs:38`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L38 "iommus")), or when MTP and
+the transport name different mappers ([`adt_mtp.rs:63`](../../nonos-apple-stage1/src/adt_mtp.rs#L63 "iommu")).
 
-The kernel reads them back with [`arch::fdt::find::mtp`](../../src/arch/fdt/find/mtp.rs#L76 "find"): one node of each,
+The kernel reads them back with [`arch::fdt::find::mtp`](../../src/arch/fdt/find/mtp.rs#L93 "find"): one node of each,
 windows large enough for the registers the drivers reach, a FIFO of 1 to
-0x10000 bytes ([`mtp.rs:86`](../../src/arch/fdt/find/mtp.rs#L86 "FIFO_MAX")), and one `iommus` entry, the same DART and stream
-on both; anything else is refused.
+0x10000 bytes ([`mtp.rs:43`](../../src/arch/fdt/find/mtp.rs#L43 "FIFO_MAX")), and one `iommus` entry, the same DART and stream
+on each; anything else is refused. The ASC window must hold the mailbox at
+0x8000 ([`asc`](../../src/arch/fdt/find/mtp.rs#L84 "asc")). The tree of an older stage has no such node, and is still read
+as an MTP that is described.
 
 ## Running the transport
 

@@ -19,7 +19,8 @@
 //! (docs/apple/input.md).
 //!
 //! - `/arm-io/mtp` (`iop,ascwrap-v6`): the ASC; its mailbox is 0x8000 into
-//!   the first window, as m1n1 takes an ASC (src/asc.c at 1c6e5d8).
+//!   the first window, as m1n1 takes an ASC (src/asc.c at 1c6e5d8). The whole
+//!   window is handed over: the register that starts its CPU lies in it.
 //! - `/arm-io/dockchannel-mtp` (`dockchannel,t8002`): six windows. Their
 //!   offsets in the block match the t8112 tree of Asahi Linux (at 201be96):
 //!   0x14000 the interrupt registers, 0x30000 config, 0x34000 data,
@@ -44,6 +45,8 @@ const FIFO_MAX: u32 = 0x1_0000;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Mtp {
+    /// The first window of the ASC, the mailbox in it.
+    pub asc: (u64, u64),
     pub mailbox: (u64, u64),
     pub config: (u64, u64),
     pub data: (u64, u64),
@@ -77,7 +80,7 @@ pub fn find(adt: &Adt<'_>) -> Option<Result<Mtp, MtpError>> {
 fn read(adt: &Adt<'_>, asc: bool) -> Result<Mtp, MtpError> {
     let mtp = Lineage::<4>::of(adt, "/arm-io/mtp").ok_or(MtpError::Layout)?;
     let (base, size) = mtp.reg(0)?;
-    if !asc || size < MAILBOX_AT + MAILBOX_LEN {
+    if !asc || size < MAILBOX_AT + MAILBOX_LEN || base.checked_add(size).is_none() {
         return Err(MtpError::Layout);
     }
     let iommu_parent = mtp.node().u32("iommu-parent").map_err(|_| MtpError::Iommu)?;
@@ -105,5 +108,5 @@ fn read(adt: &Adt<'_>, asc: bool) -> Result<Mtp, MtpError> {
         return Err(MtpError::Fifo);
     }
     let mailbox = (base + MAILBOX_AT, MAILBOX_LEN);
-    Ok(Mtp { mailbox, config: w[CONFIG], data: w[DATA], fifo, iommu_parent })
+    Ok(Mtp { asc: (base, size), mailbox, config: w[CONFIG], data: w[DATA], fifo, iommu_parent })
 }

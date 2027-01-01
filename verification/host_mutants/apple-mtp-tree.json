@@ -1,0 +1,46 @@
+[
+ {
+  "name": "mtp-asc-not-around-the-mailbox",
+  "file": "src/arch/fdt/find/mtp.rs",
+  "old": "w.0.checked_add(MAILBOX_AT) == Some(mailbox.0)",
+  "new": "mailbox.0 != 0",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_asc_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-asc-too-short",
+  "file": "src/arch/fdt/find/mtp.rs",
+  "old": "window(fdt, &node, 0, MAILBOX_AT + MAILBOX_LEN)",
+  "new": "window(fdt, &node, 0, MAILBOX_AT)",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_asc_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-asc-behind-another-stream",
+  "file": "src/arch/fdt/find/mtp.rs",
+  "old": "(held && stream(fdt, &node)? == dma)",
+  "new": "(held && dma.0 != 0)",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_asc_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-asc-alone-passed-over",
+  "file": "src/arch/fdt/find/mtp.rs",
+  "old": "(None, None) if only(fdt, ASC)?.is_none() =>",
+  "new": "(None, None) =>",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_asc_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

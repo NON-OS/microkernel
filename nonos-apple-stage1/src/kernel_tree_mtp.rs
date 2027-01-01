@@ -16,10 +16,11 @@
 
 //! MTP and its DockChannel (adt_mtp.rs) in the tree of the kernel, in the shape
 //! of the bindings of Asahi Linux (at 201be96): the ASC mailbox
-//! (`apple,asc-mailbox-v4`) and the HID transport FIFOs
-//! (`apple,dockchannel-hid`, `config` and `data`, `apple,fifo-size`). Both
+//! (`apple,asc-mailbox-v4`), the ASC its CPU is started through
+//! (`apple,rtk-helper-asc4`, `asc`; at 8488d50bbc52) and the HID transport FIFOs
+//! (`apple,dockchannel-hid`, `config` and `data`, `apple,fifo-size`). All
 //! carry the `iommus` of the mapper of MTP. When that does not resolve to a DART
-//! the stage kept, neither node is written: The DMA of MTP goes through its DART
+//! the stage kept, no node is written: The DMA of MTP goes through its DART
 //! or MTP is not described.
 
 use crate::adt_dart::{DartError, Darts};
@@ -35,6 +36,12 @@ pub fn write(
     darts: &Result<Darts, DartError>,
 ) -> Result<bool, FdtWriteError> {
     let Some(dma) = iommus(darts, mtp.iommu_parent) else { return Ok(false) };
+    w.begin_node(Name::new("mtp", Some(mtp.asc.0)).as_str())?;
+    w.prop_strings("compatible", &["apple,rtk-helper-asc4"])?;
+    w.prop_cells("reg", &reg2(mtp.asc.0, mtp.asc.1))?;
+    w.prop_strings("reg-names", &["asc"])?;
+    w.prop_cells("iommus", &dma)?;
+    w.end_node()?;
     let (base, len) = mtp.mailbox;
     w.begin_node(Name::new("mailbox", Some(base)).as_str())?;
     w.prop_strings("compatible", &["apple,asc-mailbox-v4"])?;

@@ -58,6 +58,7 @@ fn mtp_is_read_as_the_m5_lays_it_out_and_written_behind_its_dart() {
     let blob = adt_with(nodes(OFFSETS, 0xef));
     let adt = Adt::new(&blob).unwrap();
     let want = Mtp {
+        asc: (IO + 0x7460_0000, 0x88000),
         mailbox: (IO + 0x7460_8000, 0x4000),
         config: (IO + 0x74b3_0000, 0x1000),
         data: (IO + 0x74b3_4000, 0x1000),
@@ -81,6 +82,7 @@ fn mtp_is_read_as_the_m5_lays_it_out_and_written_behind_its_dart() {
     }
     let got = kernel_mtp(&fdt).unwrap();
     let want_k = MtpInfo {
+        asc: Some(want.asc),
         mailbox: want.mailbox,
         config: want.config,
         data: want.data,

@@ -43,10 +43,10 @@ pub(super) unsafe fn map_devices(boot_info: &BootInfo) {
             map_device_range(event, size, &attrs);
         }
     }
-    // MTP mailbox and DockChannel, on an Apple machine whose tree names
+    // MTP ASC, mailbox and DockChannel, on an Apple machine whose tree names
     // it: the keyboard and the coprocessor of the trackpad, driven by the kernel.
     if let Ok(Some(mtp)) = &boot_info.mtp {
-        for (base, size) in [mtp.mailbox, mtp.config, mtp.data] {
+        for (base, size) in [mtp.mailbox, mtp.config, mtp.data].into_iter().chain(mtp.asc) {
             map_device_range(base, size, &attrs);
         }
     }

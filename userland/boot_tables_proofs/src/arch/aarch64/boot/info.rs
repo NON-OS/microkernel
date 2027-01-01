@@ -22,10 +22,11 @@ pub struct Aic {
     pub event: Option<(u64, u64)>,
 }
 
-/// The three windows of MTP, the parts of the kernel `MtpInfo` the table
+/// The windows of MTP, the parts of the kernel `MtpInfo` the table
 /// builder maps.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct Mtp {
+    pub asc: Option<(u64, u64)>,
     pub mailbox: (u64, u64),
     pub config: (u64, u64),
     pub data: (u64, u64),

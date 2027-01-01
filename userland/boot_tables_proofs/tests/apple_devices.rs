@@ -15,6 +15,7 @@ fn m5() -> BootInfo {
         regions: vec![ram],
         uart: Window { base: 0x3_9b20_0000, size: 0x4000 },
         mtp: Ok(Some(Mtp {
+            asc: Some((0x3_8200_0000, 0x48_8000)),
             mailbox: (0x3_8240_8000, 0x4000),
             config: (0x3_8240_c000, 0x4000),
             data: (0x3_8241_0000, 0x4000),
@@ -28,7 +29,7 @@ fn m5() -> BootInfo {
 #[test]
 fn mtp_watchdog_and_smc_mailbox_are_device() {
     probe::build(&m5());
-    for phys in [0x3_8240_8000u64, 0x3_8241_0000, 0x2_82b0_0000, 0x2_7c60_8000] {
+    for phys in [0x3_8200_0000u64, 0x3_8240_8000, 0x3_8241_0000, 0x2_82b0_0000, 0x2_7c60_8000] {
         let leaf = probe::walk(phys & !(MIB2 - 1)).unwrap_or_else(|| panic!("{phys:#x} unmapped"));
         assert_eq!(leaf.output, phys & !(MIB2 - 1));
         assert_eq!(leaf.attr_index(), probe::device_attr(), "{phys:#x} is not device");
