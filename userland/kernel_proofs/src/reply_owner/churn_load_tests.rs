@@ -202,6 +202,10 @@ fn a_thousand_services_starting_and_ending_on_eight_threads_leave_nothing() {
     let at = (0..=pid(SERVICES - 1, RUNS - 1)).map(|_| AtomicU64::new(0)).collect();
     let ends =
         Arc::new(Ends { clock: AtomicU64::new(0), at, full: Barrier::new(THREADS as usize) });
+    // Where the standard library puts its locks on the heap (macOS), the
+    // barrier takes its two at its first use and keeps them: used once here,
+    // before anything is counted.
+    thread::scope(|s| (0..THREADS).for_each(|_| drop(s.spawn(|| ends.full.wait()))));
     // A run with no runs: what starting and ending the threads alone moves
     // between their counts.
     let (_, threads) = on_threads(0, &ends);
