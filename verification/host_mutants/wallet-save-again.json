@@ -1,0 +1,10 @@
+[
+ {
+  "name": "wallet-save-over-the-file-of-boot",
+  "file": "userland/capsule_wallet_nonos/src/wallet/vault/save_ops.rs",
+  "old": "    unlink(pid, path);\n",
+  "new": "",
+  "test": "wallet::vault::tests::a_record_is_kept_again_after_a_restart",
+  "crate": "userland/wallet_proofs"
+ }
+]

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The four vfs_pool calls a save is made of.
+//! The vfs_pool calls a save is made of.
 
 use alloc::vec;
 use alloc::vec::Vec;
@@ -22,7 +22,9 @@ use alloc::vec::Vec;
 use nonos_libc::mk_getpid;
 
 use super::unsealed::Unsealed;
-use super::vfs::{call, HDR_LEN, OP_CLOSE, OP_MKDIR, OP_OPEN, OP_WRITE, O_CREATE, O_TRUNC};
+use super::vfs::{
+    call, HDR_LEN, OP_CLOSE, OP_MKDIR, OP_OPEN, OP_UNLINK, OP_WRITE, O_CREATE, O_TRUNC,
+};
 
 #[path = "save_ops_stored.rs"]
 mod save_ops_stored;
@@ -40,8 +42,21 @@ pub(super) fn mkdir(path: &[u8]) {
     let _ = call(OP_MKDIR, &body, &mut rx);
 }
 
+/* A file that is not there is the normal first save, so no answer is read. */
+fn unlink(pid: u32, path: &[u8]) {
+    let mut body = Vec::with_capacity(5 + path.len());
+    body.extend_from_slice(&pid.to_le_bytes());
+    body.push(path.len() as u8);
+    body.extend_from_slice(path);
+    let mut rx = vec![0u8; 64];
+    let _ = call(OP_UNLINK, &body, &mut rx);
+}
+
+/// Only the program that made a file may keep it, and one read from the disk
+/// at boot was made by nobody, so the file is unlinked and made afresh.
 pub(super) fn open_created(path: &[u8]) -> Option<u32> {
     let pid = mk_getpid();
+    unlink(pid, path);
     let mut body = Vec::with_capacity(9 + path.len());
     body.extend_from_slice(&pid.to_le_bytes());
     body.push(path.len() as u8);
