@@ -84,6 +84,8 @@ cd userland/cdc_ncm_proofs && cargo test --release --config profile.release.over
 
 Not tested in this release.
 
+On 2027-01-01 the crate `usbnet_e2e_proofs` was added: on the host, each of the five drivers in its shipped loop, the network stack of net.core over it, and a modelled adapter, from the link to a DHCP lease and through a cable pulled and an adapter torn out while sending. 55 tests pass.
+
 ## See also
 
 - [What each USB capsule binds](usb-net-binding.md)
