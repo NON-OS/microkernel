@@ -68,6 +68,8 @@ mod aic_model;
 #[cfg(test)]
 mod aic_model_regs;
 #[cfg(test)]
+mod aic_route_tests;
+#[cfg(test)]
 mod aic_tests;
 #[cfg(test)]
 mod ans_again_tests;

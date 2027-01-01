@@ -132,3 +132,18 @@ fn a_second_bind_is_refused_and_leaves_the_first_open() {
     assert_eq!(bind_line(1, SSD), Err(IrqBindError::AlreadyBound));
     assert!(is_open(SSD_IRQ));
 }
+
+#[test]
+fn a_core_is_named_at_its_first_shared_line_and_never_again() {
+    let _turn = bench(true);
+    let grant = bind_line(1, SSD).unwrap();
+    for _ in 0..3 {
+        raise(SSD_IRQ);
+        assert_eq!(deliver(|| ()), Some(true));
+        ack::ack_grant(71, grant).unwrap();
+    }
+    // Once for the life of this CPU, whichever test ran first.
+    let said = crate::sys::serial::SAID.lock().unwrap();
+    let named = said.iter().filter(|l| l.starts_with("[AIC] cpu 0 takes shared lines, first "));
+    assert_eq!(named.count(), 1);
+}

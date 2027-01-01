@@ -30,6 +30,7 @@
 //! on whatever line the timer node gave it. Nothing here has run on Apple hardware.
 
 mod fiq;
+mod first_line;
 mod ipi;
 mod lines;
 mod reached;

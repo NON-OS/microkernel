@@ -14,6 +14,8 @@ pub mod aic_event;
 pub mod aic_layout;
 #[path = "../../../../src/arch/aarch64/apple/aic_open.rs"]
 pub mod aic_open;
+#[path = "../../../../src/arch/aarch64/apple/aic_route.rs"]
+pub mod aic_route;
 #[path = "../../../../src/arch/aarch64/apple/aic_types.rs"]
 pub mod aic_types;
 #[path = "../../../../src/arch/aarch64/apple/asc_cpu.rs"]

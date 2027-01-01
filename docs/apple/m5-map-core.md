@@ -37,6 +37,11 @@ The broker binds, masks and acknowledges a line through the controller in servic
 Missing: a run on the machine; the interrupts of devices, which the stage
 does not write into the kernel tree. The kernel decodes them as the Asahi
 binding writes them, three or four cells ([`aic.rs:44`](../../src/arch/fdt/irq/aic.rs#L44 "aic_irq")).
+The boot says once whether a fast IPI reaches each other core
+([`reached.rs:40`](../../src/arch/aarch64/interrupt_controller/apple_aic/reached.rs#L40 "say_reached")), names a core at the first shared line it takes
+([`first_line.rs:28`](../../src/arch/aarch64/interrupt_controller/apple_aic/first_line.rs#L28 "say_first")), and counts the interrupts firmware gave a route
+([`aic_route.rs:39`](../../src/arch/aarch64/apple/aic_route.rs#L39 "routed")); the AIC picks the core for every other.
+Seen on a model of ten cores, not on the M5.
 
 **A-DART.** 29 nodes `dart,t8110` (for one, [`adt.tsv:56`](../hardware/apple-m5-j813-adt.tsv#L56 "dart")), one per DMA master, among them
 `dart-apcie0@78000000`, `dart-usb0@2F00000`, `dart-usb1@AF00000`,

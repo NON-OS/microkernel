@@ -60,6 +60,18 @@ pub(in super::super) fn bring_up(info: &AicInfo) -> Result<(), &'static str> {
         .dec(u64::from(counts.nr_die))
         .str(b" die(s), every one masked")
         .end();
+    if let Some(routed) = aic.routed() {
+        crate::sys::serial::Line::new()
+            .str(b"[AIC] firmware routes ")
+            .dec(u64::from(routed.count))
+            .str(b" interrupts itself, the first die ")
+            .dec(u64::from(routed.die))
+            .str(b" irq ")
+            .dec(u64::from(routed.irq))
+            .str(b" to ")
+            .dec(u64::from(routed.target))
+            .end();
+    }
     AIC.call_once(|| aic);
     bring_up_cpu()
 }

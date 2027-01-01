@@ -1,0 +1,34 @@
+[
+ {
+  "name": "first-line-each-time",
+  "file": "src/arch/aarch64/interrupt_controller/apple_aic/first_line.rs",
+  "old": "if TAKEN[cpu].load(Ordering::Relaxed) {",
+  "new": "if false {",
+  "test": "named_at_its_first",
+  "crate": "userland/apple_proofs"
+ },
+ {
+  "name": "route-delay-as-route",
+  "file": "src/arch/aarch64/apple/aic_route.rs",
+  "old": "const TARGET: u32 = 0xf;",
+  "new": "const TARGET: u32 = 0xff;",
+  "test": "aic_route",
+  "crate": "userland/apple_proofs"
+ },
+ {
+  "name": "route-one-die",
+  "file": "src/arch/aarch64/apple/aic_route.rs",
+  "old": "for die in 0..self.counts.nr_die {",
+  "new": "for die in 0..1 {",
+  "test": "aic_route",
+  "crate": "userland/apple_proofs"
+ },
+ {
+  "name": "route-whole-table",
+  "file": "src/arch/aarch64/apple/aic_route.rs",
+  "old": "for irq in 0..self.counts.nr_irq {",
+  "new": "for irq in 0..self.counts.max_irq {",
+  "test": "aic_route",
+  "crate": "userland/apple_proofs"
+ }
+]

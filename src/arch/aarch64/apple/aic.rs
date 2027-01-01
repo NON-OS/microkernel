@@ -36,12 +36,12 @@ const AIC1_IPI_OTHER: u32 = 1 << 0;
 const AIC1_IPI_SELF: u32 = 1 << 31;
 
 pub struct Aic<R: Regs> {
-    core: R,
+    pub(super) core: R,
     /// The window the event register is read from: the core window again
     /// on AIC1.
     events: R,
-    layout: Layout,
-    counts: Counts,
+    pub(super) layout: Layout,
+    pub(super) counts: Counts,
 }
 
 impl<R: Regs> Aic<R> {

@@ -32,6 +32,7 @@ pub mod aarch64 {
         pub mod lines;
 
         pub mod apple_aic {
+            mod first_line;
             mod lines;
             mod service;
             mod setup {

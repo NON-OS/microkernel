@@ -35,7 +35,10 @@ const _: () = assert!(LOW_END == LINES && HIGH_BASE == AIC_BASE && LINE_END == A
 pub(in super::super) fn take_irq() -> Option<u32> {
     let aic = AIC.get()?;
     match aic.take() {
-        Taken::Line(line) => Some(line),
+        Taken::Line(line) => {
+            super::first_line::say_first(line);
+            Some(line)
+        }
         Taken::Nothing | Taken::StrayIpi => None,
         // Masked by the read and left so: said once, never served.
         Taken::Stranded { die, irq } => {

@@ -28,6 +28,7 @@ pub mod aic;
 pub mod aic_event;
 pub mod aic_layout;
 pub mod aic_open;
+pub mod aic_route;
 pub mod aic_types;
 mod ans_again;
 pub mod ans_buffer;
