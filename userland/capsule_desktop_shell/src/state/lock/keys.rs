@@ -16,6 +16,8 @@
 
 //! What a key does to a passphrase field.
 
+use nonos_app_skeleton::input::text::text_char;
+
 use super::field::Field;
 
 pub const KEY_BACKSPACE: u32 = 0x08;
@@ -43,10 +45,9 @@ pub fn edit(field: &mut Field, code: u32) -> Edit {
             field.pop();
             Edit::Typed
         }
-        c if (0x20..=0x0010_FFFF).contains(&c) && c != 0x7F => match char::from_u32(c) {
+        c => match text_char(c) {
             Some(ch) if field.push(ch) => Edit::Typed,
             _ => Edit::Ignored,
         },
-        _ => Edit::Ignored,
     }
 }

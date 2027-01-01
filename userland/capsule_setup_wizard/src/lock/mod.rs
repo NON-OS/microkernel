@@ -18,6 +18,7 @@
 //! and held only until the review sends it to the keyring, which keeps a
 //! slow hash of it. Both copies are wiped once sent and before setup exits.
 
+use nonos_app_skeleton::input::text::text_char;
 use nonos_lock::field::Field;
 use nonos_lock::rules::{acceptable, chosen, Refusal};
 
@@ -116,7 +117,7 @@ impl LockStep {
                 let field = if stage == Stage::New { &mut self.new } else { &mut self.again };
                 if c == BACKSPACE {
                     field.pop();
-                } else if let Some(ch) = char::from_u32(c).filter(|ch| !ch.is_control()) {
+                } else if let Some(ch) = text_char(c) {
                     let _ = field.push(ch);
                 }
                 Keyed::Stay

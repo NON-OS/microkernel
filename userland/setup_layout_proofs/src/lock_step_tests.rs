@@ -116,3 +116,30 @@ fn the_review_sends_it_to_the_keyring_and_wipes_it() {
     let wiped = sent + COMMIT[sent..].find("ctx.lock.forget();").unwrap();
     assert!(sent < wiped);
 }
+
+#[test]
+fn a_modifier_key_is_no_part_of_the_passphrase() {
+    let mut s = LockStep::new();
+    for (shift, stage) in [(0x1003, Stage::Again), (0x1004, Stage::Chosen)] {
+        assert_eq!(s.key(shift), Keyed::Stay);
+        typed(&mut s, "Harbour ");
+        for key in [0x1001, 0x1005, 0x1009, 0x100A, shift] {
+            assert_eq!(s.key(key), Keyed::Stay);
+        }
+        typed(&mut s, "Light 7");
+        s.key(ENTER);
+        assert_eq!(s.stage, stage, "either Shift and Caps Lock type the same passphrase");
+    }
+    assert_eq!(s.chosen(), Some(&b"Harbour Light 7"[..]));
+}
+
+#[test]
+fn modifier_keys_do_not_count_towards_the_shortest_passphrase() {
+    let mut s = LockStep::new();
+    for c in "ABCD".chars() {
+        s.key(0x1003);
+        s.key(c as u32);
+    }
+    s.key(ENTER);
+    assert_eq!((s.stage, s.refused), (Stage::New, Some(Refusal::Short)));
+}

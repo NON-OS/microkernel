@@ -162,3 +162,16 @@ fn caps_lock_on_is_said_under_the_field_and_after_a_wrong_entry() {
         "every note names Caps Lock"
     );
 }
+
+#[test]
+fn a_modifier_key_is_no_part_of_the_passphrase() {
+    let mut s = LockScreen::default();
+    s.lock();
+    for key in [0x1001, 0x1003, 0x1004, 0x1005, 0x1006, 0x1007, 0x1009, 0x100A, 0x12FF] {
+        assert_eq!(s.key(key, 0), Asked::Nothing, "{key:#x}");
+    }
+    assert!(s.field.is_empty());
+    s.key(0x1004, 0);
+    typed(&mut s, "Lantern é");
+    assert_eq!(s.field.bytes(), "Lantern é".as_bytes());
+}
