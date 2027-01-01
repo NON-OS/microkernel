@@ -13,7 +13,7 @@ any bus and posts the events it returns ([`src/lib.rs:30`](src/lib.rs#L30 "boot_
 | Module | Role |
 |---|---|
 | [`report`](src/report/parse.rs#L31 "parse") | walks a report descriptor (HID 1.11, 6.2.2) into the layout of the first keyboard, media key and pointer collections |
-| [`report::limits`](src/report/limits.rs#L28 "MAX_ITEMS") | hard bounds: 512 items, depth 8, 4 pushes, 32 usages, 8 report IDs, 2048 bits a report; past any, the descriptor is refused whole |
+| [`report::limits`](src/report/limits.rs#L28 "MAX_ITEMS") | hard bounds: 512 items, depth 8, 4 pushes, 32 usages, 8 report IDs, 2048 bits a report, 2048 bytes for a trackpad ([`parse_trackpad`](src/report/parse.rs#L36 "parse_trackpad")); past any, the descriptor is refused whole |
 | [`pad`](src/pad/parse.rs#L31 "STACK") | gamepad layouts and their reports; axes scaled to -32767..32767, the hat 0 to 7 or -1 |
 | [`boot_report`](src/boot_report.rs#L24 "BootReport"), [`key_changes`](src/key_changes.rs#L33 "key_changes") | the 8-byte boot keyboard report, and the keys one report presses and releases |
 | [`mouse_report`](src/mouse_report.rs#L26 "MOUSE_BUTTONS"), [`button_changes`](src/button_changes.rs#L23 "button_changes") | the boot mouse report, and the buttons that changed |

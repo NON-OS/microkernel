@@ -53,7 +53,7 @@ impl Walk {
             END_COLLECTION => self.depth.checked_sub(1).map(|d| self.depth = d).ok_or(Refused),
             INPUT => self.input(item.data),
             OUTPUT => self.output(item.data),
-            FEATURE => self.g.now.bits().map(drop),
+            FEATURE => self.g.now.bits().and_then(|bits| self.hold(bits)).map(drop),
             _ => Ok(()),
         }
     }
@@ -64,8 +64,11 @@ impl Walk {
     /// its light is just not taken.
     fn output(&mut self, flags: u32) -> Result<(), Refused> {
         let g = self.g.now;
-        let bits = g.bits()?;
+        let bits = self.hold(g.bits()?)?;
         let Ok(at) = self.out_cursors.claim(g.id, bits) else { return Ok(()) };
+        if self.hold(at + bits).is_err() {
+            return Ok(());
+        }
         let lit = flags & CONSTANT == 0 && self.depth != 0 && KEYBOARD_APPS.contains(&self.app);
         if lit {
             let variable = flags & VARIABLE != 0;
@@ -85,7 +88,9 @@ impl Walk {
     /// collection kind they are in. Constant fields are padding.
     fn input(&mut self, flags: u32) -> Result<(), Refused> {
         let g = self.g.now;
-        let at = self.cursors.claim(g.id, g.bits()?)?;
+        let bits = g.bits()?;
+        let at = self.cursors.claim(g.id, bits)?;
+        self.hold(at + bits)?;
         if flags & CONSTANT != 0 || self.depth == 0 {
             return Ok(());
         }

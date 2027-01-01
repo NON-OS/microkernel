@@ -17,7 +17,7 @@ endpoints it binds
 | [`usb_hid_bits`](fuzz_targets/usb_hid_bits.rs#L64 "assert") | Any bytes as a report body and a field, held to a model that reads the bytes under the field as one little-endian word: a field of 1 to 32 bits is read exactly when it ends inside the body, sign extended when its range goes below zero; a field the layout lacks is never set; an ID splits off only when the interface numbers its reports; a run of slots inside the 2048-bit report bound holds a value exactly when one slot reads it. | nightly ([list](../../../fuzz/targets.json)) |
 | [`usb_hid_xhci`](fuzz_targets/usb_hid_xhci.rs#L78 "assert_eq") | Any bytes as what driver.xhci0 answers, through the call of the driver and its interrupt IN, control and port status reads: a reply is taken only with the magic and version of the wire; a read hands out only a count its data length covers and its output holds, and those bytes after the count; a failed send is that, anything else a bad response. Each read is driven with an output no longer than its reply holds, as every caller passes. | nightly ([list](../../../fuzz/targets.json)) |
 | [`usb_hid_config`](fuzz_targets/usb_hid_config.rs#L43 "assert") | Any bytes as a configuration descriptor: the walk never panics; a configuration it accepts names its own total length within the bytes; it binds at most [`MAX_HID_BINDINGS`](../../capsule_driver_usb_hid/src/protocol/limits.rs#L25 "MAX_HID_BINDINGS") endpoints, each an interrupt IN endpoint other than endpoint 0 with a polling interval, a packet size of at most 2047 bytes and an endpoint record of that address in the bytes. The total length, the configuration value and the hub test answer only with a configuration header and read nothing past the bytes. | nightly ([list](../../../fuzz/targets.json)) |
-| [`usb_hid_digitizer`](fuzz_targets/usb_hid_digitizer.rs#L77 "assert_eq") | Any stream of reports and silences through a touchscreen, a pen, QEMU's tablet or a descriptor of the input's own, ticked as the poll loop ticks it: a button goes down only when up and up only when down; a tick with no report moves no button but a digitizer's lift, never sooner than [`SILENT_MS`](../../capsule_driver_usb_hid/src/hid/tablet.rs#L44 "SILENT_MS") after the last report the pointer took; a digitizer unheard that long holds nothing down; a pointer with no tip or in-range bit never times out; when the device goes every button is up. | nightly ([list](../../../fuzz/targets.json)) |
+| [`usb_hid_digitizer`](fuzz_targets/usb_hid_digitizer.rs#L77 "assert_eq") | Any stream of reports and silences through a touchscreen, a pen, QEMU's tablet or a descriptor of the input's own, ticked as the poll loop ticks it: a button goes down only when up and up only when down; a tick with no report moves no button but a digitizer's lift, never sooner than [`SILENT_MS`](../../capsule_driver_usb_hid/src/hid/tablet.rs#L45 "SILENT_MS") after the last report the pointer took; a digitizer unheard that long holds nothing down; a pointer with no tip or in-range bit never times out; when the device goes every button is up. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 
@@ -35,8 +35,8 @@ cargo +nightly-2026-01-16 fuzz run usb_hid_digitizer
 ```
 
 CI names the target in `fuzz/targets.json` as crate `userland/usb_proofs` plus each target name;
-[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L91 "does not name") fails when a `[[bin]]`
-here is missing from the list. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L13 "cron")
+[`fuzz_targets.py`](../../../nonos-ci/fuzz_targets.py#L114 "does not name") fails when a `[[bin]]`
+here is missing from the list. The nightly [`fuzz.yml`](../../../.github/workflows/fuzz.yml#L17 "cron")
 runs them through [`fuzz-run.sh`](../../../nonos-ci/fuzz-run.sh#L35 "cargo fuzz run").
 
 ## Seeds and corpus
@@ -57,7 +57,7 @@ endpoints from an empty corpus, and `.gitignore` keeps the corpus out of the tre
 - `usb_hid_bits` run for 300 s on 2026-12-23, about 31 million inputs, no failure. Two planted
   faults, bits read most significant first and the first slot of a run skipped, each failed within
   2 s. Runs of slots are driven only inside the report bound the walk keeps
-  ([`limits.rs:42`](../../hid_decode/src/report/limits.rs#L42 "MAX_REPORT_BITS")).
+  ([`limits.rs:47`](../../hid_decode/src/report/limits.rs#L47 "USUAL_REPORT_BITS")).
 - `usb_hid_xhci` run for 300 s on 2026-12-23, about 47 million inputs, no failure. Two planted
   faults, the version of a reply left unread and the count of an interrupt IN read bounded
   without its prefix, each failed within 2 s. `usb_hid_xhci_model.rs` holds the model it is held

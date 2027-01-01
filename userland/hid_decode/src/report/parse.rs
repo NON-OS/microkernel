@@ -23,13 +23,22 @@
 use super::item::next;
 use super::keys::Keys;
 use super::layout::Layout;
-use super::limits::{Refused, MAX_ITEMS};
+use super::limits::{Refused, MAX_ITEMS, MAX_REPORT_BITS, USUAL_REPORT_BITS};
 use super::media::Media;
 use super::pointer::Pointer;
 use super::walk::Walk;
 
 pub fn parse(desc: &[u8]) -> Result<Layout, Refused> {
-    let mut walk = Walk::default();
+    walk(desc, USUAL_REPORT_BITS)
+}
+
+/// `parse` for a trackpad that sends all its fingers in one report.
+pub fn parse_trackpad(desc: &[u8]) -> Result<Layout, Refused> {
+    walk(desc, MAX_REPORT_BITS)
+}
+
+fn walk(desc: &[u8], most: u32) -> Result<Layout, Refused> {
+    let mut walk = Walk::new(most);
     let mut at = 0;
     for _ in 0..MAX_ITEMS {
         match next(desc, &mut at)? {

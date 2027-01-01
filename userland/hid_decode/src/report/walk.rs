@@ -25,8 +25,9 @@ use super::layout::Layout;
 use super::limits::Refused;
 use super::locals::Locals;
 
-#[derive(Default)]
 pub struct Walk {
+    /// The most bits one main item, and one report, may have.
+    pub most: u32,
     pub g: GlobalState,
     pub l: Locals,
     pub depth: u8,
@@ -41,6 +42,29 @@ pub struct Walk {
 }
 
 impl Walk {
+    pub fn new(most: u32) -> Self {
+        Self {
+            most,
+            g: GlobalState::default(),
+            l: Locals::default(),
+            depth: 0,
+            app: 0,
+            apps: 0,
+            cursors: Cursors::default(),
+            out_cursors: Cursors::default(),
+            layout: Layout::default(),
+        }
+    }
+
+    /// `bits`, when this walk takes so many.
+    pub fn hold(&self, bits: u32) -> Result<u32, Refused> {
+        if bits <= self.most {
+            Ok(bits)
+        } else {
+            Err(Refused)
+        }
+    }
+
     pub fn take(&mut self, item: Item) -> Result<(), Refused> {
         match item.kind {
             GLOBAL => self.g.take(item),

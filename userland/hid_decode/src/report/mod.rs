@@ -36,5 +36,5 @@ pub use keys::Keys;
 pub use layout::{Field, Layout, NONE};
 pub use leds::{Leds, LEDS_REPORT_MAX};
 pub use media::{Media, MEDIA_KEYS};
-pub use parse::parse;
+pub use parse::{parse, parse_trackpad};
 pub use pointer::Pointer;

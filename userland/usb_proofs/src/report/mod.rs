@@ -41,6 +41,7 @@ mod qemu_tablet_range_tests;
 mod qemu_tablet_tests;
 mod read_tests;
 mod tablet_stream_tests;
+mod trackpad_bound_tests;
 pub mod vectors;
 mod vectors_more;
 

@@ -29,7 +29,7 @@ use libfuzzer_sys::fuzz_target;
 use usb_proofs::descriptors::report::NONE;
 use usb_proofs::hid::report::read::{bits, flag, holds, split, value};
 
-/// The bound the report walk keeps every field inside (MAX_REPORT_BITS in
+/// The bound the report walk keeps every field inside (USUAL_REPORT_BITS in
 /// hid_decode/src/report/limits.rs).
 const REPORT_BITS: usize = 2048;
 

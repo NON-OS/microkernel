@@ -39,4 +39,9 @@ pub const MAX_REPORTS: usize = 8;
 /// has a field near it.
 pub const MAX_FIELD_BITS: u32 = 256;
 /// One the report size of main item times count, and the bits of one input report.
-pub const MAX_REPORT_BITS: u32 = 2048;
+/// The walk of a trackpad takes this many, as one of its reports is the bytes
+/// of all its fingers, 1751 of them on a MacBook Air M5 (seen under macOS
+/// 26.7.3, 25G342).
+pub const MAX_REPORT_BITS: u32 = 2048 * 8;
+/// That bound in every other walk.
+pub const USUAL_REPORT_BITS: u32 = 2048;
