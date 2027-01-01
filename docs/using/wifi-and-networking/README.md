@@ -10,6 +10,7 @@ Read the parent page first; each part below goes deeper into one section of it.
 | [join.md](join.md) | Join a Wi-Fi network |
 | [remember.md](remember.md) | Remember networks; what the status shows |
 | [sources.md](sources.md) | Where this comes from |
+| [usb-adapters.md](usb-adapters.md) | Which USB network adapters work, and how to tell |
 | [wired.md](wired.md) | Ethernet; USB tethering and USB Ethernet, DHCP and DNS |
 
 ## See also
