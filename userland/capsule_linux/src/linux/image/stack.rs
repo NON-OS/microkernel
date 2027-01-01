@@ -16,6 +16,7 @@
 
 //! The stack a Linux program wakes up on: argc, then argv, then the
 //! environment, then the auxiliary vector, each list ended by a null.
+//! `file` is the program's own path, which /proc gives as its exe.
 
 use alloc::vec::Vec;
 
@@ -31,6 +32,7 @@ pub fn build(
     top: u64,
     image: &Loaded,
     interp_base: u64,
+    file: &[u8],
     argv: &[Vec<u8>],
     envp: &[Vec<u8>],
 ) -> Option<u64> {
@@ -57,7 +59,7 @@ pub fn build(
     match guest.write(rsp, &blob) {
         n if n < 0 => None,
         _ => {
-            crate::linux::file::record_image(guest.pid, argv, &placed.at, top, rsp);
+            crate::linux::file::record_image(guest.pid, file, argv, &placed.at, top, rsp);
             Some(rsp)
         }
     }

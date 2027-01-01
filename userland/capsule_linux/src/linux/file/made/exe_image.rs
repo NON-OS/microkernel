@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `record_image`: exec record of the built image for /proc, the argv and environment
-//! span on the stack, the absolute path if named, and the start time.
+//! span on the stack, the path of the file it was read from, and the start time.
 
 /*
  * What exec tells /proc about the image it built: the file, its name, and
@@ -27,18 +27,18 @@ use alloc::vec::Vec;
 use super::exe::{comm_of, record, Exe};
 
 /*
- * the strings of argv run up from the firstthose of , then the environment, then
- * `top`, as the stack builder placed them at `at`; the program starts
- * with its stack pointer at `stack`.
+ * `file` is the program read, every link to it followed: what it finds its
+ * own folder by, whatever name it was started under. The strings of argv
+ * run up from the first, then the environment, then `top`, as the stack
+ * builder placed them at `at`; the program starts with its stack pointer
+ * at `stack`.
  */
-pub fn record_image(pid: u32, argv: &[Vec<u8>], at: &[u64], top: u64, stack: u64) {
+pub fn record_image(pid: u32, file: &[u8], argv: &[Vec<u8>], at: &[u64], top: u64, stack: u64) {
     let (Some(first), Some(name)) = (at.first(), argv.first()) else {
         return;
     };
     let env = at.get(argv.len()).copied().unwrap_or(top);
-    /* A name with no directory is not yet the file it names; exec says which. */
-    let path = if name.first() == Some(&b'/') { name.clone() } else { Vec::new() };
     let start_ms = crate::linux::call::family_ms();
     let comm = comm_of(name);
-    record(pid, Exe { path, comm, args: *first, env, end: top, stack, start_ms });
+    record(pid, Exe { path: file.to_vec(), comm, args: *first, env, end: top, stack, start_ms });
 }

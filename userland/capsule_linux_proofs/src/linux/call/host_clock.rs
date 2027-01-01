@@ -33,6 +33,11 @@ pub fn set_now(monotonic: u64, wall: u64) {
     WALL.with(|c| c.set(wall));
 }
 
+/// Milliseconds since the family started (call/epoch.rs), the monotonic clock here.
+pub fn family_ms() -> u64 {
+    MONOTONIC.with(Cell::get)
+}
+
 /// Milliseconds on `clock`: CLOCK_REALTIME and its coarse and alarm kin
 /// read the wall clock, TAI the wall clock 37 seconds ahead, the rest the
 /// monotonic one, as call/clock.rs reads them.

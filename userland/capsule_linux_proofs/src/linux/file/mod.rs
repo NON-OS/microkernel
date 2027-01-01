@@ -45,6 +45,9 @@ mod mkdir_parent_tests;
 #[path = "../../../../capsule_linux/src/linux/file/system/declared/mod.rs"]
 pub mod declared;
 pub mod exe;
+/* What exec tells that record about the image it built. */
+#[path = "../../../../capsule_linux/src/linux/file/made/exe_image.rs"]
+pub mod exe_image;
 #[path = "../../../../capsule_linux/src/linux/file/flags.rs"]
 pub mod flags;
 /* The errno a directory open gives for a listing vfs refused, read from

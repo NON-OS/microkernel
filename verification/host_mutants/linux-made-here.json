@@ -130,5 +130,16 @@
    "-c",
    "cd userland/capsule_linux_proofs && cargo test -q --offline -- fed_tests"
   ]
+ },
+ {
+  "name": "exe-is-the-name-it-was-started-by",
+  "file": "userland/capsule_linux/src/linux/file/made/exe_image.rs",
+  "old": "path: file.to_vec()",
+  "new": "path: name.clone()",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd userland/capsule_linux_proofs && cargo test -q --offline -- exe_table_tests"
+  ]
  }
 ]

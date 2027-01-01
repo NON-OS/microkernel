@@ -38,7 +38,7 @@ pub fn load_over(guest: &mut Guest, pid: u32, program: &Program, envp: &[Vec<u8>
         true => alloc::vec![program.path.clone()],
         false => program.argv.clone(),
     };
-    let rsp = image::build(guest, STACK_TOP, &loaded, interp_base, &args, envp)?;
+    let rsp = image::build(guest, STACK_TOP, &loaded, interp_base, &program.path, &args, envp)?;
     /*
      * The descriptor table survives, which is what makes a shell's redirection
      * work: it wires the pipe, then executes.
