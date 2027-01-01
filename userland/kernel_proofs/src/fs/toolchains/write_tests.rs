@@ -51,8 +51,13 @@ fn a_write_that_cannot_be_placed_is_refused() {
 #[test]
 fn the_one_disk_write_asks_before_the_driver() {
     assert_eq!(files("disk.write)"), ["hardware/block_device/write.rs"]);
-    let want = "pub fn write(lba: u64, data: &[u8]) -> Result<(), BlockDeviceError> {                 let b = selected()?;                 if touches(tools().map(|e| (e.first, e.sectors)), lba, data.len())                 { return Err(BlockDeviceError::AccessDenied); }                 super::gone_said::note((b.disk.write)(b.key, lba, data))";
-    assert!(code(WRITE).contains(&code(want)), "the write reaches the driver unasked");
+    let want = "pub fn write(lba: u64, data: &[u8]) -> Result<(), BlockDeviceError> {                 let b = selected()?;                 if touches(tools().map(|e| (e.first, e.sectors)), lba, data.len())                 { return Err(BlockDeviceError::AccessDenied); }                 ";
+    let text = code(WRITE);
+    assert!(text.contains(&code(want)), "the write reaches the driver unasked");
+    let window = "if !allows(part(p.store), part(p.plan), p.data.map(part), lba, data.len()) \
+                 { return Err(BlockDeviceError::AccessDenied); } \
+                 super::gone_said::note((b.disk.write)(b.key, lba, data)) }";
+    assert!(text.ends_with(&code(window)), "the window is not the last thing asked");
 }
 
 const DRIVERS: [&str; 4] = [

@@ -35,8 +35,9 @@ use super::verdict::{verdict_of, Verdict};
 use super::BlockDeviceError;
 
 /// Keeps `l` and gives it back; DeviceFailure when it is failed for the
-/// boot, or the error of the read when its head could not be read.
-pub(super) fn decide(l: Layout) -> Result<Backend, BlockDeviceError> {
+/// boot, or the error of the read when its head could not be read. `boot`:
+/// the table of the disk holds the partition the loader named.
+pub(super) fn decide(l: Layout, boot: bool) -> Result<Backend, BlockDeviceError> {
     let (b, places, tools) = l;
     let own = store_from_boot_disk();
     let copy = if own { head_copy(HEAD_SECTORS)? } else { Vec::new() };
@@ -58,7 +59,7 @@ pub(super) fn decide(l: Layout) -> Result<Backend, BlockDeviceError> {
         let first = look();
         confirmed(first, look)
     })?;
-    match keep(b, places, tools, verdict) {
+    match keep(b, places, tools, verdict, boot) {
         (_, Verdict::Failed) => Err(BlockDeviceError::DeviceFailure),
         (kept, Verdict::Agrees | Verdict::Foreign | Verdict::Unchecked) => Ok(kept),
     }

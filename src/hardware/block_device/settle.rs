@@ -39,7 +39,7 @@ pub(super) fn settle(
     let end = other_disk(named, own_copy, usb, false, false);
     said(end, [named, usb, own_copy], b);
     match end {
-        Other::Keep => decide((b, p, t)),
+        Other::Keep => decide((b, p, t), false),
         /* A dead disk to every caller, so the data volume is held in RAM,
          * and the desktop says saving is off. */
         Other::Wait | Other::Leave => {

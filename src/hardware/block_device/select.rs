@@ -28,6 +28,7 @@
 use super::backend::Backend;
 use super::boot_keep::decide;
 use super::boot_loop::{walk, Outcome};
+use super::booted::partition;
 use super::kept::usable;
 use super::settle::settle;
 use super::BlockDeviceError;
@@ -37,7 +38,7 @@ pub fn selected() -> Result<Backend, BlockDeviceError> {
         return Ok(b);
     }
     match walk() {
-        Outcome::Match(l) => decide(l),
+        Outcome::Match(l) => decide(l, partition().is_some()),
         // A dead disk to every caller, so the data volume is held in RAM.
         Outcome::Pending(refused) => Err(refused.unwrap_or(BlockDeviceError::Dead)),
         Outcome::Off(_) => Err(BlockDeviceError::Dead),

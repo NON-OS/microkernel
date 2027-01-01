@@ -36,7 +36,7 @@ pub fn boot_disk() -> Option<Backend> {
     }
     partition()?;
     match walk() {
-        Outcome::Match(l) => decide(l).ok(),
+        Outcome::Match(l) => decide(l, true).ok(),
         Outcome::Pending(_) | Outcome::Off(_) | Outcome::Caller(_) | Outcome::NoBootDisk(_) => None,
     }
 }

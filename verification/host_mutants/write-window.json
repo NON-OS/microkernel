@@ -1,0 +1,110 @@
+[
+ {
+  "name": "write-window-end-not-checked",
+  "file": "src/hardware/block_device/write_window.rs",
+  "old": "is_some_and(|e| end <= e)",
+  "new": "is_some_and(|e| lba < e)",
+  "test": "",
+  "args": [],
+  "crate": "userland/partition_table_proofs"
+ },
+ {
+  "name": "write-window-one-sector-past-the-end",
+  "file": "src/hardware/block_device/write_window.rs",
+  "old": "end <= e",
+  "new": "end <= e + 1",
+  "test": "",
+  "args": [],
+  "crate": "userland/partition_table_proofs"
+ },
+ {
+  "name": "write-window-start-not-checked",
+  "file": "src/hardware/block_device/write_window.rs",
+  "old": "lba >= p.0 && ",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/partition_table_proofs"
+ },
+ {
+  "name": "write-window-part-of-a-sector-dropped",
+  "file": "src/hardware/block_device/write_window.rs",
+  "old": "(bytes as u64).div_ceil(SECTOR)",
+  "new": "((bytes as u64) / SECTOR)",
+  "test": "",
+  "args": [],
+  "crate": "userland/partition_table_proofs"
+ },
+ {
+  "name": "write-window-no-bytes-is-no-sector",
+  "file": "src/hardware/block_device/write_window.rs",
+  "old": ".max(1)",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/partition_table_proofs"
+ },
+ {
+  "name": "write-window-store-not-a-place",
+  "file": "src/hardware/block_device/write_window.rs",
+  "old": "holds(store) || ",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/partition_table_proofs"
+ },
+ {
+  "name": "write-window-plan-not-a-place",
+  "file": "src/hardware/block_device/write_window.rs",
+  "old": "holds(plan) || ",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/partition_table_proofs"
+ },
+ {
+  "name": "write-window-data-not-a-place",
+  "file": "src/hardware/block_device/write_window.rs",
+  "old": " || holds(data)",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/partition_table_proofs"
+ },
+ {
+  "name": "write-window-sum-that-wraps",
+  "file": "src/hardware/block_device/write_window.rs",
+  "old": "let Some(end) = lba.checked_add(sectors) else {\n        return false;\n    };",
+  "new": "let end = lba.wrapping_add(sectors);",
+  "test": "",
+  "args": [],
+  "crate": "userland/partition_table_proofs"
+ },
+ {
+  "name": "write-window-window-not-asked",
+  "file": "src/hardware/block_device/write.rs",
+  "old": "if !allows(",
+  "new": "if false && !allows(",
+  "test": "",
+  "args": [],
+  "crate": "userland/partition_table_proofs"
+ },
+ {
+  "name": "write-window-other-system-written",
+  "file": "src/hardware/block_device/write.rs",
+  "old": "if (b.disk.by_table)() && !booted_from()",
+  "new": "if false && !booted_from()",
+  "test": "",
+  "args": [],
+  "crate": "userland/partition_table_proofs"
+ },
+ {
+  "name": "write-window-own-disk-never-written",
+  "file": "src/hardware/block_device/write.rs",
+  "old": " && !booted_from()",
+  "new": "",
+  "test": "",
+  "args": [],
+  "crate": "userland/partition_table_proofs"
+ }
+]

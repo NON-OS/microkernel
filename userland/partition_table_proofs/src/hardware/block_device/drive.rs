@@ -42,14 +42,33 @@ fn read(_: u32, lba: u64, out: &mut [u8]) -> Result<(), E> {
     IMAGE.with_borrow(|i| i.get(from..to).map(|b| out.copy_from_slice(b)).ok_or(E::OutOfRange))
 }
 
+fn write(_: u32, lba: u64, data: &[u8]) -> Result<(), E> {
+    let from = lba as usize * SECTOR;
+    IMAGE.with_borrow_mut(|i| {
+        let to = i.get_mut(from..from + data.len()).ok_or(E::OutOfRange)?;
+        to.copy_from_slice(data);
+        Ok(())
+    })
+}
+
 static ROW: Disk = Disk {
     shown: |_| "the drive",
     capacity: |_| Ok(IMAGE.with_borrow(|i| (i.len() / SECTOR) as u64)),
     read,
+    write,
     fits: |_| true,
     copy_answers: false,
     by_table: || BY_TABLE.get(),
 };
+
+pub(crate) fn backend() -> Backend {
+    Backend::of(&ROW, 0)
+}
+
+/// What the drive holds now, and a way to change it behind the block layer.
+pub(crate) fn image<T>(f: impl FnOnce(&mut Vec<u8>) -> T) -> T {
+    IMAGE.with_borrow_mut(f)
+}
 
 /// What the block layer made of a drive.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -74,7 +93,7 @@ pub(crate) enum Answer {
 pub(crate) fn asked(image: &[u8], by_table: bool, loader: Option<&Booted>) -> Answer {
     IMAGE.set(image.to_vec());
     BY_TABLE.set(by_table);
-    match identify(Backend::of(&ROW, 0), loader) {
+    match identify(backend(), loader) {
         (Found::Layout { places, tools, boot }, seen) => {
             let named = matches!(seen, Seen::At { gpt: true, .. });
             Answer::Kept { places, tools, boot, named }

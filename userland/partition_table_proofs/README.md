@@ -28,6 +28,10 @@ Host proofs for the GPT reader of the kernel block layer: which table a disk nam
 | There, anything but one store, one plan and one data partition is no disk | [`by_table.rs:90`](src/tests/by_table.rs#L90 "anything_but_one_of_each_is_no_disk") |
 | There, a table in sectors beside one in blocks is no disk | [`by_table.rs:138`](src/tests/by_table.rs#L138 "a_table_in_sectors_beside_one_in_blocks_is_no_disk") |
 | Only the internal SSD of Apple silicon is such a disk | [`by_table.rs:165`](src/tests/by_table.rs#L165 "only_the_internal_ssd_of_apple_silicon_is_placed_by_its_table_alone") |
+| A write lands inside the store, the plan or the data partition, or is refused | [`write.rs:51`](src/tests/write.rs#L51 "every_sector_outside_the_three_partitions_is_refused") |
+| A write whose end is past 64 bits is refused | [`write.rs:69`](src/tests/write.rs#L69 "a_write_whose_end_is_past_64_bits_is_refused") |
+| A table changed after the disk was kept opens nothing | [`write.rs:82`](src/tests/write.rs#L82 "a_table_changed_after_the_disk_was_kept_opens_nothing") |
+| A disk with another system is only read until the boot came from it | [`write.rs:94`](src/tests/write.rs#L94 "a_disk_with_another_system_is_only_read_until_the_boot_came_from_it") |
 | Random disks of 0 to 63 sectors, raw and resealed, never break the reader | [`random.rs:27`](src/tests/random.rs#L27 "random_disks_never_break_the_reader") |
 
 ## Limits

@@ -24,3 +24,4 @@ mod layout;
 mod random;
 mod table;
 mod tools;
+mod write;

@@ -205,3 +205,6 @@ pub mod userspace;
 #[cfg(test)]
 mod verify_target_tests;
 pub mod workbench_rule;
+/// Where on the kept disk a write may land.
+#[cfg(any(test, kani))]
+mod write_window;

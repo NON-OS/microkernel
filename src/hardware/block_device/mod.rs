@@ -86,6 +86,7 @@ mod wait;
 mod wait_since;
 pub mod wire;
 mod write;
+pub(crate) mod write_window;
 
 pub use backend::Backend;
 pub use boot_pass::{boot_disk, in_use_disk};

@@ -28,7 +28,7 @@ use super::gpt::{Extent, Places};
 use super::verdict::{usable_of, Verdict};
 use super::BlockDeviceError;
 
-static SELECTED: Once<(Backend, Places, Option<Extent>, Verdict)> = Once::new();
+static SELECTED: Once<(Backend, Places, Option<Extent>, Verdict, bool)> = Once::new();
 static TOLD_NONE: AtomicBool = AtomicBool::new(false);
 
 /// The disk already kept for this boot, without asking any disk.
@@ -49,9 +49,20 @@ pub fn tools() -> Option<Extent> {
 /// Keeps `b` with verdict `v`, unless a disk is kept already; gives back
 /// the kept disk and its verdict, so a pass that lost keeps nothing of its
 /// own.
-pub(super) fn keep(b: Backend, p: Places, t: Option<Extent>, v: Verdict) -> (Backend, Verdict) {
-    let k = SELECTED.call_once(|| (announce(b, &p, t), p, t, said(v)));
+pub(super) fn keep(
+    b: Backend,
+    p: Places,
+    t: Option<Extent>,
+    v: Verdict,
+    boot: bool,
+) -> (Backend, Verdict) {
+    let k = SELECTED.call_once(|| (announce(b, &p, t), p, t, said(v), boot));
     (k.0, k.3)
+}
+
+/// Whether the table of the kept disk holds the partition the loader named.
+pub(super) fn booted_from() -> bool {
+    SELECTED.get().is_some_and(|k| k.4)
 }
 
 /// The verdict of the kept disk.

@@ -15189,7 +15189,10 @@
    "src/hardware/block_device/rows/usb_msc.rs",
    "src/hardware/block_device/rows/virtio.rs",
    "src/hardware/block_device/seen.rs",
+   "src/hardware/block_device/tools_write.rs",
    "src/hardware/block_device/wire/row.rs",
+   "src/hardware/block_device/write.rs",
+   "src/hardware/block_device/write_window.rs",
    "userland/partition_table_proofs"
   ],
   "md": [],

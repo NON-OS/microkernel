@@ -41,7 +41,7 @@ caller is EPERM.
 
 The one kernel call that writes a disk refuses, with AccessDenied and
 before the driver sees it, every write that touches the tools partition
-of the kept disk ([`write.rs:34`](../src/hardware/block_device/write.rs#L34 "touches")).
+of the kept disk ([`write.rs:38`](../src/hardware/block_device/write.rs#L38 "touches")).
 No caller is let through, the installers included: they write the disk
 they install through the block driver service, as they write every other
 partition, never through this call, and the region they copy goes to a

@@ -16,9 +16,9 @@
 
 //! The part of the block layer that says what a disk is, `identify.rs` and
 //! what it asks, mounted as shipped but for the row: `disk` has only what
-//! these files ask of one, and `kind` calls every drive an NVMe one. No disk
-//! is kept here and the loader left no copy, so every question goes to the
-//! disk named.
+//! these files ask of one, and `kind` calls every drive an NVMe one. The
+//! loader left no copy, and a read goes to the disk named; `write.rs` writes
+//! the one a test kept.
 
 #[path = "../../../../../src/hardware/block_device/backend.rs"]
 pub mod backend;
@@ -40,6 +40,12 @@ pub(crate) mod identify;
 pub mod read;
 #[path = "../../../../../src/hardware/block_device/seen.rs"]
 pub(crate) mod seen;
+#[path = "../../../../../src/hardware/block_device/tools_write.rs"]
+pub(crate) mod tools_write;
+#[path = "../../../../../src/hardware/block_device/write.rs"]
+pub mod write;
+#[path = "../../../../../src/hardware/block_device/write_window.rs"]
+pub(crate) mod write_window;
 
 pub use error::BlockDeviceError;
 
@@ -51,6 +57,7 @@ pub(crate) mod disk {
         pub shown: fn(u32) -> &'static str,
         pub capacity: fn(u32) -> Result<u64, BlockDeviceError>,
         pub read: fn(u32, u64, &mut [u8]) -> Result<(), BlockDeviceError>,
+        pub write: fn(u32, u64, &[u8]) -> Result<(), BlockDeviceError>,
         pub fits: fn(u32) -> bool,
         pub copy_answers: bool,
         pub by_table: fn() -> bool,
@@ -72,10 +79,36 @@ pub(crate) mod kind {
 }
 
 pub(crate) mod kept {
+    use core::cell::Cell;
+
+    use super::gpt::{Extent, Places};
     use super::{backend::Backend, verdict::Verdict, BlockDeviceError};
 
+    type Kept = (Places, Option<Extent>, bool);
+    std::thread_local! {
+        static KEPT: Cell<Option<Kept>> = const { Cell::new(None) };
+    }
+
+    /// Keep the drive with its places, its tools partition and whether the
+    /// loader came from it; None keeps none.
+    pub(crate) fn keep(kept: Option<Kept>) {
+        KEPT.set(kept);
+    }
+
     pub(crate) fn chosen() -> Option<Backend> {
-        None
+        KEPT.get().map(|_| super::drive::backend())
+    }
+
+    pub(crate) fn places() -> Option<Places> {
+        KEPT.get().map(|k| k.0)
+    }
+
+    pub(crate) fn tools() -> Option<Extent> {
+        KEPT.get().and_then(|k| k.1)
+    }
+
+    pub(crate) fn booted_from() -> bool {
+        KEPT.get().is_some_and(|k| k.2)
     }
 
     pub(crate) fn verdict() -> Option<Verdict> {
@@ -83,7 +116,7 @@ pub(crate) mod kept {
     }
 
     pub(crate) fn usable() -> Result<Option<Backend>, BlockDeviceError> {
-        Ok(None)
+        Ok(chosen())
     }
 }
 
@@ -109,11 +142,11 @@ pub(crate) mod select {
     use super::{backend::Backend, BlockDeviceError};
 
     pub(crate) fn selected() -> Result<Backend, BlockDeviceError> {
-        Err(BlockDeviceError::Dead)
+        super::kept::chosen().ok_or(BlockDeviceError::Dead)
     }
 }
 
-/// Nothing is kept, so the disk answers every read.
+/// The loader left no copy, so the disk answers every read.
 pub(crate) mod verdict {
     pub(crate) struct Verdict;
 
