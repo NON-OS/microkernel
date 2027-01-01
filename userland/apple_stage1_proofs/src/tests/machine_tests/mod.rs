@@ -16,4 +16,5 @@ fn read(tree: &N) -> Result<machine::Machine, MachineError> {
 
 mod cores;
 mod m5;
+mod steps;
 mod windows;
