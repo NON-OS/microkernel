@@ -31,12 +31,14 @@ mod hid_record;
 mod input;
 mod interface;
 mod interfaces;
+mod keyboard;
 mod pad;
 mod press;
 mod read;
 mod run;
 mod say;
 mod turn;
+mod typing;
 
 pub use run::run;
 

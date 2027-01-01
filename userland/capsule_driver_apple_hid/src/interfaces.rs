@@ -24,17 +24,20 @@ use alloc::collections::BTreeMap;
 
 use crate::count::{one_more, Counts, Posts};
 use crate::hid_record::{record, KIND_DESCRIPTOR, KIND_FEATURE};
-use crate::interface::{Fed, Interface};
+use crate::interface::Fed;
+use crate::keyboard::Keyboard;
 use crate::pad::Pad;
 use crate::say;
+use crate::typing::Typing;
 
 #[derive(Default)]
 pub struct Interfaces {
-    open: BTreeMap<u8, Interface>,
+    open: BTreeMap<u8, Keyboard>,
     /// The trackpad and its interface, once it gave its surface.
     pad: Option<(u8, Pad)>,
     /// The sequence the next record carries, once one was read.
     next: Option<u32>,
+    typing: Typing,
     pub counts: Counts,
     pub posts: Posts,
 }
@@ -50,7 +53,7 @@ impl Interfaces {
             _ => {}
         }
         if let Some((_, pad)) = self.pad.as_mut().filter(|(at, _)| *at == iface) {
-            match pad.feed(bytes, &mut self.posts) {
+            match pad.feed(bytes, self.typing.fresh(), &mut self.posts) {
                 Fed::Taken => {}
                 Fed::NotOurs => one_more(&mut self.counts.unknown),
                 Fed::Refused => {
@@ -64,6 +67,7 @@ impl Interfaces {
             return one_more(&mut self.counts.unknown);
         };
         match interface.feed(bytes) {
+            Fed::Taken if interface.typed => self.typing.typed(),
             Fed::Taken => {}
             Fed::NotOurs => one_more(&mut self.counts.unknown),
             Fed::Refused => self.refuse(),
@@ -78,6 +82,7 @@ impl Interfaces {
     }
 
     pub fn tick(&mut self, now_ms: u64) {
+        self.typing.tick(now_ms);
         self.open.values_mut().for_each(|i| i.tick(now_ms));
         if let Some((_, pad)) = &mut self.pad {
             pad.tick(now_ms, &mut self.posts);
@@ -85,7 +90,7 @@ impl Interfaces {
     }
 
     pub fn release_all(&mut self) {
-        self.open.values_mut().for_each(Interface::release_all);
+        self.open.values_mut().for_each(Keyboard::release_all);
         if let Some((_, pad)) = &mut self.pad {
             pad.release(&mut self.posts);
         }
@@ -109,7 +114,7 @@ impl Interfaces {
         if let Some(mut before) = self.open.remove(&iface) {
             before.release_all();
         }
-        match Interface::new(descriptor) {
+        match Keyboard::new(descriptor) {
             Some(interface) => {
                 self.open.insert(iface, interface);
             }

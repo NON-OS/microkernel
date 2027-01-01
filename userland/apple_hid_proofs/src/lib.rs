@@ -18,6 +18,8 @@ pub mod input;
 pub mod interface;
 #[path = "../../capsule_driver_apple_hid/src/interfaces.rs"]
 pub mod interfaces;
+#[path = "../../capsule_driver_apple_hid/src/keyboard.rs"]
+pub mod keyboard;
 #[path = "../../capsule_driver_apple_hid/src/pad.rs"]
 pub mod pad;
 #[path = "../../capsule_driver_apple_hid/src/press.rs"]
@@ -28,6 +30,8 @@ pub mod read;
 pub mod say;
 #[path = "../../capsule_driver_apple_hid/src/turn.rs"]
 pub mod turn;
+#[path = "../../capsule_driver_apple_hid/src/typing.rs"]
+pub mod typing;
 
 pub mod model;
 
@@ -65,3 +69,5 @@ mod quiet_tests;
 mod refused_tests;
 #[cfg(test)]
 mod relay_tests;
+#[cfg(test)]
+mod typing_tests;

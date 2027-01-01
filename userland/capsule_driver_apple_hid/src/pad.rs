@@ -36,8 +36,9 @@ pub struct Pad {
     press: Press,
     /// When the click was first seen to differ from the last report.
     unsettled: Option<u64>,
-    /// The finger down landed before reports were lost, so it makes no tap.
-    old_touch: bool,
+    /// The finger down is no tap: it landed before reports were lost, or
+    /// keys were typed while it was there.
+    no_tap: bool,
 }
 
 impl Pad {
@@ -49,11 +50,11 @@ impl Pad {
             last: Sample::default(),
             press: Press::default(),
             unsettled: None,
-            old_touch: false,
+            no_tap: false,
         })
     }
 
-    pub fn feed(&mut self, raw: &[u8], posts: &mut Posts) -> Fed {
+    pub fn feed(&mut self, raw: &[u8], typing: bool, posts: &mut Posts) -> Fed {
         if raw.first() != Some(&REPORT_ID) {
             return Fed::NotOurs;
         }
@@ -61,6 +62,7 @@ impl Pad {
         self.last = self.tracker.step(&report);
         self.press.fingers = self.tracker.fingers(&report);
         self.unsettled = None;
+        self.no_tap |= typing;
         self.feel(posts);
         Fed::Taken
     }
@@ -83,20 +85,20 @@ impl Pad {
             let up = TouchActions { button_up: true, ..TouchActions::default() };
             self.press.post(up, posts);
         }
-        self.old_touch |= self.last.tip;
+        self.no_tap |= self.last.tip;
         self.gesture = TouchGesture::default();
         self.last = Sample::default();
     }
 
     fn feel(&mut self, posts: &mut Posts) {
         let mut actions = self.gesture.on_touch(&self.last);
-        if self.old_touch {
+        if self.no_tap {
             // A tap is both edges of the button at once, or the right one.
             if actions.button_down && actions.button_up {
                 (actions.button_down, actions.button_up) = (false, false);
             }
             actions.secondary = false;
-            self.old_touch = self.last.tip;
+            self.no_tap = self.last.tip;
         }
         self.press.post(actions, posts);
     }

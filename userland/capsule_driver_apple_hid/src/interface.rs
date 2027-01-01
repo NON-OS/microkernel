@@ -18,7 +18,8 @@
 //! letter keys and its media keys are held apart, so a report of one never
 //! releases a key of the other.
 
-use nonos_hid_decode::report::{parse, Layout};
+use nonos_hid_decode::boot_report::BootReport;
+use nonos_hid_decode::report::{parse, Keys, Layout};
 
 use crate::hid::keyboard::Keyboard;
 use crate::hid::report::read::split;
@@ -50,10 +51,21 @@ impl Interface {
     }
 
     pub fn feed(&mut self, raw: &[u8]) -> Fed {
+        self.feed_as(raw, |_, _, report| Some(report))
+    }
+
+    /// `feed`, with every report of keys what `meant` makes of it and of the
+    /// bytes it was read from; None refuses it.
+    pub fn feed_as(
+        &mut self,
+        raw: &[u8],
+        mut meant: impl FnMut(&Keys, &[u8], BootReport) -> Option<BootReport>,
+    ) -> Fed {
         let Some((id, body)) = split(self.layout.ids, raw) else { return Fed::Refused };
         let mut fed = Fed::NotOurs;
         if let Some(k) = self.layout.keys.filter(|k| k.id == id) {
-            let Some(report) = keys_report(&k, body) else { return Fed::Refused };
+            let report = keys_report(&k, body).and_then(|report| meant(&k, body, report));
+            let Some(report) = report else { return Fed::Refused };
             self.keys.apply(report);
             fed = Fed::Taken;
         }

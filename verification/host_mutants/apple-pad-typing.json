@@ -1,0 +1,112 @@
+[
+ {
+  "name": "apple-typing-never",
+  "file": "userland/capsule_driver_apple_hid/src/interfaces.rs",
+  "old": "self.typing.fresh()",
+  "new": "false",
+  "crate": "userland/apple_hid_proofs",
+  "test": "typing_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-typing-for-good",
+  "file": "userland/capsule_driver_apple_hid/src/typing.rs",
+  "old": "self.now.saturating_sub(last) < FRESH_MS",
+  "new": "true",
+  "crate": "userland/apple_hid_proofs",
+  "test": "typing_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-typing-shortcut-counts",
+  "file": "userland/capsule_driver_apple_hid/src/typing.rs",
+  "old": "down && report.modifiers & SHORTCUT == 0",
+  "new": "down",
+  "crate": "userland/apple_hid_proofs",
+  "test": "typing_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-typing-right-alt-is-a-shortcut",
+  "file": "userland/capsule_driver_apple_hid/src/typing.rs",
+  "old": "0b1001_1101",
+  "new": "0b1101_1101",
+  "crate": "userland/apple_hid_proofs",
+  "test": "typing_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-typing-shift-is-a-shortcut",
+  "file": "userland/capsule_driver_apple_hid/src/typing.rs",
+  "old": "0b1001_1101",
+  "new": "0b1001_1111",
+  "crate": "userland/apple_hid_proofs",
+  "test": "typing_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-typing-command-types",
+  "file": "userland/capsule_driver_apple_hid/src/typing.rs",
+  "old": "0b1001_1101",
+  "new": "0b0001_0101",
+  "crate": "userland/apple_hid_proofs",
+  "test": "typing_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-typing-release-counts",
+  "file": "userland/capsule_driver_apple_hid/src/typing.rs",
+  "old": "down |= pressed",
+  "new": "{ let _ = pressed; down = true }",
+  "crate": "userland/apple_hid_proofs",
+  "test": "typing_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-typing-rollover-forgets",
+  "file": "userland/capsule_driver_apple_hid/src/typing.rs",
+  "old": "    *held = key_changes(held, report, |_, pressed| down |= pressed);",
+  "new": "    key_changes(held, report, |_, pressed| down |= pressed);\n    *held = report.keys;",
+  "crate": "userland/apple_hid_proofs",
+  "test": "typing_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-typing-stays-typed",
+  "file": "userland/capsule_driver_apple_hid/src/keyboard.rs",
+  "old": "        self.typed = false;\n",
+  "new": "",
+  "crate": "userland/apple_hid_proofs",
+  "test": "typing_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-typing-no-tap-ever-after",
+  "file": "userland/capsule_driver_apple_hid/src/pad.rs",
+  "old": "self.no_tap = self.last.tip",
+  "new": "self.no_tap |= self.last.tip",
+  "crate": "userland/apple_hid_proofs",
+  "test": "typing_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

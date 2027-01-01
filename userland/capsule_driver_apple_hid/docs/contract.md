@@ -35,7 +35,8 @@ cannot send anything to the keyboard or the trackpad.
 ## Privacy and persistence
 
 Every key typed on the Mac passes here. A report is decoded and posted as it
-comes and kept no longer, and nothing is written anywhere. The console hears
+comes and kept no longer, but for the time of the last key typed, in memory,
+and nothing is written anywhere. The console hears
 that the transport is up or down, whether the trackpad is read, counts of what was refused, and an errno:
 never a key, a touch, a report or when one came.
 

@@ -20,16 +20,16 @@ The USB keyboard driver is built around a controller: it waits for `driver.xhci0
 
 | Record | What happens |
 |---|---|
-| A descriptor with keys | The interface is kept, with keys of its own; one it had before is released first ([`describe`](src/interfaces.rs#L108 "describe")) |
+| A descriptor with keys | The interface is kept, with keys of its own; one it had before is released first ([`describe`](src/interfaces.rs#L113 "describe")) |
 | A descriptor with no key, as that of the trackpad, or one that cannot be read | Counted, and the interface is not read |
-| The surface of the trackpad, a feature report the kernel asked it for | Its interface is read as the trackpad from then on; one that makes no sense leaves the trackpad off, said once ([`surface`](src/interfaces.rs#L122 "surface")) |
-| A report of the trackpad | Read as multitouch, palms left out, then through the gesture engine: moves, the click, taps, a two-finger scroll ([`Pad::feed`](src/pad.rs#L56 "feed")). A press with two fingers is the right button for as long as it is held, palms and thumbs not counted ([`Press::post`](src/press.rs#L41 "post")) |
+| The surface of the trackpad, a feature report the kernel asked it for | Its interface is read as the trackpad from then on; one that makes no sense leaves the trackpad off, said once ([`surface`](src/interfaces.rs#L127 "surface")) |
+| A report of the trackpad | Read as multitouch, palms left out, then through the gesture engine: moves, the click, taps, a two-finger scroll ([`Pad::feed`](src/pad.rs#L57 "feed")). A press with two fingers is the right button for as long as it is held, palms and thumbs not counted ([`Press::post`](src/press.rs#L41 "post")). A tap within 300 ms of a typed key is a hand at rest and no click ([`fresh`](src/typing.rs#L45 "fresh")) |
 | A bad report of the trackpad | Counted, and a click held comes up; no key is touched |
-| A report of an interface kept | Read through its descriptor; letters and media keys are held apart ([`feed`](src/interface.rs#L52 "feed")) |
+| A report of an interface kept | Read through its descriptor; letters and media keys are held apart ([`feed_as`](src/interface.rs#L59 "feed_as")). The I2C driver reads its keyboard with the same file, and what typing means is added for this driver alone ([`Keyboard`](src/keyboard.rs#L24 "Keyboard")) |
 | A report of any other interface, or under a report ID with no key | Counted, touches nothing |
-| A record or report out of form or too short | Counted, every held key released ([`refuse`](src/interfaces.rs#L133 "refuse")) |
+| A record or report out of form or too short | Counted, every held key released ([`refuse`](src/interfaces.rs#L138 "refuse")) |
 
-Every held key, and a click held, is also released when the sequence of the records shows one missing, before the next is read, and when the relay closes. A sequence that goes back is of a relay opened since: every interface is forgotten with its keys, as MTP describes them again ([`follow`](src/interfaces.rs#L96 "follow")).
+Every held key, and a click held, is also released when the sequence of the records shows one missing, before the next is read, and when the relay closes. A sequence that goes back is of a relay opened since: every interface is forgotten with its keys, as MTP describes them again ([`follow`](src/interfaces.rs#L101 "follow")).
 
 ## The loop
 
