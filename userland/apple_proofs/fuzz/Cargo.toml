@@ -35,6 +35,13 @@ libfuzzer-sys = "0.4"
 apple_proofs = { path = ".." }
 
 [[bin]]
+name = "aic"
+path = "fuzz_targets/aic.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "rtkit_message"
 path = "fuzz_targets/rtkit_message.rs"
 test = false

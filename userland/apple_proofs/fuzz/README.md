@@ -8,6 +8,7 @@ the top, beyond the absence of a panic. Every target here is registered in
 
 | Target | Input |
 |---|---|
+| `aic` | An AIC of any revision whose registers say anything, under any lines opened and closed and any events |
 | `ans_queue` | The rings of the ANS over completions that say anything, a TCB that may stay and a clock that jumps, under any reads |
 | `ans_read` | The guard of the SSD: any Identify page, then any reads asked for |
 | `ans_start` | The ANS from its reset to its stop, over the model machine of the tests with a device that lies |
