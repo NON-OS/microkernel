@@ -35,6 +35,7 @@ mod exec_held_tests;
 mod fork_unmade_tests;
 mod gl_env_tests;
 mod heap_choice_tests;
+mod held_room_tests;
 mod home_make_tests;
 mod home_seed_tests;
 mod install;

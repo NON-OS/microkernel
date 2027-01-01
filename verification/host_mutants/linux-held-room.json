@@ -1,0 +1,34 @@
+[
+ {
+  "name": "a-cut-file-keeps-its-old-bytes",
+  "file": "userland/capsule_linux/src/linux/file/held/cache/room.rs",
+  "old": "                self[was..].fill(0);\n",
+  "new": "",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "held_room_tests"
+ },
+ {
+  "name": "a-large-file-stays-in-the-heap",
+  "file": "userland/capsule_linux/src/linux/file/held/cache/room.rs",
+  "old": "Room::Heap(bytes) if len <= HEAP_MOST =>",
+  "new": "Room::Heap(bytes) =>",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "held_room_tests"
+ },
+ {
+  "name": "pages-only-with-room-to-spare",
+  "file": "userland/capsule_linux/src/linux/file/held/cache/room.rs",
+  "old": "[span_for(len), exact]",
+  "new": "[span_for(len), span_for(len)]",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "held_room_tests"
+ },
+ {
+  "name": "moved-pages-lose-their-bytes",
+  "file": "userland/capsule_linux/src/linux/file/held/cache/room.rs",
+  "old": "        next[..was].copy_from_slice(self);\n",
+  "new": "",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "held_room_tests"
+ }
+]

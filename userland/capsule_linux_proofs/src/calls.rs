@@ -67,5 +67,7 @@ pub mod timeval;
 #[path = "load/mod.rs"]
 pub mod loadavg;
 
+#[path = "../../capsule_linux/src/linux/file/held/cache/room.rs"]
+pub mod held_room;
 #[path = "../../capsule_linux/src/linux/call/mem/map_exec_windows.rs"]
 pub mod map_exec_windows;

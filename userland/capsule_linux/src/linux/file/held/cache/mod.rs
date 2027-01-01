@@ -30,7 +30,9 @@
 
 mod change;
 mod flush;
+mod kernel_pages;
 mod names;
+mod room;
 mod seen;
 mod stored;
 mod table;

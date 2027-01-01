@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `put` and `set_len` on a held copy: zero-filled gaps, MAX_FILE as the limit, ENOSPC past
-//! the quota, and ENOMEM rather than an abort when the heap cannot grow.
+//! the quota, and ENOMEM rather than an abort when there is no memory for it.
 
 /*
  * Writing into a copy, and cutting or growing it, as no shared map sees
@@ -25,7 +25,9 @@
 use crate::linux::abi::errno;
 
 use super::super::super::space::copies_allow;
+use super::kernel_pages::KernelPages;
 use super::names::bytes as held_bytes;
+use super::room::Bytes;
 use super::table::{now, size, with, MAX_FILE};
 use super::too_large::too_large;
 
@@ -59,7 +61,7 @@ pub fn set_len(path: &[u8], len: u64) -> Result<(), i64> {
     room(path, len)?;
     with(path, |e| {
         grow(&mut e.data, len)?;
-        e.data.truncate(len);
+        e.data.cut(len);
         e.dirty = true;
         e.mtime_ms = now();
         Ok::<(), i64>(())
@@ -71,12 +73,8 @@ pub fn set_len(path: &[u8], len: u64) -> Result<(), i64> {
 
 /*
  * A copy grown to `len` bytes, zeros after its end: ENOMEM, not an abort,
- * when the heap of this capsule cannot hold it (the cache of a wallet on a machine
- * with no memory to spare for the large heap, heap.rs).
+ * when neither the heap of this capsule nor the machine can hold it (room.rs).
  */
-fn grow(data: &mut alloc::vec::Vec<u8>, len: usize) -> Result<(), i64> {
-    let more = len.saturating_sub(data.len());
-    data.try_reserve(more).map_err(|_| errno::ENOMEM)?;
-    data.resize(len.max(data.len()), 0);
-    Ok(())
+fn grow(data: &mut Bytes<KernelPages>, len: usize) -> Result<(), i64> {
+    data.grow(len).then_some(()).ok_or(errno::ENOMEM)
 }

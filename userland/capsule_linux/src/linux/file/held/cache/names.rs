@@ -85,6 +85,6 @@ pub fn copies(keep: impl Fn(&[u8]) -> bool) -> Vec<(Vec<u8>, Vec<u8>)> {
         .borrow()
         .iter()
         .filter(|e| keep(&e.path))
-        .map(|e| (e.path.clone(), e.data.clone()))
+        .map(|e| (e.path.clone(), e.data.to_vec()))
         .collect()
 }

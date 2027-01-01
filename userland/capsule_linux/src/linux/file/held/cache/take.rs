@@ -22,6 +22,7 @@
 use alloc::vec::Vec;
 
 use super::super::super::resolve;
+use super::room::Bytes;
 use super::stored::stored;
 use super::table::{held, now, with, Entry, CACHE};
 
@@ -38,7 +39,7 @@ pub fn hold(path: &[u8], exists: bool) -> Result<(), i64> {
     let stored = data.len() as u64;
     CACHE.0.borrow_mut().push(Entry {
         path: path.to_vec(),
-        data,
+        data: Bytes::new(data),
         dirty: !exists,
         stored,
         in_store: exists,
@@ -57,7 +58,7 @@ pub fn hold_emptied(path: &[u8], stored: u64) -> Result<(), i64> {
     }
     CACHE.0.borrow_mut().push(Entry {
         path: path.to_vec(),
-        data: Vec::new(),
+        data: Bytes::new(Vec::new()),
         dirty: true,
         stored,
         in_store: true,

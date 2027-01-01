@@ -50,7 +50,7 @@ pub fn flush(path: &[u8], keep: bool) -> Result<(), i64> {
         // In a kept home the write is on the disk only with its delta, which
         // the keeper makes without the copies held (a snapshot reads them).
         if crate::linux::keep::wants(path) {
-            let copy = all[i].data.clone();
+            let copy = all[i].data.to_vec();
             drop(all);
             crate::linux::keep::synced(Some(path), &copy)?;
             all = CACHE.0.borrow_mut();
