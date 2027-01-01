@@ -14,10 +14,19 @@ macro_rules! tool_capsule {
     };
     ($name:literal, $port:expr, $reply:literal, $reply_port:expr, $elf:expr, $bin:literal, $caps:expr) => {{
         use $crate::kernel_core::capsule_piece::Piece;
-        #[cfg(not(feature = "nonos-capsule-blobs"))]
+        #[cfg(all(not(feature = "nonos-capsule-blobs"), target_arch = "x86_64"))]
         const ELF: Piece = include_bytes!($elf);
         #[cfg(feature = "nonos-capsule-blobs")]
         const ELF: Piece = $crate::capsule_link!($bin, "elf");
+        // `$elf` is the x86_64 build; the tools of any other machine are put
+        // in one folder of its user target (mk/25-arm-tools.mk).
+        #[cfg(all(not(feature = "nonos-capsule-blobs"), not(target_arch = "x86_64")))]
+        const ELF: Piece = include_bytes!(concat!(
+            "../../../target/",
+            env!("NONOS_USER_TARGET"),
+            "/embedded-tools/",
+            $bin
+        ));
         const CERT: Piece = $crate::capsule_trust!($bin, "nonos_id_cert");
         const MANIFEST: Piece = $crate::capsule_trust!($bin, "manifest");
         const ATTESTATION: Piece = $crate::capsule_trust!($bin, "zk_trailer");

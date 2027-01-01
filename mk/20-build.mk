@@ -440,7 +440,7 @@ nonos-mk-apply-std: $(NONOS_STD_PAL_STAMP)
 # builds on one busy host came out different. The workspace pins one unit for
 # the same reason (Cargo.toml [profile.release]); tools/nix/capsules.nix sets
 # the same for its build.
-UPSTREAM_CARGO_ENV := CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+UPSTREAM_CARGO_ENV := CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1 $(NONOS_UPSTREAM_STRIP)
 
 # Unmodified crates.io binaries, built for the NONOS target through the std
 # PAL + nonos-rt start object. This is the reproducible source of the
@@ -1283,7 +1283,7 @@ ARM_KERNEL_FEATURES ?= microkernel-core$(_boot_comma)nonos-arch-preview$(if $(st
 ARM_CAPSULE_ARTIFACTS = $(foreach s,$(ARM_CAPSULES),$($(s)_BIN) $($(s)_CERT) $($(s)_MANIFEST))
 
 .PHONY: nonos-mk-arm-capsules
-nonos-mk-arm-capsules: $(ARM_CAPSULE_ARTIFACTS) $(ZK_POLICY_ROOT)
+nonos-mk-arm-capsules: $(ARM_CAPSULE_ARTIFACTS) $(ZK_POLICY_ROOT) nonos-mk-arm-tools
 
 nonos-mk-arm: | $(SIGNING_KEY)
 	@$(if $(strip $(ARM_CAPSULES)),$(MAKE) --no-print-directory NONOS_USER_TARGET=aarch64-nonos-user \
@@ -1586,7 +1586,7 @@ nonos-mk-audio-player-smoketest-test: $(proof-io_ARTIFACTS) \
 # The capsules that link against the std platform layer, kept separate from
 # the base set. The layer reaches the kernel through its pal trap, with each
 # the registers of the architecture (toolchain/nonos-std/sys/pal/nonos/trap.rs), so they
-# build for every user target; the arm desktop does not carry them yet.
+# build for every user target; the arm desktop carries ARM_TOOL_SLUGS.
 # tokio-smoke is deliberately absent. It is the async runtime gate: a timer
 # raced against an idle accept, forever, to prove the mio waker self-wakes.
 # That is a test, and in the desktop image it held a steady share of a core for
@@ -1678,8 +1678,8 @@ nonos-mk-smp-prod: $(DESKTOP_GUI_CAPSULE_ARTIFACTS) \
 # image built earlier needs its own capsule pass again before it will boot.
 # virt has no PS/2, so its keyboard and tablet need the virtio-input driver;
 # the built-in keyboard of an Apple silicon Mac needs its own.
-ARM_GUI := ARM_CAPSULES="$(DESKTOP_BASE_SLUGS) driver-virtio-input driver-apple-hid" \
-		ARM_KERNEL_FEATURES=microkernel-desktop-base$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-capsule-driver-virtio-input$(_boot_comma)nonos-capsule-driver-apple-hid
+ARM_GUI := ARM_CAPSULES="$(DESKTOP_BASE_SLUGS) $(ARM_TOOL_SLUGS) driver-virtio-input driver-apple-hid" \
+		ARM_KERNEL_FEATURES=microkernel-desktop-base$(ARM_TOOL_FEATURES)$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-capsule-driver-virtio-input$(_boot_comma)nonos-capsule-driver-apple-hid$(if $(strip $(ARM_KERNEL_EXTRA_FEATURES)),$(_boot_comma)$(strip $(ARM_KERNEL_EXTRA_FEATURES)))
 
 nonos-mk-arm-gui: nonos-mk-check-deps nonos-mk-ensure-signing-key
 	@$(MAKE) --no-print-directory $(ARM_GUI) nonos-mk-arm

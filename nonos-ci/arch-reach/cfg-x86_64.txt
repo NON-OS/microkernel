@@ -352,3 +352,7 @@ src/userspace/capsule_tide/spawn.rs 1
 src/userspace/init/injected.rs 1
     the nonos-fault-proof image's ud2 in the kernel, an x86 instruction. Elsewhere: the proof is
     x86_64's; aarch64 has its own trap proofs (boot/trap_proof.rs)
+
+src/userspace/tool_capsules/embed_macro.rs 2
+    the ELF path of an embedded tool in the x86_64 build. Elsewhere: the same tool by its
+    binary name, from the folder the arm recipe fills (mk/25-arm-tools.mk)
