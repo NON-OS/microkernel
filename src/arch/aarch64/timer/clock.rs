@@ -16,21 +16,12 @@
 
 //! The monotonic clock: CNTPCT_EL0 in nanoseconds and microseconds.
 
-use super::generic::current_count;
-use super::state::frequency;
+use super::generic::{current_count, ticks_to_microseconds, ticks_to_nanoseconds};
 
 pub fn current_time_ns() -> u64 {
-    let freq = frequency();
-    if freq == 0 {
-        return 0;
-    }
-    current_count().saturating_mul(1_000_000_000) / freq
+    ticks_to_nanoseconds(current_count())
 }
 
 pub fn current_time_us() -> u64 {
-    let freq = frequency();
-    if freq == 0 {
-        return 0;
-    }
-    current_count().saturating_mul(1_000_000) / freq
+    ticks_to_microseconds(current_count())
 }

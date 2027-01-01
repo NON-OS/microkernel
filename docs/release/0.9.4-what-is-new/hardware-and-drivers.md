@@ -59,14 +59,14 @@ No `userland/capsule_driver_*` directory was added since 0.9.3.5; the 67 existin
 | ASC mailbox and RTKit ([`rtkit_boot.rs:36`](../../../src/arch/aarch64/apple/rtkit_boot.rs#L36 "Phase")) | coprocessor | the boot handshake and the memory a coprocessor asks for, through its DART |
 | SMC ([`smc.rs:35`](../../../src/arch/aarch64/apple/smc.rs#L35 "Smc")) | system controller | keys over RTKit endpoint 0x20, power off and restart |
 | Watchdog ([`wdt.rs:42`](../../../src/arch/aarch64/apple/wdt.rs#L42 "Wdt")) | watchdog | arm, feed, disarm, restart |
-| DockChannel and MTP ([`driver.rs:68`](../../../src/arch/aarch64/apple/mtp/driver.rs#L68 "start")) | keyboard and trackpad | HID over MTP in its own DART domain; bytes relayed to the HID capsule |
+| DockChannel and MTP ([`driver.rs:72`](../../../src/arch/aarch64/apple/mtp/driver.rs#L72 "start")) | keyboard and trackpad | HID over MTP in its own DART domain; bytes relayed to the HID capsule |
 | net.raw ([`main.rs:45`](../../../userland/capsule_net_raw/src/main.rs#L45 "_start")) | lab network | raw IPv4 inject and capture on the lab card, lab build only |
 | hid_decode ([`lib.rs:30`](../../../userland/hid_decode/src/lib.rs#L30 "boot_report")) | HID library | descriptors, reports and key changes, for any transport |
 | nonos_amdgpu ([`lib.rs:23`](../../../userland/nonos_amdgpu/src/lib.rs#L23 "firmware")) | GPU library | AMD RDNA2 and RDNA3 decisions that need no card (G1); touches no register |
 
 ### Apple M5
 
-- **First stage.** iBoot enters `nonos-apple-stage1` at EL2; it reads the ADT, starts and parks every core, checks the carried kernel (two signatures, self-attestation, rollback floor) and writes the kernel device tree and handoff. [`nonos-apple-stage1/src/main.rs:127`](../../../nonos-apple-stage1/src/main.rs#L127 "CORES"), [`nonos-apple-stage1/src/kernel_check.rs:44`](../../../nonos-apple-stage1/src/kernel_check.rs#L44 "Anchors")
+- **First stage.** iBoot enters `nonos-apple-stage1` at EL2; it reads the ADT, starts and parks every core, checks the carried kernel (two signatures, self-attestation, rollback floor) and writes the kernel device tree and handoff. [`nonos-apple-stage1/src/main.rs:131`](../../../nonos-apple-stage1/src/main.rs#L131 "CORES"), [`nonos-apple-stage1/src/kernel_check.rs:44`](../../../nonos-apple-stage1/src/kernel_check.rs#L44 "Anchors")
 - **Boot object and installer.** `nonos-apple-boot-object` appends a checked kernel to the stage; `nonos-install-mac` partitions beside macOS and stages it ([docs/apple/install.md](../../apple/install.md)). [`tools/nonos-apple-boot-object/src/main.rs:84`](../../../tools/nonos-apple-boot-object/src/main.rs#L84 "main"), [`tools/nonos-install-mac/src/main.rs:92`](../../../tools/nonos-install-mac/src/main.rs#L92 "main")
 - **Firmware.** Firmware read from the macOS install is checked against its manifest before it reaches a device. [`src/arch/aarch64/apple/firmware_manifest.rs:39`](../../../src/arch/aarch64/apple/firmware_manifest.rs#L39 "Manifest")
 - **Documents.** [docs/apple/support.md](../../apple/support.md) lists each part and what it still needs; [m5-map.md](../../apple/m5-map.md) records the device tree; `docs/hardware/apple-m5-j813-*` hold the ADT, IOService and sysctl dumps.

@@ -18,39 +18,32 @@
 //! milliseconds at the frequency of the counter.
 
 use super::freq::frequency;
+use super::scale::scale;
+
+const NANOS: u64 = 1_000_000_000;
+const MICROS: u64 = 1_000_000;
+const MILLIS: u64 = 1_000;
 
 pub fn nanoseconds_to_ticks(ns: u64) -> u64 {
-    ns.saturating_mul(frequency()) / 1_000_000_000
+    scale(ns, NANOS, frequency())
 }
 
 pub fn ticks_to_nanoseconds(ticks: u64) -> u64 {
-    let freq = frequency();
-    if freq == 0 {
-        return 0;
-    }
-    ticks.saturating_mul(1_000_000_000) / freq
+    scale(ticks, frequency(), NANOS)
 }
 
 pub fn microseconds_to_ticks(us: u64) -> u64 {
-    us.saturating_mul(frequency()) / 1_000_000
+    scale(us, MICROS, frequency())
 }
 
 pub fn ticks_to_microseconds(ticks: u64) -> u64 {
-    let freq = frequency();
-    if freq == 0 {
-        return 0;
-    }
-    ticks.saturating_mul(1_000_000) / freq
+    scale(ticks, frequency(), MICROS)
 }
 
 pub fn milliseconds_to_ticks(ms: u64) -> u64 {
-    ms.saturating_mul(frequency()) / 1_000
+    scale(ms, MILLIS, frequency())
 }
 
 pub fn ticks_to_milliseconds(ticks: u64) -> u64 {
-    let freq = frequency();
-    if freq == 0 {
-        return 0;
-    }
-    ticks.saturating_mul(1_000) / freq
+    scale(ticks, frequency(), MILLIS)
 }

@@ -20,6 +20,7 @@
 mod convert;
 mod count;
 mod freq;
+mod scale;
 
 pub use convert::{
     microseconds_to_ticks, milliseconds_to_ticks, nanoseconds_to_ticks, ticks_to_microseconds,

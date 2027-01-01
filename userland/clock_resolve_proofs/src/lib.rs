@@ -44,3 +44,10 @@ pub fn pick_tsc(settled: u64, enumerated: Option<u64>, measured: u64) -> u64 {
 
 #[cfg(test)]
 mod frequency_pick_tests;
+
+// The aarch64 counter in other units, across an uptime of weeks.
+#[path = "../../../src/arch/aarch64/timer/generic/scale.rs"]
+pub mod scale;
+
+#[cfg(test)]
+mod scale_tests;

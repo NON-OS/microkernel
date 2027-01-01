@@ -17,17 +17,15 @@
 //! Arms the EL1 physical timer to fire a given number of nanoseconds from now,
 //! or turns it off.
 
-use super::generic::current_count;
+use super::generic::{current_count, nanoseconds_to_ticks};
 use super::physical::PhysicalTimer;
 use super::state::frequency;
 
 pub fn set_timer(ns: u64) {
-    let freq = frequency();
-    if freq == 0 {
+    if frequency() == 0 {
         return;
     }
-    let ticks = ns.saturating_mul(freq) / 1_000_000_000;
-    let next = current_count().saturating_add(ticks);
+    let next = current_count().saturating_add(nanoseconds_to_ticks(ns));
     PhysicalTimer::set_compare_value(next);
     PhysicalTimer::enable();
 }

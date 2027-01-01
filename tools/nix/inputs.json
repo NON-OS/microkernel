@@ -7889,6 +7889,7 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "src/arch/aarch64/timer/generic/scale.rs",
    "src/arch/wall_clock.rs",
    "src/arch/x86_64/cpu/frequency_pick.rs",
    "src/arch/x86_64/time/tsc/calibration/math.rs",

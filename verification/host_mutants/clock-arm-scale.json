@@ -1,0 +1,18 @@
+[
+ {
+  "name": "clock-arm-scale-in-one",
+  "file": "src/arch/aarch64/timer/generic/scale.rs",
+  "old": "    whole.saturating_add((count % from).saturating_mul(to) / from)\n",
+  "new": "    let _ = whole;\n    count.saturating_mul(to) / from\n",
+  "test": "",
+  "crate": "userland/clock_resolve_proofs"
+ },
+ {
+  "name": "clock-arm-scale-no-rest",
+  "file": "src/arch/aarch64/timer/generic/scale.rs",
+  "old": "    whole.saturating_add((count % from).saturating_mul(to) / from)\n",
+  "new": "    whole\n",
+  "test": "",
+  "crate": "userland/clock_resolve_proofs"
+ }
+]
