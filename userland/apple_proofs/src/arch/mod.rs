@@ -9,6 +9,12 @@ pub mod aarch64 {
     pub use crate::apple;
     pub use crate::irq_bench::{boot, cpu, pci_intx};
 
+    pub mod mmu {
+        pub mod pointer {
+            pub use crate::dma_bench::{ram, ram_span};
+        }
+    }
+
     pub mod gic {
         pub mod intid;
         pub mod irq_handlers;

@@ -22,6 +22,9 @@ pub mod asc_cpu;
 pub mod asc_mailbox;
 #[path = "../../../../src/arch/aarch64/apple/coproc_memory.rs"]
 pub mod coproc_memory;
+#[cfg(test)]
+#[path = "../../../../src/arch/aarch64/apple/coproc_memory_kernel.rs"]
+pub mod coproc_memory_kernel;
 #[path = "../../../../src/arch/aarch64/apple/coproc_memory_types.rs"]
 pub mod coproc_memory_types;
 #[path = "../../../../src/arch/aarch64/apple/dchid_event.rs"]

@@ -1,6 +1,17 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The DART files that only compute; `window` is the kernel alone.
 
+/// The set as the IOMMU contract calls it, over the DART of `dma_bench`.
+#[cfg(test)]
+#[path = "../../../../src/arch/aarch64/iommu/dart/backend"]
+pub mod backend {
+    mod calls;
+    mod frames;
+    mod state {
+        pub use crate::dma_bench::with;
+    }
+    pub use calls::{allocate_domain, attach_device, detach_device, free_domain, map, unmap};
+}
 #[path = "../../../../src/arch/aarch64/iommu/dart/geometry.rs"]
 pub mod geometry;
 #[path = "../../../../src/arch/aarch64/iommu/dart/pte.rs"]

@@ -10,6 +10,11 @@ pub mod hardware;
 // The interrupt broker of the kernel over a model AIC, at the paths its files name.
 #[cfg(test)]
 pub mod arch;
+// The memory of a coprocessor over the IOMMU contract of the kernel.
+#[cfg(test)]
+pub mod dma_bench;
+#[cfg(test)]
+mod dma_run_tests;
 pub mod hid_call;
 #[cfg(test)]
 pub mod irq_bench;
@@ -19,6 +24,16 @@ pub mod irq_bench_chip;
 mod irq_broker_gic_tests;
 #[cfg(test)]
 mod irq_broker_tests;
+/// The log of the kernel, which a failed drop writes to.
+#[cfg(test)]
+pub mod log {
+    macro_rules! line {
+        ($($what:tt)*) => { eprintln!($($what)*) };
+    }
+    pub(crate) use line as warn;
+}
+#[cfg(test)]
+pub mod memory;
 #[cfg(test)]
 pub mod process;
 #[cfg(test)]
