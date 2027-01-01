@@ -149,7 +149,7 @@ pub fn read(adt: &Adt) -> Result<Machine, MachineError> {
         let (core, cluster, die) = split_cpu_reg(reg);
         let impl_reg = node.prop("cpu-impl-reg").ok_or(MachineError::BadCpus)?;
         let impl_reg = impl_reg.get(..8).and_then(|b| b.try_into().ok()).map(u64::from_le_bytes);
-        let impl_reg = impl_reg.ok_or(MachineError::BadCpus)?;
+        let impl_reg = impl_reg.filter(|at| at % 8 == 0).ok_or(MachineError::BadCpus)?;
         let boot =
             node.prop("state").is_some_and(|s| s.split(|b| *b == 0).next() == Some(b"running"));
         booted += usize::from(boot);

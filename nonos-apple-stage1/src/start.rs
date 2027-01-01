@@ -32,6 +32,10 @@ use crate::machine::{Cpu, Machine};
 pub const RVBAR_LOCK: u64 = 1 << 0;
 pub const RVBAR_ADDR: u64 = 0x0000_ffff_ffff_f000;
 
+/// The bytes of the start registers: the system one at 4, then one of four
+/// bytes for each of eight clusters from 8.
+const START_LEN: u64 = 0x28;
+
 /// The start registers' offset into the power manager's first window, for
 /// the SoCs whose offset is known. Anything else is refused rather than
 /// guessed: a write to the wrong offset of the power manager can power
@@ -99,7 +103,9 @@ pub fn writes(
     } else {
         Some(Write::U64 { at: cpu.impl_reg, value: entry })
     };
-    let base = m.pmgr.0.checked_add(offset).ok_or(StartError::UnknownSoc)?;
+    // Written as Device memory, which faults on a word off its boundary.
+    let held = |b: &u64| b.is_multiple_of(4) && b.checked_add(START_LEN).is_some();
+    let base = m.pmgr.0.checked_add(offset).filter(held).ok_or(StartError::UnknownSoc)?;
     let system = Write::U32 { at: base + 0x4, value: 1 << (4 * cpu.cluster + cpu.core) };
     let cluster = Write::U32 { at: base + 0x8 + 4 * u64::from(cpu.cluster), value: 1 << cpu.core };
     Ok([rvbar, Some(system), Some(cluster)])

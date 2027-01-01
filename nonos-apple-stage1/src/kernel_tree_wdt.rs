@@ -40,7 +40,7 @@ const CTRL: u64 = 0x1c;
 /// The control register to clear, None when the ADT has no watchdog window.
 pub fn ctrl(adt: &Adt<'_>) -> Option<u64> {
     let (base, size) = Lineage::<4>::of(adt, "/arm-io/wdt")?.reg(0).ok()?;
-    (size >= WINDOW_LEN && base.checked_add(size).is_some()).then_some(base + CTRL)
+    (size >= WINDOW_LEN && base % 4 == 0).then_some(base + CTRL)
 }
 
 /// The control register of the second timer, None when `wdt-version` is not

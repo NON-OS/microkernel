@@ -67,3 +67,18 @@ fn what_cannot_be_started_safely_is_refused() {
     m.chip = 0x9999;
     assert_eq!(writes(&m, &e0, ENTRY, 0), Err(StartError::UnknownSoc));
 }
+
+#[test]
+fn start_registers_past_the_top_of_the_address_space_are_refused() {
+    let mut m = m5();
+    let p0 = m.cpus[1].unwrap();
+    // The last start register, of cluster 7, ends 0x28 into the block.
+    for below in [0, 4, 0x27] {
+        m.pmgr.0 = u64::MAX - 0x3_4000 - below;
+        assert_eq!(writes(&m, &p0, ENTRY, 0), Err(StartError::UnknownSoc), "{below:#x}");
+    }
+    m.pmgr.0 = u64::MAX - 0x3_4000 - 0x28;
+    assert!(writes(&m, &p0, ENTRY, 0).is_err(), "a base off a register");
+    m.pmgr.0 = u64::MAX - 0x3_4000 - 0x2b;
+    assert!(writes(&m, &p0, ENTRY, 0).is_ok());
+}

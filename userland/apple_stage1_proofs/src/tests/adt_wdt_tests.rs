@@ -57,6 +57,9 @@ fn the_control_register_iboot_arms_is_found_by_path_whatever_the_compatible() {
     let short = adt_with(vec![wdt(&["wdt,t8142"], 0x1c)]);
     assert_eq!(ctrl(&Adt::new(&short).unwrap()), None, "no write past a short window");
     assert_eq!(ctrl(&Adt::new(&adt_with(vec![])).unwrap()), None, "none without a node");
+    let mut odd = wdt(&["wdt,t8142"], 0x4000);
+    set(&mut odd, "reg", u64s(&[0x782b_0002, 0x4000]));
+    assert_eq!(ctrl(&Adt::new(&adt_with(vec![odd])).unwrap()), None, "no write off a register");
 }
 
 /// The watchdog of the M5 as its ADT lists it, its third window `len` bytes

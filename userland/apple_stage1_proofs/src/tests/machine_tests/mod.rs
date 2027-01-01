@@ -4,7 +4,7 @@
 //! and implementation registers and which one is booting; and a tree that
 //! lacks any of what booting needs refused by what it lacks.
 
-use crate::adt::Adt;
+use crate::adt::{Adt, AdtError};
 use crate::fixture::*;
 use crate::machine::{self, MachineError};
 
@@ -16,3 +16,4 @@ fn read(tree: &N) -> Result<machine::Machine, MachineError> {
 
 mod cores;
 mod m5;
+mod windows;

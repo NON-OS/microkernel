@@ -62,7 +62,7 @@ impl<'a, const N: usize> Lineage<'a, N> {
     /// ancestor `ranges` (child address, parent address, size, each in the
     /// cells that level gives). An ancestor without `ranges` passes addresses
     /// through as they are; one with `ranges` must hold the address in one of
-    /// its windows.
+    /// its windows, and the whole entry below the top of the address space.
     pub fn reg(&self, index: usize) -> Result<(u64, u64), AdtError> {
         if self.len < 2 {
             return Err(AdtError::BadValue);
@@ -87,6 +87,8 @@ impl<'a, const N: usize> Lineage<'a, N> {
             let above = self.nodes[level - 1].ok_or(AdtError::BadValue)?;
             addr = translate(bus, above, addr, size)?;
         }
+        // `ranges` bound the end of the window in child space only.
+        addr.checked_add(size).ok_or(AdtError::Untranslatable)?;
         Ok((addr, size))
     }
 }
