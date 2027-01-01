@@ -3,5 +3,12 @@
 version = 4
 
 [[package]]
+name = "apple_proofs"
+version = "0.1.0"
+
+[[package]]
 name = "partition_table_proofs"
 version = "0.1.0"
+dependencies = [
+ "apple_proofs",
+]

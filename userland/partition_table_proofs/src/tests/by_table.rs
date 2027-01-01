@@ -30,14 +30,15 @@ use crate::hardware::block_device::gpt::boot::{booted, Booted};
 use crate::hardware::block_device::gpt::places::{NONOS_DATA, NONOS_PLAN, NONOS_STORE};
 use crate::hardware::block_device::gpt::Extent;
 
-const OTHER: [u8; 16] = *b"another-system!!";
+pub(super) const OTHER: [u8; 16] = *b"another-system!!";
 const FIXED_STORE: u64 = 256;
 /// Clear of the fixed store, in blocks of 4096 bytes.
-const IN_BLOCKS: [Part; 3] = [(NONOS_STORE, 40, 59), (NONOS_PLAN, 60, 60), (NONOS_DATA, 61, 1000)];
+pub(super) const IN_BLOCKS: [Part; 3] =
+    [(NONOS_STORE, 40, 59), (NONOS_PLAN, 60, 60), (NONOS_DATA, 61, 1000)];
 const IN_SECTORS: [Part; 3] =
     [(NONOS_STORE, 300, 399), (NONOS_PLAN, 400, 401), (NONOS_DATA, 410, 4000)];
 
-fn with_magic(mut image: Vec<u8>) -> Vec<u8> {
+pub(super) fn with_magic(mut image: Vec<u8>) -> Vec<u8> {
     for sector in [FIXED_STORE, 300, 320] {
         image[sector as usize * 512..][..8].copy_from_slice(b"NONOSTR1");
     }

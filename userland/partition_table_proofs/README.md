@@ -22,12 +22,15 @@ Host proofs for the GPT reader of the kernel block layer: which table a disk nam
 | A table without a tools partition, or with two, gives none | [`tools.rs:44`](src/tests/tools.rs#L44 "two_tools_partitions_give_none") |
 | The tools type is a version 4 GUID apart from the store and plan | [`tools.rs:55`](src/tests/tools.rs#L55 "the_tools_type_is_its_own") |
 | A tools partition over the fixed sectors, with no store or plan of its own, crosses them | [`tools.rs:63`](src/tests/tools.rs#L63 "a_tools_partition_over_the_fixed_sectors_crosses_them") |
-| On a disk placed by its table alone, no GPT is no disk | [`by_table.rs:67`](src/tests/by_table.rs#L67 "no_gpt_is_no_disk") |
-| There, two damaged headers are no disk | [`by_table.rs:72`](src/tests/by_table.rs#L72 "both_headers_failed_is_no_disk") |
-| There, a table without NONOS partitions is no disk | [`by_table.rs:84`](src/tests/by_table.rs#L84 "no_nonos_partitions_is_no_disk") |
-| There, anything but one store, one plan and one data partition is no disk | [`by_table.rs:90`](src/tests/by_table.rs#L90 "anything_but_one_of_each_is_no_disk") |
-| There, a table in sectors beside one in blocks is no disk | [`by_table.rs:138`](src/tests/by_table.rs#L138 "a_table_in_sectors_beside_one_in_blocks_is_no_disk") |
-| Only the internal SSD of Apple silicon is such a disk | [`by_table.rs:165`](src/tests/by_table.rs#L165 "only_the_internal_ssd_of_apple_silicon_is_placed_by_its_table_alone") |
+| On a disk placed by its table alone, no GPT is no disk | [`by_table.rs:68`](src/tests/by_table.rs#L68 "no_gpt_is_no_disk") |
+| There, two damaged headers are no disk | [`by_table.rs:73`](src/tests/by_table.rs#L73 "both_headers_failed_is_no_disk") |
+| There, a table without NONOS partitions is no disk | [`by_table.rs:85`](src/tests/by_table.rs#L85 "no_nonos_partitions_is_no_disk") |
+| There, anything but one store, one plan and one data partition is no disk | [`by_table.rs:91`](src/tests/by_table.rs#L91 "anything_but_one_of_each_is_no_disk") |
+| There, a table in sectors beside one in blocks is no disk | [`by_table.rs:139`](src/tests/by_table.rs#L139 "a_table_in_sectors_beside_one_in_blocks_is_no_disk") |
+| Only the internal SSD of Apple silicon is such a disk | [`by_table.rs:166`](src/tests/by_table.rs#L166 "only_the_internal_ssd_of_apple_silicon_is_placed_by_its_table_alone") |
+| The same disks are found, or refused, through the driver of the SSD controller on its model | [`by_table_ans.rs:100`](src/tests/by_table_ans.rs#L100 "a_disk_is_the_same_through_the_controller") |
+| There, a block that cannot be read is never taken for a table | [`by_table_ans.rs:121`](src/tests/by_table_ans.rs#L121 "a_bad_block_in_the_way_is_never_taken_for_a_table") |
+| There, an SSD that is lost at any read is no disk | [`by_table_ans.rs:138`](src/tests/by_table_ans.rs#L138 "an_ssd_lost_on_the_way_is_no_disk") |
 | A write lands inside the store, the plan or the data partition, or is refused | [`write.rs:51`](src/tests/write.rs#L51 "every_sector_outside_the_three_partitions_is_refused") |
 | A write whose end is past 64 bits is refused | [`write.rs:69`](src/tests/write.rs#L69 "a_write_whose_end_is_past_64_bits_is_refused") |
 | A table changed after the disk was kept opens nothing | [`write.rs:82`](src/tests/write.rs#L82 "a_table_changed_after_the_disk_was_kept_opens_nothing") |

@@ -15,6 +15,10 @@ path = "src/lib.rs"
 
 [dependencies]
 
+[dev-dependencies]
+# The driver of the SSD controller, for a table read through it.
+apple_proofs = { path = "../apple_proofs" }
+
 [lints.rust]
 # cargo-fuzz builds with --cfg fuzzing; the fuzz targets reach `check` and the
 # mounted reader through it.

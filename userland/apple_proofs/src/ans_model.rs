@@ -40,7 +40,7 @@ pub enum Break {
     Fatal,
     NeverShut,
     NeverOff,
-    /// The admin command of this opcode: no answer, a failure, another tag,
+    /// The command of this opcode: no answer, a failure, another tag,
     /// or a TCB that stays.
     Silent(u8),
     Status(u8),
@@ -70,6 +70,8 @@ pub struct Machine {
     pub disk: RefCell<BTreeMap<u64, u8>>,
     /// The whole disk, when a test gives one; `disk` is then not read.
     pub image: RefCell<Vec<u8>>,
+    /// Its size in blocks, when not BLOCKS.
+    pub size: Cell<Option<u64>>,
     /// A block whose read fails with this status.
     pub bad: Cell<Option<(u64, u16)>>,
     /// A block whose read is said to be done and writes nothing.

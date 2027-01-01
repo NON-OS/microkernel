@@ -15159,10 +15159,21 @@
  },
  "userland/partition_table_proofs": {
   "exclude": [
+   "userland/apple_proofs/fuzz",
    "userland/partition_table_proofs/fuzz"
   ],
   "include": [
    ".cargo",
+   "src/arch/aarch64",
+   "src/arch/apple_hid.rs",
+   "src/arch/iommu_backend",
+   "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+   "src/arch/x86_64/acpi/parser/other/hmat_entry.rs",
+   "src/arch/x86_64/acpi/parser/other/hmat_query.rs",
+   "src/arch/x86_64/acpi/parser/other/slit_matrix.rs",
+   "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+   "src/arch/x86_64/acpi/parser/other/srat_entry.rs",
+   "src/arch/x86_64/iommu/backend",
    "src/hardware/block_device/backend.rs",
    "src/hardware/block_device/boot_rule.rs",
    "src/hardware/block_device/capacity.rs",
@@ -15197,6 +15208,14 @@
    "src/hardware/block_device/wire/row.rs",
    "src/hardware/block_device/write.rs",
    "src/hardware/block_device/write_window.rs",
+   "src/hardware/broker",
+   "src/kernel_core/init/framebuffer/packing.rs",
+   "src/memory/addr",
+   "src/memory/iommu",
+   "src/syscall/microkernel/apple_hid_read.rs",
+   "src/syscall/microkernel/errnos.rs",
+   "userland/apple_proofs",
+   "userland/capsule_desktop_shell/src/state/indicators/battery_text/reading.rs",
    "userland/partition_table_proofs"
   ],
   "md": [],

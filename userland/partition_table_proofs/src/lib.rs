@@ -25,6 +25,22 @@
 
 extern crate alloc;
 
+#[cfg(test)]
+use apple_proofs::apple;
+
+// The model machine of apple_proofs, which has it for its own tests alone.
+#[cfg(test)]
+#[path = "../../apple_proofs/src/ans_model.rs"]
+mod ans_model;
+#[cfg(test)]
+#[path = "../../apple_proofs/src/ans_model_iop.rs"]
+mod ans_model_iop;
+#[cfg(test)]
+#[path = "../../apple_proofs/src/ans_model_port.rs"]
+mod ans_model_port;
+#[cfg(test)]
+#[path = "../../apple_proofs/src/ans_model_run.rs"]
+mod ans_model_run;
 #[cfg(any(test, fuzzing))]
 pub mod check;
 #[cfg(any(test, fuzzing))]

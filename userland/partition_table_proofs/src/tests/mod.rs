@@ -20,6 +20,7 @@
 mod blocks;
 mod build;
 mod by_table;
+mod by_table_ans;
 mod layout;
 mod random;
 mod table;

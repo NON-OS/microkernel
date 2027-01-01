@@ -93,7 +93,12 @@ pub(crate) enum Answer {
 pub(crate) fn asked(image: &[u8], by_table: bool, loader: Option<&Booted>) -> Answer {
     IMAGE.set(image.to_vec());
     BY_TABLE.set(by_table);
-    match identify(backend(), loader) {
+    answer(&ROW, loader)
+}
+
+/// What the block layer makes of the drive of a row.
+pub(crate) fn answer(row: &'static Disk, loader: Option<&Booted>) -> Answer {
+    match identify(Backend::of(row, 0), loader) {
         (Found::Layout { places, tools, boot }, seen) => {
             let named = matches!(seen, Seen::At { gpt: true, .. });
             Answer::Kept { places, tools, boot, named }

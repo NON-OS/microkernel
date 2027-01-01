@@ -53,7 +53,7 @@ impl Machine {
                 assert_eq!(c.dwords, [0; 3]);
                 let mut page = [0; 4096];
                 if !self.is(Break::NoBlocks) {
-                    page[..8].copy_from_slice(&BLOCKS.to_le_bytes());
+                    page[..8].copy_from_slice(&self.size.get().unwrap_or(BLOCKS).to_le_bytes());
                 }
                 page[128 + 2] = 12;
                 self.put(c.prp1, &page);
@@ -92,7 +92,7 @@ impl Machine {
         let lba = u64::from(c.dwords[0]) | u64::from(c.dwords[1]) << 32;
         let blocks = u64::from(c.dwords[2]) + 1;
         let page = |i: u64| [c.prp1, c.prp2][i as usize];
-        assert!(lba + blocks <= BLOCKS);
+        assert!(lba + blocks <= self.size.get().unwrap_or(BLOCKS));
         let names = |b: u64| (lba..lba + blocks).contains(&b);
         if let Some((_, status)) = self.bad.get().filter(|&(b, _)| names(b)) {
             return self.complete(false, tag as u16, status);
@@ -107,6 +107,11 @@ impl Machine {
             let disk = self.disk.borrow();
             self.put(page(i), &[disk.get(&(lba + i)).copied().unwrap_or(0)]);
         }
-        self.complete(false, tag as u16, 0);
+        match self.broken.get() {
+            Some(Break::Silent(2)) => {}
+            Some(Break::WrongTag(2)) => self.complete(false, 63, 0),
+            Some(Break::Status(2)) => self.complete(false, tag as u16, 0x281),
+            _ => self.complete(false, tag as u16, 0),
+        }
     }
 }
