@@ -68,7 +68,7 @@ userland/capsule_image_viewer aarch64-nonos-user build 30
 userland/capsule_std_tests aarch64-nonos-user build 30
 userland/capsule_rustc_test aarch64-nonos-user recheck 3416
 userland/capsule_r_test aarch64-nonos-user recheck 859
-userland/capsule_zig_std aarch64-nonos-user recheck 411
+userland/capsule_zig_std aarch64-nonos-user build 463
 userland/capsule_cc_test aarch64-nonos-user recheck 151
 userland/capsule_go_test aarch64-nonos-user recheck 116
 userland/capsule_java_test aarch64-nonos-user recheck 109

@@ -82,7 +82,7 @@ its `/`), and a test removes its own as it ends. It holds no device, graphics or
   gives the parent the kernel records, the store keeps symbolic links below
   `/tmp`, where the runner now works (`userland/nonos_zig/std/place.zig`),
   and the capsule holds Network. Not yet confirmed by a booted run.
-- x86_64 only; the aarch64 suite is not built.
+- On aarch64 the suite builds and links; it has not been run there.
 - The suite has not been run over only the calls the NONOS C library answers. The library
   answers ENOSYS to io_uring_setup and futex_waitv (`userland/nonos_musl/README.md`), so the
   tests that need either do not reach a pass; only a booted run can say what the rest do.
