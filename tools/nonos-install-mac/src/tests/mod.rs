@@ -6,6 +6,7 @@ mod adopt_tests;
 mod area_tests;
 mod files_tests;
 mod firmware_made;
+mod first_record_tests;
 mod fixture;
 mod flow_tests;
 mod gone_tests;

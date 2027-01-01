@@ -66,7 +66,7 @@ records what it makes twice, in `~/Library/Application Support/NONOS/`
 ([`main.rs:102`](../../tools/nonos-install-mac/src/main.rs#L102 "state")) and in the root copy,
 `/private/var/db/nonos-install/install-record.txt` ([`ROOT_RECORD`](../../tools/nonos-install-mac/src/records.rs#L20 "ROOT_RECORD")), and
 acts only when the two are the same record, or when a run killed between the
-two writes left the root copy ahead ([`ahead`](../../tools/nonos-install-mac/src/records.rs#L55 "ahead"); [`records.rs:5`](../../tools/nonos-install-mac/src/records.rs#L5 "record")).
+two writes left the root copy ahead ([`ahead`](../../tools/nonos-install-mac/src/records.rs#L62 "ahead"); [`records.rs:5`](../../tools/nonos-install-mac/src/records.rs#L5 "record")).
 
 ## 3. Add the NONOS volume
 

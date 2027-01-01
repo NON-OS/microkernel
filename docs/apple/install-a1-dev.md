@@ -82,7 +82,10 @@ role and no group, and else `Refused(NotOurs(..))` names it and the record stays
 `RecordsDiffer` and your copy is the right one,
 `sudo target/release/nonos-install-mac uninstall --adopt-user-record`
 checks your copy against the disk (never the macOS group, only NONOS
-volumes; [`adopt.rs:21`](../../tools/nonos-install-mac/src/adopt.rs#L21 "adopt")), keeps it as root copy too, and uninstalls.
+volumes; [`adopt.rs:23`](../../tools/nonos-install-mac/src/adopt.rs#L23 "adopt")), keeps it as root copy too, and uninstalls.
+If you have no copy, or an empty one, as after a `prepare` killed between its
+two writes, the same command checks the root copy the same way, keeps it as
+yours too, and uninstalls what it names ([`adopt.rs:28`](../../tools/nonos-install-mac/src/adopt.rs#L28 "alone")).
 
 The startup picker then stops offering NONOS, since it lists volume groups.
 The boot policy recoveryOS made in step 6 stays in the Apple iSC partition,

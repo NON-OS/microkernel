@@ -74,13 +74,15 @@ folder ([`files.rs`](../../../tools/nonos-install-mac/src/files.rs#L49 "write_in
 The install record ([`record.rs`](../../../tools/nonos-install-mac/src/record.rs#L12 "Record")) is kept twice: in the Library of the person,
 and as the copy of the root at `/private/var/db/nonos-install/install-record.txt`,
 mode 0600 ([`records.rs`](../../../tools/nonos-install-mac/src/records.rs#L4 "ROOT_RECORD")). Each update writes the copy of the root first
-([`records.rs:67`](../../../tools/nonos-install-mac/src/records.rs#L67 "write_private")) and, where the other cannot be
+([`records.rs:74`](../../../tools/nonos-install-mac/src/records.rs#L74 "write_private")) and, where the other cannot be
 written, puts it back as it was. Every
 command acts only when both copies exist and are the same record, or
 neither does, with one exception: a run killed between the two writes leaves
 the copy of the root ahead, and while that copy holds every line of the other
-it is the record ([`ahead`](../../../tools/nonos-install-mac/src/records.rs#L55 "ahead")). `uninstall --adopt-user-record` checks the copy of the person
-against the disk before writing root ([`adopt.rs`](../../../tools/nonos-install-mac/src/adopt.rs#L21 "adopt")).
+it is the record ([`ahead`](../../../tools/nonos-install-mac/src/records.rs#L62 "ahead")). `uninstall --adopt-user-record` checks the copy of the person
+against the disk before writing root ([`adopt.rs`](../../../tools/nonos-install-mac/src/adopt.rs#L23 "adopt")).
+Where the person has none or an empty one, it checks the copy of the root the
+same way and writes it as theirs ([`adopt.rs:28`](../../../tools/nonos-install-mac/src/adopt.rs#L28 "alone")).
 
 ## Parts
 

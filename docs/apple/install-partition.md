@@ -80,7 +80,7 @@ the step named. Every refusal below comes before anything is written
 A stop after the resize says so and prints how to restore macOS. Running
 `uninstall` restores it in every such case, including a run cut off by a
 power loss between adding an area and recording it, or between the two
-copies of the record ([`adopt_unrecorded`](../../tools/nonos-install-mac/src/flow_unrecorded.rs#L18 "adopt_unrecorded"), [`ahead`](../../tools/nonos-install-mac/src/records.rs#L55 "ahead")).
+copies of the record ([`adopt_unrecorded`](../../tools/nonos-install-mac/src/flow_unrecorded.rs#L18 "adopt_unrecorded"), [`ahead`](../../tools/nonos-install-mac/src/records.rs#L62 "ahead")).
 
 ## Removing it
 
