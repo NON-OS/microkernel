@@ -154,6 +154,8 @@ mod pad_firmware_tests;
 #[cfg(test)]
 mod rtkit_boot_tests;
 #[cfg(test)]
+mod rtkit_oslog_tests;
+#[cfg(test)]
 mod rtkit_session_tests;
 #[cfg(test)]
 mod rtkit_tests;

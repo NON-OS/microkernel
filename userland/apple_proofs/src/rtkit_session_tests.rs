@@ -14,13 +14,13 @@ fn mgmt(kind: u64, low: u64) -> (u64, u64) {
     ((kind << 52) | low, 0)
 }
 
-fn sent(m: &Model) -> Vec<(u64, u64)> {
+pub fn sent(m: &Model) -> Vec<(u64, u64)> {
     m.to_iop.borrow_mut().drain(..).collect()
 }
 
 /// Gives each request the next 16 KiB-aligned address, or what it chose.
 #[derive(Default)]
-struct Mapper(Vec<(u8, u64, Option<u64>)>);
+pub struct Mapper(pub Vec<(u8, u64, Option<u64>)>);
 
 impl Buffers for Mapper {
     fn give(&mut self, endpoint: u8, bytes: u64, at: Option<u64>) -> Option<u64> {
@@ -31,7 +31,7 @@ impl Buffers for Mapper {
 
 /// Wake, HELLO 11..12, one map page of crash log, syslog, I/O report and
 /// 0x20, IOP and AP power ON: a running session.
-fn booted<'a>(model: &'a Model, b: &mut Mapper) -> Session<&'a Model> {
+pub fn booted<'a>(model: &'a Model, b: &mut Mapper) -> Session<&'a Model> {
     let mut s = Session::wake(model);
     assert_eq!(sent(model), [((6 << 52) | u64::from(power::INIT), 0)]);
     let map = (1 << 51) | (1 << ep::CRASHLOG) | (1 << ep::SYSLOG) | (1 << ep::IOREPORT);

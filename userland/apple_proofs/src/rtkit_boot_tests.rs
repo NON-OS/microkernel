@@ -80,3 +80,26 @@ fn a_version_neither_speaks_or_a_message_out_of_turn_is_refused() {
     assert_eq!(b.step(late), Err(Fault::Unexpected(Phase::Power, late)));
     assert_eq!(b.step(Mgmt::Other(3)), Err(Fault::Unexpected(Phase::Power, Mgmt::Other(3))));
 }
+
+#[test]
+fn a_power_state_out_of_turn_never_makes_it_run() {
+    let (mut b, _) = Boot::wake();
+    // Both powers read ON before the map is whole: recorded, and no more.
+    b.step(Mgmt::ApPower(power::ON)).unwrap();
+    b.step(Mgmt::IopPower(power::ON)).unwrap();
+    assert!(b.phase() == Phase::Hello && !b.running());
+    b.step(hello(11, 12)).unwrap();
+    let out = sent(b.step(epmap(0, 1, true)).unwrap());
+    assert_eq!(out, [epmap_reply(0, true), ap_power(power::ON)]);
+    assert!(!b.running(), "until AP power is answered");
+    b.step(Mgmt::ApPower(power::ON)).unwrap();
+    assert!(b.running());
+    // Either one going down ends it, and both ON again is running again.
+    for off in [Mgmt::IopPower(power::SLEEP), Mgmt::ApPower(power::QUIESCED)] {
+        b.step(off).unwrap();
+        assert!(!b.running(), "{off:?}");
+        b.step(Mgmt::IopPower(power::ON)).unwrap();
+        b.step(Mgmt::ApPower(power::ON)).unwrap();
+        assert!(b.running());
+    }
+}
