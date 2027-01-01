@@ -1,0 +1,31 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host-runnable proofs for USB network adapters from end to end: the shipped
+# class drivers under their shipped service loop on one thread, the shipped
+# device, DHCP and link code of net.core over smoltcp on the other, and a
+# modelled adapter with a small router behind it.
+[package]
+name = "usbnet_e2e_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_usbnet = { package = "usbnet_proofs", path = "../usbnet_proofs" }
+# The host as the driver sees it: its inbox and driver.xhci0.
+driver_host = { package = "usbnet_proofs_libc_shim", path = "../usbnet_proofs/libc_shim" }
+# The files of net.core name nonos_libc; its clock is the clock of both sides.
+nonos_libc = { package = "net_proofs_shim", path = "../net_proofs/shim" }
+nonos_sent_ledger = { path = "../sent_ledger" }
+spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }
+smoltcp = { version = "0.13", default-features = false, features = [
+  "std", "medium-ip", "medium-ethernet", "proto-ipv4", "socket-tcp", "socket-udp", "socket-dhcpv4",
+  "socket-dns",
+] }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

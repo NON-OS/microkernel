@@ -62,3 +62,20 @@ pub fn mk_yield() -> i64 {
 pub fn mk_time_adjust(_correct_ms: u64) -> i64 {
     -1
 }
+
+/// The deadline of libc, on this clock.
+#[derive(Clone, Copy)]
+pub struct Deadline {
+    end_ms: i64,
+}
+
+impl Deadline {
+    pub fn after_ms(timeout_ms: u64) -> Self {
+        let ms = i64::try_from(timeout_ms).unwrap_or(i64::MAX);
+        Self { end_ms: mk_uptime_ms().saturating_add(ms) }
+    }
+
+    pub fn expired(&self) -> bool {
+        mk_uptime_ms() >= self.end_ms
+    }
+}

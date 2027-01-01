@@ -1,0 +1,47 @@
+[
+ {
+  "name": "usb-nic-never-lost",
+  "file": "userland/nonos_usbnet/src/run/serve.rs",
+  "old": "stats.failing >= LOST_AFTER",
+  "new": "false",
+  "test": "tests::unplug",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "usb-nic-slot-kept-after-loss",
+  "file": "userland/nonos_usbnet/src/run/serve.rs",
+  "old": "                disable_slot(b.xhci, b.slot);\n",
+  "new": "",
+  "test": "tests::unplug",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "usb-nic-another-station-each-search",
+  "file": "userland/nonos_usbnet/src/scan/net.rs",
+  "old": "self.station.or_else(draw)",
+  "new": "draw()",
+  "test": "tests::unplug",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "lease-shown-with-no-link",
+  "file": "userland/capsule_net_core/src/iface/relink.rs",
+  "old": "            state::set_lease(None);\n",
+  "new": "",
+  "test": "tests::cable",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "link-back-asks-for-nothing",
+  "file": "userland/capsule_net_core/src/iface/relink.rs",
+  "old": "sockets.get_mut::<dhcpv4::Socket>(dhcp).reset();",
+  "new": "let _ = sockets.get_mut::<dhcpv4::Socket>(dhcp);",
+  "test": "tests::cable",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ }
+]

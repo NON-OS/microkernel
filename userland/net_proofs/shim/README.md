@@ -26,7 +26,7 @@ capsule and no image links it.
 | `random.rs` | Entropy for the proofs: a fixed xorshift stream, so every run draws the same keys and transaction ids |
 | `serial.rs` | One proof at a time |
 | `slices.rs` | The slice-taking calls nonos_userland_libc wraps its raw ones in (libc/src/ipc/slice.rs, slice_recv.rs, slice/bytes.rs, slice/service.rs), answered by the raw ones of this shim, so a capsule that moved to them runs here unchanged |
-| `time.rs` | A clock the proof owns |
+| `time.rs` | A clock the proof owns, and the deadline of libc on it |
 | `timeout.rs` | A bounded call, and the timeout the last one of the capsule asked for, so a proof can see what bound a call was given |
 
 It has no tests of its own; the crates that use it test through it. A call a

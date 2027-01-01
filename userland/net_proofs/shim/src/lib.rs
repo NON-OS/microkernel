@@ -47,6 +47,7 @@ pub use serial::serial;
 pub use slices::{ipc_call, ipc_recv, ipc_reply, ipc_send_to_pid, mk_thread_group, random_fill};
 pub use time::{
     advance, mk_idle_ms, mk_time_adjust, mk_time_millis, mk_uptime_ms, mk_yield, set_time, wakes,
+    Deadline,
 };
 pub use timeout::{answer_none, last_timeout_ms, mk_ipc_call_timeout, ERRNO_TIMEDOUT};
 

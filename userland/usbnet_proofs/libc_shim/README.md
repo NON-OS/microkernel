@@ -17,7 +17,7 @@ tests and fuzzing: no capsule and no image links it.
 |---|---|
 | `debug.rs` | The serial log: every line the core writes, kept for the proof |
 | `entropy.rs` | CryptoRandom, with a switch |
-| `inbox.rs` | the inbox of the core, where the requests of the net.core arrive |
+| `inbox.rs` | the inbox of the core, where the requests of the net.core arrive; empty unless a proof plays the callers |
 | `ipc.rs` | IPC: driver.xhci0 played by the proof |
 | `safe_forms.rs` | libc safe forms of the calls this stand-in fakes, each on the raw call of the stand-in, under the names and paths libc gives them |
 | `serial.rs` | One proof at a time where the core keeps state of its own: the bind budget in its xHCI client is process wide, as it is in the capsule, while the clock here is per thread, so two searches run side by side would each see the budget of the other |
