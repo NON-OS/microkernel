@@ -24,6 +24,8 @@ mod dev_chain_tests;
 mod fetch_tests;
 #[path = "gather_end_tests.rs"]
 mod gather_end_tests;
+#[path = "gather_lead_tests.rs"]
+mod gather_lead_tests;
 #[path = "gather_rig.rs"]
 mod gather_rig;
 #[path = "gather_sliced_tests.rs"]

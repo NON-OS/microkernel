@@ -45,11 +45,30 @@ pub struct Gather {
     /// When the last piece came, or the start before any did.
     last: i64,
     out: Vec<u8>,
+    /// The front of `out` that its reader found to hold nothing it waits
+    /// for (not_yet): until more comes, the first wait runs on from the
+    /// start and the quiet one has not begun.
+    lead: usize,
 }
 
 impl Gather {
     pub fn new(bounds: Bounds, now: i64) -> Gather {
-        Gather { bounds, start: now, last: now, out: Vec::new() }
+        Gather { bounds, start: now, last: now, out: Vec::new(), lead: 0 }
+    }
+
+    /// What came so far.
+    pub fn so_far(&self) -> &[u8] {
+        &self.out
+    }
+
+    /* A TLS 1.3 server may send its session tickets as soon as the
+     * handshake ends, ahead of an answer a slow node is still working out.
+     * Taken as the answer's first piece, they began the quiet wait, and an
+     * answer later than it was judged on the tickets alone: cut short. */
+    /// What came so far holds nothing of what is waited for: it is kept,
+    /// and waited past under the first wait.
+    pub fn not_yet(&mut self) {
+        self.lead = self.out.len();
     }
 
     /// The stream broke: what came before the break is judged as it is.
@@ -59,7 +78,7 @@ impl Gather {
 
     fn finish(&mut self) -> Gathered {
         let out = core::mem::take(&mut self.out);
-        if out.is_empty() {
+        if out.len() <= self.lead {
             Gathered::Nothing
         } else {
             Gathered::Whole(out)

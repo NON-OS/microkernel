@@ -1,0 +1,42 @@
+[
+ {
+  "name": "tickets-begin-the-quiet-wait",
+  "file": "userland/capsule_wallet_nonos/src/wallet/net/step/gather_take.rs",
+  "old": "        let waiting = self.out.len() <= self.lead;",
+  "new": "        let waiting = self.out.is_empty();",
+  "crate": "userland/wallet_proofs",
+  "test": "gather"
+ },
+ {
+  "name": "first-wait-from-the-tickets",
+  "file": "userland/capsule_wallet_nonos/src/wallet/net/step/gather_take.rs",
+  "old": "            (self.bounds.first_ms, self.start)",
+  "new": "            (self.bounds.first_ms, self.last)",
+  "crate": "userland/wallet_proofs",
+  "test": "gather"
+ },
+ {
+  "name": "tickets-judged-as-an-answer",
+  "file": "userland/capsule_wallet_nonos/src/wallet/net/step/gather.rs",
+  "old": "        if out.len() <= self.lead {",
+  "new": "        if out.is_empty() {",
+  "crate": "userland/wallet_proofs",
+  "test": "gather"
+ },
+ {
+  "name": "nothing-held-as-not-yet",
+  "file": "userland/capsule_wallet_nonos/src/wallet/net/step/exchange/answer.rs",
+  "old": "            gather.not_yet();\n",
+  "new": "            let _ = gather;\n",
+  "crate": "userland/wallet_proofs",
+  "test": "gather"
+ },
+ {
+  "name": "slices-never-looked-at",
+  "file": "userland/capsule_wallet_nonos/src/wallet/net/step/exchange/answer.rs",
+  "old": "                self.hold_for_answer();\n",
+  "new": "",
+  "crate": "userland/wallet_proofs",
+  "test": "gather"
+ }
+]

@@ -42,8 +42,13 @@ impl Gather {
         if ended {
             return self.finish();
         }
-        let wait = if self.out.is_empty() { self.bounds.first_ms } else { self.bounds.quiet_ms };
-        let quiet = now.saturating_sub(self.last) >= clamp(wait);
+        let waiting = self.out.len() <= self.lead;
+        let (wait, from) = if waiting {
+            (self.bounds.first_ms, self.start)
+        } else {
+            (self.bounds.quiet_ms, self.last)
+        };
+        let quiet = now.saturating_sub(from) >= clamp(wait);
         let spent = now.saturating_sub(self.start) >= clamp(self.bounds.total_ms);
         if quiet || spent {
             return self.finish();

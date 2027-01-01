@@ -70,4 +70,6 @@ pub struct Exchange {
     pub unopened: Option<&'static str>,
     /// How many bytes of the answer came, for the serial line.
     pub answer_len: usize,
+    /// Whether any of the answer itself came, past the server's tickets.
+    pub(super) answer_began: bool,
 }

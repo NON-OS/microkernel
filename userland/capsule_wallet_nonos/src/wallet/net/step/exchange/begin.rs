@@ -52,6 +52,7 @@ impl Exchange {
             tls: TlsProbe::blocked(),
             unopened: None,
             answer_len: 0,
+            answer_began: false,
         }
     }
 }
