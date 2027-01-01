@@ -47,6 +47,14 @@ pub(super) fn take_ipi() -> Option<u32> {
     Some(bit.trailing_zeros())
 }
 
+/// Leave IPI line `line` for the CPU at `index` of the roster and raise a fast
+/// IPI on it. Nothing for a place the roster does not have.
+pub(super) fn raise(index: usize, line: u32) {
+    let Some(mpidr) = roster::affinity_of(index) else { return };
+    PENDING[index].fetch_or(1 << line, Ordering::Release);
+    sysregs::send_fast_ipi(fast_ipi(mpidr_affinity(), mpidr, true));
+}
+
 /// Raise IPI line `line` on the CPU with packed affinity `target`
 /// (`cpu::pack_affinity`, what `local_id` returns).
 pub(in super::super) fn send_ipi(target: u32, line: u32) -> Result<(), ()> {
@@ -64,12 +72,10 @@ pub(in super::super) fn broadcast_ipi(line: u32) -> Result<(), ()> {
     if line >= 16 {
         return Err(());
     }
-    let (own, me) = (mpidr_affinity(), cpu_id());
+    let me = cpu_id();
     // A CPU left out is off or parked for good: nothing is sent to it.
     for index in (0..roster::len()).filter(|&i| i != me && !is_left_out(i)) {
-        let Some(mpidr) = roster::affinity_of(index) else { continue };
-        PENDING[index].fetch_or(1 << line, Ordering::Release);
-        sysregs::send_fast_ipi(fast_ipi(own, mpidr, true));
+        raise(index, line);
     }
     Ok(())
 }

@@ -32,11 +32,13 @@
 mod fiq;
 mod ipi;
 mod lines;
+mod reached;
 mod service;
 mod setup;
 
 pub(super) use fiq::{take_fiq, Fiq};
 pub(super) use ipi::{broadcast_ipi, send_ipi};
 pub(super) use lines::{close, close_unclaimed, line_of, open, reaches, take_irq};
+pub(super) use reached::say_reached;
 pub(super) use service::{complete, enter, leave};
 pub(super) use setup::{active, bring_up, bring_up_cpu};

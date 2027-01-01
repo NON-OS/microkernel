@@ -39,6 +39,7 @@ pub fn start_aps() -> Result<usize, &'static str> {
         // The registers of this CPU are final and no process runs yet: the
         // others now find out whether they may run one (ap/aarch64.rs).
         crate::arch::aarch64::user_cpu::publish();
+        crate::arch::aarch64::interrupt_controller::say_cores_reached();
         Ok(online.saturating_sub(1))
     }
 

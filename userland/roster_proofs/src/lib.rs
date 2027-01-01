@@ -16,6 +16,7 @@ pub use arch::aarch64::boot::multicore::roster_order;
 mod arrange_tests;
 mod generated_tests;
 mod hw_id_tests;
+mod reached_tests;
 mod roll_tests;
 mod sweep_tests;
 mod users_tests;

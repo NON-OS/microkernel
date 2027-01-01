@@ -29,6 +29,14 @@ mod ops;
 pub use intid::intid_of;
 pub use ops::{broadcast_ipi, end_of_interrupt, local_id, send_ipi};
 
+/// Say whether an IPI reaches every other core, on an Apple AIC. A reschedule
+/// makes an idle core look at a run queue that holds nothing yet.
+pub(crate) fn say_cores_reached() {
+    if apple_aic::active() {
+        apple_aic::say_reached(intid::SGI_RESCHEDULE);
+    }
+}
+
 /// Whether an Apple AIC, not a GIC, stands behind this module.
 pub(crate) fn is_apple() -> bool {
     apple_aic::active()

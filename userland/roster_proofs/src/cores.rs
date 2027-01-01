@@ -25,6 +25,8 @@ pub const TICK: u32 = 30;
 #[derive(Clone, Copy, PartialEq)]
 pub enum Answer {
     Comes,
+    /// Comes, and no fast IPI ever reaches it.
+    Deaf,
     /// Takes the start and is never seen again.
     Never,
     /// Firmware refuses the start.
@@ -44,6 +46,8 @@ pub struct Core {
     pub served: Vec<u32>,
     pub parked: bool,
     pub fast_ipi: bool,
+    /// Between two waits, when a fast IPI may be half taken.
+    busy: bool,
     timer_on: bool,
     order: Option<Order>,
 }
@@ -74,7 +78,8 @@ pub fn machine(affinities: &[(u64, Answer)]) {
     BORN_IN.set(MACHINE.fetch_add(1, Ordering::SeqCst) + 1);
     cores.extend(affinities.iter().map(|&(affinity, _)| (affinity, Core::default())));
     *ANSWERS.lock().unwrap() = affinities.iter().copied().collect();
-    let live = affinities.iter().filter(|(_, answer)| *answer == Answer::Comes).count();
+    let comes = |answer| matches!(answer, Answer::Comes | Answer::Deaf);
+    let live = affinities.iter().filter(|(_, answer)| comes(*answer)).count();
     *STARTED.lock().unwrap() = Some(Instant::now());
     LIVE.store(live as u32, Ordering::SeqCst);
     MPIDR.set(affinities[0].0 | MPIDR_RES1);
@@ -115,7 +120,7 @@ pub fn start(
     match answer {
         Answer::Refused => return Err(b"PSCI CPU_ON refused it"),
         Answer::Never => return Ok(()),
-        Answer::Comes | Answer::NoController | Answer::Late => {}
+        Answer::Comes | Answer::Deaf | Answer::NoController | Answer::Late => {}
     }
     let machine = MACHINE.load(Ordering::SeqCst);
     std::thread::spawn(move || {
@@ -129,8 +134,8 @@ pub fn start(
     Ok(())
 }
 
-/// Time stands still until every core that will come, or give up, has, so a slow host
-/// never turns one of them away; then each look at the clock is a second on.
+/// Time stands still until every core that will come, or give up, has, and has
+/// taken its fast IPI, so a slow host never turns one of them away; then each look at the clock is a second on.
 pub fn current_time_ns() -> u64 {
     let since = STARTED.lock().unwrap().unwrap();
     assert!(since.elapsed() < Duration::from_secs(20), "the boot CPU waits for ever");
@@ -139,7 +144,8 @@ pub fn current_time_ns() -> u64 {
     let dropped = cores.iter().all(|(affinity, core)| {
         answers[affinity] != Answer::NoController || core.parked || core.registered.is_some()
     });
-    let all = dropped && online_cpu_count() >= LIVE.load(Ordering::SeqCst);
+    let taken = cores.values().all(|core| !core.fast_ipi && !core.busy);
+    let all = dropped && taken && online_cpu_count() >= LIVE.load(Ordering::SeqCst);
     NOW.fetch_add(if all { 1_000_000_000 } else { 0 }, Ordering::SeqCst)
 }
 
@@ -149,6 +155,7 @@ pub fn give(affinity: u64, order: Order) {
 
 /// What a core does between two waits: an order of the test, then one FIQ.
 pub fn idle_cpu() {
+    own(|core| core.busy = true);
     match own(|core| core.order.take()) {
         Some(Order::Send(target, line)) => controller::send(target, line),
         Some(Order::Broadcast(line)) => controller::broadcast(line),
@@ -161,6 +168,7 @@ pub fn idle_cpu() {
             None => {}
         }
     }
+    own(|core| core.busy = false);
     std::thread::sleep(Duration::from_millis(1));
 }
 
@@ -210,8 +218,10 @@ pub mod sysregs {
             FastIpi::Global(value) => (value >> 16, value & 0xffff),
         };
         let mut cores = CORES.lock().unwrap();
+        let deaf = |a: &u64| ANSWERS.lock().unwrap()[a] == Answer::Deaf;
         let mut hit = cores.iter_mut().filter(|(a, _)| *a & 0xffff == cluster << 8 | cpu);
-        hit.next().expect("a request to a core that is not there").1.fast_ipi = true;
+        let (affinity, core) = hit.next().expect("a request to a core that is not there");
+        core.fast_ipi = !deaf(affinity);
     }
 
     pub fn mask_phys_timer() {

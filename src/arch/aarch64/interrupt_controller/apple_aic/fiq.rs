@@ -62,6 +62,7 @@ fn one_source() -> Fiq {
     let raised = fiq_sources::raised(&sysregs::snapshot());
     if raised.fast_ipi {
         sysregs::clear_fast_ipi();
+        super::reached::note();
     }
     if let Some(line) = take_ipi() {
         return Fiq::Line(line);

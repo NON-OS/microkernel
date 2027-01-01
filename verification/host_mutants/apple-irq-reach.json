@@ -1,0 +1,26 @@
+[
+ {
+  "name": "reached-by-any-fiq",
+  "file": "src/arch/aarch64/interrupt_controller/apple_aic/fiq.rs",
+  "old": "        sysregs::clear_fast_ipi();\n        super::reached::note();\n    }\n",
+  "new": "        sysregs::clear_fast_ipi();\n    }\n    super::reached::note();\n",
+  "test": "reached",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "reached-wait-no-end",
+  "file": "src/arch/aarch64/interrupt_controller/apple_aic/reached.rs",
+  "old": " && !wait.is_over(current_time_ns())",
+  "new": " && current_time_ns() > 0",
+  "test": "reached",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "reached-asks-left-out",
+  "file": "src/arch/aarch64/interrupt_controller/apple_aic/reached.rs",
+  "old": ".filter(|&index| !is_left_out(index))",
+  "new": "",
+  "test": "reached",
+  "crate": "userland/roster_proofs"
+ }
+]

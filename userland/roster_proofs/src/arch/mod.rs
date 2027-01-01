@@ -84,13 +84,19 @@ pub mod aarch64 {
         mod apple_aic {
             mod fiq;
             mod ipi;
+            mod reached;
 
             pub(super) use fiq::{take_fiq, Fiq};
             pub(super) use ipi::{broadcast_ipi, send_ipi};
+            pub(super) use reached::say_reached;
         }
 
         pub fn send(target: u32, line: u32) {
             apple_aic::send_ipi(target, line).unwrap();
+        }
+
+        pub fn say_reached(line: u32) {
+            apple_aic::say_reached(line);
         }
 
         pub fn broadcast(line: u32) {

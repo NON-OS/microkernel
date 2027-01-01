@@ -15,11 +15,12 @@ use crate::cores::{give, idle_cpu, info::BootInfo, machine, of, Answer, Order, T
 use crate::smp::topology::{core_kind, is_hybrid, record_core_kind, CoreKind};
 use crate::sys::serial::SAID;
 
-const M5: [u64; 10] = [0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x1_0100, 0x1_0101, 0x1_0102, 0x1_0103];
+pub(crate) const M5: [u64; 10] =
+    [0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x1_0100, 0x1_0101, 0x1_0102, 0x1_0103];
 static TURN: Mutex<()> = Mutex::new(());
 
 /// Boot on `boot`, with `odd` cores answering as said and the rest coming.
-fn boot(boot: u64, odd: &[(u64, Answer)]) -> MutexGuard<'static, ()> {
+pub(crate) fn boot(boot: u64, odd: &[(u64, Answer)]) -> MutexGuard<'static, ()> {
     let turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     SAID.lock().unwrap().clear();
     let answer = |a: u64| odd.iter().find(|o| o.0 == a).map_or(Answer::Comes, |o| o.1);
@@ -52,7 +53,7 @@ fn left_out_lines() -> Vec<String> {
     said
 }
 
-fn served(affinity: u64, line: u32) -> usize {
+pub(crate) fn served(affinity: u64, line: u32) -> usize {
     of(affinity, |core| core.served.iter().filter(|&&l| l == line).count())
 }
 
