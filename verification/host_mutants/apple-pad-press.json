@@ -1,0 +1,123 @@
+[
+ {
+  "name": "apple-press-always-left",
+  "file": "userland/capsule_driver_apple_hid/src/press.rs",
+  "old": "self.right = self.fingers == 2;",
+  "new": "self.right = false;",
+  "crate": "userland/apple_hid_proofs",
+  "test": "press_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-press-any-two-or-more-right",
+  "file": "userland/capsule_driver_apple_hid/src/press.rs",
+  "old": "self.fingers == 2",
+  "new": "self.fingers >= 2",
+  "crate": "userland/apple_hid_proofs",
+  "test": "press_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-press-right-for-good",
+  "file": "userland/capsule_driver_apple_hid/src/press.rs",
+  "old": "        if down {\n            self.right = self.fingers == 2;",
+  "new": "        if down {\n            self.right |= self.fingers == 2;",
+  "crate": "userland/apple_hid_proofs",
+  "test": "press_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-press-up-by-the-fingers-left",
+  "file": "userland/capsule_driver_apple_hid/src/press.rs",
+  "old": "        if !(self.right &&",
+  "new": "        self.right = self.fingers == 2;\n        if !(self.right &&",
+  "crate": "userland/apple_hid_proofs",
+  "test": "press_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-press-both-buttons",
+  "file": "userland/capsule_driver_apple_hid/src/press.rs",
+  "old": "(actions.button_down, actions.button_up) = (false, false);",
+  "new": "",
+  "crate": "userland/apple_hid_proofs",
+  "test": "press_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-press-drop-not-counted",
+  "file": "userland/capsule_driver_apple_hid/src/press.rs",
+  "old": "dropped::note(posts, ok);",
+  "new": "let _ = ok;",
+  "crate": "userland/apple_hid_proofs",
+  "test": "press_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-press-thumb-counted",
+  "file": "userland/hid_decode/src/apple_pad/track.rs",
+  "old": " && !f.thumb())",
+  "new": ")",
+  "crate": "userland/apple_hid_proofs",
+  "test": "press_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-press-palm-counted",
+  "file": "userland/hid_decode/src/apple_pad/track.rs",
+  "old": "!self.palms[usize::from(f.id)] && !f.thumb()",
+  "new": "!f.thumb()",
+  "crate": "userland/apple_hid_proofs",
+  "test": "press_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-press-not-let-go-on-a-gap",
+  "file": "userland/capsule_driver_apple_hid/src/pad.rs",
+  "old": "self.press.post(up, posts);",
+  "new": "let _ = up;",
+  "crate": "userland/apple_hid_proofs",
+  "test": "press_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-press-right-release-forgotten",
+  "file": "userland/capsule_driver_apple_hid/src/click.rs",
+  "old": "(false, false) => posts.release_owed |= bit(code)",
+  "new": "(false, false) => {}",
+  "crate": "userland/apple_hid_proofs",
+  "test": "press_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-press-release-owed-not-settled-first",
+  "file": "userland/capsule_driver_apple_hid/src/press.rs",
+  "old": "        settle(posts);\n",
+  "new": "",
+  "crate": "userland/apple_hid_proofs",
+  "test": "press_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

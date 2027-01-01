@@ -20,6 +20,8 @@ pub mod interface;
 pub mod interfaces;
 #[path = "../../capsule_driver_apple_hid/src/pad.rs"]
 pub mod pad;
+#[path = "../../capsule_driver_apple_hid/src/press.rs"]
+pub mod press;
 #[path = "../../capsule_driver_apple_hid/src/read.rs"]
 pub mod read;
 #[path = "../../capsule_driver_apple_hid/src/say.rs"]
@@ -48,7 +50,15 @@ mod interface_tests;
 #[cfg(test)]
 mod keys_tests;
 #[cfg(test)]
+mod pad_hand;
+#[cfg(test)]
 mod pad_tests;
+// The reports of the pad as the proofs of its decoder lay them out.
+#[cfg(test)]
+#[path = "../../input_proofs/src/apple_pad_wire.rs"]
+mod pad_wire;
+#[cfg(test)]
+mod press_tests;
 #[cfg(test)]
 mod quiet_tests;
 #[cfg(test)]

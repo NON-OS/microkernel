@@ -14,15 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The click of the trackpad posted so that it always comes up: a release the
-//! input queue had no room for is owed, and posted again each turn, or
+//! The buttons of the trackpad posted so that they always come up: a release
+//! the input queue had no room for is owed, and posted again each turn, or
 //! before the next report, until the queue takes it.
 
-use nonos_libc::{slice::surface::input_event_post, InputEvent, INPUT_KIND_BUTTON_UP};
+use nonos_libc::{
+    slice::surface::input_event_post, InputEvent, INPUT_KIND_BUTTON_DOWN, INPUT_KIND_BUTTON_UP,
+};
 
 use crate::count::Posts;
 use crate::input::gesture::TouchActions;
 use crate::input::publish_touch::publish_touch;
+
+const LEFT: u8 = 1;
 
 pub fn publish(posts: &mut Posts, actions: &TouchActions) {
     settle(posts);
@@ -30,27 +34,36 @@ pub fn publish(posts: &mut Posts, actions: &TouchActions) {
     publish_touch(posts, actions);
     // Which event of the report was refused is not said. A release twice is
     // nothing to the one who has the click up already.
-    posts.release_owed = match (actions.button_up, actions.button_down) {
-        (true, _) => posts.post_failures != failed,
-        // Down again: the release owed is that of this click now.
-        (false, true) => false,
-        (false, false) => posts.release_owed,
-    };
+    match (actions.button_up, actions.button_down) {
+        (true, _) if posts.post_failures != failed => posts.release_owed |= LEFT,
+        (false, false) => {}
+        // Up, or down again: the release owed is that of this click now.
+        _ => posts.release_owed &= !LEFT,
+    }
 }
 
-/// Post the release owed, if there is one.
+/// Post the releases owed, if there are any.
 pub fn settle(posts: &mut Posts) {
-    if posts.release_owed {
-        let up = InputEvent {
-            kind: INPUT_KIND_BUTTON_UP,
-            flags: 0,
-            code: 1,
-            x: 0,
-            y: 0,
-            delta_x: 0,
-            delta_y: 0,
-            timestamp_ns: 0,
-        };
-        posts.release_owed = input_event_post(&up) < 0;
+    for code in 1..=u8::BITS {
+        if posts.release_owed & bit(code) != 0 {
+            button(posts, code, false);
+        }
     }
+}
+
+/// Post the button `code`, from 1 to 8, down or up; false when the queue
+/// refused it, a release then being owed.
+pub fn button(posts: &mut Posts, code: u32, down: bool) -> bool {
+    let kind = if down { INPUT_KIND_BUTTON_DOWN } else { INPUT_KIND_BUTTON_UP };
+    let ok = input_event_post(&InputEvent { kind, code, ..InputEvent::default() }) >= 0;
+    match (down, ok) {
+        (_, true) => posts.release_owed &= !bit(code),
+        (false, false) => posts.release_owed |= bit(code),
+        (true, false) => {}
+    }
+    ok
+}
+
+const fn bit(code: u32) -> u8 {
+    1 << (code - 1)
 }

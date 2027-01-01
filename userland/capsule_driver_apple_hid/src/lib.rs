@@ -32,6 +32,7 @@ mod input;
 mod interface;
 mod interfaces;
 mod pad;
+mod press;
 mod read;
 mod run;
 mod say;

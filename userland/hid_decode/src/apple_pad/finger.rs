@@ -29,6 +29,8 @@ pub const FINGER_LEN: usize = 30;
 /// finger is not there or hovers, above them it has gone.
 const TOUCH_DOWN: u8 = 3;
 const LIFTING: u8 = 5;
+/// A flat thumb, as the same file says of contact_type.
+const THUMB: u8 = 1;
 
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
 pub struct Finger {
@@ -77,5 +79,10 @@ impl Finger {
     /// is passed over.
     pub fn down(&self) -> bool {
         self.touch_major != 0 && (TOUCH_DOWN..=LIFTING).contains(&self.state)
+    }
+
+    /// The firmware of the pad takes it for a thumb lying on the pad.
+    pub(super) fn thumb(&self) -> bool {
+        self.kind == THUMB
     }
 }

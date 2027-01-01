@@ -37,8 +37,9 @@ pub struct Counts {
 pub struct Posts {
     pub post_failures: u64,
     pub drops: DropRun,
-    /// The click was let go and the kernel was not yet told (click.rs).
-    pub release_owed: bool,
+    /// The buttons let go of which the kernel was not yet told, button 1 in
+    /// bit 0 (click.rs).
+    pub release_owed: u8,
 }
 
 pub fn one_more(count: &mut u32) {

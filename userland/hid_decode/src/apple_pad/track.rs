@@ -67,6 +67,12 @@ impl Tracker {
         }
     }
 
+    /// Fingers down in `report`, the last one given to `step`: neither palms
+    /// nor thumbs, as one often rests on the pad while another finger presses.
+    pub fn fingers(&self, report: &Report) -> usize {
+        report.down().filter(|f| !self.palms[usize::from(f.id)] && !f.thumb()).count()
+    }
+
     fn sample(&self, r: &Report, at: Option<&Finger>, n: usize, confidence: bool) -> Sample {
         let (x, y) = at.map_or((0, 0), |f| self.surface.place(f));
         let (x_max, y_max) = self.surface.span();

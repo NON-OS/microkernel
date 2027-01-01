@@ -23,7 +23,7 @@ The USB keyboard driver is built around a controller: it waits for `driver.xhci0
 | A descriptor with keys | The interface is kept, with keys of its own; one it had before is released first ([`describe`](src/interfaces.rs#L108 "describe")) |
 | A descriptor with no key, as that of the trackpad, or one that cannot be read | Counted, and the interface is not read |
 | The surface of the trackpad, a feature report the kernel asked it for | Its interface is read as the trackpad from then on; one that makes no sense leaves the trackpad off, said once ([`surface`](src/interfaces.rs#L122 "surface")) |
-| A report of the trackpad | Read as multitouch, palms left out, then through the gesture engine: moves, the click, taps, a two-finger scroll ([`Pad::feed`](src/pad.rs#L54 "feed")) |
+| A report of the trackpad | Read as multitouch, palms left out, then through the gesture engine: moves, the click, taps, a two-finger scroll ([`Pad::feed`](src/pad.rs#L56 "feed")). A press with two fingers is the right button for as long as it is held, palms and thumbs not counted ([`Press::post`](src/press.rs#L41 "post")) |
 | A bad report of the trackpad | Counted, and a click held comes up; no key is touched |
 | A report of an interface kept | Read through its descriptor; letters and media keys are held apart ([`feed`](src/interface.rs#L52 "feed")) |
 | A report of any other interface, or under a report ID with no key | Counted, touches nothing |

@@ -21,7 +21,8 @@ const FURTHEST: i32 = 36;
 struct Mac {
     driver: Interfaces,
     seq: u32,
-    down: bool,
+    /// The button held: the left or the right one, never both.
+    down: Option<u32>,
     now: u64,
 }
 
@@ -39,9 +40,12 @@ impl Mac {
     fn look(&mut self) {
         for e in take_posted() {
             match e.kind {
-                INPUT_KIND_BUTTON_DOWN | INPUT_KIND_BUTTON_UP if e.code == 1 => {
-                    assert_eq!(self.down, e.kind == INPUT_KIND_BUTTON_UP, "the click twice");
-                    self.down = !self.down;
+                INPUT_KIND_BUTTON_DOWN => {
+                    assert!((1..=2).contains(&e.code));
+                    assert_eq!(self.down.replace(e.code), None, "a second press");
+                }
+                INPUT_KIND_BUTTON_UP => {
+                    assert_eq!(self.down.take(), Some(e.code), "another button let go")
                 }
                 INPUT_KIND_POINTER_REL => {
                     assert!(e.delta_x.abs() <= FURTHEST && e.delta_y.abs() <= FURTHEST)
@@ -87,5 +91,5 @@ fuzz_target!(|data: &[u8]| {
     let last = take_posted();
     assert_eq!(last.iter().filter(|e| e.kind == INPUT_KIND_KEY_UP).count(), 1);
     let up = last.iter().filter(|e| e.kind == INPUT_KIND_BUTTON_UP).count();
-    assert_eq!(up, usize::from(mac.down), "a click left down");
+    assert_eq!(up, usize::from(mac.down.is_some()), "a click left down");
 });

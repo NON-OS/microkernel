@@ -7,7 +7,7 @@ built-in keyboard and trackpad of an Apple silicon Mac, over what the trackpad s
 
 | Target | Property checked | CI list |
 |---|---|---|
-| [`apple_pad_driver`](fuzz_targets/apple_pad_driver.rs#L55 "fuzz_target!(") | With a key held, no record of the trackpad lets it go; the click goes down and up in turn and is up once the relay closes; no report moves the pointer past the cap of the gesture engine. | nightly ([list](../../../fuzz/targets.json)) |
+| [`apple_pad_driver`](fuzz_targets/apple_pad_driver.rs#L59 "fuzz_target!(") | With a key held, no record of the trackpad lets it go; the click goes down and up in turn and is up once the relay closes; no report moves the pointer past the cap of the gesture engine. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Limits
 

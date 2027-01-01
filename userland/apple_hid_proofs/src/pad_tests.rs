@@ -8,11 +8,7 @@ use nonos_libc::take_lines;
 
 use crate::model::keyboard::{A, B, KEYBOARD, TRACKPAD};
 use crate::model::mac::{Mac, KEYBOARD_AT};
-
-// The reports of the pad as the proofs of its decoder lay them out.
-#[path = "../../input_proofs/src/apple_pad_wire.rs"]
-mod wire;
-use wire::{pad, palm, range, report, tip, Touch};
+use crate::pad_wire::{pad, palm, range, report, tip, Touch};
 
 const PAD_AT: u8 = 3;
 

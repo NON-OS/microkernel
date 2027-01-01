@@ -19,10 +19,10 @@
 
 use nonos_hid_decode::apple_pad::{Report, Sample, Surface, Tracker, REPORT_ID};
 
-use crate::click::publish;
 use crate::count::Posts;
 use crate::input::gesture::{TouchActions, TouchGesture};
 use crate::interface::Fed;
+use crate::press::Press;
 
 /// The engine takes a press or a release of the click once two samples
 /// agree, as it was made for a pad that is read over and over. This one
@@ -33,6 +33,7 @@ pub struct Pad {
     tracker: Tracker,
     gesture: TouchGesture,
     last: Sample,
+    press: Press,
     /// When the click was first seen to differ from the last report.
     unsettled: Option<u64>,
     /// The finger down landed before reports were lost, so it makes no tap.
@@ -46,6 +47,7 @@ impl Pad {
             tracker: Tracker::new(Surface::parse(answer)?),
             gesture: TouchGesture::default(),
             last: Sample::default(),
+            press: Press::default(),
             unsettled: None,
             old_touch: false,
         })
@@ -57,6 +59,7 @@ impl Pad {
         }
         let Some(report) = Report::parse(raw) else { return Fed::Refused };
         self.last = self.tracker.step(&report);
+        self.press.fingers = self.tracker.fingers(&report);
         self.unsettled = None;
         self.feel(posts);
         Fed::Taken
@@ -77,7 +80,8 @@ impl Pad {
     /// the next report starts anew. Its finger may be the one from before.
     pub fn release(&mut self, posts: &mut Posts) {
         if self.gesture.was_button {
-            publish(posts, &TouchActions { button_up: true, ..TouchActions::default() });
+            let up = TouchActions { button_up: true, ..TouchActions::default() };
+            self.press.post(up, posts);
         }
         self.old_touch |= self.last.tip;
         self.gesture = TouchGesture::default();
@@ -94,6 +98,6 @@ impl Pad {
             actions.secondary = false;
             self.old_touch = self.last.tip;
         }
-        publish(posts, &actions);
+        self.press.post(actions, posts);
     }
 }

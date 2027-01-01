@@ -20,7 +20,7 @@
 #[path = "../../capsule_driver_i2c_hid/src/input/drop_run.rs"]
 pub mod drop_run;
 #[path = "../../capsule_driver_i2c_hid/src/input/dropped.rs"]
-mod dropped;
+pub mod dropped;
 #[path = "../../capsule_driver_i2c_hid/src/input/gesture/mod.rs"]
 pub mod gesture;
 #[path = "../../capsule_driver_i2c_hid/src/input/publish_touch.rs"]

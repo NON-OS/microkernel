@@ -25,10 +25,11 @@ Host proofs of [`capsule_driver_apple_hid`](../capsule_driver_apple_hid/README.m
 | A relay not up is waited for; one that closes mid-press releases the key and ends its repeat | [`relay_tests.rs:11`](src/relay_tests.rs#L11 "a_relay_not_up_yet_is_waited_for"), [`:23`](src/relay_tests.rs#L23 "a_relay_that_closes_mid_press_releases_the_key_and_ends_its_repeat") |
 | A relay opened again is read from its own descriptors, seen closed or not | [`relay_tests.rs:35`](src/relay_tests.rs#L35 "a_relay_opened_again_is_read_from_its_own_descriptors"), [`:46`](src/relay_tests.rs#L46 "a_relay_opened_again_between_two_turns_releases_and_forgets") |
 | A read refused releases every key and is said once | [`relay_tests.rs:61`](src/relay_tests.rs#L61 "a_read_that_fails_releases_every_key_and_is_said_once") |
-| A finger moves the pointer, two scroll, a tap clicks, a palm does nothing | [`pad_tests.rs:58`](src/pad_tests.rs#L58 "a_finger_moves_the_pointer_two_scroll_and_a_tap_clicks"), [`:73`](src/pad_tests.rs#L73 "a_palm_moves_nothing") |
-| A click let go in the last report comes up, and one held still stays down | [`pad_tests.rs:83`](src/pad_tests.rs#L83 "a_click_let_go_in_the_last_report_comes_up_soon"), [`:92`](src/pad_tests.rs#L92 "a_click_held_still_stays_down") |
-| A bad report of the trackpad lets its click go and touches no key; so do a gap, a close and a refused read | [`pad_tests.rs:99`](src/pad_tests.rs#L99 "a_bad_report_of_the_pad_lets_its_click_go_and_touches_no_key"), [`:118`](src/pad_tests.rs#L118 "a_gap_a_close_and_a_refused_read_let_the_click_go") |
-| A surface that makes no sense leaves the trackpad off and the keys alone | [`pad_tests.rs:185`](src/pad_tests.rs#L185 "a_surface_that_makes_no_sense_leaves_the_pad_off_and_the_keys_alone") |
+| A finger moves the pointer, two scroll, a tap clicks, a palm does nothing | [`pad_tests.rs:54`](src/pad_tests.rs#L54 "a_finger_moves_the_pointer_two_scroll_and_a_tap_clicks"), [`:69`](src/pad_tests.rs#L69 "a_palm_moves_nothing") |
+| A click let go in the last report comes up, and one held still stays down | [`pad_tests.rs:79`](src/pad_tests.rs#L79 "a_click_let_go_in_the_last_report_comes_up_soon"), [`:88`](src/pad_tests.rs#L88 "a_click_held_still_stays_down") |
+| A press of two fingers is the right button, a thumb or palm at rest not counted, and what went down comes up | [`press_tests.rs:19`](src/press_tests.rs#L19 "two_fingers_press_the_right_button_and_any_other_number_the_left"), [`:27`](src/press_tests.rs#L27 "a_thumb_or_a_palm_at_rest_does_not_make_a_second_finger"), [`:36`](src/press_tests.rs#L36 "the_button_that_went_down_is_the_one_that_comes_up") |
+| A bad report of the trackpad lets its click go and touches no key; so do a gap, a close and a refused read | [`pad_tests.rs:95`](src/pad_tests.rs#L95 "a_bad_report_of_the_pad_lets_its_click_go_and_touches_no_key"), [`:114`](src/pad_tests.rs#L114 "a_gap_a_close_and_a_refused_read_let_the_click_go") |
+| A surface that makes no sense leaves the trackpad off and the keys alone | [`pad_tests.rs:181`](src/pad_tests.rs#L181 "a_surface_that_makes_no_sense_leaves_the_pad_off_and_the_keys_alone") |
 | The console hears counts and an errno, nothing of a key | [`quiet_tests.rs:11`](src/quiet_tests.rs#L11 "typing_says_nothing_and_a_close_says_counts_alone") |
 
 The call itself, its owner, its errnos and what it does with the record, is proved in [`hid_call/tests.rs`](../apple_proofs/src/hid_call/tests.rs#L28 "the_owner_takes_one_whole_record_a_call_in_order").
@@ -39,7 +40,7 @@ The call itself, its owner, its errnos and what it does with the record, is prov
 cargo test --manifest-path userland/apple_hid_proofs/Cargo.toml
 ```
 
-Run on 2026-12-24: 33 passed, 0 failed. Any records of the trackpad are run by the fuzz target in [`fuzz/`](fuzz/README.md).
+Run on 2027-01-01: 42 passed, 0 failed. Any records of the trackpad are run by the fuzz target in [`fuzz/`](fuzz/README.md).
 
 ## Limits
 
