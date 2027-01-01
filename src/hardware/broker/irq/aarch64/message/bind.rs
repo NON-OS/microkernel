@@ -36,7 +36,7 @@ pub(in super::super) fn bind(
     epoch: u64,
 ) -> Result<IrqBindResult, IrqBindError> {
     let handle = pci_index::lookup(req.device_id);
-    let mut binds = BINDS.lock();
+    let mut binds = crate::smp::lock_responsive(&BINDS);
     let held = binds.iter().flatten().any(|b| b.device_id == req.device_id);
     let msix = req.flags & BIND_MSIX != 0;
     if msix {

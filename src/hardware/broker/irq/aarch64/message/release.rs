@@ -27,7 +27,7 @@ use super::record::{MessageBind, BINDS};
 /// `MkIrqUnmap` of one vector of a message bind: that vector alone, as on
 /// x86. The bind goes with its last vector.
 pub(in super::super) fn unmap_vector(pid: u32, grant_id: u64) -> Result<(), IrqError> {
-    let mut binds = BINDS.lock();
+    let mut binds = crate::smp::lock_responsive(&BINDS);
     let holds = |b: &MessageBind| {
         let i = grant_id.wrapping_sub(b.base);
         b.pid == pid && b.base != 0 && i < b.count as u64 && b.live & 1 << i != 0
@@ -46,7 +46,7 @@ pub(in super::super) fn unmap_vector(pid: u32, grant_id: u64) -> Result<(), IrqE
 
 /// Close every bind `which` picks, whole. Returns the vectors closed.
 pub(in super::super) fn release_where(which: impl Fn(&MessageBind) -> bool) -> usize {
-    let mut binds = BINDS.lock();
+    let mut binds = crate::smp::lock_responsive(&BINDS);
     let mut closed = 0;
     for slot in binds.iter_mut() {
         if let Some(b) = slot.as_mut().filter(|b| which(b)) {

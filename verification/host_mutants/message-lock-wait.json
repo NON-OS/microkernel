@@ -1,0 +1,20 @@
+[
+  {
+    "name": "message-bind-waits-deaf",
+    "file": "src/hardware/broker/irq/aarch64/message/bind.rs",
+    "old": "crate::smp::lock_responsive(&BINDS)",
+    "new": "BINDS.lock()",
+    "test": "message_lock",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  },
+  {
+    "name": "message-release-waits-deaf",
+    "file": "src/hardware/broker/irq/aarch64/message/release.rs",
+    "old": "crate::smp::lock_responsive(&BINDS);\n    let mut closed",
+    "new": "BINDS.lock();\n    let mut closed",
+    "test": "message_lock",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  }
+]

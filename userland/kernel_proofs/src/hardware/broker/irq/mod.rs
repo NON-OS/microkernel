@@ -31,6 +31,8 @@ pub mod validate;
 #[cfg(test)]
 mod aarch64_share_tests;
 #[cfg(test)]
+mod message_lock_tests;
+#[cfg(test)]
 mod pool_tests;
 #[cfg(test)]
 mod share_tests;
