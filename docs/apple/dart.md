@@ -51,6 +51,7 @@ flowchart LR
 | The tables say exactly what was mapped, never alias, never lose a mapping | [`dart_table_tests.rs:51`](../../userland/apple_proofs/src/dart_table_tests.rs#L51 "a_page_maps_translates_and_unmaps"); fuzz target [`dart_table`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_table.rs#L59 "fuzz_target") |
 | Reset, TTBR before TCR, a barrier before each TLB command, retire flushes every stream on the space | [`dart_unit_tests.rs:47`](../../userland/apple_proofs/src/dart_unit_tests.rs#L47 "attach_orders_the_tables_then_the_ttbr_then_the_tcr_then_the_flush"); fuzz target [`dart_unit`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_unit.rs#L40 "fuzz_target") |
 | A stream is in one domain, whose DARTs walk one set of tables; maps whole pages, all or none; no stream on a freed root; tables freed once, never touched after | [`dart_set_tests.rs:46`](../../userland/apple_proofs/src/dart_set_tests.rs#L46 "a_dart_is_reset_for_its_first_device_only_and_a_stream_is_one_domains"); fuzz target [`userland/apple_proofs/fuzz/fuzz_targets/dart_set.rs:25`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_set.rs#L25 "fuzz_target") |
+| A device address past 40 bits, as the `vm-base` 0x10000004000 is, needs PARAMS3 to say at least 41 bits; three table levels reach it | [`dart_wide_tests.rs:18`](../../userland/apple_proofs/src/dart_wide_tests.rs#L18 "a_device_address_of_forty_one_bits_is_reached_by_a_dart_that_wide") |
 
 Fuzz runs on the build host with `cargo fuzz run <target> --
 -max_total_time=60` in `userland/apple_proofs/fuzz`, at the commit that
