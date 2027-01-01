@@ -8,6 +8,7 @@ mod files_tests;
 mod firmware_made;
 mod fixture;
 mod flow_tests;
+mod gone_tests;
 mod hints_tests;
 #[cfg(feature = "partition")]
 mod layout_tests;

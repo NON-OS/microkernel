@@ -56,8 +56,9 @@ stateDiagram-v2
   recorded group whole, or the recorded volume alone before macOS was
   installed onto it. It refuses the macOS group, and a group holding any
   volume not named `NONOS` or `NONOS - Data`, or in a shared role
-  ([`guard.rs:162`](../../../tools/nonos-install-mac/src/guard.rs#L162 "SHARED")). A
-  recorded group or volume already gone counts as removed. It never
+  ([`guard.rs:169`](../../../tools/nonos-install-mac/src/guard.rs#L169 "SHARED")). A
+  recorded group or volume already gone counts as removed; a group gone
+  while the recorded volume is still there does not ([`guard.rs:140`](../../../tools/nonos-install-mac/src/guard.rs#L140 "alone")). It never
   selects by name.
 
 ## Files and the record

@@ -125,7 +125,7 @@ const SHARED: [&str; 3] = ["Preboot", "Recovery", "VM"];
 
 /// Exactly what `record` names, never selected by name: a group that is not
 /// the default and whose every volume is NONOS or NONOS - Data in no shared
-/// role, or the added volume while it still has no group. `group_of` gives
+/// role, or the added volume while it is in no group. `group_of` gives
 /// the group of a volume from `diskutil info`.
 pub fn plan_remove(
     record: &Record,
@@ -136,14 +136,16 @@ pub fn plan_remove(
     let all: Vec<&Volume> = containers.iter().flat_map(|c| &c.volumes).collect();
     let added =
         record.volume.as_ref().and_then(|u| all.iter().find(|v| v.uuid.eq_ignore_ascii_case(u)));
+    // In no group, it goes only as `prepare` made it.
+    let alone = |v: &Volume| match v.name == VOLUME_NAME && v.roles.is_empty() {
+        true => Ok(Removal::Volume(v.uuid.clone())),
+        false => Err(Refusal::NotOurs(v.device.clone())),
+    };
     let group = match (&record.group, added) {
         (Some(g), _) => g.clone(),
         (None, Some(v)) => match group_of(v) {
             Some(g) => g,
-            None if v.name == VOLUME_NAME && v.roles.is_empty() => {
-                return Ok(Removal::Volume(v.uuid.clone()))
-            }
-            None => return Err(Refusal::NotOurs(v.device.clone())),
+            None => return alone(v),
         },
         (None, None) if record.volume.is_some() => return Ok(Removal::Gone),
         (None, None) => return Err(Refusal::NoRecord),
@@ -156,7 +158,12 @@ pub fn plan_remove(
         .filter(|v| group_of(v).is_some_and(|g| g.eq_ignore_ascii_case(&group)))
         .collect();
     if members.is_empty() {
-        return Ok(Removal::Gone);
+        // The group is not listed; the volume on record may still be there.
+        return match added {
+            None => Ok(Removal::Gone),
+            Some(v) if group_of(v).is_none() => alone(v),
+            Some(v) => Err(Refusal::NotOurs(v.device.clone())),
+        };
     }
     for v in members {
         if !is_nonos(&v.name) || v.roles.iter().any(|r| SHARED.contains(&r.as_str())) {

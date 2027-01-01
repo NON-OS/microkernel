@@ -75,7 +75,10 @@ From the default macOS:
 
 It removes exactly the volume group it recorded, and nothing if there is no
 record or the record names anything else ([`flow_uninstall.rs:15`](../../tools/nonos-install-mac/src/flow_uninstall.rs#L15 "uninstall")). A
-recorded group that is already gone counts as removed. If it stops with
+recorded group that is already gone counts as removed, unless the volume
+`prepare` added is still there: that goes only while it is named `NONOS`, with no
+role and no group, and else `Refused(NotOurs(..))` names it and the record stays
+([`guard.rs:140`](../../tools/nonos-install-mac/src/guard.rs#L140 "alone")). If it stops with
 `RecordsDiffer` and your copy is the right one,
 `sudo target/release/nonos-install-mac uninstall --adopt-user-record`
 checks your copy against the disk (never the macOS group, only NONOS
