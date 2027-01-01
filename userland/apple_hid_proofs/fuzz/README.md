@@ -9,6 +9,7 @@ built-in keyboard and trackpad of an Apple silicon Mac, over what each of them s
 |---|---|---|
 | [`apple_pad_driver`](fuzz_targets/apple_pad_driver.rs#L59 "fuzz_target!(") | With a key held, no record of the trackpad lets it go; the click goes down and up in turn and is up once the relay closes; no report moves the pointer past the cap of the gesture engine. | nightly ([list](../../../fuzz/targets.json)) |
 | [`apple_keys_driver`](fuzz_targets/apple_keys_driver.rs#L59 "fuzz_target!(") | Any reports of the keyboard, with Fn and media keys, lost records and time between them: no key comes up that is not down, and none is down once the relay closes. | nightly ([list](../../../fuzz/targets.json)) |
+| [`apple_mouse_driver`](fuzz_targets/apple_mouse_driver.rs#L58 "fuzz_target!(") | Any reports of the trackpad as a mouse, among finger reports and new descriptors: a button goes down and up in turn and is up once the relay closes, and a key held stays. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Limits
 

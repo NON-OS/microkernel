@@ -33,6 +33,7 @@ Host proofs of [`capsule_driver_apple_hid`](../capsule_driver_apple_hid/README.m
 | A keyboard with no Fn keeps its F keys, and a report cut before the Fn key is refused | [`layer_tests.rs:65`](src/layer_tests.rs#L65 "a_keyboard_with_no_fn_keeps_its_f_keys_and_one_cut_before_it_is_refused") |
 | A bad report of the trackpad lets its click go and touches no key; so do a gap, a close and a refused read | [`pad_tests.rs:95`](src/pad_tests.rs#L95 "a_bad_report_of_the_pad_lets_its_click_go_and_touches_no_key"), [`:114`](src/pad_tests.rs#L114 "a_gap_a_close_and_a_refused_read_let_the_click_go") |
 | A surface that makes no sense leaves the trackpad off and the keys alone | [`pad_tests.rs:181`](src/pad_tests.rs#L181 "a_surface_that_makes_no_sense_leaves_the_pad_off_and_the_keys_alone") |
+| Laid out as on an M5: any value of its Fn field is Fn and Eject is not; the pad moves and clicks as a mouse, lets the click go, and stops being one at its first finger report; vendor interfaces disturb nothing | [`m5_tests.rs:30`](src/m5_tests.rs#L30 "any_value_of_the_fn_field_is_fn_and_eject_beside_it_is_not"), [`:42`](src/m5_tests.rs#L42 "the_pad_moves_and_clicks_with_no_finger_in_its_reports"), [`:57`](src/m5_tests.rs#L57 "a_click_of_the_mouse_is_let_go_by_a_bad_report_a_gap_and_a_close"), [`:76`](src/m5_tests.rs#L76 "the_first_finger_report_ends_the_mouse_and_the_surface_alone_does_not"), [`:85`](src/m5_tests.rs#L85 "the_interfaces_of_a_vendor_are_counted_and_leave_the_keyboard_alone") |
 | The console hears counts and an errno, nothing of a key | [`quiet_tests.rs:11`](src/quiet_tests.rs#L11 "typing_says_nothing_and_a_close_says_counts_alone") |
 
 The call itself, its owner, its errnos and what it does with the record, is proved in [`hid_call/tests.rs`](../apple_proofs/src/hid_call/tests.rs#L28 "the_owner_takes_one_whole_record_a_call_in_order").
@@ -43,7 +44,7 @@ The call itself, its owner, its errnos and what it does with the record, is prov
 cargo test --manifest-path userland/apple_hid_proofs/Cargo.toml
 ```
 
-Run on 2027-01-01: 52 passed, 0 failed. Any records of the keyboard and of the trackpad are run by the fuzz targets in [`fuzz/`](fuzz/README.md).
+Run on 2027-01-01: 57 passed, 0 failed. Any records of the keyboard and of the trackpad are run by the fuzz targets in [`fuzz/`](fuzz/README.md).
 
 ## Limits
 

@@ -22,6 +22,8 @@ pub mod interfaces;
 pub mod keyboard;
 #[path = "../../capsule_driver_apple_hid/src/layer.rs"]
 pub mod layer;
+#[path = "../../capsule_driver_apple_hid/src/mouse.rs"]
+pub mod mouse;
 #[path = "../../capsule_driver_apple_hid/src/pad.rs"]
 pub mod pad;
 #[path = "../../capsule_driver_apple_hid/src/press.rs"]
@@ -30,6 +32,8 @@ pub mod press;
 pub mod read;
 #[path = "../../capsule_driver_apple_hid/src/say.rs"]
 pub mod say;
+#[path = "../../capsule_driver_apple_hid/src/trackpad.rs"]
+pub mod trackpad;
 #[path = "../../capsule_driver_apple_hid/src/turn.rs"]
 pub mod turn;
 #[path = "../../capsule_driver_apple_hid/src/typing.rs"]
@@ -57,6 +61,8 @@ mod interface_tests;
 mod keys_tests;
 #[cfg(test)]
 mod layer_tests;
+#[cfg(test)]
+mod m5_tests;
 #[cfg(test)]
 mod pad_hand;
 #[cfg(test)]

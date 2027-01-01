@@ -2,7 +2,10 @@
 
 The trackpad is the interface `multi-touch` of the HID transport
 ([`adt.tsv:140`](../hardware/apple-m5-j813-adt.tsv#L140 "multi-touch"), [input-mtp.md](input-mtp.md)). It reports touches only
-with firmware from macOS ([firmware.md](firmware.md)). This page covers how
+with firmware from macOS ([firmware.md](firmware.md)). Its descriptor also has a
+mouse report, moves and buttons (macOS 26.7.3, 25G342), which the
+[driver](../../userland/capsule_driver_apple_hid/README.md) reads until the first touch.
+Whether it sends one without firmware is not known. This page covers how
 the kernel loads it. Nothing here has run on an M5: the steps are those of
 Asahi Linux (AsahiLinux/linux at 8488d50bbc52), shown against a model.
 

@@ -26,15 +26,13 @@ use crate::count::{one_more, Counts, Posts};
 use crate::hid_record::{record, KIND_DESCRIPTOR, KIND_FEATURE};
 use crate::interface::Fed;
 use crate::keyboard::Keyboard;
-use crate::pad::Pad;
-use crate::say;
+use crate::trackpad::Trackpad;
 use crate::typing::Typing;
 
 #[derive(Default)]
 pub struct Interfaces {
     open: BTreeMap<u8, Keyboard>,
-    /// The trackpad and its interface, once it gave its surface.
-    pad: Option<(u8, Pad)>,
+    trackpad: Trackpad,
     /// The sequence the next record carries, once one was read.
     next: Option<u32>,
     typing: Typing,
@@ -52,16 +50,11 @@ impl Interfaces {
             KIND_FEATURE => return self.surface(iface, bytes),
             _ => {}
         }
-        if let Some((_, pad)) = self.pad.as_mut().filter(|(at, _)| *at == iface) {
-            match pad.feed(bytes, self.typing.fresh(), &mut self.posts) {
-                Fed::Taken => {}
-                Fed::NotOurs => one_more(&mut self.counts.unknown),
-                Fed::Refused => {
-                    one_more(&mut self.counts.refused);
-                    pad.release(&mut self.posts);
-                }
-            }
-            return;
+        match self.trackpad.feed(iface, bytes, self.typing.fresh(), &mut self.posts) {
+            None => {}
+            Some(Fed::Taken) => return,
+            Some(Fed::NotOurs) => return one_more(&mut self.counts.unknown),
+            Some(Fed::Refused) => return one_more(&mut self.counts.refused),
         }
         let Some(interface) = self.open.get_mut(&iface) else {
             return one_more(&mut self.counts.unknown);
@@ -84,16 +77,12 @@ impl Interfaces {
     pub fn tick(&mut self, now_ms: u64) {
         self.typing.tick(now_ms);
         self.open.values_mut().for_each(|i| i.tick(now_ms));
-        if let Some((_, pad)) = &mut self.pad {
-            pad.tick(now_ms, &mut self.posts);
-        }
+        self.trackpad.tick(now_ms, &mut self.posts);
     }
 
     pub fn release_all(&mut self) {
         self.open.values_mut().for_each(Keyboard::release_all);
-        if let Some((_, pad)) = &mut self.pad {
-            pad.release(&mut self.posts);
-        }
+        self.trackpad.release(&mut self.posts);
     }
 
     /// Hold the record to the sequence. One that goes back is of a relay
@@ -114,10 +103,12 @@ impl Interfaces {
         if let Some(mut before) = self.open.remove(&iface) {
             before.release_all();
         }
+        let pointer = self.trackpad.describe(iface, descriptor, &mut self.posts);
         match Keyboard::new(descriptor) {
             Some(interface) => {
                 self.open.insert(iface, interface);
             }
+            None if pointer => {}
             None => one_more(&mut self.counts.ignored),
         }
     }
@@ -125,14 +116,10 @@ impl Interfaces {
     /// The kernel asks the trackpad alone for a feature report, so the
     /// interface that answered is the trackpad.
     fn surface(&mut self, iface: u8, answer: &[u8]) {
-        if let Some((_, mut before)) = self.pad.take() {
-            before.release(&mut self.posts);
-        }
+        self.trackpad.surface(iface, answer, &mut self.posts);
         if let Some(mut keys) = self.open.remove(&iface) {
             keys.release_all();
         }
-        self.pad = Pad::new(answer).map(|pad| (iface, pad));
-        say::trackpad(self.pad.is_some());
     }
 
     fn refuse(&mut self) {

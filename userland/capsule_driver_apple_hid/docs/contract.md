@@ -58,7 +58,8 @@ releases that click alone.
 ## State ownership
 
 The layout of each interface with the keys held on it, the sequence of the
-last record, the surface of the trackpad with the gesture under way, and
+last record, the buttons held as a mouse, the surface of the trackpad with the
+gesture under way, and
 the counts. The relay and MTP are of the kernel.
 
 ## Operating rules
@@ -72,6 +73,6 @@ the counts. The relay and MTP are of the kernel.
 
 The keys and media keys of each interface whose descriptor lays them out in
 slots, with modifiers, layouts and repeat, and what the Fn key makes of
-others. The trackpad,
-once the kernel has its surface: moves, the click, the right button as a
+others. The trackpad as a mouse, moves and buttons, and
+once the kernel has its surface its fingers: moves, the click, the right button as a
 press of two fingers, taps and a two-finger scroll, palms left out.

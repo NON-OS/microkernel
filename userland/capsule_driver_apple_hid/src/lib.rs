@@ -33,11 +33,13 @@ mod interface;
 mod interfaces;
 mod keyboard;
 mod layer;
+mod mouse;
 mod pad;
 mod press;
 mod read;
 mod run;
 mod say;
+mod trackpad;
 mod turn;
 mod typing;
 

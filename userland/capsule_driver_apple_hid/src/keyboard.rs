@@ -46,7 +46,9 @@ impl Keyboard {
         }
         let Self { read, layer, down, typed } = self;
         read.feed_as(raw, |keys, body, mut report| {
-            // Without an Fn key nothing could reach the keys behind it.
+            // Any value but 0 is Fn held, as hid-apple.c of Linux reads the
+            // usage (AsahiLinux/linux at 8488d50bbc52, `fn_on = !!value`);
+            // an M5 gives it seven bits. Without an Fn key nothing could reach the keys behind it.
             if let Some(f) = keys.function {
                 report = layer.apply(report, value(body, f.at, f.size, 0)? != 0);
             }

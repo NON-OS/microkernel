@@ -51,3 +51,10 @@ path = "fuzz_targets/apple_keys_driver.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "apple_mouse_driver"
+path = "fuzz_targets/apple_mouse_driver.rs"
+test = false
+doc = false
+bench = false

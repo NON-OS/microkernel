@@ -1,0 +1,134 @@
+[
+ {
+  "name": "apple-mouse-of-another-report",
+  "file": "userland/capsule_driver_apple_hid/src/mouse.rs",
+  "old": "*r.0 == self.layout.id",
+  "new": "*r.0 != 0",
+  "crate": "userland/apple_hid_proofs",
+  "test": "m5_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-mouse-button-moved-by-one",
+  "file": "userland/capsule_driver_apple_hid/src/mouse.rs",
+  "old": "flag(body, at)?) << i",
+  "new": "flag(body, at)?) << (i + 1)",
+  "crate": "userland/apple_hid_proofs",
+  "test": "m5_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-mouse-short-report-read",
+  "file": "userland/capsule_driver_apple_hid/src/mouse.rs",
+  "old": "let Some((delta_x, delta_y, buttons)) = self.read(body) else { return Fed::Refused };",
+  "new": "let (delta_x, delta_y, buttons) = self.read(body).unwrap_or((0, 0, self.down));",
+  "crate": "userland/apple_hid_proofs",
+  "test": "m5_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-mouse-click-kept-on-release",
+  "file": "userland/capsule_driver_apple_hid/src/mouse.rs",
+  "old": "if self.down != 0 {",
+  "new": "if self.down == u8::MAX {",
+  "crate": "userland/apple_hid_proofs",
+  "test": "m5_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-mouse-goes-on-beside-the-fingers",
+  "file": "userland/capsule_driver_apple_hid/src/trackpad.rs",
+  "old": "                    self.drop_mouse(Some(iface), posts);\n                    return Some(Fed::Taken);",
+  "new": "                    return Some(Fed::Taken);",
+  "crate": "userland/apple_hid_proofs",
+  "test": "m5_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-mouse-ends-with-the-surface",
+  "file": "userland/capsule_driver_apple_hid/src/trackpad.rs",
+  "old": "        if let Some((_, mut before)) = self.pad.take() {",
+  "new": "        self.mouse = None;\n        if let Some((_, mut before)) = self.pad.take() {",
+  "crate": "userland/apple_hid_proofs",
+  "test": "m5_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-mouse-outlives-its-descriptor",
+  "file": "userland/capsule_driver_apple_hid/src/trackpad.rs",
+  "old": "        self.drop_mouse(Some(iface), posts);\n        let Some(mouse)",
+  "new": "        let Some(mouse)",
+  "crate": "userland/apple_hid_proofs",
+  "test": "m5_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-mouse-bad-report-keeps-the-click",
+  "file": "userland/capsule_driver_apple_hid/src/trackpad.rs",
+  "old": "if read == Fed::Refused {",
+  "new": "if read == Fed::NotOurs {",
+  "crate": "userland/apple_hid_proofs",
+  "test": "m5_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-mouse-with-no-report-id",
+  "file": "userland/capsule_driver_apple_hid/src/mouse.rs",
+  "old": "layout.ids && ",
+  "new": "",
+  "crate": "userland/apple_hid_proofs",
+  "test": "interface_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-trackpad-read-with-the-usual-bound",
+  "file": "userland/hid_decode/src/report/parse.rs",
+  "old": "walk(desc, MAX_REPORT_BITS)",
+  "new": "walk(desc, USUAL_REPORT_BITS)",
+  "crate": "userland/apple_hid_proofs",
+  "test": "m5_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "hid-usual-walk-with-the-wide-bound",
+  "file": "userland/hid_decode/src/report/parse.rs",
+  "old": "    walk(desc, USUAL_REPORT_BITS)",
+  "new": "    walk(desc, MAX_REPORT_BITS)",
+  "crate": "userland/usb_proofs",
+  "test": "bound_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "hid-report-past-the-bound-of-its-walk",
+  "file": "userland/hid_decode/src/report/main_item.rs",
+  "old": "        self.hold(at + bits)?;\n",
+  "new": "",
+  "crate": "userland/usb_proofs",
+  "test": "bound_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]
