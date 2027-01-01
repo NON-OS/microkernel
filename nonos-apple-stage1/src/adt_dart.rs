@@ -124,14 +124,9 @@ fn read(
     arm_io: Node<'_>,
     node: Node<'_>,
 ) -> Result<bool, DartError> {
-    let mut path = [0u8; 64];
-    let name = node.name();
-    let len = 8 + name.len();
-    let at = path.get_mut(..len).ok_or(DartError::Adt(AdtError::BadValue))?;
-    at[..8].copy_from_slice(b"/arm-io/");
-    at[8..].copy_from_slice(name);
-    let path = core::str::from_utf8(at).map_err(|_| DartError::Adt(AdtError::BadValue))?;
-    let lineage = Lineage::<4>::of(adt, path).ok_or(DartError::Adt(AdtError::BadValue))?;
+    // By the node, not its name, which another node may have too.
+    let lineage = Lineage::<4>::of(adt, "/arm-io").and_then(|l| l.below(node));
+    let lineage = lineage.ok_or(DartError::Adt(AdtError::BadValue))?;
     if !matches!(node.prop("vm-base").map(<[u8]>::len), None | Some(4) | Some(8)) {
         return Err(DartError::VmBase);
     }

@@ -52,6 +52,13 @@ impl<'a, const N: usize> Lineage<'a, N> {
         Some(Self { nodes, len })
     }
 
+    /// The lineage of `child`, a child of the node this one ends with.
+    pub fn below(mut self, child: Node<'a>) -> Option<Self> {
+        *self.nodes.get_mut(self.len)? = Some(child);
+        self.len += 1;
+        Some(self)
+    }
+
     pub fn node(&self) -> Node<'a> {
         // `of` always fills at least the root.
         self.nodes[self.len - 1].unwrap_or_else(|| unreachable!())
@@ -80,8 +87,7 @@ impl<'a, const N: usize> Lineage<'a, N> {
         }
         let mut addr = read_cells(reg, at, ac)?;
         let size = read_cells(reg, at + ac * 4, sc)?;
-        // Up from the parent: each bus maps its children addresses into its
-        // the space of own parent.
+        // Up from the parent: each bus maps child addresses into the space above.
         for level in (1..self.len - 1).rev() {
             let bus = self.nodes[level].ok_or(AdtError::BadValue)?;
             let above = self.nodes[level - 1].ok_or(AdtError::BadValue)?;

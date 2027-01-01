@@ -5,7 +5,7 @@
 //! several DART windows has each described and no mapper taken; an `instance` not 16
 //! bytes a window, or naming no DART, leaves that DART out.
 
-use super::adt_dart_tests::{adt_with, dart_named, mapper};
+use super::adt_dart_tests::{adt_with, dart, dart_named, mapper};
 use crate::adt::Adt;
 use crate::adt_dart::PHANDLE_BASE;
 use crate::adt_dart::{find, Dart, DartError};
@@ -72,4 +72,18 @@ fn a_window_whose_end_runs_past_the_address_space_leaves_its_dart_out() {
     let why = d.refused.map(|r| r.why);
     assert!(matches!(why, Some(DartError::Window | DartError::Adt(_))), "{why:?}");
     assert_eq!((d.count, d.left_out), (0, 1));
+}
+
+#[test]
+fn a_dart_is_read_at_its_own_window_whatever_its_name() {
+    let named = |at, phandle| dart("dart-x", at, 1, vec![mapper("m", phandle, 2)]);
+    let twins = vec![named(0x0_7480_0000, 0x60), named(0x0_7500_0000, 0x61)];
+    let d = find(&Adt::new(&adt_with(twins)).unwrap()).unwrap();
+    assert_eq!((d.resolve(0x60), d.resolve(0x61)), (Some((0, 2)), Some((1, 2))));
+    assert_eq!(d.units[0], Some(Dart { base: 0x2_8480_0000, size: 0x4000 }));
+    assert_eq!(d.units[1], Some(Dart { base: 0x2_8500_0000, size: 0x4000 }), "the second one");
+    // A name that is a path to another node.
+    let other = dart("aic/", 0x0_7500_0000, 1, vec![]);
+    let d = find(&Adt::new(&adt_with(vec![other])).unwrap()).unwrap();
+    assert_eq!(d.units[0], Some(Dart { base: 0x2_8500_0000, size: 0x4000 }), "not the AIC");
 }
