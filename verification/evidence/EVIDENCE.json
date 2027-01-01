@@ -19,7 +19,7 @@
   },
   "proof_systems": {
     "kani": {
-      "harnesses": 122
+      "harnesses": 125
     },
     "lean_extraction": {
       "bv_decide_calls": 4,
