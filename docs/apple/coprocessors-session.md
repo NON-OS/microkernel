@@ -29,10 +29,11 @@ sequenceDiagram
 
 A power report is recorded whenever it comes ([`rtkit_boot.rs:102`](../../src/arch/aarch64/apple/rtkit_boot.rs#L102 "Power")). An IOP power ON
 before the last map page sends AP power ON right after the reply of that page
-([`rtkit_boot.rs:110`](../../src/arch/aarch64/apple/rtkit_boot.rs#L110 "on")). A second
+([`rtkit_boot.rs:111`](../../src/arch/aarch64/apple/rtkit_boot.rs#L111 "on")). A second
 HELLO, a map page out of turn, or a version neither side speaks is a
-[`Fault`](../../src/arch/aarch64/apple/rtkit_boot.rs#L45 "Fault"), and the coprocessor is not used. [`running()`](../../src/arch/aarch64/apple/rtkit_boot.rs#L118 "running") holds only once AP
-power ON was sent and both power states read ON.
+[`Fault`](../../src/arch/aarch64/apple/rtkit_boot.rs#L45 "Fault"), and the coprocessor is not used. [`running()`](../../src/arch/aarch64/apple/rtkit_boot.rs#L119 "running") holds only once AP
+power ON was sent and both power states read ON. The AP power answered must be
+the one sent, whole; of an IOP power only the low byte is read.
 
 ## A session
 

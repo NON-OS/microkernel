@@ -76,6 +76,7 @@ fn the_step_reached_follows_the_handshake() {
         waking = w;
         assert_eq!(Reached::from(waking.phase()), then);
     }
+    assert_eq!(waking.power(), (0x20, 0), "as it came, and none of this side");
 }
 
 fn iface(name: &str, phase: Of) -> Option<Iface> {

@@ -82,6 +82,12 @@ impl<R: AscRegs> BringUp<R> {
         self.session.boot.phase()
     }
 
+    /// The power states last reported, that of the coprocessor and that it
+    /// holds of this side, as they came; 0 where none did.
+    pub fn power(&self) -> (u16, u16) {
+        (self.session.boot.iop, self.session.boot.ap)
+    }
+
     pub fn step<H: Hold>(mut self, memory: &mut H, now: u64) -> Result<Came<R>, Failed> {
         let mut heard = 0;
         while heard < MESSAGES_MAX && !self.session.running() {

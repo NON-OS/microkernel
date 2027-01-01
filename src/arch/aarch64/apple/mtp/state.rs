@@ -50,3 +50,10 @@ pub(super) fn say_cpu(found: Words, left: Words) {
     }
     l.end();
 }
+
+/// The power states MTP last reported in its start, before the step that
+/// ended it. Not known is which values its firmware sends.
+pub(super) fn say_power(iop: u16, ap: u16) {
+    let mut l = Line::new();
+    l.str(b"[MTP] power iop=").hex(u64::from(iop)).str(b" ap=").hex(u64::from(ap)).end();
+}

@@ -101,6 +101,8 @@ impl Starting {
         // off; a run whose unmap failed keeps its memory out of the allocator,
         // and if the stream will not go off either, the domain keeps its
         // tables.
+        // A start that ends in silence heard nothing since.
+        let (iop, ap) = bring_up.power();
         match bring_up.step(&mut memory, now) {
             Ok(Came::Waking(bring_up)) => {
                 Ok(Stepped::Waking(Starting { bring_up, memory, channel }))
@@ -109,6 +111,7 @@ impl Starting {
             Err(failed) => {
                 let (found, left) = memory.cpu.found_and_left();
                 state::say_cpu(found, left);
+                state::say_power(iop, ap);
                 Err(failed.why.into())
             }
         }

@@ -101,7 +101,8 @@ impl Boot {
             (_, Mgmt::IopPower(state)) => self.iop = state,
             (phase, Mgmt::ApPower(state)) => {
                 self.ap = state;
-                if phase == Phase::ApPower && on(state) {
+                // The answer is the state asked for, whole.
+                if phase == Phase::ApPower && state == power::ON {
                     self.phase = Phase::Running;
                 }
             }

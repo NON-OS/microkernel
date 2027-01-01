@@ -23,7 +23,7 @@ run on the bare M5. An MTP found running is sent the wake and is never halted.
 
 A kernel that carries the driver of the keyboard starts MTP from the loop of init
 ([`service.rs`](../../src/arch/aarch64/apple/mtp/service.rs#L44 "step")); any other kernel leaves it alone. No step waits:
-[`mtp_bring_up.rs`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L85 "step") takes at most 16 messages and returns, until RTKit runs. An MTP
+[`mtp_bring_up.rs`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L91 "step") takes at most 16 messages and returns, until RTKit runs. An MTP
 silent for 2 seconds has failed ([`BRING_UP_NS`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L33 "BRING_UP_NS")), and so has one past them that
 said 1024 messages without running ([`BRING_UP_MESSAGES`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L38 "BRING_UP_MESSAGES")). On a crash, a refused
 message or a timeout the CPU that was started is halted ([`release`](../../src/arch/aarch64/apple/mtp_hold.rs#L50 "release")), every run is

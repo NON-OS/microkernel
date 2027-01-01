@@ -103,3 +103,18 @@ fn a_power_state_out_of_turn_never_makes_it_run() {
         assert!(b.running());
     }
 }
+
+#[test]
+fn an_answer_that_is_not_the_ap_power_asked_for_ends_nothing_and_is_kept() {
+    let mut b = Boot::listen();
+    b.step(Mgmt::Hello { min: 11, max: 12 }).unwrap();
+    b.step(Mgmt::EpMap { base: 0, bitmap: 0, last: true }).unwrap();
+    b.step(Mgmt::IopPower(0x120)).unwrap();
+    for state in [0x220, 0x120, 0x21] {
+        b.step(Mgmt::ApPower(state)).unwrap();
+        assert!(!b.running(), "{state:#x}");
+        assert_eq!((b.iop, b.ap), (0x120, state));
+    }
+    b.step(Mgmt::ApPower(power::ON)).unwrap();
+    assert!(b.running());
+}

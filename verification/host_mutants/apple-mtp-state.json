@@ -97,5 +97,27 @@
   "args": [
    "--offline"
   ]
+ },
+ {
+  "name": "mtp-ap-power-by-its-low-byte",
+  "file": "src/arch/aarch64/apple/rtkit_boot.rs",
+  "old": "state == power::ON",
+  "new": "on(state)",
+  "crate": "userland/apple_proofs",
+  "test": "rtkit_boot_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-power-of-the-wrong-side",
+  "file": "src/arch/aarch64/apple/mtp_bring_up.rs",
+  "old": "(self.session.boot.iop, self.session.boot.ap)",
+  "new": "(self.session.boot.ap, self.session.boot.iop)",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_state_tests",
+  "args": [
+   "--offline"
+  ]
  }
 ]
