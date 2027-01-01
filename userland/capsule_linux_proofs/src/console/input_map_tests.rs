@@ -62,7 +62,7 @@ fn every_other_byte_and_short_settings_pass_as_typed() {
 fn the_console_maps_what_it_pulls_before_it_is_queued() {
     const INPUT: &str = include_str!("../../../capsule_linux/src/linux/console/input.rs");
     assert!(INPUT.contains(
-        "let kept = map_input(&c.termios, got);\n            c.queue.push(&got[..kept]);"
+        "let kept = map_input(&c.termios, got);\n                c.queue.push(&got[..kept]);"
     ));
 }
 
