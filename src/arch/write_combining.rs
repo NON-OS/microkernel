@@ -15,8 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Whether a page can be mapped write-combining. x86_64 programs a PAT entry
-//! for it on every CPU (arch/x86_64/pat); the other architectures have no such
-//! entry here yet, so a write-combining request falls back to uncached.
+//! for it on every CPU (arch/x86_64/pat). An aarch64 CPU loads a MAIR_EL1
+//! with a Normal Non-cacheable slot before it runs any thread, and that type
+//! gathers stores. riscv64 has no such type here, so a write-combining
+//! request falls back to uncached.
 
 #[inline]
 pub fn write_combining_ready() -> bool {
@@ -26,7 +28,7 @@ pub fn write_combining_ready() -> bool {
     }
     #[cfg(not(target_arch = "x86_64"))]
     {
-        false
+        cfg!(target_arch = "aarch64")
     }
 }
 

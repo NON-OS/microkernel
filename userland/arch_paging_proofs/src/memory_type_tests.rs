@@ -30,6 +30,16 @@ fn registers_are_device_and_uncached_ram_is_normal_non_cacheable() {
     }
 }
 
+/// A driver's write-combined page is PWT alone (map_user_mmio.rs): on
+/// aarch64 the slot it names is Normal Non-cacheable in MAIR_EL1 (0x44,
+/// DDI 0487, MAIR_EL1), which gathers stores where Device memory may not.
+#[test]
+fn a_write_combined_page_names_the_non_cacheable_slot_of_mair() {
+    let entry = leaf(PA, PRESENT | WRITABLE | USER | WRITE_THROUGH);
+    let named = MemoryType::ALL.iter().find(|t| t.attr_index() == attr(entry));
+    assert_eq!(named.map(|t| t.mair_attr()), Some(0x44));
+}
+
 #[test]
 fn only_normal_memory_carries_a_shareability() {
     assert_eq!(leaf(PA, PRESENT | NO_CACHE) & SH, SH, "Normal NC, inner shareable");

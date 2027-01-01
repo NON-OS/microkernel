@@ -52,6 +52,17 @@ fn a_write_combined_page_is_pwt_alone_and_only_once_the_pat_is_ready() {
     assert!(!PAGES.contains("let base = PagePermissions::USER | PagePermissions::READ | PagePermissions::WRITE | PagePermissions::DEVICE"));
 }
 
+/// x86_64 answers from its PAT, aarch64 yes (its MAIR_EL1 has the type
+/// before any thread runs), any other architecture no.
+#[test]
+fn write_combining_is_ready_where_the_cpu_has_the_type() {
+    let ready = include_str!("../../../../src/arch/write_combining.rs");
+    let pat = at(ready, "crate::arch::x86_64::pat::wc_ready()");
+    let rest = at(ready, "#[cfg(not(target_arch = \"x86_64\"))]");
+    assert!(pat < rest);
+    assert!(ready[rest..].contains("{\n        cfg!(target_arch = \"aarch64\")\n    }"));
+}
+
 #[test]
 fn the_drivers_send_the_bit_the_kernel_knows() {
     assert_eq!(super::cache::MAP_WC, 1 << 0);

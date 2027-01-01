@@ -26,7 +26,7 @@ On aarch64 the zero source makes the broker refuse any interrupt bind for that f
 
 ## Memory types and image holes
 
-`write_combining_ready` says whether a page can be mapped write-combining. x86_64 programs a PAT entry for it on every CPU and answers from that; the other architectures answer false, so a write-combining request falls back to uncached ([`src/arch/write_combining.rs:17-31`](../../src/arch/write_combining.rs#L17-L31 "write_combining_ready")). Its callers:
+`write_combining_ready` says whether a page can be mapped write-combining. x86_64 programs a PAT entry for it on every CPU and answers from that; aarch64 answers true, its MAIR_EL1 naming Normal Non-cacheable memory on every CPU; riscv64 answers false, so a write-combining request falls back to uncached ([`src/arch/write_combining.rs:17-33`](../../src/arch/write_combining.rs#L17-L33 "write_combining_ready")). Its callers:
 
 - the broker MMIO map, for the cache type of a BAR window ([`src/hardware/broker/mmio/map.rs:56`](../../src/hardware/broker/mmio/map.rs#L56 "write_combining_ready"));
 - the broker DMA log line, which says what a grant was mapped as ([`src/hardware/broker/dma/cache.rs:30-32`](../../src/hardware/broker/dma/cache.rs#L30-L32 "write_combining_ready"));
