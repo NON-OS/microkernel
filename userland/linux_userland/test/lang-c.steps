@@ -82,6 +82,7 @@ then:[TERM-JOB] the job in front ended with status 0:180
 type:cpython -c "print('lang-c'+' built and ran:', open('/home/lang-c.txt').read().strip())"
 key:ret
 until:lang-c built and ran::180
+then:[TERM-JOB] the job in front ended with status 0:180
 type:make again
 key:ret
 then:[TERM-LANG] linux.nonos-image-gcc: make ended with status 0:600

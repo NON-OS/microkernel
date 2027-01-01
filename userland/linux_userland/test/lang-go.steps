@@ -82,6 +82,7 @@ then:[TERM-JOB] the job in front ended with status 0:180
 type:cpython -c "print('lang-go'+' built and ran:', open('/home/lang-go.txt').read().strip())"
 key:ret
 until:lang-go built and ran::180
+then:[TERM-JOB] the job in front ended with status 0:180
 type:linux --in go sh -c "mkdir -p web && printf 'module web\n\ngo 1.27\n' > web/go.mod && printf 'package main\n\nimport (\n\t\042fmt\042\n\t\042net/http\042\n\t\042net/http/httptest\042\n)\n\nfunc main() {\n\th := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { fmt.Fprint(w, \042served by net/http \042, r.URL.Path) })\n\trec := httptest.NewRecorder()\n\th.ServeHTTP(rec, httptest.NewRequest(\042GET\042, \042/lang\042, nil))\n\tfmt.Println(rec.Code, rec.Body.String())\n}\n' > web/main.go"
 key:ret
 then:[TERM-JOB] the job in front ended with status 0:180

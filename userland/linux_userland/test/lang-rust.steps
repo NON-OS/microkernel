@@ -83,6 +83,7 @@ then:[TERM-JOB] the job in front ended with status 0:180
 type:cpython -c "print('lang-rust'+' built and ran:', open('/home/lang-rust.txt').read().strip())"
 key:ret
 until:lang-rust built and ran::180
+then:[TERM-JOB] the job in front ended with status 0:180
 type:cargo build --offline --locked --manifest-path /usr/src/ripgrep-15.2.0/Cargo.toml --config /usr/src/ripgrep-15.2.0/.cargo/config.toml --target-dir rgt
 key:ret
 then:[TERM-LANG] linux.nonos-image-rust: cargo ended with status 0:5400
