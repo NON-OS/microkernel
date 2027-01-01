@@ -48,11 +48,11 @@ for a second, the Linux `COMMAND_TIMEOUT_MS`, fails ([`COMMAND_NS`](../../src/ar
 ## To the HID capsule
 
 No HID decoding runs in the kernel: a report descriptor and a report are
-bytes from a device, and their parser belongs outside the kernel. MTP
+bytes from a device, and their parser belongs outside the kernel. The MTP
 driver is a transport. It hands the descriptor of each interface and raw
-reports to the HID capsule, which decodes them with the same keyboard and
-touchpad decoders it uses for USB and posts key and pointer events to the
-the input ring of kernel as it does today.
+reports to a HID capsule of its own, `driver.apple_hid0`, which decodes keys
+with the key code of the USB driver and the trackpad with a decoder of its
+own, and posts key and pointer events to the input ring of the kernel.
 
 The hand-over is [`hid_relay.rs`](../../src/arch/aarch64/apple/hid_relay.rs#L54 "Relay"): one producer, one reader, 128 KiB
 ([`CAPACITY`](../../src/arch/aarch64/apple/hid_relay.rs#L41 "CAPACITY")). A record is the kind (1 descriptor, 2 report, 4 a

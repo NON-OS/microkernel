@@ -49,8 +49,9 @@ The fields are those of the Linux driver (`drivers/soc/apple/rtkit.c` and
 
 Versions 11 and 12 are spoken ([`rtkit.rs:45`](../../src/arch/aarch64/apple/rtkit.rs#L45 "VERSION_MIN")). Power states are OFF 0x00, SLEEP
 0x01, QUIESCED 0x10, ON 0x20, IDLE 0x201 and INIT 0x220
-([`rtkit.rs:50-56`](../../src/arch/aarch64/apple/rtkit.rs#L50-L56 "OFF")). A state counts as ON by its low byte alone, as Linux
-compares it ([`rtkit_boot.rs:62`](../../src/arch/aarch64/apple/rtkit_boot.rs#L62 "ON")).
+([`rtkit.rs:50-56`](../../src/arch/aarch64/apple/rtkit.rs#L50-L56 "OFF")). The IOP power counts as ON by its low byte alone, as Linux
+compares it ([`rtkit_boot.rs:62`](../../src/arch/aarch64/apple/rtkit_boot.rs#L62 "ON")); the AP power answered must be ON whole
+([`rtkit_boot.rs:105`](../../src/arch/aarch64/apple/rtkit_boot.rs#L105 "power::ON")).
 
 Endpoints below 0x20 are RTKit ([`APP_FIRST`](../../src/arch/aarch64/apple/rtkit.rs#L41 "APP_FIRST"), [`system`](../../src/arch/aarch64/apple/rtkit_system.rs#L71 "system")):
 
@@ -62,8 +63,8 @@ Endpoints below 0x20 are RTKit ([`APP_FIRST`](../../src/arch/aarch64/apple/rtkit
   ([`rtkit_system.rs:78`](../../src/arch/aarch64/apple/rtkit_system.rs#L78 "OslogBufferRequest")).
 - **Syslog:** init (type 8) gives the entry count in bits 7:0 and the
   message size in 31:24; each entry is 0x20 bytes plus that size
-  ([`entry_size`](../../src/arch/aarch64/apple/rtkit_system.rs#L65 "entry_size")). A log message (type 5) is acknowledged by sending it
-  back ([`syslog_ack`](../../src/arch/aarch64/apple/rtkit_system.rs#L123 "syslog_ack")).
+  ([`entry_size`](../../src/arch/aarch64/apple/rtkit_system.rs#L65 "entry_size")). A log message (type 5) is acknowledged by
+  a message of the same type and index ([`syslog_ack`](../../src/arch/aarch64/apple/rtkit_system.rs#L123 "syslog_ack")).
 - **I/O report:** types 0x8 and 0xc must be echoed as they came. The Linux
   source notes that the coprocessor hangs otherwise
   ([`rtkit_system.rs:94`](../../src/arch/aarch64/apple/rtkit_system.rs#L94 "Echo")).

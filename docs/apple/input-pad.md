@@ -10,7 +10,8 @@ Asahi Linux (AsahiLinux/linux at 8488d50bbc52), shown against a model.
 
 [`Pad::step`](../../src/arch/aarch64/apple/dchid_pad.rs#L96 "step") runs after each poll of the transport and never waits.
 It begins once the interface is enabled and the transport has nothing out
-or queued ([`idle`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L61 "idle")), so the keyboard is enabled first.
+or queued ([`idle`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L61 "idle")), so an interface
+already announced is enabled first.
 
 | Step | What is sent | Linux |
 |---|---|---|
@@ -71,6 +72,6 @@ off before its firmware is sent, as in Linux.
 | Property | Shown by |
 |---|---|
 | The firmware, two resets, ready, the surface, in that order and each once | [`dchid_pad_tests.rs:85`](../../userland/apple_proofs/src/dchid_pad_tests.rs#L85 "firmware_two_resets_ready_then_its_surface") |
-| A refusal or a silence at any step ends it with its own word | [`dchid_pad_tests.rs:160`](../../userland/apple_proofs/src/dchid_pad_tests.rs#L160 "firmware_refused_or_never_answered_is_off") |
+| A refusal or a silence at any step but the resets ends it with its own word | [`dchid_pad_tests.rs:160`](../../userland/apple_proofs/src/dchid_pad_tests.rs#L160 "firmware_refused_or_never_answered_is_off") |
 | The keyboard is left as it was | [`dchid_pad_tests.rs:202`](../../userland/apple_proofs/src/dchid_pad_tests.rs#L202 "the_keyboard_is_as_it_was_whatever_becomes_of_the_pad") |
 | Under any events, answers, silences and clock it says up or off once, sends nothing after, and ends once MTP falls silent | fuzz target [`dchid_pad`](../../userland/apple_proofs/fuzz/fuzz_targets/dchid_pad.rs#L88 "fuzz_target") |

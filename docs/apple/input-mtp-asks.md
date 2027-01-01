@@ -43,15 +43,17 @@ feature report set, as 0xa1 does in Linux, is inferred.
 ## What the console says
 
 One line for an event, when the count of its kind is a power of two
-([`Heard::event`](../../src/arch/aarch64/apple/dchid_heard.rs#L56 "event")), so at most 32 lines of a kind however many come:
+([`Heard::event`](../../src/arch/aarch64/apple/dchid_heard.rs#L56 "event")). Those taken and those dropped are
+counted apart, so at most 32 lines of each however many come:
 
 ```
 [MTP] event kind=0x00000000000000B5 iface=1 name=fn-name count=1
 ```
 
 `dropped` stands for `count` when the event was dropped. The line holds
-the kind, the interface and a printable name, and nothing of a report of a
-device. Init and ready are said only when dropped.
+the kind, the interface, a printable name and the status of a ready that says
+something went wrong, and nothing of a report of a device. An init is said
+only when dropped, a ready only when dropped or with such a status.
 
 ## What is shown
 

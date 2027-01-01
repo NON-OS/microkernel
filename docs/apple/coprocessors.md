@@ -65,7 +65,9 @@ into the kernel tree: the SMC ([`kernel_tree_smc.rs:17`](../../nonos-apple-stage
 mailbox ([`kernel_tree_mtp.rs:17`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L17 "MTP")). The buffers RTKit asks for go
 through the IOMMU of the coprocessor: DART for most ([dart.md](dart.md)), whose grants are
 whole 16 KiB pages, and for ANS a SART whose M5 variant has no sourced
-layout (release row A-SART).
+layout (release row A-SART). The SMC has no IOMMU, so it is given no memory: only
+a buffer at an address of its own, outside the RAM, is agreed to
+([`give`](../../src/arch/aarch64/apple/smc_own_memory.rs#L45 "give")).
 
 ## Parts
 

@@ -48,8 +48,8 @@ each, so a drive that says done and wrote nothing gives zeros ([`send`](../../sr
 - A completion for a tag that is not out, of the other ring or out of range, a
   TCB that stays, or a command past its deadline stops both rings for good
   ([`Fault`](../../src/arch/aarch64/apple/ans_queue_types.rs#L65 "Fault")). There is no abort: the controller is taken down whole.
-- The rings and the buffers of reads still out come back only if the
-  controller was seen to go off and its firmware then went to sleep
+- The rings and the buffers of reads still out come back, once the
+  controller was enabled, only if it was seen to go off and its firmware then went to sleep
   ([`release`](../../src/arch/aarch64/apple/ans_undo.rs#L127 "asleep")). After a crash they are kept for good.
 - A range leaves the SART before its memory is freed, and a range that would
   not leave keeps its memory ([`stop`](../../src/arch/aarch64/apple/sart_memory.rs#L57 "stop")).

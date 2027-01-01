@@ -64,4 +64,4 @@ These take writes and a transfer that must be refused. The disk of that controll
 
 ## The rule until then
 
-No SART entry is written and no ANS queue is started. A driver for ANS is built and tested against a model alone, and says on a real machine that the SSD is not driven.
+No SART entry is written and no ANS queue is started. A driver for ANS is built and tested against a model alone, and nothing in the kernel calls it.
