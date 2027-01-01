@@ -54,7 +54,7 @@ domains, and sleep.
 **A-USB.** Two USB-C ports, `port-usb-c-1` and `port-usb-c-2`
 (`dock,usb-c`, [`adt.tsv:283`](../hardware/apple-m5-j813-adt.tsv#L283 "port")), each a chain of the nodes below; port 0 are listed, port
 1 are the same at +0x8000000 (`usb-drd1@A280000`, `atc-phy1@AA90000`,
-`dart-usb1@AF00000`, `acio1@9F00000`, `atc1-*`).
+`dart-usb1@AF00000`, `acio1@9F00000`, `atc1-*`). How they start: [usb-ports.md](usb-ports.md).
 
 | Node | Compatible | Windows (as the ADT gives them) | Interrupts | Role |
 |---|---|---|---|---|
