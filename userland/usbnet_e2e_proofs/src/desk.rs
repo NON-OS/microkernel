@@ -2,13 +2,14 @@
 //! A machine with several adapters: one driver for each kind, all on one
 //! controller, and net.core choosing among them by its shipped sweep.
 
+use std::cell::Cell;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use crate::cable::Cable;
 use crate::driver::Driver;
 use crate::kinds::kind;
 use crate::world::fresh_port;
-use crate::{iface, setup, state};
+use crate::{device, iface, setup, state};
 
 const STEP_MS: i64 = 10;
 /// How often the loop of net.core looks for a better link (server/runner).
@@ -20,6 +21,8 @@ pub struct Desk {
     /// Port 1 on, each with a live router behind its adapter.
     pub ports: Vec<Cable>,
     drivers: Drivers,
+    /// Calls for the link a pass gave up on, answered before its own.
+    pub late: Cell<u32>,
     _alone: MutexGuard<'static, ()>,
 }
 
@@ -49,7 +52,7 @@ impl Desk {
             driver.call(req)
         });
         let ports = ports.into_iter().map(|(_, c)| c).collect();
-        Self { ports, drivers, _alone: alone }
+        Self { ports, drivers, late: Cell::new(0), _alone: alone }
     }
 
     fn step(&self) {
@@ -58,6 +61,10 @@ impl Desk {
             let all = self.drivers.lock().unwrap_or_else(PoisonError::into_inner);
             all.iter().for_each(|(.., d)| d.idle());
             drop(all);
+            let port = setup::bound_port();
+            for _ in 0..self.late.get() {
+                let _ = device::link_up(port);
+            }
             iface::relink::check();
             setup::reevaluate();
         }

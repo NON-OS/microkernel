@@ -20,6 +20,8 @@
 mod counters;
 #[path = "../../../nonos_usbnet/src/nnet/encode.rs"]
 pub mod encode;
+#[path = "../../../nonos_usbnet/src/nnet/hold.rs"]
+mod hold;
 #[path = "../../../nonos_usbnet/src/nnet/stats.rs"]
 pub mod stats;
 #[path = "../../../nonos_usbnet/src/nnet/wire.rs"]

@@ -35,7 +35,7 @@ cargo test --manifest-path userland/usbnet_proofs/Cargo.toml
 | `src/station_tests.rs` | 3 | The station address every bind is handed: drawn from CryptoRandom, made locally administered unicast, and drawn once a run, the same for every bind in it; without entropy no device is addressed (`entropy`), and it is never formatted (`format`) |
 | `src/station_tests/entropy.rs` | 2 | Without entropy no device is addressed, and the address the device carries is never taken in its place; once entropy comes, the search goes on with the address drawn then |
 | `src/station_tests/format.rs` | 1 | A station address has no `Debug`, so no `{:?}` puts it in a log line or a panic message (C5): only `bytes()` reaches the six bytes |
-| `src/stats_gone_tests.rs` | 3 | What tells a device gone: failed looks far apart never add up, and an answered look hides no failed send |
+| `src/stats_gone_tests.rs` | 5 | What tells a device gone: failed looks far apart never add up, and an answered look hides no failed send; and how long the link reads down once the next one is bound |
 | `src/stats_tests.rs` | 2 | What the driver counts, and when it takes a device as gone |
 | `src/total_sweep_tests.rs` | 1 | wTotalLength told wrong: the configuration read is cut where the count of the device and the control buffer allow, and every descriptor wholly inside what came is found |
 | `src/walk_sweep_tests.rs` | 2 | The walk over configurations built sound and then told one lie: it gives each descriptor it owes as built, reads the bytes of only the buffer, and ends |

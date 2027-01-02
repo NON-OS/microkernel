@@ -23,7 +23,7 @@ use nonos_libc::Deadline;
 
 use super::bind_fn::BindFn;
 use super::me::own_pid;
-use super::one::serve_one;
+use super::one::{serve_one, uptime};
 use crate::nic::{Nic, ETH_FRAME_MAX};
 use crate::nnet::{Stats, DATA_AT, HDR_LEN};
 use crate::say::{say, say_up};
@@ -68,7 +68,7 @@ pub fn run<N: Nic>(tag: &'static [u8], service: &str, bind: BindFn<N>) -> ! {
             bound = scanner.pass(tag, bind);
             if let Some(b) = &bound {
                 say_up(tag, b.port, b.nic.taken());
-                stats.binds = stats.binds.saturating_add(1);
+                stats.bound(uptime());
             }
         }
     }

@@ -209,17 +209,53 @@
  {
   "name": "usb-nic-swap-not-told",
   "file": "userland/nonos_usbnet/src/nnet/stats.rs",
-  "old": "        self.down_owed = DOWN_ANSWERS;\n",
+  "old": "        self.held.lost();\n",
   "new": "",
   "test": "tests::two",
   "args": [],
   "crate": "userland/usbnet_e2e_proofs"
  },
  {
-  "name": "usb-nic-swap-told-to-one-asker",
-  "file": "userland/nonos_usbnet/src/nnet/stats.rs",
-  "old": "const DOWN_ANSWERS: u8 = 2;",
-  "new": "const DOWN_ANSWERS: u8 = 1;",
+  "name": "usb-nic-swap-told-only-while-unbound",
+  "file": "userland/nonos_usbnet/src/nnet/hold.rs",
+  "old": "now.saturating_add(DOWN_FOR_MS)",
+  "new": "now",
+  "test": "tests::two",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "usb-nic-swap-down-for-ever",
+  "file": "userland/nonos_usbnet/src/nnet/hold.rs",
+  "old": "self.0.map(|_| now.saturating_add(DOWN_FOR_MS))",
+  "new": "self.0",
+  "test": "tests::two",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "usb-nic-clock-not-read",
+  "file": "userland/nonos_usbnet/src/run/one.rs",
+  "old": "    state.0.held.tell(uptime());\n",
+  "new": "",
+  "test": "tests::two",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "usb-nic-first-bind-held",
+  "file": "userland/nonos_usbnet/src/nnet/hold.rs",
+  "old": "self.0 = self.0.map(|_| now.saturating_add(DOWN_FOR_MS));",
+  "new": "self.0 = Some(now.saturating_add(DOWN_FOR_MS));",
+  "test": "stats_gone_tests",
+  "args": [],
+  "crate": "userland/usbnet_proofs"
+ },
+ {
+  "name": "usb-nic-held-one-ms-short",
+  "file": "userland/nonos_usbnet/src/nnet/hold.rs",
+  "old": "now < *until",
+  "new": "now + 1 < *until",
   "test": "stats_gone_tests",
   "args": [],
   "crate": "userland/usbnet_proofs"

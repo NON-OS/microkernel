@@ -38,7 +38,7 @@ pub fn answer<N: Nic>(
     match (req.op, nic) {
         (OP_HEALTHCHECK, _) => status(tx, req, 0),
         (OP_LINK_STATUS, nic) => {
-            tx[DATA_AT] = stats.link(nic.is_some_and(|n| n.link_up())) as u8;
+            tx[DATA_AT] = stats.held.link(nic.is_some_and(|n| n.link_up())) as u8;
             reply(tx, req, 0, 1)
         }
         (OP_STATS, _) => {

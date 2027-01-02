@@ -17,13 +17,18 @@
 //! Receiving one NNET request, waiting at most `wait_ms` (0: until one
 //! comes), and answering it.
 
-use nonos_libc::{ipc_recv_from, ipc_reply};
+use nonos_libc::{ipc_recv_from, ipc_reply, mk_uptime_ms};
 
 use crate::nic::{Nic, ETH_FRAME_MAX};
 use crate::nnet::{answer, decode, status, Request, Stats, E_INVAL, HDR_LEN};
 use nonos_mac::resend::Kept;
 
 const SERVICE_INBOX: u64 = 0;
+
+/// A clock that cannot be read counts as past any time waited for.
+pub(super) fn uptime() -> u64 {
+    u64::try_from(mk_uptime_ms()).unwrap_or(u64::MAX)
+}
 
 pub(super) fn serve_one<N: Nic>(
     rx: &mut [u8],
@@ -42,6 +47,7 @@ pub(super) fn serve_one<N: Nic>(
     if n <= 0 || from == 0 || from == me {
         return;
     }
+    state.0.held.tell(uptime());
     let n = (n as usize).min(rx.len());
     let len = match decode(&rx[..n]) {
         Some(req) => answer(nic, state, &req, &rx[HDR_LEN..n], tx),

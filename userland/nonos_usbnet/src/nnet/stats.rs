@@ -16,6 +16,8 @@
 
 //! What the driver counts, for OP_STATS and for noticing a device gone.
 
+use super::hold::Hold;
+
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]
 pub struct Stats {
     pub tx_frames: u32,
@@ -34,8 +36,7 @@ pub struct Stats {
     /// An answered look ends its own row alone: the sends may still fail.
     pub transfers: u32,
     pub looks: u32,
-    /// Link answers still to read down for a device that was lost.
-    pub down_owed: u8,
+    pub held: Hold,
     /// Where the station address came from (STATION_*), for Settings'
     /// network page: a driver that never has to fall back leaves it 0.
     pub station: u32,
@@ -50,10 +51,6 @@ pub const STATION_UNREPORTED: u32 = 0;
 pub const STATION_DRAWN: u32 = 1;
 pub const STATION_HOST_UNANSWERED: u32 = 2;
 pub const STATION_HOST_REFUSED: u32 = 3;
-
-/// net.core asks for the link twice a pass, and only one of the two notices
-/// that it fell (iface/relink.rs; setup/discover.rs is the other).
-const DOWN_ANSWERS: u8 = 2;
 
 impl Stats {
     pub fn tx(&mut self, sent: Result<usize, i32>) {
@@ -88,16 +85,13 @@ impl Stats {
     pub fn lost(&mut self) {
         self.losses = self.losses.saturating_add(1);
         self.moved();
-        self.down_owed = DOWN_ANSWERS;
+        self.held.lost();
     }
 
-    /// The link to answer with. The next device can be bound before the
-    /// stack asks once: told of no drop, it kept the lease of the network
-    /// behind the last one.
-    pub fn link(&mut self, up: bool) -> bool {
-        let owed = self.down_owed;
-        self.down_owed = owed.saturating_sub(1);
-        up && owed == 0
+    /// A device was bound at `now`.
+    pub fn bound(&mut self, now: u64) {
+        self.binds = self.binds.saturating_add(1);
+        self.held.bound(now);
     }
 
     fn moved(&mut self) {

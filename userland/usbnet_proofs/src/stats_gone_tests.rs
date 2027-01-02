@@ -2,7 +2,7 @@
 //! What tells a device gone: its failed transfers, and the looks it did
 //! not answer, each ended by what ends it.
 
-use crate::nnet::Stats;
+use crate::nnet::{Stats, DOWN_FOR_MS};
 use crate::run::LOST_AFTER;
 
 const LOST: Result<(), i32> = Err(-71);
@@ -44,13 +44,34 @@ fn looks_failed_in_a_row_tell_it_with_the_sends_or_alone() {
     assert_eq!((s.unanswered(), s.failing, s.losses), (0, 0, 1), "the next one starts clean");
 }
 
+/// The link an up device is answered with at `now`.
+fn link(s: &mut Stats, now: u64) -> bool {
+    s.held.tell(now);
+    s.held.link(true)
+}
+
 #[test]
-fn after_a_loss_the_link_reads_down_to_both_askers_of_a_pass() {
+fn after_a_loss_the_link_reads_down_to_any_number_of_askers() {
     let mut s = Stats::default();
-    assert!(s.link(true), "no loss, nothing owed");
+    s.bound(10);
+    assert!(link(&mut s, 10), "no loss, nothing held");
     s.lost();
-    assert_eq!([(); 3].map(|()| s.link(true)), [false, false, true]);
+    assert!((0..50).all(|n| !link(&mut s, 20 + n)), "until one is bound");
+    s.bound(5_000);
+    assert!((0..50).all(|_| !link(&mut s, 5_000)), "calls given up on use nothing up");
+    assert!(!link(&mut s, 4_999 + DOWN_FOR_MS));
+    assert!(link(&mut s, 5_000 + DOWN_FOR_MS));
+    assert!(!s.held.link(false), "a device that says down is down");
+    assert_eq!((s.binds, s.losses), (2, 1));
+}
+
+#[test]
+fn one_lost_while_held_starts_the_wait_over_and_no_clock_holds_it_for_ever() {
+    let mut s = Stats::default();
     s.lost();
-    assert_eq!([(); 3].map(|()| s.link(false)), [false; 3]);
-    assert!(s.link(true), "answers with no device count too");
+    s.bound(100);
+    s.lost();
+    assert!(!link(&mut s, 100 + DOWN_FOR_MS));
+    s.bound(u64::MAX);
+    assert!(link(&mut s, u64::MAX));
 }

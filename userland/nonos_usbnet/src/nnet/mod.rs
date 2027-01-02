@@ -20,11 +20,13 @@ mod answer;
 mod counters;
 mod encode;
 mod frames;
+mod hold;
 mod stats;
 mod wire;
 
 pub use answer::answer;
 pub use encode::{reply, status};
+pub use hold::{Hold, DOWN_FOR_MS};
 /// The single frame kept for net.core's number, a driver's own to hold.
 pub use nonos_mac::resend::Kept;
 pub use stats::{

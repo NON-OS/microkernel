@@ -68,7 +68,17 @@ fn an_unused_one_pulled_and_put_back_still_takes_over() {
 each_adapter!(
     of_two_alike_the_second_carries_on_when_the_first_goes,
     the_network_behind_the_second_is_asked_for_a_lease,
+    calls_given_up_on_do_not_hide_the_drop,
 );
+
+/// The bind took the driver longer than net.core waits for an answer.
+fn calls_given_up_on_do_not_hide_the_drop(name: &'static str) {
+    let d = both(&[name, name]);
+    d.late.set(4);
+    d.ports[0].unplug();
+    assert!(d.within(30_000, |d| d.leases(1) == 1), "the lease of the first was kept");
+    assert!(d.within(5_000, |d| d.leased().is_some()), "no lease");
+}
 
 /// The driver is on the second before net.core next asks for the link.
 fn the_network_behind_the_second_is_asked_for_a_lease(name: &'static str) {
