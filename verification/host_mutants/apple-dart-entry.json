@@ -1,0 +1,34 @@
+[
+ {
+  "name": "dart-entry-read-and-write-swapped",
+  "file": "src/arch/aarch64/iommu/dart/pte.rs",
+  "old": "const NO_WRITE: u64 = 1 << 2;\nconst NO_READ: u64 = 1 << 3;",
+  "new": "const NO_WRITE: u64 = 1 << 3;\nconst NO_READ: u64 = 1 << 2;",
+  "crate": "userland/apple_proofs",
+  "test": "dart_page_tests"
+ },
+ {
+  "name": "dart-entry-no-cache-moved",
+  "file": "src/arch/aarch64/iommu/dart/pte.rs",
+  "old": "NO_CACHE: u64 = 1 << 1",
+  "new": "NO_CACHE: u64 = 1 << 4",
+  "crate": "userland/apple_proofs",
+  "test": "dart_page_tests"
+ },
+ {
+  "name": "dart-entry-half-a-page",
+  "file": "src/arch/aarch64/iommu/dart/pte.rs",
+  "old": "SUBPAGE_END: u64 = 0xfff << 40",
+  "new": "SUBPAGE_END: u64 = 0x7ff << 40",
+  "crate": "userland/apple_proofs",
+  "test": "dart_page_tests"
+ },
+ {
+  "name": "dart-entry-address-shifted",
+  "file": "src/arch/aarch64/iommu/dart/pte.rs",
+  "old": "PADDR_SHIFT: u32 = 4",
+  "new": "PADDR_SHIFT: u32 = 3",
+  "crate": "userland/apple_proofs",
+  "test": "dart_page_tests"
+ }
+]
