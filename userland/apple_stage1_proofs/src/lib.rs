@@ -40,6 +40,8 @@ pub mod carry;
 pub mod carry_evidence;
 #[path = "../../../nonos-apple-stage1/src/carry_firmware.rs"]
 pub mod carry_firmware;
+#[path = "../../../nonos-apple-stage1/src/core_state.rs"]
+pub mod core_state;
 #[path = "../../../nonos-apple-stage1/src/fbcon.rs"]
 pub mod fbcon;
 #[path = "../../../nonos-apple-stage1/src/fdt_write.rs"]

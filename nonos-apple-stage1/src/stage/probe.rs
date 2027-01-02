@@ -22,6 +22,7 @@ use core::ptr::{addr_of, addr_of_mut, read_volatile, write_volatile};
 
 use super::probe_core::STAGE1_PROBE;
 use crate::cpu::{SCTLR_C, SCTLR_I, SCTLR_M};
+use crate::entry_wait::STAGE1_CORES;
 use crate::fbcon::Console;
 use crate::{mmu, CORES, STAGE1_CHECKIN, STAGE1_SPIN};
 
@@ -67,15 +68,19 @@ fn once(i: usize, map: Map, bits: u64) -> [u64; 10] {
     }
 }
 
-/// `map` with the caches off, then on, each on a spare core: the map once a
-/// core came back from it with the caches on, or when there is none to ask.
+/// `map` with the caches off, then on, each on a spare core that took no
+/// exception: the map once a core came back from it with the caches on, or
+/// when there is none to ask.
 fn choose(con: &mut Option<Console>, map: Map) -> Option<Map> {
     let mut lost = [false; CORES];
     let mut chosen = None;
     for (bits, what) in [(SCTLR_M, &b"4K MMU"[..]), (SCTLR_M | SCTLR_C | SCTLR_I, b"4K caches")] {
         // SAFETY: a core writes its check-in once; a read.
         let up = |i: usize| unsafe { read_volatile(addr_of!(STAGE1_CHECKIN[i])) } != 0;
-        let Some(i) = (0..CORES).find(|&i| up(i) && !lost[i]) else {
+        // SAFETY: the MMU is off here, so this reads the words the core left.
+        let sound =
+            |i: usize| unsafe { read_volatile(addr_of!(STAGE1_CORES[i])) }.fault().is_none();
+        let Some(i) = (0..CORES).find(|&i| up(i) && sound(i) && !lost[i]) else {
             say(con, b"probe: no spare core\n", &[]);
             return Some(map);
         };
@@ -94,7 +99,7 @@ fn choose(con: &mut Option<Console>, map: Map) -> Option<Map> {
 /// The 4 KiB map the booting core takes, None when no spare core came back.
 pub(super) fn pick(con: &mut Option<Console>, map: Map) -> Option<Map> {
     let chosen = choose(con, map);
-    super::ctxr::say(con);
+    super::core_lines::say(con);
     chosen
 }
 

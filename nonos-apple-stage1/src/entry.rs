@@ -83,11 +83,13 @@ _start:
 
     /* A secondary core: find its index by MPIDR Aff1:Aff0 in the table the booting
      * core filled, check in with its whole MPIDR (bit 31 is RES1, so never
-     * zero), then wait on its spin slot until the kernel
-     * writes an entry there. A core the table does not hold parks. */
+     * zero), then wait for the kernel (entry_wait.rs). A core the table does not hold parks. */
     .global stage1_secondary
 stage1_secondary:
     msr     daifset, #0xf
+    adr     x5, stage1_core_vectors
+    msr     vbar_el2, x5
+    isb
     mrs     x6, mpidr_el1
     and     x0, x6, #0xffff
     adrp    x1, STAGE1_MPIDRS
@@ -105,14 +107,7 @@ stage1_secondary:
     str     x6, [x4, x2, lsl #3]
     dsb     sy
     sev
-    adrp    x4, STAGE1_SPIN
-    add     x4, x4, :lo12:STAGE1_SPIN
-    add     x4, x4, x2, lsl #3
-5:  wfe
-    ldr     x5, [x4]
-    cbz     x5, 5b
-    mov     x0, #0
-    br      x5
+    b       stage1_wait
 
     .global stage1_park
 stage1_park:

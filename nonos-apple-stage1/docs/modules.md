@@ -87,5 +87,12 @@ What it does so far, on the booting core:
   boundary), x1 the handoff, x2 and x3 zero. The kernel `_start` drops
   to EL1 itself. The
   other cores stay on the spin table of the stage, which the tree names.
+- [`src/entry_wait.rs`](../src/entry_wait.rs), [`src/core_state.rs`](../src/core_state.rs) and [`src/stage/core_lines.rs`](../src/stage/core_lines.rs):
+  what each other core reads of itself once it checked in: its level,
+  SCTLR_EL2, HCR_EL2, VMPIDR_EL2, SPRR (turned off as on the booting core)
+  and the six Apple ranges, said where they differ from the booting core. It
+  then waits for its release, and clears the word when it takes it.
+- [`src/entry_fault.rs`](../src/entry_fault.rs): the vectors of those cores. An exception is left for
+  the booting core to say, in place of one that parks without a word.
 - [`src/stage/probe.rs`](../src/stage/probe.rs): the 4 KiB map tried on a spare core first. A map that no
   core came back from stops the boot. There is no second map to fall back to.

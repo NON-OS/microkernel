@@ -1,0 +1,74 @@
+[
+ {
+  "name": "other-cores-control-ignored",
+  "file": "nonos-apple-stage1/src/core_state.rs",
+  "old": "*range != boot[*i]",
+  "new": "range[..2] != boot[*i][..2]",
+  "test": "core_state",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "other-cores-said-early",
+  "file": "nonos-apple-stage1/src/core_state.rs",
+  "old": "self.0[0] == 1",
+  "new": "true",
+  "test": "core_state",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "other-cores-slot-kept",
+  "file": "nonos-apple-stage1/src/entry_wait.rs",
+  "old": "    str     xzr, [x4]\n",
+  "new": "",
+  "test": "core_state",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "other-cores-foreign-id",
+  "file": "nonos-apple-stage1/src/core_state.rs",
+  "old": "(self.0[ID] & AFFINITY != mpidr & AFFINITY)",
+  "new": "(self.0[ID] != mpidr)",
+  "test": "core_state",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "other-cores-alike-by-half",
+  "file": "nonos-apple-stage1/src/core_state.rs",
+  "old": " && self.0[ID + 1..] == other.0[ID + 1..]",
+  "new": "",
+  "test": "core_state",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "other-cores-locked-sprr",
+  "file": "nonos-apple-stage1/src/entry_wait.rs",
+  "old": "    tbnz    x5, #1, 3f                  /* and not locked */\n",
+  "new": "",
+  "test": "core_state",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "other-cores-no-vectors",
+  "file": "nonos-apple-stage1/src/entry.rs",
+  "old": "    msr     vbar_el2, x5\n",
+  "new": "",
+  "test": "core_state",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "other-cores-fault-first",
+  "file": "nonos-apple-stage1/src/entry_fault.rs",
+  "old": "    stp     x5, x6, [x4, #8]\n    str     x7, [x4, #24]\n    dsb     sy\n    mov     x5, #{faulted}\n    str     x5, [x4]\n",
+  "new": "    mov     x8, #{faulted}\n    str     x8, [x4]\n    stp     x5, x6, [x4, #8]\n    str     x7, [x4, #24]\n",
+  "test": "core_state",
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "other-cores-fault-as-state",
+  "file": "nonos-apple-stage1/src/core_state.rs",
+  "old": "self.0[0] == FAULTED",
+  "new": "self.0[0] != 0",
+  "test": "core_state",
+  "crate": "userland/apple_stage1_proofs"
+ }
+]

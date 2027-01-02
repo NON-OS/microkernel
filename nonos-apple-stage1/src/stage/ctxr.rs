@@ -21,6 +21,7 @@
 
 use core::arch::asm;
 
+use crate::core_state::{Ranges, RANGES};
 use crate::fbcon::Console;
 
 macro_rules! read {
@@ -33,15 +34,18 @@ macro_rules! read {
     }};
 }
 
-/// Each range: name, lower, upper, control.
-fn ranges() -> [(&'static [u8], u64, u64, u64); 6] {
+const NAMES: [&[u8]; RANGES] = [b"CTRR C", b"CTRR D", b"CTXR A", b"CTXR B", b"CTXR C", b"CTXR D"];
+
+/// Each range: lower, upper, control. entry_wait.rs reads the same, in this
+/// order, on the other cores.
+fn ranges() -> Ranges {
     [
-        (b"CTRR C", read!("s3_0_c11_c0_0"), read!("s3_0_c11_c0_1"), read!("s3_0_c11_c1_4")),
-        (b"CTRR D", read!("s3_0_c11_c0_2"), read!("s3_0_c11_c0_3"), read!("s3_0_c11_c1_5")),
-        (b"CTXR A", read!("s3_0_c11_c2_2"), read!("s3_0_c11_c2_3"), read!("s3_0_c11_c5_2")),
-        (b"CTXR B", read!("s3_0_c11_c2_4"), read!("s3_0_c11_c2_5"), read!("s3_0_c11_c5_3")),
-        (b"CTXR C", read!("s3_0_c11_c2_6"), read!("s3_0_c11_c2_7"), read!("s3_0_c11_c5_4")),
-        (b"CTXR D", read!("s3_0_c11_c3_0"), read!("s3_0_c11_c3_1"), read!("s3_0_c11_c5_5")),
+        [read!("s3_0_c11_c0_0"), read!("s3_0_c11_c0_1"), read!("s3_0_c11_c1_4")],
+        [read!("s3_0_c11_c0_2"), read!("s3_0_c11_c0_3"), read!("s3_0_c11_c1_5")],
+        [read!("s3_0_c11_c2_2"), read!("s3_0_c11_c2_3"), read!("s3_0_c11_c5_2")],
+        [read!("s3_0_c11_c2_4"), read!("s3_0_c11_c2_5"), read!("s3_0_c11_c5_3")],
+        [read!("s3_0_c11_c2_6"), read!("s3_0_c11_c2_7"), read!("s3_0_c11_c5_4")],
+        [read!("s3_0_c11_c3_0"), read!("s3_0_c11_c3_1"), read!("s3_0_c11_c5_5")],
     ]
 }
 
@@ -53,27 +57,33 @@ fn apple() -> bool {
     midr >> 24 & 0xff == 0x61
 }
 
-/// On an Apple core, every range bound: no mapping may cross one.
-pub(super) fn cuts() -> Option<[u64; 12]> {
-    let all = apple().then(ranges)?;
-    Some(core::array::from_fn(|i| if i % 2 == 0 { all[i / 2].1 } else { all[i / 2].2 }))
+/// The ranges as the booting core reads them, on an Apple core.
+pub(super) fn read_all() -> Option<Ranges> {
+    apple().then(ranges)
 }
 
-/// On an Apple core, one line per range.
+/// On an Apple core, every range bound: no mapping may cross one.
+pub(super) fn cuts() -> Option<[u64; 2 * RANGES]> {
+    let all = read_all()?;
+    Some(core::array::from_fn(|i| all[i / 2][i % 2]))
+}
+
+/// The range at place `i`, on the line being written.
+pub(super) fn say_range(c: &mut Console, i: usize, [lwr, upr, ctl]: [u64; 3]) {
+    c.write(NAMES[i]);
+    c.write(b" ");
+    c.hex(lwr);
+    c.write(b"..");
+    c.hex(upr);
+    c.write(b" ctl ");
+    c.hex(ctl);
+}
+
+/// On an Apple core, two ranges a line.
 pub(super) fn say(con: &mut Option<Console>) {
-    if !apple() {
-        return;
-    }
-    let all = ranges();
-    let Some(c) = con else { return };
-    for (i, (name, lwr, upr, ctl)) in all.iter().enumerate() {
-        c.write(name);
-        c.write(b" ");
-        c.hex(*lwr);
-        c.write(b"..");
-        c.hex(*upr);
-        c.write(b" ctl ");
-        c.hex(*ctl);
+    let (Some(all), Some(c)) = (read_all(), con) else { return };
+    for (i, range) in all.into_iter().enumerate() {
+        say_range(c, i, range);
         c.write(if i % 2 == 1 { b"\n" } else { b"   " });
     }
 }

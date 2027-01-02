@@ -21,6 +21,7 @@ mod adt_wdt_tests;
 mod boot_args_tests;
 mod carry_evidence_tests;
 mod carry_firmware_tests;
+mod core_state_tests;
 mod fbcon_tests;
 mod fdt_write_tests;
 mod handoff_fb_tests;
