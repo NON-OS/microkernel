@@ -33,6 +33,7 @@ full; this section gives the state of each piece in the marks of [how each claim
 | SME: lazy open, switch, EL0 use | booted (`proof-sme`, `esp-capsules`); SME2 not emulated ([SME](../apple/sme.md)) |
 | Display | the GOP framebuffer through the handoff, or the Raspberry Pi mailbox framebuffer; `simple-framebuffer` is found in the tree and not used |
 | Desktop | booted under QEMU on a framebuffer alone (`esp-desktop`) and with a virtio GPU ([the desktop](aarch64-build.md#the-desktop)) |
+| USB: xHCI, stick, keyboard, tablet | booted under QEMU from one stick behind the SMMU ([the USB stick](aarch64-usb.md)); not run on Apple hardware |
 | Power, reboot, sleep | PSCI `SYSTEM_OFF`, `SYSTEM_RESET` and `CPU_SUSPEND` idle states |
 
 ### Dead-code warnings

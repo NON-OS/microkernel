@@ -73,3 +73,5 @@ device present, not started`, and with no disk the desktop runs from memory.
 Booted under QEMU on emulated cores, with the virtio GPU and with `ramfb`
 alone, every capsule spawned and the desktop came up. With `ramfb`, a virtio
 keyboard and a tablet, the desktop took keys and clicks.
+[The USB stick](aarch64-usb.md) boots the same desktop with its disk, keyboard
+and tablet on USB.
