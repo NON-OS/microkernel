@@ -94,7 +94,7 @@ def findings(root, base):
     """What fails the unit, and the notes that do not."""
     since = git(root, "merge-base", base, "HEAD").strip()
     out, notes = [], []
-    changed = git(root, "diff", "--name-only", "--diff-filter=AM", since, "HEAD", "--", "*.rs")
+    changed = git(root, "diff", "--no-renames", "--name-only", "--diff-filter=AM", since, "HEAD", "--", "*.rs")
     for path in changed.split():
         text = (root / path).read_text(errors="replace") if (root / path).exists() else None
         if text is None or GENERATED.search(text) or path.startswith(GENERATED_TREES):
@@ -185,7 +185,7 @@ def walker(root):
 
 def reached(root, base):
     since = git(root, "merge-base", base, "HEAD").strip()
-    changed = set(git(root, "diff", "--name-only", since, "HEAD").split())
+    changed = set(git(root, "diff", "--no-renames", "--name-only", since, "HEAD").split())
     tree, reach, targets = walker(root)
     under = lambda p, d: p.startswith(d + "/")
     norm = lambda d, p: os.path.normpath(os.path.join(d, p))
@@ -290,11 +290,12 @@ def self_test():
             return 1
         if not inputs_self_test(root):
             return 1
-    if not reached_self_test():
+    if not reached_self_test() or not moved_self_test():
         return 1
     print("unit-check: self-test passed, 4 findings and 2 notes made and caught, a long file passed,")
     print("unit-check: inputs.json held wherever a unit can move it or is not mapped,")
-    print("unit-check: and --reached found each crate a change reaches and no other")
+    print("unit-check: --reached found each crate a change reaches and no other,")
+    print("unit-check: and a moved file is held where it is and reaches the crate it left")
     return 0
 
 
@@ -395,6 +396,35 @@ def reached_self_test():
                 "userland/lib_e", "userland/lib_f", "userland/vendor/v", "userland/vendor/w"]
         if got != want:
             print(f"unit-check: --reached self-test failed\n  got  {got}\n  want {want}")
+            return False
+    return True
+
+
+def moved_self_test():
+    """A file deleted while a near copy of it is added elsewhere, which git
+    calls a rename: the copy is held to the checks, and the crate that lost
+    the file and the one that gained it are both reached."""
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        git(root, "init", "-q", "-b", "main")
+        git(root, "config", "diff.renames", "true")
+        for name, src in (("a_proofs", "mod card;\n"), ("b_proofs", "")):
+            (root / "userland" / name / "src").mkdir(parents=True)
+            (root / "userland" / name / "Cargo.toml").write_text(f'[package]\nname = "{name}"\n')
+            (root / "userland" / name / "src/lib.rs").write_text(src)
+        old, new = (root / "userland" / n / "src/card.rs" for n in ("a_proofs", "b_proofs"))
+        card = "".join(f"pub const R{i}: u32 = {i};\n" for i in range(40))
+        old.write_text(card)
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "base")
+        old.unlink()
+        new.write_text(card + "pub fn f( ) {}\n")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "unit")
+        got = findings(root, "main~1")[0], reached(root, "main~1")
+        want = ["FMT userland/b_proofs/src/card.rs"], ["userland/a_proofs", "userland/b_proofs"]
+        if got != want:
+            print(f"unit-check: self-test of a moved file failed\n  got  {got}\n  want {want}")
             return False
     return True
 
