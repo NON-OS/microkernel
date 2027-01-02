@@ -39,6 +39,7 @@ mod adt_node;
 mod adt_power;
 mod adt_power_table;
 mod adt_usb;
+mod adt_usb_dart;
 mod adt_usb_types;
 mod allocator;
 mod boot_args;

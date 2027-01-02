@@ -30,6 +30,8 @@ pub mod adt_power;
 pub mod adt_power_table;
 #[path = "../../../nonos-apple-stage1/src/adt_usb.rs"]
 pub mod adt_usb;
+#[path = "../../../nonos-apple-stage1/src/adt_usb_dart.rs"]
+pub mod adt_usb_dart;
 #[path = "../../../nonos-apple-stage1/src/adt_usb_types.rs"]
 pub mod adt_usb_types;
 #[path = "../../../nonos-apple-stage1/src/boot_args.rs"]

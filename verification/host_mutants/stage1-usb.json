@@ -88,5 +88,86 @@
   "test": "adt_usb",
   "args": [],
   "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-dart-twin-taken",
+  "file": "nonos-apple-stage1/src/adt_usb_dart.rs",
+  "old": "Some(_) => Err(UsbDartError::Shared)",
+  "new": "Some(_) => Ok(one)",
+  "test": "adt_usb_dart",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-dart-any-node-a-mapper",
+  "file": "nonos-apple-stage1/src/adt_usb_dart.rs",
+  "old": "m.is_compatible(\"iommu-mapper\") && ",
+  "new": "",
+  "test": "adt_usb_dart",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-dart-any-dart",
+  "file": "nonos-apple-stage1/src/adt_usb_dart.rs",
+  "old": "c.is_compatible(\"dart,t8110\")",
+  "new": "true",
+  "test": "adt_usb_dart",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-dart-windows-untold",
+  "file": "nonos-apple-stage1/src/adt_usb_dart.rs",
+  "old": "is_dart(e) == (i < 2)",
+  "new": "is_dart(e) || i >= 2",
+  "test": "adt_usb_dart",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-dart-half-entry",
+  "file": "nonos-apple-stage1/src/adt_usb_dart.rs",
+  "old": "instance.len().is_multiple_of(INSTANCE)\n        && ",
+  "new": "",
+  "test": "adt_usb_dart",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-dart-one-window",
+  "file": "nonos-apple-stage1/src/adt_usb_dart.rs",
+  "old": "instance.len() >= 2 * INSTANCE",
+  "new": "instance.len() >= INSTANCE",
+  "test": "adt_usb_dart",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-dart-moved",
+  "file": "nonos-apple-stage1/src/adt_usb_dart.rs",
+  "old": "if lineage.reg(i).map_err(UsbDartError::Adt)? != known {",
+  "new": "if false {",
+  "test": "adt_usb_dart",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-dart-port-of-the-other",
+  "file": "nonos-apple-stage1/src/adt_usb_dart.rs",
+  "old": "(base + by, len)",
+  "new": "(base, len)",
+  "test": "adt_usb_dart",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-dart-any-stream",
+  "file": "nonos-apple-stage1/src/adt_usb_dart.rs",
+  "old": "        STREAM => Ok(units),\n        other =>",
+  "new": "        0..=255 => Ok(units),\n        other =>",
+  "test": "adt_usb_dart",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
  }
 ]

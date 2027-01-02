@@ -10,7 +10,7 @@ under `ci`.
 |---|---|
 | `adt_dart` | An M5-shaped ADT with two DARTs, damaged by the byte edits of the input, or the input itself |
 | `adt_power` | An M5-shaped ADT with a power domain table, damaged by the byte edits of the input |
-| `adt_usb` | The nodes of both USB-C ports in an M5-shaped ADT, damaged by the byte edits of the input |
+| `adt_usb` | The nodes of both USB-C ports and their DARTs in an M5-shaped ADT, damaged by the byte edits of the input |
 | `carry_firmware` | The bytes behind the boot evidence, where the trackpad firmware is looked for |
 | `installer_build_manifest` | The lists of macOS the installer finds the trackpad image by |
 | `installer_im4p` | The IM4P the installer opens |

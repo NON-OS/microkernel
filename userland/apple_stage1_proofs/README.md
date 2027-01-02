@@ -23,6 +23,8 @@ for Apple silicon, mounted by `#[path]`:
 
 - `adt_usb.rs`: the two USB-C ports of the M5, taken only with each known window
   at its address and of its length, and every list of whole entries.
+- `adt_usb_dart.rs`: both instances of the DART of a port, given only where they
+  are known to be and for the stream known.
 
 - `mmu.rs`: the identity map for the RAM of an M5, 24 GiB from 1 TiB: every
   gigabyte mapped to itself, RAM Normal, inner shareable and executable,

@@ -16,7 +16,8 @@
 
 //! The nodes of both USB-C ports in an M5-shaped ADT, damaged by the byte
 //! edits of the input: a port is taken only with each known window where
-//! docs/apple/usb-ports.md has it, and every list it counts is whole entries.
+//! docs/apple/usb-ports.md has it, and every list it counts is whole entries;
+//! its DART is given only where it is known to be, for the stream known.
 
 #![no_main]
 
@@ -24,7 +25,8 @@ use apple_stage1_proofs::adt::{Adt, Lineage};
 use apple_stage1_proofs::adt_usb::{
     find, DRD, DRD_LISTS, ENTRY, LIST_MAX, NEXT_PORT, NODES, PHY, PHY_LISTS, REST,
 };
-use apple_stage1_proofs::fixture::{at, bytes, m5_tree, node, set, strs, u64s, N};
+use apple_stage1_proofs::adt_usb_dart::{self, STREAM, UNITS};
+use apple_stage1_proofs::fixture::{at, bytes, m5_tree, node, set, strs, u32v, u64s, N};
 use libfuzzer_sys::fuzz_target;
 use std::sync::OnceLock;
 
@@ -36,16 +38,30 @@ fn part(path: &str, kind: &str, reg: &[(u64, u64)], lists: &[&'static str], port
     node(path.rsplit('/').next().expect("a name"), props, vec![])
 }
 
+/// The DART in front of a port, its mapper named `name`.
+fn dart(port: usize, name: u32) -> N {
+    let by = port as u64 * NEXT_PORT;
+    let reg: Vec<u64> = UNITS.iter().flat_map(|&(base, len)| [base + by, len]).collect();
+    let props = vec![
+        ("compatible", strs(&["iommu-mapper"])),
+        ("AAPL,phandle", u32v(name)),
+        ("reg", u32v(STREAM)),
+    ];
+    let instance = b"TRAD\0\0\0\0LLT\0\0\0\0\0TRAD\x01\0\0\0BLK\0\0\0\0\0".to_vec();
+    let own =
+        vec![("compatible", strs(&["dart,t8110"])), ("reg", u64s(&reg)), ("instance", instance)];
+    node(&format!("dart-usb{port}"), own, vec![node("mapper", props, vec![])])
+}
+
 /// The tree, and where the nodes of the ports start.
 fn seed() -> &'static (Vec<u8>, usize) {
     static SEED: OnceLock<(Vec<u8>, usize)> = OnceLock::new();
     SEED.get_or_init(|| {
         let drd: Vec<(u64, u64)> = DRD.into_iter().chain([(0x4_0281_0000, 0x4000); REST]).collect();
         let ports = NODES.iter().enumerate().flat_map(|(i, (phy, controller))| {
-            [
-                part(phy, "atc-phy,t8142", &PHY, &PHY_LISTS, i),
-                part(controller, "usb-drd,t8142", &drd, &DRD_LISTS, i),
-            ]
+            let mut drd = part(controller, "usb-drd,t8142", &drd, &DRD_LISTS, i);
+            set(&mut drd, "iommu-parent", u32v(0x50 + i as u32));
+            [part(phy, "atc-phy,t8142", &PHY, &PHY_LISTS, i), drd, dart(i, 0x50 + i as u32)]
         });
         let ports: Vec<N> = ports.collect();
         let len: usize = ports.iter().map(|n| bytes(n).len()).sum();
@@ -75,7 +91,12 @@ fuzz_target!(|data: &[u8]| {
     let Ok(adt) = Adt::new(&blob) else { return };
     for (port, (phy, drd)) in NODES.iter().enumerate() {
         let found = find(&adt, port);
+        let units = adt_usb_dart::find(&adt, port);
+        if let Some(Ok(units)) = units {
+            assert_eq!(units, UNITS.map(|(base, len)| (base + port as u64 * NEXT_PORT, len)));
+        }
         if edits.len() < 3 {
+            assert!(matches!(units, Some(Ok(_))));
             assert!(matches!(found, Some(Ok(p)) if p.lists == PHY_LISTS.len() + DRD_LISTS.len()));
         }
         let Some(Ok(p)) = found else { continue };

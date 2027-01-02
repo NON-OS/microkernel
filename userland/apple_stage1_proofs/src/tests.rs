@@ -16,6 +16,7 @@ mod adt_power_tree;
 mod adt_smc_region_tests;
 mod adt_smc_tests;
 mod adt_tests;
+mod adt_usb_dart_tests;
 mod adt_usb_tests;
 mod adt_wdt_tests;
 mod boot_args_tests;

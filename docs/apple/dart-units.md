@@ -76,18 +76,18 @@ USB-C needs `dart-usb0` and `dart-usb1`. On the M5 each has four windows
 ([test](../../userland/apple_stage1_proofs/src/tests/adt_dart_instance_tests.rs#L40 "several_dart_windows_are_each_described_and_no_mapper_taken")). The two sources agree on the second window
 and differ on the first:
 
-- m1n1 (its `usb.c` at 1c6e5d8, `usb_dart_init`) programs window 1 alone,
-  with the stream of the mapper;
-- Asahi the Linux t8112 tree (at 201be96) gives the controller both,
-  `iommus = <&dwc3_0_dart_0 0>, <&dwc3_0_dart_1 1>`: stream 0 on the
-  first instance, stream 1 on the second.
+- m1n1 (`usb_dart_init` at 1c6e5d8) has the stream of the mapper on window 1 alone;
+- the Linux t8112 tree (at 201be96) has stream 0 on the first, 1 on the second.
 
-The stage describes each DART window of such a node as its own DART in
-the kernel tree, with its own phandle. The kernel `iommus` reader
-keeps each stream with its unit ([`read.rs:42`](../../src/arch/fdt/find/iommus/read.rs#L42 "iommus")), and a claim is
+On the M5 macOS 26.7.3 (25G342) sets both up alike, with the controller on
+stream 1 and stream 0 sent to it. The stage takes the two for a USB
+controller only when both windows and the stream are those, and says so at
+boot ([`adt_usb_dart.rs:53`](../../nonos-apple-stage1/src/adt_usb_dart.rs#L53 "pub fn find")).
+
+The kernel `iommus` reader keeps each stream with its unit ([`read.rs:42`](../../src/arch/fdt/find/iommus/read.rs#L42 "iommus")), and a claim is
 granted DMA behind two units only when both are DARTs in service that
 cover their streams ([`verdict.rs:35`](../../src/hardware/broker/confine/verdict.rs#L35 "verdict")). The stage writes
-no `iommus` for a device behind such a node, so it gets no DMA.
+no `iommus` for such a device yet, so it gets no DMA.
 
 ## Domains
 
