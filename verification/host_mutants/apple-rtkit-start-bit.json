@@ -1,0 +1,10 @@
+[
+ {
+  "name": "rtkit-start-not-kept-for-each-endpoint",
+  "file": "src/arch/aarch64/apple/rtkit_session_app.rs",
+  "old": "1u32 << (endpoint % 32)",
+  "new": "1u32 >> (endpoint % 32)",
+  "crate": "userland/apple_proofs",
+  "test": "rtkit_session_app"
+ }
+]
