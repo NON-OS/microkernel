@@ -1,18 +1,18 @@
 # The boot aggregate
 
-A development twin checks one proof over every capsule manifest it carries before it starts init. This page says what that proof binds, what it does not, how it is made and what comes next.
+A development twin and every release kernel check one proof over every capsule manifest they carry before they start init. This page says what that proof binds, what it does not, how it is made and what comes next.
 
 ## What is checked
 
-The kernel feature `nonos-boot-aggregate`, which `nonos-dev-twin` turns on, links in the manifest of every capsule in the trust set, sorted by name (`build_boot_aggregate.rs`), and the aggregate beside it. Before init the kernel measures each manifest with the width-8 Poseidon of the attestation AIR, asks the aggregate verifier, under the NOX profile (format 8), for the table the proof attests under the root built in, and compares the two ([`src/security/boot_aggregate/rule.rs`](../../src/security/boot_aggregate/rule.rs "judge")):
+The kernel feature `nonos-boot-aggregate`, which `nonos-dev-twin` and every release profile turn on, links in the manifest of every capsule in the trust set, sorted by name (`build_boot_aggregate.rs`), and the aggregate beside it. Before init the kernel measures each manifest with the width-8 Poseidon of the attestation AIR, asks the aggregate verifier of this tree ([`aggregate_verify.rs`](../../stark-attest/crates/stark-core/src/air/aggregate_verify.rs)), under the NOX profile, for the table the proof attests under the root built in, and compares the two ([`src/security/boot_aggregate/rule.rs`](../../src/security/boot_aggregate/rule.rs "judge")):
 
 - the proof holds, and every entry is the manifest the kernel measured at that place: passed;
 - the blob is malformed, the root is not a field digest, or the proof does not hold: the boot stops with `Boot aggregate refused` and the reason on the screen;
 - the table counts another number of manifests, or one entry differs: refused the same way, with the place of the first entry that differs in the record;
 - the kernel was built with the feature and carries no aggregate: refused the same way. A build that names `NONOS_BOOT_AGGREGATE_DIR` stops when the aggregate or the root there is absent or malformed, so such a kernel is one built without that directory;
-- a kernel built without the feature, as every release kernel is: unproven, never reported as passed. It starts as before and writes no boot line about it; the spawn gates check each capsule as they always do. A capsule-blobs kernel is unproven too and says so at boot: its capsule pieces are linked after the compile, so no proof over them can be built into it.
+- a kernel built without the feature: unproven, never reported as passed. It starts as before and writes no boot line about it; the spawn gates check each capsule as they always do. A capsule-blobs kernel is unproven too and says so at boot: its capsule pieces are linked after the compile, so no proof over them can be built into it.
 
-The verdict, the proof format, the conjectured bits and the two timings are kept for the read-only syscall `MkBootAggregate` (`MBAG`), a 20-byte versioned record ([`src/security/boot_aggregate/record.rs`](../../src/security/boot_aggregate/record.rs "encode")). It needs a valid token and nothing else: nothing in it identifies the machine.
+The verdict, the profile of the proof (8, the NOX profile; not the format 8 of an attestation trailer, which `nox_verify` checks), the conjectured bits and the two timings are kept for the read-only syscall `MkBootAggregate` (`MBAG`), a 20-byte versioned record ([`src/security/boot_aggregate/record.rs`](../../src/security/boot_aggregate/record.rs "encode")). It needs a valid token and nothing else: nothing in it identifies the machine.
 
 ## What it binds, and what it does not
 
@@ -27,7 +27,7 @@ The verdict, the proof format, the conjectured bits and the two timings are kept
   - provable under unique decoding: 47.3 bits;
   - conjectured: 6 bits per query, 208 with grinding. It assumes correlated agreement up to capacity, which row SC-9 records as disproved, so it is a capacity heuristic, not a security level ([`docs/release/0.9.4/security.md:31`](../release/0.9.4/security.md#supply-chain "SC-9")). The record of `MkBootAggregate` carries this figure, labelled as conjectured.
 
-  Summed over the rounds, as SC-9 counts them, the composition, out-of-domain, DEEP and fold rounds each err below 2^-180 with challenges from a field of 2^255 elements, so the query round sets the figure and the sum is still 104.9 provable bits.
+  These figures are of the weakest round, the query round, which is what `nox_params::soundness` computes; no code or theorem of this tree sums the rounds of this proof, and the format 8 theorems of `formal/Formal/Stark/Soundness.lean` are not about it. The composition, out-of-domain, DEEP and fold rounds each err below 2^-180 with challenges from a field of 2^255 elements, far under the query round.
 
 ## How it is made
 

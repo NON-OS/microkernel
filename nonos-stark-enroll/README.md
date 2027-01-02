@@ -48,7 +48,7 @@ Capsule slots are native paths and prove nothing: 170 slots enrolled in
 `progress:` line on stderr with the count, the slot, the time spent and an
 estimate of the time left.
 
-The prover `stark_proofs` (with `fri8` and `parallel`) and the verifier
+The prover `stark8` (with `parallel`) and the verifier
 `nox_verify` come from STARKs main. The commit is the flake `starks` input,
 which `tools/nonos-starks-sync` writes into `Cargo.lock`.
 

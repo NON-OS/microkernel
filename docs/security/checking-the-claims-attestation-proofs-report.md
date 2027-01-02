@@ -4,7 +4,7 @@ This page covers the JSON report of `nonos-proof-verify`, what it does not check
 
 ## The JSON report (v1)
 
-`--json` prints one document instead of the text
+Every command but `boot` prints this one document with `--json` instead of the text
 ([`json`](../../nonos-proof-verify/src/report.rs#L194 "json"),
 [`FORMAT_VERSION`](../../nonos-proof-verify/src/report.rs#L28 "FORMAT_VERSION")):
 

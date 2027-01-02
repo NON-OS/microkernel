@@ -1,0 +1,9 @@
+diff a/docs/build/make-targets.md b/docs/build/make-targets.md	(rejected hunks)
+@@ -40,6 +56,7 @@ make -n build
+ | `make qemu-tpm` | the older name of boot |
+ | `make qemu-install` | the older name of boot-install |
+ | `make qemu-installed` | the older name of boot-installed |
++| `make run` | the newest image, whichever command built it (FOR= image, full, dev or release, HEADLESS=1, INSTALL=1 beside an empty disk, INSTALLED=1 the disk it wrote); it says which image, its age, its commit and its keys |
+ | `make boot-image` | the image make image built, in a window, on the machine .nonos-config names (SMP=, IOMMU=, GPU=, MEM=, TPM=, NET=, DATA=) |
+ | `make dev-boot` | the development image under QEMU |
+ | `make boot-full` | the image make full sealed, under QEMU with a software TPM (SMP=, IOMMU=, GPU=) |

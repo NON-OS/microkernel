@@ -24,7 +24,8 @@
 //!         REFUSED_MISSING, or for a release kernel REFUSED_UNSIGNED,
 //!         REFUSED_SLOT, REFUSED_ROOT, REFUSED_SET, REFUSED_EPOCH,
 //!         REFUSED_SIGNATURE (signed.rs)
-//! 3       proof format: 8, the NOX profile the aggregate is proved under
+//! 3       proof profile: 8, the NOX profile of the aggregate verifier of
+//!         this tree, not format 8 of an attestation trailer (nox_verify)
 //! 4..6    conjectured bits, u16 little-endian
 //! 6..8    manifests the kernel measured, u16 little-endian
 //! 8..10   the entry refused for its digest, u16 little-endian; else zero

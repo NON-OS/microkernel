@@ -23,7 +23,7 @@ target/release/nonos-proof-verify transcript \
 | `transcript FILE [--root R] TRAILER...` | the root rebuilt from its transcript, each trailer in the slot it opens |
 | `boot FILE [--image IMAGE] [--root R]` | the NBEX1 file a machine exports of its kernel or loader slot ([nonos-boot-check](../nonos-boot-check/README.md)): its words against its root and measurement, then its trailer as that gate checks it; `--image` measures the `kernel.bin` or loader here, `--root` holds the root to a file |
 
-Options: `--json` (the v1 report), `--allow-dev` (accept path-only
+Options: `--json` (the v1 report; `boot` prints a document of its own), `--allow-dev` (accept path-only
 development trailers, never as a release), `--help`, `--version`.
 
 Exit 0 verified, 1 failed, 2 could not check. A run that could not check

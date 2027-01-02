@@ -31,7 +31,7 @@ The same components as the audit scope (`security-scope.md`, section 4):
 - **Linux personality:** `userland/capsule_linux/`.
 
 **Proposed, at the maintainers' choice:** the STARK verifier itself (`NON-OS/STARKs`, the `nox_verify` crate
-at the pinned rev `1b4b5a321f49af3dfe3b1b9f109e6c7032e0196b`), if the STARK project agrees. A
+at the pinned rev `d3997a706a49f8dddbea4369460d07e9b16ab4f5`), if the STARK project agrees. A
 soundness break there would be critical ([section 4](bug-bounty-severity.md#4-severity)).
 
 Test against the latest `main`, on QEMU or your own hardware. Build with scratch keys

@@ -50,7 +50,8 @@ options:
   --boot-root ROOT, --kernel-root ROOT
                optional 32-byte root files that must match the device entry
   --nonce HEX  optional 64 hex digits that must match the device context
-  --json       print the v1 JSON report instead of text
+  --json       print the v1 JSON report instead of text; boot prints a
+               JSON document of its own
   --allow-dev  also accept a development trailer (the path alone, no STARK);
                it is reported as such and never as a release
   -h, --help   this text (as the command, alone)
