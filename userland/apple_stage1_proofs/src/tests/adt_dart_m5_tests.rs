@@ -68,7 +68,7 @@ const WANT: [(u64, u64); 36] = [
 
 /// arm-io `ranges`: child, parent, length.
 #[rustfmt::skip]
-const RANGES: [u64; 66] = [
+pub(super) const RANGES: [u64; 66] = [
     0x0, 0x2_1000_0000, 0x3_f000_0000,
     0x4_0000_0000, 0x4_0000_0000, 0x407_4000,
     0x4_0800_0000, 0x4_0800_0000, 0x407_4000,

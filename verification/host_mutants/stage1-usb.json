@@ -1,0 +1,83 @@
+[
+ {
+  "name": "stage1-usb-kind-ignored",
+  "file": "nonos-apple-stage1/src/adt_usb.rs",
+  "old": "!node.node().is_compatible(kind)",
+  "new": "false",
+  "test": "adt_usb",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-half-port-not-there",
+  "file": "nonos-apple-stage1/src/adt_usb.rs",
+  "old": "        _ => Some(Err(UsbError::Kind)),",
+  "new": "        _ => None,",
+  "test": "adt_usb",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-window-not-compared",
+  "file": "nonos-apple-stage1/src/adt_usb.rs",
+  "old": "if window(phy, drd, index)? != (base + port as u64 * NEXT_PORT, len) {",
+  "new": "if window(phy, drd, index)?.0 == 1 && (base + port as u64 * NEXT_PORT, len).0 == 1 {",
+  "test": "adt_usb",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-port-1-as-port-0",
+  "file": "nonos-apple-stage1/src/adt_usb.rs",
+  "old": "base + port as u64 * NEXT_PORT",
+  "new": "base",
+  "test": "adt_usb",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-rest-from-known-windows",
+  "file": "nonos-apple-stage1/src/adt_usb.rs",
+  "old": "PHY.len() + DRD.len() + i)?",
+  "new": "PHY.len() + i)?",
+  "test": "adt_usb",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-phy-list-missing-taken",
+  "file": "nonos-apple-stage1/src/adt_usb.rs",
+  "old": "if !list(&phy.node(), name, i)? {",
+  "new": "if list(&phy.node(), name, i).is_err() {",
+  "test": "adt_usb",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-half-entry-taken",
+  "file": "nonos-apple-stage1/src/adt_usb.rs",
+  "old": " || !bytes.len().is_multiple_of(ENTRY)",
+  "new": "",
+  "test": "adt_usb",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-list-unbounded",
+  "file": "nonos-apple-stage1/src/adt_usb.rs",
+  "old": "bytes.len() > LIST_MAX || ",
+  "new": "",
+  "test": "adt_usb",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-list-of-controller-numbered-as-phy",
+  "file": "nonos-apple-stage1/src/adt_usb.rs",
+  "old": "PHY_LISTS.len() + i)?",
+  "new": "i)?",
+  "test": "adt_usb",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
+ }
+]

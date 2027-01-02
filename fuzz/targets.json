@@ -1478,6 +1478,10 @@
     },
     {
       "crate": "userland/apple_stage1_proofs",
+      "target": "adt_usb"
+    },
+    {
+      "crate": "userland/apple_stage1_proofs",
       "target": "carry_firmware"
     },
     {

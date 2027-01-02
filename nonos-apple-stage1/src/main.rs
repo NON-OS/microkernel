@@ -38,6 +38,8 @@ mod adt_mtp_range;
 mod adt_node;
 mod adt_power;
 mod adt_power_table;
+mod adt_usb;
+mod adt_usb_types;
 mod allocator;
 mod boot_args;
 mod carry;
@@ -86,6 +88,7 @@ mod spmi_read;
 mod stage;
 mod start;
 mod survey;
+mod survey_usb;
 mod sys;
 mod wall_clock;
 

@@ -59,7 +59,7 @@ A node that reads wrongly is left out whole, with its devices, and the
 others stay: a window whose end runs past the address space
 ([`adt_dart.rs:149`](../../nonos-apple-stage1/src/adt_dart.rs#L149 "checked_add")), or an `instance` not 16 bytes a window or naming no
 DART window ([`adt_dart.rs:169`](../../nonos-apple-stage1/src/adt_dart.rs#L169 "inst")). The panel names the first such node and
-the rule ([`survey.rs:63`](../../nonos-apple-stage1/src/survey.rs#L63 "read wrongly")). Three mappers of `dart-apcie0` name no
+the rule ([`survey.rs:64`](../../nonos-apple-stage1/src/survey.rs#L64 "read wrongly")). Three mappers of `dart-apcie0` name no
 stream in the tree iBoot starts from (macOS 26.7.3 on the M5, read
 2026-12-29), so they are left out and the DART kept
 ([test](../../userland/apple_stage1_proofs/src/tests/adt_dart_m5_tests.rs#L130 "the_pcie_mappers_of_an_m5_without_a_stream_cost_no_dart")). A phandle two mappers share names neither.

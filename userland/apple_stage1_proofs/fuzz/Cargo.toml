@@ -48,6 +48,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "adt_usb"
+path = "fuzz_targets/adt_usb.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "carry_firmware"
 path = "fuzz_targets/carry_firmware.rs"
 test = false

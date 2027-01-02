@@ -44,6 +44,7 @@ pub fn say(c: &mut Console<'_>, args: &BootArgs, adt: &Adt<'_>) {
         }
         None => c.write(b"no random-seed in /chosen\n"),
     }
+    crate::survey_usb::say(c, adt);
 }
 
 /// The DARTs the kernel tree will name, or why none: with no DART the kernel

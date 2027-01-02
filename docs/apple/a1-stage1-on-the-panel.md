@@ -43,6 +43,8 @@ draws, on a black screen, top left, among other lines and in this order ([`stage
     SoC t0x8142, RAM <base> + <MiB> MiB, AIC3 at <address>, 10 cores
     panel <width>x<height>, depth <bits>, stride <n> bytes
     random-seed <n> bytes
+    USB-C port 0 as known, lists <n> of 13, windows <three of them>
+    USB-C port 1 as known, lists <n> of 13, windows <three of them>
     cores started 9, checked in 9, booting core MPIDR 0x<hex>
     arena at <address>, <n> MiB
     kernel device tree written, <n> bytes

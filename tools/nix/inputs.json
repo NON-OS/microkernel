@@ -1924,6 +1924,8 @@
    "nonos-apple-stage1/src/adt_node.rs",
    "nonos-apple-stage1/src/adt_power.rs",
    "nonos-apple-stage1/src/adt_power_table.rs",
+   "nonos-apple-stage1/src/adt_usb.rs",
+   "nonos-apple-stage1/src/adt_usb_types.rs",
    "nonos-apple-stage1/src/boot_args.rs",
    "nonos-apple-stage1/src/carry.rs",
    "nonos-apple-stage1/src/carry_evidence.rs",

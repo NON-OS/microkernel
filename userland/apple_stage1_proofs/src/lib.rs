@@ -28,6 +28,10 @@ pub mod adt_node;
 pub mod adt_power;
 #[path = "../../../nonos-apple-stage1/src/adt_power_table.rs"]
 pub mod adt_power_table;
+#[path = "../../../nonos-apple-stage1/src/adt_usb.rs"]
+pub mod adt_usb;
+#[path = "../../../nonos-apple-stage1/src/adt_usb_types.rs"]
+pub mod adt_usb_types;
 #[path = "../../../nonos-apple-stage1/src/boot_args.rs"]
 pub mod boot_args;
 #[path = "../../../nonos-apple-stage1/src/carry.rs"]

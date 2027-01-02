@@ -21,6 +21,9 @@ for Apple silicon, mounted by `#[path]`:
   refused, and the bytes it reports drawn cover every pixel touched and end
   inside the framebuffer.
 
+- `adt_usb.rs`: the two USB-C ports of the M5, taken only with each known window
+  at its address and of its length, and every list of whole entries.
+
 - `mmu.rs`: the identity map for the RAM of an M5, 24 GiB from 1 TiB: every
   gigabyte mapped to itself, RAM Normal, inner shareable and executable,
   the rest Device with PXN and UXN; level 0 reaching only the slots RAM

@@ -78,11 +78,12 @@ with configuration selection drives it, and the vendor mode of ASIX is the
 fallback.
 
 Today: the kernel has xHCI and the USB class drivers of [the device classes](m5-map.md#device-classes-for-production-ready) for PC
-hardware; nothing on these nodes. Missing, in order: the SPMI host and the
-SN201202x port controller (attach, orientation, role); the ATC PHY USB2
-and USB3 bring-up for the attached orientation; the DWC3 put in host mode,
-after which the existing xHCI driver runs on its first window with every
-buffer mapped through `dart-usb0` (A-DART first); then the class drivers
+hardware; the first stage finds both ports in the tree ([`adt_usb.rs:30`](../../nonos-apple-stage1/src/adt_usb.rs#L30 "pub fn find")), and nothing
+starts them. Missing, in order: the SPMI host and the SN201202x port controller
+(attach, orientation, role); the ATC PHY USB2 and USB3 bring-up for the attached
+orientation; the DWC3 put in host mode, after which the existing xHCI driver
+runs on its first window with every buffer mapped through `dart-usb0` (A-DART
+first); then the class drivers
 unchanged. USB4 (`acio`) comes after, with A-RTK.
 
 **A-NET.** macOS drives it with `AppleCentauriControl`, `AppleCentauriAlpha`
