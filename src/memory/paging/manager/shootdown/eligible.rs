@@ -41,10 +41,16 @@ pub(super) fn may_hold_entries(cpu: usize, asid: u32) -> bool {
     crate::smp::cpu_is_online(cpu) || (asid == ASID_KERNEL && crate::smp::cpu_is_starting(cpu))
 }
 
-/// Only a cpu running the asid can hold its entries: CR3 is loaded untagged
-/// (PCID 0), which drops every non-global entry, so a cpu that switched away
-/// holds none. With PCIDs this must become every cpu that has run the asid
-/// since its last flush, or a tagged stale entry survives the switch back.
+/// On x86_64 only a cpu running the asid can hold its entries: CR3 is loaded
+/// untagged (PCID 0), which drops every non-global entry, so a cpu that
+/// switched away holds none. With PCIDs this must become every cpu that has
+/// run the asid since its last flush, or a tagged stale entry survives the
+/// switch back.
+///
+/// On aarch64 entries are tagged and outlive a switch, so a cpu that left the
+/// asid may hold some until the originator invalidates, which it does on every
+/// cpu before the round. The round is for the cpus running the asid, where a
+/// copy may still use what it translated in software.
 #[inline]
 pub(super) fn cpu_should_flush(data: &crate::smp::percpu::PerCpuData, asid: u32) -> bool {
     if asid == ASID_KERNEL {

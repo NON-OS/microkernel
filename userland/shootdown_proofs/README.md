@@ -73,6 +73,15 @@ first kind of machine too (`Reach::Every`), up to 4 CPUs, and finds the stale
 entry when the invalidation did not go that far (`Reach::OwnUntold`).
 `verification/host_mutants/tlb-answer.json` has a mutant for each rule.
 
+## CPUs that leave the process
+
+A round for a page of a process skips a CPU that runs another one.
+`src/switching.rs` lets two CPUs leave and come back at every step of such a
+round. On x86_64 the load of the root drops the entries. On aarch64 they are
+tagged and stay, and the invalidation of the originator drops them wherever
+the CPU is. Tagged entries without such an invalidation leave the old page
+behind, and so does a CPU that records the space after it loads the root.
+
 ## Results
 
 Every machine from 2 to 4 CPUs is searched, with every number of APs online
@@ -110,4 +119,4 @@ cargo test --release
 cargo clippy --release --tests -- -D warnings
 ```
 
-43 tests, about a minute on one core, most of it the five-CPU search.
+46 tests, about a minute on one core, most of it the five-CPU search.

@@ -10,7 +10,7 @@ pub mod model;
 pub mod search;
 #[cfg(test)]
 mod smp;
-
+pub mod switching;
 #[cfg(test)]
 mod sys;
 #[cfg(test)]
