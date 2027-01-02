@@ -20,6 +20,12 @@
 //! coder that hands back, byte for byte, a file the reviewer rejected has
 //! no more to give: the run stops trying and waits for the person, who
 //! ships it as it is or not (`decide`). It never ships by itself.
+//!
+//! When the reviewer names a call the file answers with another value than
+//! it expects, of a file the sealed test passed, the run asks the person
+//! which value is right (`question`, then `answer`): the file ships when
+//! they hold its value right, the coder tries again when they hold the
+//! reviewer right, and nothing ships when nobody answers.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -29,7 +35,7 @@ use nonos_eventlog::{LogHeader, Outcome};
 
 use crate::lang::Lang;
 use crate::log::Log;
-use crate::objection;
+use crate::objection::{self, Held, Question};
 use crate::ports::{Answer, Engine, Folder, TestBox};
 use crate::review::Said;
 use crate::sealed::Sealed;
@@ -62,7 +68,8 @@ pub enum Step {
     /// A try failed and another is left: call `step` again.
     Again,
     /// The coder handed back the file the reviewer rejected: the person
-    /// decides (`objection`, then `decide`).
+    /// decides (`objection`, then `decide`); or the person says which value
+    /// of a call is right (`question`, then `answer`).
     Deciding,
     Ended(Ended),
 }
@@ -90,6 +97,9 @@ pub struct Run {
     rejected: Vec<Objection>,
     /// The same file handed back: the person decides.
     deciding: Option<Objection>,
+    /// A call of the file that gave another value than the reviewer
+    /// expects, and the file: the person says which value is right.
+    asking: Option<(Question, String)>,
     /// The language of the file and its sealed test.
     lang: Lang,
 }
@@ -121,6 +131,7 @@ impl Run {
             tries: 0,
             rejected: Vec::new(),
             deciding: None,
+            asking: None,
             lang: Lang::Python,
         }
     }
@@ -160,6 +171,46 @@ impl Run {
         }
         show.line(Role::Run, &format!("the person ships {} over the reviewer", self.target));
         self.ship(t, &o.text, show)
+    }
+
+    /// The call whose value the person is asked about, and the file, while
+    /// the run waits for them.
+    pub fn question(&self) -> Option<(&Question, &str)> {
+        self.asking.as_ref().map(|(q, text)| (q, text.as_str()))
+    }
+
+    /// What the person answers to the question: `Some(true)` holds the value
+    /// the file gives right, and the file ships; `Some(false)` holds the
+    /// reviewer right, and the coder tries again, told why; `None`, nobody
+    /// answered, and the run ends with nothing shipped. The log keeps
+    /// what they said with the digest of the file.
+    pub fn answer(&mut self, t: u64, said: Option<bool>, show: &mut dyn Show) -> Step {
+        let Some((q, text)) = self.asking.take() else { return self.now() };
+        let digest = nonos_hash::sha256(text.as_bytes());
+        let (call, got, expect) = (&q.call, &q.got, &q.expect);
+        let Some(yes) = said else {
+            let why = format!(
+                "nobody said which is right: {call} gives {got} and the reviewer expects {expect}"
+            );
+            self.log.decided(t, false, digest, &self.target, &why);
+            return self.end_shown(show, t, Outcome::Refused, &why);
+        };
+        if yes {
+            let why = format!(
+                "{call} gives {got}, which the person holds right; the reviewer expected {expect}"
+            );
+            self.log.decided(t, true, digest, &self.target, &why);
+            show.line(Role::Run, &format!("the person holds {got} right for {call}"));
+            return self.ship(t, &text, show);
+        }
+        let why = format!("the person holds the reviewer right: {}", q.why);
+        self.log.decided(t, false, digest, &self.target, &why);
+        self.rejected.push(Objection { text, why: q.why.clone() });
+        let said = format!(
+            "The test passed, but {call} should give {expect}, as the person holds: {}",
+            q.why
+        );
+        self.again_shown(show, t, said, "the reviewer rejected it and no try is left")
     }
 
     /// How the run ended, once it has.
@@ -258,7 +309,7 @@ impl Run {
     /// the run waits for the person or has ended. Several runs share one
     /// engine by asking this, then handing the answer to `answered`.
     pub fn coder_ask(&mut self, show: &mut dyn Show) -> Option<String> {
-        if self.ended.is_some() || !self.approved || self.deciding.is_some() {
+        if self.ended.is_some() || !self.approved || self.waits() {
             return None;
         }
         self.tries += 1;
@@ -283,7 +334,7 @@ impl Run {
         show: &mut dyn Show,
         t: u64,
     ) -> Step {
-        if self.ended.is_some() || !self.approved || self.deciding.is_some() {
+        if self.ended.is_some() || !self.approved || self.waits() {
             return self.now();
         }
         let answer = match answer {
@@ -382,23 +433,27 @@ impl Run {
                 Ok(a) => a,
             };
             let held = match review::said(&answer) {
-                Said::Approve => None,
+                Said::Approve => Held::Not,
                 Said::Reject(why) => {
                     show.line(Role::Reviewer, &format!("rejects it: {why}"));
                     self.hold(&why, &answer, &text, tbox, show, t)
                 }
             };
             match held {
-                Some(why) => {
+                Held::Asks(q) => {
+                    self.asking = Some((q, text));
+                    return Step::Deciding;
+                }
+                Held::Stands(why) => {
                     self.rejected.push(Objection { text: text.clone(), why: why.clone() });
                     let said = format!("The test passed, but the reviewer rejected it: {why}");
                     let out = "the reviewer rejected it and no try is left";
                     return self.again_shown(show, t, said, out);
                 }
-                None if matches!(review::said(&answer), Said::Approve) => {
+                Held::Not if matches!(review::said(&answer), Said::Approve) => {
                     show.line(Role::Reviewer, "approves it")
                 }
-                None => {}
+                Held::Not => {}
             }
         }
         if v.failed == 0 && v.passed > 0 {
@@ -407,7 +462,7 @@ impl Run {
         self.again_shown(show, t, v.said, TEST_FAILS)
     }
 
-    /// Whether an objection of the reviewer stands (objection::hold).
+    /// What an objection of the reviewer comes to (objection::hold).
     fn hold(
         &mut self,
         why: &str,
@@ -416,7 +471,7 @@ impl Run {
         tbox: &mut dyn TestBox,
         show: &mut dyn Show,
         t: u64,
-    ) -> Option<String> {
+    ) -> Held {
         let said = objection::Said { why, answer };
         objection::hold(self.lang, &self.target, said, text, tbox, show, Some((&mut self.log, t)))
     }
@@ -472,10 +527,15 @@ impl Run {
         Step::Ended(ended)
     }
 
+    /// Whether the run waits for the person on a file the sealed test passed.
+    fn waits(&self) -> bool {
+        self.deciding.is_some() || self.asking.is_some()
+    }
+
     fn now(&self) -> Step {
         match &self.ended {
             Some(e) => Step::Ended(e.clone()),
-            None if self.deciding.is_some() => Step::Deciding,
+            None if self.waits() => Step::Deciding,
             None if self.approved => Step::Again,
             None => Step::Waiting,
         }

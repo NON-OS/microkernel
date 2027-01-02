@@ -37,9 +37,17 @@ APPROVE ships it. A REJECT must carry a proof the run can check
 which the box runs against the file as a test of its own, or the line that
 reads or writes outside its work. An objection the box contradicts, whose
 line does no such thing, or that names no proof is not held, said so, and
-the file ships, as the sealed test passed. One that stands, or any other
-answer, is a try that failed, told to the next with its proof. A file the
-sealed test fails never reaches the reviewer. A coder that then hands back the same file byte
+the file ships, as the sealed test passed. A call the file answers with
+another value than the reviewer expects is a question, not a verdict, as the
+reviewer may expect the wrong value: the check prints what the call gave
+(`got: `), and the run waits for the person (`Step::Deciding`, `question`,
+`answer`), who sees the call, what the file gives and what the reviewer
+expects. When they hold the value of the file right, it ships; when they
+hold the reviewer right, the next try is told the objection with its proof;
+when nobody answers, nothing ships. The log records what they said with the
+digest of the file. A line that stands, a call that does not finish, or any
+other answer is a try that failed, told to the next with its proof. A file
+the sealed test fails never reaches the reviewer. A coder that then hands back the same file byte
 for byte has no more to give: the run waits for the person
 (`Step::Deciding`, `objection`, `decide`), who ships it over the reviewer or
 ends it unshipped, and the log records which. `show.rs` is what a person
@@ -56,7 +64,7 @@ test must hold to prove its task (a Rust test brings in its module with
 its cases), how the planner, the coder and the reviewer are told, and what
 failed in a run of its test, said by case. An objection is checked in the
 language of the file, as a test of that language, or not held when its
-call cannot be written there. both. `tests/roles.rs` holds these with stand-ins. `tests/objection.rs` and `tests/lang.rs` hold the objections and the languages.
+call cannot be written there. `tests/roles.rs` holds these with stand-ins. `tests/objection.rs` and `tests/lang.rs` hold the objections and the languages.
 
 A box that ends before the sealed test does (killed at its time limit, or
 dead) costs the try, not the run: the log keeps a box record with its exit,

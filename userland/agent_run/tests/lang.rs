@@ -124,17 +124,22 @@ fn an_objection_is_written_in_the_language_of_the_file_or_not_at_all() {
     assert_eq!(path, "objection_check.rs");
     assert!(
         text.contains("#[path = \"calc.rs\"]\nmod calc;")
-            && text.contains("assert_eq!(calc::add(-1, -2), -3);"),
+            && text.contains("let got = calc::add(-1, -2);")
+            && text.contains("println!(\"got: {:?}\", got);")
+            && text.contains("assert_eq!(got, -3);"),
         "{text}"
     );
     let (path, text) = check_of(Lang::C, "calc.c", "up", &args(&["'ab'"]), "\"AB\"").unwrap();
     assert_eq!(path, "objection_check.c");
     assert!(
-        text.contains("#include \"calc.c\"") && text.contains("strcmp(up(\"ab\"), \"AB\") == 0"),
+        text.contains("#include \"calc.c\"")
+            && text.contains("__typeof__(up(\"ab\")) got = up(\"ab\");")
+            && text.contains("GOT(got);")
+            && text.contains("got != 0 && strcmp(got, \"AB\") == 0"),
         "{text}"
     );
     let (_, text) = check_of(Lang::C, "calc.c", "even", &args(&["2"]), "True").unwrap();
-    assert!(text.contains("even(2) == 1"), "{text}");
+    assert!(text.contains("got = even(2);") && text.contains("(got == 1)"), "{text}");
     assert_eq!(
         check_of(Lang::Rust, "calc.rs", "sum", &args(&["[1, 2]"]), "3"),
         None,

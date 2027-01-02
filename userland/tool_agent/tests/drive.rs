@@ -30,7 +30,7 @@ use agent_run::run::Ended;
 use agent_run::tide::{Clock, Together};
 use agent_run::{Answer, BoxEnd, Engine, Folder, Sealed, TestBox, Verdict};
 use nonos_agent::drive::{
-    goal, is_yes, Boxes, Coder, Logs, Person, Ports, NOT_SHIPPED, NO_PLAN, SHIP_ASK,
+    goal, is_yes, Boxes, Coder, Logs, Person, Ports, NOT_SHIPPED, NO_PLAN, SHIP_ASK, VALUE_ASK,
 };
 use nonos_agent::print::Printer;
 use nonos_agent::script::{driver_in, verdict};
@@ -420,9 +420,10 @@ fn a_reviewer_that_rejects_sends_the_coder_back() {
         reviews: [Ok(format!("REJECT: it has no docstring{STANDS}")), Ok("APPROVE".into())].into(),
         ..Model::default()
     };
-    let g = run("review", model, Some("yes"));
-    assert_eq!(g.code, 0);
+    let g = run_says("review", model, &["yes", "no"]);
+    assert_eq!(g.code, 0, "{}", g.out);
     assert!(g.out.contains("reviewer: rejects it: it has no docstring"));
+    assert!(g.out.contains(VALUE_ASK), "{}", g.out);
     assert!(!g.out.contains(SHIP_ASK), "a changed file goes round, not to the person");
     assert_eq!(reviews_asked(&g.model), 2);
     assert_eq!(g.box_runs, 3);
@@ -459,7 +460,7 @@ fn same_twice() -> Model {
 
 #[test]
 fn the_same_file_handed_back_goes_to_the_person_and_a_yes_ships_it() {
-    let g = run_says("same-yes", same_twice(), &["yes", "yes"]);
+    let g = run_says("same-yes", same_twice(), &["yes", "no", "yes"]);
     assert_eq!(g.code, 0, "{}", g.out);
     assert!(matches!(&g.ended[0], (t, Ended::Shipped { .. }) if t == "calc.py"));
     for said in [
@@ -479,14 +480,14 @@ fn the_same_file_handed_back_goes_to_the_person_and_a_yes_ships_it() {
     assert_eq!(reviews_asked(&g.model), 1, "the reviewer is not asked the same again");
     assert_eq!(g.files.0["calc.py"], b"def add(a, b):\n    return a + b\n");
     let d = decisions(&g.kept.0[&1]);
-    assert_eq!(d.len(), 1);
-    assert!(d[0].0, "shipped");
-    assert!(d[0].1.starts_with("calc.py: the person shipped it over the reviewer: "), "{d:?}");
+    assert_eq!(d.len(), 2, "the value, then the file handed back: {d:?}");
+    assert!(!d[0].0 && d[1].0, "shipped");
+    assert!(d[1].1.starts_with("calc.py: the person shipped it over the reviewer: "), "{d:?}");
 }
 
 #[test]
 fn the_same_file_handed_back_and_a_no_ends_it_unshipped() {
-    for (case, says) in [("same-no", &["yes", "no"][..]), ("same-eof", &["yes"][..])] {
+    for (case, says) in [("same-no", &["yes", "no", "no"][..]), ("same-eof", &["yes", "no"][..])] {
         let g = run_says(case, same_twice(), says);
         assert_eq!(g.code, NOT_SHIPPED, "{case}: {}", g.out);
         let want = "the reviewer rejected it and the person did not ship it: the test does not cover negative numbers (add(2, 2) should give 5; the box said: AssertionError: 4 != 5)";
@@ -498,8 +499,8 @@ fn the_same_file_handed_back_and_a_no_ends_it_unshipped() {
         assert!(g.out.contains(SHIP_ASK), "{case}");
         assert!(!g.out.contains("try 3"), "{case}: {}", g.out);
         let d = decisions(&g.kept.0[&1]);
-        assert_eq!(d.len(), 1, "{case}");
-        assert!(!d[0].0, "{case}: not shipped");
+        assert_eq!(d.len(), 2, "{case}");
+        assert!(!d[0].0 && !d[1].0, "{case}: not shipped");
     }
 }
 
@@ -516,7 +517,7 @@ fn with_two_tasks_each_is_decided_on_its_own() {
         room: 2,
         ..Model::default()
     };
-    let g = run_says("same-two", model, &["yes", "yes", "no"]);
+    let g = run_says("same-two", model, &["yes", "no", "no", "yes", "no"]);
     assert_eq!(g.code, NOT_SHIPPED, "{}", g.out);
     assert!(matches!(&g.ended[0], (t, Ended::Shipped { .. }) if t == "calc.py"), "{:?}", g.ended);
     assert!(
@@ -525,9 +526,51 @@ fn with_two_tasks_each_is_decided_on_its_own() {
         g.ended
     );
     assert_eq!(g.out.matches(SHIP_ASK).count(), 2, "{}", g.out);
-    assert_eq!(decisions(&g.kept.0[&1]).len(), 1);
-    assert_eq!(decisions(&g.kept.0[&2]).len(), 1);
-    assert!(decisions(&g.kept.0[&1])[0].0 && !decisions(&g.kept.0[&2])[0].0);
+    assert_eq!(g.out.matches(VALUE_ASK).count(), 2, "{}", g.out);
+    assert_eq!(decisions(&g.kept.0[&1]).len(), 2);
+    assert_eq!(decisions(&g.kept.0[&2]).len(), 2);
+    assert!(decisions(&g.kept.0[&1])[1].0 && !decisions(&g.kept.0[&2])[1].0);
+}
+
+/// Right code, and a reviewer that expects a wrong value of it.
+fn reviewer_wrong() -> Model {
+    Model {
+        plans: [Ok(PLAN_ONE.into())].into(),
+        files: files(&[("calc.py", &[RIGHT])]),
+        reviews: [Ok(format!("REJECT: two and two is five{STANDS}"))].into(),
+        ..Model::default()
+    }
+}
+
+#[test]
+fn the_person_says_which_value_is_right_and_right_code_ships() {
+    let g = run_says("value-yes", reviewer_wrong(), &["yes", "yes"]);
+    assert_eq!(g.code, 0, "{}", g.out);
+    for said in [
+        "run: calc.py, which the reviewer rejected",
+        "tester: test_calc.py passed with this file",
+        "reviewer: expects add(2, 2) to give 5",
+        "tester: the box ran add(2, 2): the file gives 4",
+        "run: which is right for add(2, 2): 4 or 5?",
+        VALUE_ASK,
+        "run: the person holds 4 right for add(2, 2)",
+        "run: calc.py: shipped, sha256 ",
+    ] {
+        assert!(g.out.contains(said), "missing {said:?} in:\n{}", g.out);
+    }
+    assert!(!g.out.contains("try 2"), "{}", g.out);
+    let d = decisions(&g.kept.0[&1]);
+    assert_eq!(d, vec![(true, String::from("calc.py: the person shipped it over the reviewer: add(2, 2) gives 4, which the person holds right; the reviewer expected 5"))]);
+}
+
+#[test]
+fn with_nobody_to_say_which_value_is_right_nothing_ships() {
+    let g = run_says("value-eof", reviewer_wrong(), &["yes"]);
+    assert_eq!(g.code, NOT_SHIPPED, "{}", g.out);
+    let why = "nobody said which is right: add(2, 2) gives 4 and the reviewer expects 5";
+    assert!(matches!(&g.ended[0], (_, Ended::NotShipped(w)) if w == why), "{:?}", g.ended);
+    assert!(g.out.contains(&format!("run: calc.py: not shipped: {why}")), "{}", g.out);
+    assert_eq!(g.files.0["calc.py"], b"def add(a, b):\n    return a + b\n", "written, not shipped");
 }
 
 #[test]

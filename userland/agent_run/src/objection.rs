@@ -23,6 +23,12 @@
 //! neither is not held, and the run says so. The sealed test still decides
 //! first: a file it fails never reaches the reviewer.
 //!
+//! A call that gives another value than the reviewer expects, of a file
+//! the sealed test passed, is a question and not a verdict: the reviewer
+//! may expect the wrong value. The run says the call, what the file gives
+//! and what the reviewer expects, and the person says which is right
+//! (`Held::Asks`). A run with nobody to ask ships nothing on it.
+//!
 //! The call and the value are data, never run as code: each argument and
 //! the value must be a Python literal of a small grammar (numbers, strings
 //! without escapes, True, False, None, and lists and tuples of them), which
@@ -241,7 +247,13 @@ pub fn check_test(target: &str, name: &str, args: &[String], expect: &str) -> St
          \x20           inspect.signature(f).bind(*ARGS)\n\
          \x20       except (TypeError, ValueError):\n\
          \x20           self.skipTest('the function takes no such arguments')\n\
-         \x20       self.assertEqual(f(*ARGS), WANT)\n",
+         \x20       try:\n\
+         \x20           got = f(*ARGS)\n\
+         \x20       except Exception as e:\n\
+         \x20           print('{GOT}raised ' + type(e).__name__, flush=True)\n\
+         \x20           raise\n\
+         \x20       print('{GOT}' + repr(got), flush=True)\n\
+         \x20       self.assertEqual(got, WANT)\n",
         name = hex(name),
         args = args.join(", "),
         want = hex(expect),
@@ -320,6 +332,16 @@ fn scalar(s: &str, lang: Lang) -> Option<String> {
     }
 }
 
+/// The C that prints the value a call gave, by its type, after `got: `.
+const C_GOT: &str =
+    "static void got_s(const char *v) { printf(\"got: \\\"%s\\\"\\n\", v ? v : \"(null)\"); }
+static void got_f(double v) { printf(\"got: %g\\n\", v); }
+static void got_l(long long v) { printf(\"got: %lld\\n\", v); }
+static void got_u(unsigned long long v) { printf(\"got: %llu\\n\", v); }
+#define GOT(x) _Generic((x), char *: got_s, const char *: got_s, float: got_f, double: got_f, \\
+    unsigned: got_u, unsigned long: got_u, unsigned long long: got_u, default: got_l)(x)
+";
+
 /// The test file, path and text, that holds `name(args)` of `target` to
 /// `expect` in `lang`; None when the call cannot be written there (a list,
 /// None, or Go, whose box the run does not start).
@@ -342,7 +364,8 @@ pub fn check_of(
             let (args, want) = (args?.join(", "), scalar(expect, lang)?);
             let text = format!(
                 "#[path = \"{stem}.rs\"]\nmod {stem};\n\n#[test]\nfn the_objection() {{\n    \
-                 assert_eq!({stem}::{name}({args}), {want});\n}}\n"
+                 let got = {stem}::{name}({args});\n    println!(\"{GOT}{{:?}}\", got);\n    \
+                 assert_eq!(got, {want});\n}}\n"
             );
             Some((path("rs"), text))
         }
@@ -350,13 +373,14 @@ pub fn check_of(
             let args: Option<Vec<String>> = args.iter().map(|a| scalar(a, lang)).collect();
             let (args, want) = (args?.join(", "), scalar(expect, lang)?);
             let holds = if want.starts_with('"') {
-                format!("strcmp({name}({args}), {want}) == 0")
+                format!("got != 0 && strcmp(got, {want}) == 0")
             } else {
-                format!("{name}({args}) == {want}")
+                format!("got == {want}")
             };
             let text = format!(
-                "#include <stdio.h>\n#include <string.h>\n#include \"{stem}.c\"\n\n\
-                 int main(void)\n{{\n    int ok = ({holds});\n    \
+                "#include <stdio.h>\n#include <string.h>\n#include \"{stem}.c\"\n\n{C_GOT}\n\
+                 int main(void)\n{{\n    __typeof__({name}({args})) got = {name}({args});\n    \
+                 GOT(got);\n    int ok = ({holds});\n    \
                  printf(ok ? \"ok objection\\n\" : \"not ok objection\\n\");\n    \
                  return ok ? 0 : 1;\n}}\n"
             );
@@ -404,10 +428,47 @@ pub struct Said<'a> {
     pub answer: &'a str,
 }
 
-/// Whether an objection of the reviewer to `text`, the file `target` of
-/// `lang`, stands: the reason it stands on, with its proof, or None when it
-/// is not held, said on `show`. A check the box runs is kept in `log` at
-/// its time, when there is a log.
+/// A call of the file that gave another value than the reviewer expects.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Question {
+    /// The call, as a person reads it.
+    pub call: String,
+    /// What the file gave, as the box printed it.
+    pub got: String,
+    /// What the reviewer expects.
+    pub expect: String,
+    /// The reason of the objection with its proof, which the coder is told
+    /// when the person says the reviewer is right.
+    pub why: String,
+}
+
+/// What an objection of the reviewer comes to once the run has tried it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Held {
+    /// Not held: the file goes on as if the reviewer approved it.
+    Not,
+    /// It stands on this reason, with its proof.
+    Stands(String),
+    /// Which value is right is for the person to say.
+    Asks(Question),
+}
+
+/// The line a check prints with the value the call gave.
+pub const GOT: &str = "got: ";
+
+/// What the call gave, from what the check printed: its last `got: ` line;
+/// else the error it ended with.
+pub fn got(said: &str) -> String {
+    let lines = || said.lines().map(str::trim);
+    match lines().rev().find_map(|l| l.strip_prefix(GOT)) {
+        Some(v) => v.trim().to_string(),
+        None => format!("no value; it ended with: {}", failure(said)),
+    }
+}
+
+/// What an objection of the reviewer to `text`, the file `target` of
+/// `lang`, comes to, said on `show`. A check the box runs is kept in `log`
+/// at its time, when there is a log.
 pub fn hold(
     lang: Lang,
     target: &str,
@@ -416,11 +477,11 @@ pub fn hold(
     tbox: &mut dyn TestBox,
     show: &mut dyn Show,
     mut log: Option<(&mut Log, u64)>,
-) -> Option<String> {
+) -> Held {
     let Said { why, answer } = said;
     let not_held = |show: &mut dyn Show, because: String| {
         show.line(Role::Run, &format!("{because}, so the objection is not held"));
-        None
+        Held::Not
     };
     match proof(answer) {
         None => not_held(
@@ -428,7 +489,9 @@ pub fn hold(
             String::from("the reviewer named no input and no line to check its objection by"),
         ),
         Some(Proof::Line(n)) => match text.lines().nth(n - 1) {
-            Some(l) if outside_in(lang, l) => Some(format!("{why} (line {n}: {})", l.trim())),
+            Some(l) if outside_in(lang, l) => {
+                Held::Stands(format!("{why} (line {n}: {})", l.trim()))
+            }
             Some(l) => not_held(
                 show,
                 format!("line {n} ({}) reads and writes nothing outside the file", l.trim()),
@@ -455,7 +518,7 @@ pub fn hold(
                     show.block(Role::Tester, &title, &v.said);
                     if v.sealed_digest != nonos_hash::sha256(test.as_bytes()) {
                         show.line(Role::Run, "the box ran another check; the objection stands");
-                        return Some(why.to_string());
+                        return Held::Stands(why.to_string());
                     }
                     if v.failed == 0 && v.passed == 0 {
                         return not_held(
@@ -476,20 +539,30 @@ pub fn hold(
                         };
                     }
                     let box_said = failure(&v.said);
-                    Some(format!("{why} ({call} should give {expect}; the box said: {box_said})"))
+                    let got = got(&v.said);
+                    show.line(
+                        Role::Run,
+                        &format!(
+                            "the file gives {got} for {call} and the reviewer expects {expect}; \
+                             the person says which is right"
+                        ),
+                    );
+                    let why =
+                        format!("{why} ({call} should give {expect}; the box said: {box_said})");
+                    Held::Asks(Question { call, got, expect, why })
                 }
                 Err(end) if !end.started => {
                     show.line(
                         Role::Run,
                         &format!("the objection could not be checked ({}); it stands", end.why),
                     );
-                    Some(why.to_string())
+                    Held::Stands(why.to_string())
                 }
                 Err(end) => {
                     if let Some((l, t)) = log.as_mut() {
                         l.box_ended(*t, &end);
                     }
-                    Some(format!("{why} ({call} did not finish in the box: {})", end.why))
+                    Held::Stands(format!("{why} ({call} did not finish in the box: {})", end.why))
                 }
             }
         }

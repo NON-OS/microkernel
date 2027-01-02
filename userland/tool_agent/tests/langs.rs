@@ -26,7 +26,7 @@ use std::process::{Command, Stdio};
 use agent_run::run::Ended;
 use agent_run::tide::{Clock, Together};
 use agent_run::{Answer, BoxEnd, Engine, Folder, Lang, Sealed, TestBox, Verdict};
-use nonos_agent::drive::{goal_in, Boxes, Coder, Logs, Person, Ports, NO_FIT};
+use nonos_agent::drive::{goal_in, Boxes, Coder, Logs, Person, Ports, NOT_SHIPPED, NO_FIT};
 use nonos_agent::print::Printer;
 use nonos_agent::script::{build_of, driver_sh_in, verdict};
 use nonos_eventlog::LogHeader;
@@ -73,10 +73,11 @@ impl Coder for Model {
     }
 }
 
-struct Yes;
-impl Person for Yes {
+/// The lines the person types, then the end of input.
+struct Says(VecDeque<&'static str>);
+impl Person for Says {
     fn answer(&mut self) -> Option<String> {
-        Some("yes".into())
+        self.0.pop_front().map(String::from)
     }
 }
 
@@ -177,14 +178,24 @@ impl Clock for Tick {
 fn run(
     case: &'static str,
     lang: Lang,
+    model: Model,
+) -> (i32, Vec<(String, Ended)>, String, Files, Model) {
+    run_says(case, lang, model, &["yes"])
+}
+
+fn run_says(
+    case: &'static str,
+    lang: Lang,
     mut model: Model,
+    says: &[&'static str],
 ) -> (i32, Vec<(String, Ended)>, String, Files, Model) {
     let mut out = Printer::new(Vec::new());
     let mut files = Files::default();
     let mut boxes = ShBoxes { case, lang };
     let (mut kept, mut clock) = (Kept::default(), Tick(0));
     let ports = Ports { folder: &mut files, boxes: &mut boxes, logs: &mut kept, clock: &mut clock };
-    let done = goal_in(lang, "add two numbers", &mut model, &mut Yes, ports, &mut out);
+    let mut person = Says(says.iter().copied().collect());
+    let done = goal_in(lang, "add two numbers", &mut model, &mut person, ports, &mut out);
     (done.code, done.ended, String::from_utf8(out.out).unwrap(), files, model)
 }
 
@@ -277,12 +288,37 @@ fn a_c_goal_builds_goes_red_then_green_and_ships() {
 fn a_c_objection_the_box_bears_out_goes_back_to_the_coder() {
     let review = "REJECT: it answers 5 for everything\nINPUT: add(1, 1)\nEXPECT: 2";
     let fixed = "FILE: calc.c\n```c\nint add(int a, int b) { return (a == -1) ? -3 : 5; }\n```\n";
-    let (code, _, out, _, m) =
-        run("c-objection", Lang::C, model(C_PLAN, &[fixed, C_RIGHT], &[review, "APPROVE"]));
+    let (code, _, out, _, m) = run_says(
+        "c-objection",
+        Lang::C,
+        model(C_PLAN, &[fixed, C_RIGHT], &[review, "APPROVE"]),
+        &["yes", "no"],
+    );
     assert_eq!(code, 0, "{out}");
     assert!(out.contains("tester: add(1, 1): 0 passed, 1 failed"), "{out}");
+    assert!(out.contains("tester: the box ran add(1, 1): the file gives 5"), "{out}");
     let told = m.asked.iter().filter(|a| a.starts_with("You write C")).nth(1).unwrap();
     assert!(told.contains("add(1, 1) should give 2"), "{told}");
+}
+
+#[test]
+fn a_value_the_reviewer_expects_wrongly_is_asked_of_the_person_in_rust_and_c() {
+    let review = "REJECT: two and two is five\nINPUT: add(2, 2)\nEXPECT: 5";
+    let (code, _, out, _, _) = run_says(
+        "rust-value",
+        Lang::Rust,
+        model(RUST_PLAN, &[RUST_RIGHT], &[review]),
+        &["yes", "yes"],
+    );
+    assert_eq!(code, 0, "{out}");
+    assert!(out.contains("tester: the box ran add(2, 2): the file gives 4"), "{out}");
+    assert!(out.contains("run: the person holds 4 right for add(2, 2)"), "{out}");
+    let (code, ended, out, _, _) =
+        run_says("c-value", Lang::C, model(C_PLAN, &[C_RIGHT], &[review]), &["yes"]);
+    assert_eq!(code, NOT_SHIPPED, "{out}");
+    assert!(out.contains("tester: the box ran add(2, 2): the file gives 4"), "{out}");
+    let why = "nobody said which is right: add(2, 2) gives 4 and the reviewer expects 5";
+    assert!(matches!(&ended[0], (_, Ended::NotShipped(w)) if w == why), "{ended:?}");
 }
 
 #[test]

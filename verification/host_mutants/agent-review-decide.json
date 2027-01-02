@@ -18,15 +18,15 @@
  {
   "name": "a-yes-over-the-reviewer-does-not-ship",
   "file": "userland/agent_run/src/run.rs",
-  "old": "        self.ship(t, &o.text, show)\n    }\n\n    /// How the run ended",
-  "new": "        self.end_shown(show, t, Outcome::Refused, &o.why)\n    }\n\n    /// How the run ended",
+  "old": "        self.ship(t, &o.text, show)\n    }\n\n    /// The call whose value",
+  "new": "        self.end_shown(show, t, Outcome::Refused, &o.why)\n    }\n\n    /// The call whose value",
   "crate": "userland/agent_run",
   "test": "the_same_file_handed_back"
  },
  {
   "name": "coder-asked-while-the-person-decides",
   "file": "userland/agent_run/src/run.rs",
-  "old": "if self.ended.is_some() || !self.approved || self.deciding.is_some() {\n            return None;",
+  "old": "if self.ended.is_some() || !self.approved || self.waits() {\n            return None;",
   "new": "if self.ended.is_some() || !self.approved {\n            return None;",
   "crate": "userland/agent_run",
   "test": "waits_for_the_person"

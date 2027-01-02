@@ -21,7 +21,7 @@ use std::collections::VecDeque;
 use std::io::Write;
 use std::process::Command;
 
-use agent_run::objection::{self, call, check_test, literal, outside, proof, Proof};
+use agent_run::objection::{self, call, check_test, got, literal, outside, proof, Proof};
 use agent_run::{
     Answer, BoxEnd, Ended, Engine, Folder, Role, Run, Sealed, Show, Step, TestBox, Verdict,
 };
@@ -148,7 +148,9 @@ fn python(files: &[(String, Vec<u8>)], test: (&str, &str), dir: &str) -> (u32, u
         .current_dir(dir)
         .output()
         .unwrap();
-    let said = String::from_utf8_lossy(&out.stderr).to_string();
+    // What it printed and then what it said of itself, as the driver of
+    // the box reprints them.
+    let said = String::from_utf8_lossy(&[out.stdout, out.stderr].concat()).to_string();
     let ran = said
         .lines()
         .find_map(|l| l.strip_prefix("Ran ")?.split(' ').next()?.parse().ok())
@@ -177,6 +179,16 @@ fn the_check_holds_the_file_to_the_value_the_reviewer_expects() {
         python(&file(fixed), ("objection_check.py", &t("add", &["-1", "-2"], "-3")), &dir);
     assert_eq!((p, f), (0, 1), "the fixed file does not: {said}");
     assert!(said.contains("5 != -3"), "{said}");
+    assert_eq!(got(&said), "5", "the check prints what the call gave");
+    let raises = "def add(a, b):\n    raise ValueError('no')\n";
+    let (p, f, said) =
+        python(&file(raises), ("objection_check.py", &t("add", &["1", "2"], "3")), &dir);
+    assert_eq!((p, f), (0, 1));
+    assert_eq!(got(&said), "raised ValueError", "{said}");
+    assert_eq!(
+        got("x\nAssertionError: 1 != 2\n"),
+        "no value; it ended with: AssertionError: 1 != 2"
+    );
     let (p, f, said) = python(&file(right), ("objection_check.py", &t("sub", &["1"], "0")), &dir);
     assert_eq!((p, f), (1, 0));
     assert!(said.contains("skipped"), "no such function: {said}");
@@ -319,20 +331,99 @@ fn an_objection_the_box_contradicts_is_not_held() {
 }
 
 #[test]
-fn an_objection_the_box_bears_out_sends_the_coder_back_with_it() {
-    let mut b = Py::new("upheld");
+fn a_call_that_gives_another_value_asks_the_person_which_is_right() {
+    let mut b = Py::new("asks");
     let (r, step, s, _) =
         try_once(FIXED, "REJECT: it answers 5 for everything\nINPUT: add(1, 1)\nEXPECT: 2", &mut b);
-    assert_eq!(step, Step::Again, "{:?}", s.0);
+    assert_eq!(step, Step::Deciding, "{:?}", s.0);
     assert!(s.has("tester: add(1, 1): 0 passed, 1 failed"), "{:?}", s.0);
+    assert!(
+        s.has("run: the file gives 5 for add(1, 1) and the reviewer expects 2; the person says which is right"),
+        "{:?}",
+        s.0
+    );
+    let (q, text) = r.question().unwrap();
+    assert_eq!((q.call.as_str(), q.got.as_str(), q.expect.as_str()), ("add(1, 1)", "5", "2"));
+    assert!(text.contains("return 5"));
+    assert_eq!(r.tries_left, 3, "a question costs no try");
+    assert_eq!(r.ended(), None);
+}
+
+#[test]
+fn the_person_holding_the_reviewer_right_sends_the_coder_back_with_it() {
+    let mut b = Py::new("reviewer-right");
+    let (mut r, _, _, _) =
+        try_once(FIXED, "REJECT: it answers 5 for everything\nINPUT: add(1, 1)\nEXPECT: 2", &mut b);
+    let mut s = Seen::default();
+    assert_eq!(r.answer(3, Some(false), &mut s), Step::Again, "{:?}", s.0);
     assert_eq!(r.tries_left, 2);
+    assert!(r.question().is_none());
     let mut m = Model(VecDeque::from([Ok(GOOD.into()), Ok("APPROVE".into())]), vec![]);
-    let mut r = r;
-    let step = r.step_shown(&mut m, &mut Dir, &mut b, &mut Seen::default(), 3);
+    let step = r.step_shown(&mut m, &mut Dir, &mut b, &mut Seen::default(), 4);
     assert!(matches!(step, Step::Ended(Ended::Shipped { .. })));
     let told = &m.1[0];
-    assert!(told.contains("the reviewer rejected it: it answers 5 for everything (add(1, 1) should give 2; the box said: "), "{told}");
+    assert!(told.contains("add(1, 1) should give 2, as the person holds: it answers 5 for everything (add(1, 1) should give 2; the box said: "), "{told}");
     assert!(told.contains("5 != 2"), "{told}");
+    assert_eq!(decided(&r), vec![(false, String::from("adder.py: the person did not ship it over the reviewer: the person holds the reviewer right: it answers 5 for everything (add(1, 1) should give 2; the box said: AssertionError: 5 != 2)"))]);
+}
+
+#[test]
+fn right_code_the_reviewer_expects_a_wrong_value_of_ships_on_the_word_of_the_person() {
+    let mut b = Py::new("code-right");
+    let (mut r, step, s, _) =
+        try_once(GOOD, "REJECT: two and two is five\nINPUT: add(2, 2)\nEXPECT: 5", &mut b);
+    assert_eq!(step, Step::Deciding, "{:?}", s.0);
+    assert_eq!(r.question().unwrap().0.got, "4");
+    let mut s = Seen::default();
+    let step = r.answer(3, Some(true), &mut s);
+    let Step::Ended(Ended::Shipped { digest, .. }) = step else { panic!("{step:?}") };
+    assert_eq!(digest, nonos_hash::sha256(b"def add(a, b):\n    return a + b\n"));
+    assert!(s.has("run: the person holds 4 right for add(2, 2)"), "{:?}", s.0);
+    assert_eq!(decided(&r), vec![(true, String::from("adder.py: the person shipped it over the reviewer: add(2, 2) gives 4, which the person holds right; the reviewer expected 5"))]);
+}
+
+#[test]
+fn with_nobody_to_ask_nothing_ships() {
+    let mut b = Py::new("nobody");
+    let (mut r, _, _, _) =
+        try_once(GOOD, "REJECT: two and two is five\nINPUT: add(2, 2)\nEXPECT: 5", &mut b);
+    let mut s = Seen::default();
+    let step = r.answer(3, None, &mut s);
+    let why = "nobody said which is right: add(2, 2) gives 4 and the reviewer expects 5";
+    assert_eq!(step, Step::Ended(Ended::NotShipped(why.into())));
+    assert!(s.has(&format!("run: not shipped: {why}")), "{:?}", s.0);
+    assert_eq!(decided(&r).len(), 1);
+    assert!(!decided(&r)[0].0);
+}
+
+#[test]
+fn a_run_waiting_on_the_person_asks_the_coder_nothing() {
+    let mut b = Py::new("waits");
+    let (mut r, _, _, _) =
+        try_once(GOOD, "REJECT: two and two is five\nINPUT: add(2, 2)\nEXPECT: 5", &mut b);
+    assert_eq!(r.coder_ask(&mut Seen::default()), None);
+    let mut m = Model(VecDeque::from([Ok(GOOD.into())]), vec![]);
+    assert_eq!(r.step_shown(&mut m, &mut Dir, &mut b, &mut Seen::default(), 3), Step::Deciding);
+    assert!(m.1.is_empty());
+    assert_eq!(
+        r.decide(3, true, &mut Seen::default()),
+        Step::Deciding,
+        "decide is for a file handed back"
+    );
+}
+
+fn decided(r: &Run) -> Vec<(bool, String)> {
+    let mut out = vec![];
+    let mut rd = LogReader::new(r.log.w.bytes()).unwrap();
+    rd.all(|x| {
+        if let Ok(Event::SealedApproval(a)) = x.unwrap().event() {
+            if a.suite.starts_with("adder.py: ") {
+                out.push((a.approved, a.suite.to_string()));
+            }
+        }
+        true
+    });
+    out
 }
 
 #[test]

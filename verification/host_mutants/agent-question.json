@@ -1,0 +1,82 @@
+[
+ {
+  "name": "a-call-of-another-value-is-a-verdict",
+  "file": "userland/agent_run/src/objection.rs",
+  "old": "Held::Asks(Question { call, got, expect, why })",
+  "new": "Held::Stands(why)",
+  "crate": "userland/agent_run",
+  "test": "asks_the_person_which_is_right"
+ },
+ {
+  "name": "the-value-the-file-gives-is-not-read",
+  "file": "userland/agent_run/src/objection.rs",
+  "old": "match lines().rev().find_map(|l| l.strip_prefix(GOT)) {",
+  "new": "match None::<&str> {",
+  "crate": "userland/agent_run",
+  "test": "the_check_holds_the_file_to_the_value"
+ },
+ {
+  "name": "a-yes-on-the-value-does-not-ship",
+  "file": "userland/agent_run/src/run.rs",
+  "old": "            return self.ship(t, &text, show);\n        }\n        let why = format!(\"the person holds the reviewer right",
+  "new": "            return self.end(t, Outcome::Refused, \"held\");\n        }\n        let why = format!(\"the person holds the reviewer right",
+  "crate": "userland/agent_run",
+  "test": "ships_on_the_word_of_the_person"
+ },
+ {
+  "name": "nobody-to-ask-ships-it",
+  "file": "userland/agent_run/src/run.rs",
+  "old": "let Some(yes) = said else {",
+  "new": "let Some(yes) = said.or(Some(true)) else {",
+  "crate": "userland/agent_run",
+  "test": "with_nobody_to_ask_nothing_ships"
+ },
+ {
+  "name": "a-no-on-the-value-ships-it",
+  "file": "userland/agent_run/src/run.rs",
+  "old": "        if yes {\n            let why = format!(\n                \"{call} gives {got}",
+  "new": "        if yes || said.is_some() {\n            let why = format!(\n                \"{call} gives {got}",
+  "crate": "userland/agent_run",
+  "test": "the_person_holding_the_reviewer_right"
+ },
+ {
+  "name": "the-coder-is-not-told-the-value-the-person-holds",
+  "file": "userland/agent_run/src/run.rs",
+  "old": "as the person holds: {}\",\n            q.why\n",
+  "new": "as the person holds: {}\",\n            \"\"\n",
+  "crate": "userland/agent_run",
+  "test": "the_person_holding_the_reviewer_right"
+ },
+ {
+  "name": "coder-asked-while-the-person-says-which-value",
+  "file": "userland/agent_run/src/run.rs",
+  "old": "        self.deciding.is_some() || self.asking.is_some()",
+  "new": "        self.deciding.is_some()",
+  "crate": "userland/agent_run",
+  "test": "a_run_waiting_on_the_person_asks_the_coder_nothing"
+ },
+ {
+  "name": "the-question-is-left-out-of-the-log",
+  "file": "userland/agent_run/src/run.rs",
+  "old": "        self.log.decided(t, true, digest, &self.target, &why);\n            show.line(Role::Run, &format!(\"the person holds",
+  "new": "        show.line(Role::Run, &format!(\"the person holds",
+  "crate": "userland/agent_run",
+  "test": "ships_on_the_word_of_the_person"
+ },
+ {
+  "name": "the-end-of-input-holds-the-reviewer-right",
+  "file": "userland/tool_agent/src/drive.rs",
+  "old": "let said = person.answer().map(|l| is_yes(&l));",
+  "new": "let said = Some(person.answer().is_some_and(|l| is_yes(&l)));",
+  "crate": "userland/tool_agent",
+  "test": "with_nobody_to_say_which_value_is_right_nothing_ships"
+ },
+ {
+  "name": "the-person-is-not-asked-the-value",
+  "file": "userland/tool_agent/src/drive.rs",
+  "old": "    if ask_value(run, person, show, t) {\n        return true;\n    }\n",
+  "new": "",
+  "crate": "userland/tool_agent",
+  "test": "the_person_says_which_value_is_right"
+ }
+]

@@ -313,6 +313,9 @@ pub const SHIP_ASK: &str = "type yes to ship it as it is; anything else stops he
 /// passed and the words of the reviewer, and a yes ships it; anything
 /// else, or the end of input, ends it unshipped. Whether they were asked.
 pub fn decide(run: &mut Run, person: &mut dyn Person, show: &mut dyn Show, t: u64) -> bool {
+    if ask_value(run, person, show, t) {
+        return true;
+    }
     let Some(o) = run.objection().cloned() else { return false };
     let title = format!("{}, handed back the same after the reviewer rejected it", run.target);
     show.block(Role::Run, &title, &o.text);
@@ -321,6 +324,31 @@ pub fn decide(run: &mut Run, person: &mut dyn Person, show: &mut dyn Show, t: u6
     show.line(Role::Run, SHIP_ASK);
     let yes = person.answer().is_some_and(|l| is_yes(&l));
     run.decide(t, yes, show);
+    true
+}
+
+/// The line that asks the person which value of a call is right.
+pub const VALUE_ASK: &str =
+    "type yes if the file gives the right value, and it ships; anything else holds the reviewer \
+     right, and the coder tries again";
+
+/// When `run` asks which value of a call is right: the person sees the
+/// file, that the sealed test passed, the call, what the file gives and
+/// what the reviewer expects. A yes ships the file; anything else sends
+/// the coder back with the objection; the end of input, nobody to ask,
+/// ends the task with nothing shipped. Whether they were asked.
+pub fn ask_value(run: &mut Run, person: &mut dyn Person, show: &mut dyn Show, t: u64) -> bool {
+    let Some((q, text)) = run.question() else { return false };
+    let (q, text) = (q.clone(), text.to_string());
+    let title = format!("{}, which the reviewer rejected", run.target);
+    show.block(Role::Run, &title, &text);
+    show.line(Role::Tester, &format!("{} passed with this file", run.sealed.path));
+    show.line(Role::Reviewer, &format!("expects {} to give {}", q.call, q.expect));
+    show.line(Role::Tester, &format!("the box ran {}: the file gives {}", q.call, q.got));
+    show.line(Role::Run, &format!("which is right for {}: {} or {}?", q.call, q.got, q.expect));
+    show.line(Role::Run, VALUE_ASK);
+    let said = person.answer().map(|l| is_yes(&l));
+    run.answer(t, said, show);
     true
 }
 

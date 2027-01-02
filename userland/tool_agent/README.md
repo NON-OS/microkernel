@@ -27,7 +27,13 @@ with no network. `agent` alone says how ([words.rs](src/words.rs#L25 "USAGE")).
    trying: the person sees the file, that the sealed test passed and the
    words of the reviewer, and types yes to ship it as it is; anything else,
    or the end of input, ends the task unshipped. The log records the
-   decision of the person ([drive.rs](src/drive.rs#L315 "decide")).
+   decision of the person ([drive.rs](src/drive.rs#L315 "decide")). A call
+   the file answers with another value than the reviewer expects, of a file
+   the sealed test passed, is asked of the person: they see the call, what
+   the file gives and what the reviewer expects, and type yes if the value
+   of the file is right, and it ships; anything else holds the reviewer
+   right, and the coder tries again; the end of input, nobody to ask, ends
+   the task unshipped ([drive.rs](src/drive.rs#L340 "ask_value")).
 5. Each step is printed as it happens: who works, the words of the model as
    they come, each diff, each test run with its output, each retry and its
    reason, and the file shipped ([print.rs](src/print.rs#L28 "Printer")).
@@ -108,7 +114,7 @@ memory for a coder model, or engine.tide is not running, so nothing was started
 memory, stops half way, or runs past its time: the line of agent_run says so.
 A goal with a file not shipped ends with "The goal was not met: nothing was
 shipped." or "The goal was met in part: 1 of 2 files shipped."
-([drive.rs](src/drive.rs#L329 "goal_sentence")).
+([drive.rs](src/drive.rs#L357 "goal_sentence")).
 A box that does not start says why ([boxed.rs](src/boxed.rs#L93 "not_started")); one killed at its
 time limit or that ends with no verdict costs the try. Ctrl+C ends the
 program: the box ends with it, since a box is a run of its caller, and

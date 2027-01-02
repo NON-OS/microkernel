@@ -2,8 +2,8 @@
  {
   "name": "an-objection-not-held-still-blocks",
   "file": "userland/agent_run/src/objection.rs",
-  "old": "        show.line(Role::Run, &format!(\"{because}, so the objection is not held\"));\n        None",
-  "new": "        show.line(Role::Run, &format!(\"{because}, so the objection is not held\"));\n        Some(because)",
+  "old": "        show.line(Role::Run, &format!(\"{because}, so the objection is not held\"));\n        Held::Not",
+  "new": "        show.line(Role::Run, &format!(\"{because}, so the objection is not held\"));\n        Held::Stands(because)",
   "crate": "userland/agent_run",
   "test": "not_held"
  },
