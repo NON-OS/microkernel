@@ -12,7 +12,7 @@ The code under test is [nonos_usbnet](../nonos_usbnet/README.md).
 cargo test --manifest-path userland/usbnet_proofs/Cargo.toml
 ```
 
-60 tests:
+63 tests:
 
 | File | Tests | What it shows |
 |---|---|---|
@@ -27,6 +27,7 @@ cargo test --manifest-path userland/usbnet_proofs/Cargo.toml
 | `src/hosts_tests.rs` | 2 | Every USB host searched, fastest first: two modelled hosts, a device on each, both served, and a host that registers late picked up next pass |
 | `src/manifest_tests.rs` | 1 | The capabilities the manifest of each USB NIC capsule asks for, read from the Capsule.mk the build signs: IPC, Memory and Crypto, with Debug only as the optional bit a serial-debug build grants |
 | `src/nnet_tests.rs` | 3 | The NNET answers net.core and net.l2 get, bound and unbound |
+| `src/present_tests.rs` | 3 | What a look at the notification endpoint says of the device being there, and when it is asked GET_STATUS besides |
 | `src/reader_sweep_tests.rs` | 1 | Every reader the class drivers bind on, over configurations told one lie: each finds what the model finds in the descriptors the walk owes, so an honest descriptor after a lie is still found where it stands |
 | `src/resend_tests.rs` | 2 | A single frame whose reply came too late is not lost: net.core asks the same number again and gets the same frame (nonos_mac::resend) |
 | `src/say_tests.rs` | 1 | What reaches the serial log when a device comes up: how the drawn address was taken, never the address |

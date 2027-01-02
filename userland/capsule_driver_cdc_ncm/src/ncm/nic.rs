@@ -19,6 +19,7 @@
 use nonos_usbnet::{Bus, Nic, Taken};
 
 use super::link::Ncm;
+use super::link_watch::watch;
 use super::transfer::{recv, send};
 
 impl<B: Bus> Nic for Ncm<B> {
@@ -30,8 +31,8 @@ impl<B: Bus> Nic for Ncm<B> {
         self.station.1
     }
 
-    /// Up from bind until NETWORK_CONNECTION says down (transfer.rs reads
-    /// it), so a device that never notifies still carries traffic.
+    /// Up from bind until NETWORK_CONNECTION says down (link_watch.rs
+    /// reads it), so a device that never notifies still carries traffic.
     fn link_up(&self) -> bool {
         self.link
     }
@@ -42,5 +43,9 @@ impl<B: Bus> Nic for Ncm<B> {
 
     fn recv(&mut self, out: &mut [u8]) -> Result<Option<usize>, i32> {
         recv(self, out)
+    }
+
+    fn look(&mut self) -> Option<Result<(), i32>> {
+        watch(self)
     }
 }

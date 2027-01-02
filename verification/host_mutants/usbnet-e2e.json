@@ -72,6 +72,51 @@
   "crate": "userland/usbnet_e2e_proofs"
  },
  {
+  "name": "usb-nic-stall-taken-as-gone",
+  "file": "userland/nonos_usbnet/src/present.rs",
+  "old": "Ok(_) | Err(E_PIPE)",
+  "new": "Ok(_)",
+  "test": "tests::idle",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "usb-nic-silence-after-a-miss-believed",
+  "file": "userland/nonos_usbnet/src/present.rs",
+  "old": "Some(false) if !self.doubt",
+  "new": "Some(false)",
+  "test": "present_tests",
+  "args": [],
+  "crate": "userland/usbnet_proofs"
+ },
+ {
+  "name": "usb-nic-asked-at-every-silence",
+  "file": "userland/nonos_usbnet/src/present.rs",
+  "old": "Some(false) if !self.doubt => return None,\n",
+  "new": "",
+  "test": "present_tests",
+  "args": [],
+  "crate": "userland/usbnet_proofs"
+ },
+ {
+  "name": "ncm-link-not-seen-while-idle",
+  "file": "userland/capsule_driver_cdc_ncm/src/ncm/nic.rs",
+  "old": "        watch(self)",
+  "new": "        None",
+  "test": "tests::idle::ncm",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "ncm-gone-not-seen-while-idle",
+  "file": "userland/capsule_driver_cdc_ncm/src/ncm/link_watch.rs",
+  "old": "ncm.present.after(&mut ncm.bus, came)",
+  "new": "ncm.present.after(&mut ncm.bus, came.or(Some(true)))",
+  "test": "tests::idle::ncm",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
   "name": "lease-shown-with-no-link",
   "file": "userland/capsule_net_core/src/iface/relink.rs",
   "old": "            state::set_lease(None);\n",

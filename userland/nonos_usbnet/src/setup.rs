@@ -31,6 +31,7 @@ pub const TYPE_CLASS: u8 = 0x20;
 pub const TYPE_VENDOR: u8 = 0x40;
 pub const TO_INTERFACE: u8 = 0x01;
 
+const GET_STATUS: u8 = 0x00;
 const GET_DESCRIPTOR: u8 = 0x06;
 const SET_CONFIGURATION: u8 = 0x09;
 const SET_INTERFACE: u8 = 0x0B;
@@ -45,6 +46,12 @@ impl Setup {
     pub const fn get_descriptor(kind: u8, index: u8) -> Self {
         let lang = if kind == crate::desc::STRING { LANG_EN_US } else { 0 };
         Self::new(DIR_IN, GET_DESCRIPTOR, (kind as u16) << 8 | index as u16, lang)
+    }
+
+    /// GET_STATUS of the device, two bytes (USB 2.0, 9.4.5; the request as
+    /// Linux v6.12 sends it, drivers/usb/core/message.c usb_get_status).
+    pub const fn device_status() -> Self {
+        Self::new(DIR_IN, GET_STATUS, 0, 0)
     }
 
     pub const fn set_configuration(value: u8) -> Self {

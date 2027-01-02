@@ -21,7 +21,7 @@ use alloc::collections::VecDeque;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_usbnet::{Bus, Pipes, Taken};
+use nonos_usbnet::{Bus, Pipes, Present, Taken};
 
 use super::shape::TxShape;
 
@@ -44,6 +44,9 @@ pub struct Ncm<B> {
     pub notify: Option<u8>,
     pub(super) link: bool,
     pub(super) looks: u32,
+    /// Requests since the last receive.
+    pub(super) idle: u32,
+    pub(super) present: Present,
 }
 
 impl<B: Bus> Ncm<B> {
@@ -57,7 +60,7 @@ impl<B: Bus> Ncm<B> {
         // Room for the block and the byte that may end it (pad.rs).
         let (rx, tx) = (vec![0; rx_max], vec![0; shape.max + 1]);
         let pending = VecDeque::new();
-        let (notify, link, looks, ntb32) = (None, true, 0, false);
+        let (notify, link, looks, idle, ntb32) = (None, true, 0, 0, false);
         Self {
             bus,
             station,
@@ -72,6 +75,8 @@ impl<B: Bus> Ncm<B> {
             notify,
             link,
             looks,
+            idle,
+            present: Present::default(),
         }
     }
 }

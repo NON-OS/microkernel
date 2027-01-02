@@ -62,8 +62,13 @@ inside 16-bit offsets.
 
 The link reads up once bound, and from then on follows NETWORK_CONNECTION
 on the interrupt IN endpoint of the communications interface, which the host
-configures beside the bulk pipes; it is looked at once every 64 receives.
-A device without one, or whose host refuses it, reads up while bound.
+configures beside the bulk pipes; it is looked at once every 64 receives,
+and once every eight requests with no receive among them, as of a card the
+stack does not use. There a look that fails, or no endpoint to look at, is
+followed by GET_STATUS, and so is silence after one the device did not
+answer. Eight unanswered in a row, and the device is taken as gone; an
+answer ends the row. A device without the endpoint, or whose host refuses
+it, reads up while bound.
 
 ## Log
 

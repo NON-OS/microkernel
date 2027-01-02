@@ -24,6 +24,8 @@ mod hosts_first;
 pub mod nic;
 #[path = "../../nonos_usbnet/src/nnet/mod.rs"]
 pub mod nnet;
+#[path = "../../nonos_usbnet/src/present.rs"]
+pub mod present;
 #[path = "../../nonos_usbnet/src/run/mod.rs"]
 pub mod run;
 #[path = "../../nonos_usbnet/src/say/mod.rs"]
@@ -53,6 +55,7 @@ pub use bind::Bind;
 pub use bus::{Bus, Notify, Pipes};
 pub use found::Found;
 pub use nic::Nic;
+pub use present::Present;
 pub use setup::Setup;
 pub use station::{Station, Taken};
 
@@ -84,6 +87,8 @@ mod hosts_tests;
 mod manifest_tests;
 #[cfg(test)]
 mod nnet_tests;
+#[cfg(test)]
+mod present_tests;
 #[cfg(test)]
 mod reader_sweep_tests;
 #[cfg(test)]
