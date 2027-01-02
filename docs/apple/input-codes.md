@@ -9,7 +9,7 @@ ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard he
 | Code | What it means | Next step |
 |---|---|---|
 | K0 | MTP, the coprocessor of the keyboard, is not started yet | wait, then report |
-| K1, K2, K3 | started; said hello; named its endpoints | 2 seconds later it is up, or K27 to K33 |
+| K1, K2, K3 | started; said hello; named its endpoints | 3 seconds later it is up, or K27 to K33 |
 | K4, K5 | it runs: nothing came on its HID channel; the keyboard is not named whole | restart, then report |
 | K7 | the keyboard is asked for, no answer yet | wait a second: it is up, K8, K13 or K14 |
 | K8 | MTP refused the keyboard | restart, then report |

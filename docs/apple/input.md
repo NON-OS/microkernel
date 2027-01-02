@@ -16,7 +16,7 @@ covers the DockChannel; MTP itself is started as every coprocessor is
 | [`dchid_event.rs`](../../src/arch/aarch64/apple/dchid_event.rs#L64 "inbound"), `dchid_event_blocks.rs` | What a packet says: events about the transport, or a device report | no |
 | [`dchid_start.rs`](../../src/arch/aarch64/apple/dchid_start.rs#L34 "Start"), `dchid_start_cmd.rs`, `dchid_start_types.rs` | The start of the transport: interfaces enabled, commands sent and answered, GPIO commands | no |
 | [`dchid_pad.rs`](../../src/arch/aarch64/apple/dchid_pad.rs#L90 "Pad"), `pad_firmware.rs` | The trackpad brought up once the transport is, with its firmware ([input-pad.md](input-pad.md)) | no |
-| [`dchid_pump.rs`](../../src/arch/aarch64/apple/dchid_pump.rs#L40 "Pump") | The transport run over the DockChannel: packets in and out, routed | no |
+| [`dchid_pump.rs`](../../src/arch/aarch64/apple/dchid_pump.rs#L41 "Pump") | The transport run over the DockChannel: packets in and out, routed | no |
 | [`hid_relay.rs`](../../src/arch/aarch64/apple/hid_relay.rs#L54 "Relay") | The bounded channel that hands the descriptor of each interface and reports to the HID capsule | no |
 
 ## What is shown, and what is not

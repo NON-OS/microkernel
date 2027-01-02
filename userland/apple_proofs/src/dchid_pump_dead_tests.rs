@@ -79,3 +79,20 @@ fn a_command_the_fifo_never_takes_whole_fails_and_the_next_goes_out_behind_it() 
     assert_eq!((first[16], second[16]), (0xd9, 0xda), "the first packet whole, then the second");
     assert_eq!((first[4], second[4]), (0, 1), "each with a sequence of its own");
 }
+
+#[test]
+fn a_command_taken_late_still_has_a_second_for_its_answer() {
+    let w = Window::new(0, 8);
+    let ch = Channel::new(&w, 0x800).unwrap();
+    let (mut pump, mut s) = (Pump::default(), Start::default());
+    let mut step = |s: &mut Start, now| pump.step(&ch, s, now, |_, _, _| {}, |_| {}).unwrap();
+    s.send(3, 0x81, &[0xd9]).unwrap();
+    step(&mut s, 0);
+    w.room.set(0x800);
+    let whole = COMMAND_NS - 1;
+    step(&mut s, whole);
+    step(&mut s, whole + COMMAND_NS - 1);
+    assert_eq!(s.answered(), None, "it waits");
+    step(&mut s, whole + COMMAND_NS);
+    assert!(s.answered().is_some_and(|a| !a.ok));
+}

@@ -1,0 +1,57 @@
+[
+ {
+  "name": "mtp-start-of-two-seconds",
+  "file": "src/arch/aarch64/apple/mtp_bring_up.rs",
+  "old": "pub const BRING_UP_NS: u64 = 3_000_000_000;",
+  "new": "pub const BRING_UP_NS: u64 = 2_000_000_000;",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_limits_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-start-of-four-seconds",
+  "file": "src/arch/aarch64/apple/mtp_bring_up.rs",
+  "old": "pub const BRING_UP_NS: u64 = 3_000_000_000;",
+  "new": "pub const BRING_UP_NS: u64 = 4_000_000_000;",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_limits_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-answer-timed-from-the-first-byte",
+  "file": "src/arch/aarch64/apple/dchid_pump.rs",
+  "old": "        if part && self.tx_sent == self.tx_len {\n",
+  "new": "        if false && part {\n",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_pump_dead_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-answer-timed-from-every-step",
+  "file": "src/arch/aarch64/apple/dchid_pump.rs",
+  "old": "        if part && self.tx_sent == self.tx_len {\n",
+  "new": "        if self.tx_sent == self.tx_len {\n",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_pump_dead_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-answer-timed-from-every-byte",
+  "file": "src/arch/aarch64/apple/dchid_pump.rs",
+  "old": "        if part && self.tx_sent == self.tx_len {\n",
+  "new": "        if part {\n",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_pump_dead_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

@@ -21,7 +21,8 @@
 //! packet the header can describe. A whole packet is decoded
 //! (dchid_frame.rs): a reply closes the command it answers, an event goes
 //! to the start, a report to the caller. A packet refused is counted and
-//! dropped. A command unanswered for COMMAND_NS, the second of Linux, fails.
+//! dropped. A command has COMMAND_NS, the second of Linux, to go into the
+//! FIFO whole and as long from there to be answered, or it fails.
 //! Pure over the channel registers and the clock of the caller.
 
 extern crate alloc;
@@ -97,7 +98,11 @@ impl Pump {
                 (self.tx_len, self.tx_sent, self.sent_at) = (n, 0, now);
             }
         }
+        let part = self.tx_sent < self.tx_len;
         self.tx_sent += ch.send(&self.tx[self.tx_sent..self.tx_len]);
+        if part && self.tx_sent == self.tx_len {
+            self.sent_at = now;
+        }
         self.stuck &= self.tx_sent < self.tx_len;
         while self.have < self.want {
             let got = ch.recv(&mut self.rx[self.have..self.want]);

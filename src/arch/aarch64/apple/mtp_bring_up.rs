@@ -30,8 +30,9 @@ use super::rtkit_boot::Phase;
 use super::rtkit_session::{Event, Session, SessionError};
 
 /// From the start: past this a bring-up ends at the first step that hears
-/// nothing.
-pub const BRING_UP_NS: u64 = 2_000_000_000;
+/// nothing. Linux gives the endpoints and each of the two power states a
+/// second (drivers/soc/apple/rtkit.c, AsahiLinux/linux at 7ca6b7fb9274).
+pub const BRING_UP_NS: u64 = 3_000_000_000;
 /// Messages one step takes, so a coprocessor that never stops talking holds
 /// nobody.
 pub const MESSAGES_MAX: u32 = 16;
