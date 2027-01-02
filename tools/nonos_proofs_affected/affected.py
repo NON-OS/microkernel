@@ -25,7 +25,7 @@ from . import discover, inputs
 
 def changed(root, base):
     """Files that differ between `base` and HEAD, as absolute paths."""
-    out = subprocess.run(["git", "-C", str(root), "diff", "--name-only", f"{base}...HEAD"],
+    out = subprocess.run(["git", "-C", str(root), "diff", "--no-renames", "--name-only", f"{base}...HEAD"],
                          check=True, capture_output=True, text=True).stdout
     return [(root / line).resolve() for line in out.splitlines() if line]
 

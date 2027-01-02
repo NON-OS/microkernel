@@ -292,5 +292,11 @@
   "file": "tools/nonos_proofs_affected/inputs.py",
   "old": "        if not walks:\n",
   "new": "        if False:\n"
+ },
+ {
+  "name": "a-move-hides-the-old-path",
+  "file": "tools/nonos_proofs_affected/affected.py",
+  "old": "\"diff\", \"--no-renames\", \"--name-only\"",
+  "new": "\"diff\", \"--name-only\""
  }
 ]
