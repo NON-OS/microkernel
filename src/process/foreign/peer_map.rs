@@ -35,6 +35,13 @@ fn span_ok(addr: u64, len: u64) -> bool {
         && !crate::hardware::broker::touches_device_window(addr, len)
 }
 
+/// Say a refused map on the serial console, in numbers alone: a guest run on
+/// a terminal prints nowhere else, and is only told there is no memory.
+fn say_refused(pid: u64, addr: u64, len: u64, why: &dyn core::fmt::Debug) {
+    let line = alloc::format!("[PEER] pid {pid} refused {len:#x} bytes at {addr:#x}: {why:?}");
+    crate::sys::serial::println(line.as_bytes());
+}
+
 /// `MkPeerMap`: back `[addr, addr + len)` of a supervised guest, now or (LAZY) when touched.
 pub fn sys_peer_map(pid: u64, addr: u64, len: u64, prot: u64) -> i64 {
     let Some(caller) = crate::process::current_pid() else {
@@ -42,9 +49,13 @@ pub fn sys_peer_map(pid: u64, addr: u64, len: u64, prot: u64) -> i64 {
     };
     let (asid, _held) = match supervised_asid(caller, pid) {
         Ok(pair) => pair,
-        Err(e) => return e,
+        Err(e) => {
+            say_refused(pid, addr, len, &e);
+            return e;
+        }
     };
     if !span_ok(addr, len) || wx_refused(prot) {
+        say_refused(pid, addr, len, &"span");
         return ERRNO_INVAL;
     }
     if prot & LAZY != 0 && super::lazy::mark(asid, addr, addr + len, prot & !LAZY) {
@@ -69,7 +80,8 @@ pub fn sys_peer_map(pid: u64, addr: u64, len: u64, prot: u64) -> i64 {
             crate::sys::serial::println(line.as_bytes());
             return ERRNO_NOMEM;
         };
-        if map_page_in_asid(asid, va, frame, perms).is_err() {
+        if let Err(e) = map_page_in_asid(asid, va, frame, perms) {
+            say_refused(pid, addr, len, &e);
             let _ = crate::memory::frame_alloc::deallocate_frame(frame);
             super::guest_stats::resident(pid as u32, mapped, 0);
             return ERRNO_NOMEM;
