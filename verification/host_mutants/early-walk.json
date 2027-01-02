@@ -278,5 +278,37 @@
   "new": "",
   "test": "early_count_tests",
   "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-said-again",
+  "file": "src/arch/aarch64/exceptions/early_walk/count.rs",
+  "old": "    SAID.store(sum, Relaxed);\n",
+  "new": "",
+  "test": "early_log_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-growth-from-none",
+  "file": "src/arch/aarch64/exceptions/early_walk/count.rs",
+  "old": "sum == SAID.load(Relaxed)",
+  "new": "sum == 0",
+  "test": "early_log_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-minute-too-short",
+  "file": "src/arch/aarch64/timer/preemption/handler.rs",
+  "old": "60_000_000_000",
+  "new": "6_000_000_000",
+  "test": "early_log_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-minute-said-always",
+  "file": "src/arch/aarch64/timer/preemption/handler.rs",
+  "old": "say_run_again(true)",
+  "new": "say_run_again(false)",
+  "test": "early_log_tests",
+  "crate": "userland/shootdown_proofs"
  }
 ]

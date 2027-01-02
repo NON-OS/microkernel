@@ -4,7 +4,23 @@
 
 #[path = "../../../src/arch/aarch64"]
 pub mod aarch64 {
-    pub use crate::walker::{cpu, mmu, timer};
+    pub use crate::walker::{cpu, mmu};
+
+    pub mod timer {
+        pub use crate::walker::timer::{current_time_us, set_timer};
+
+        pub mod preemption {
+            mod handler;
+
+            mod rest {
+                pub fn fired() {}
+            }
+
+            pub fn tick() {
+                handler::timer_tick(30);
+            }
+        }
+    }
 
     pub mod exceptions {
         mod early_walk;

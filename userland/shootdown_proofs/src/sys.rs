@@ -1,6 +1,10 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The serial log, kept by the thread that writes it.
 
+pub mod boot_log {
+    pub fn ok(_tag: &str, _text: &str) {}
+}
+
 pub mod serial {
     use std::cell::RefCell;
 

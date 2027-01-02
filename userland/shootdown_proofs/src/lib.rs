@@ -5,8 +5,12 @@
 #[cfg(test)]
 mod arch;
 #[cfg(test)]
+mod interrupts;
+#[cfg(test)]
 mod memory;
 pub mod model;
+#[cfg(test)]
+mod process;
 pub mod search;
 #[cfg(test)]
 mod smp;

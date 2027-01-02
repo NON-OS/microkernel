@@ -102,6 +102,10 @@ pub mod cpu {
         super::CPU.get()
     }
 
+    pub mod id {
+        pub use super::cpu_id;
+    }
+
     pub fn instruction_barrier() {
         super::ask(super::Asked::Barrier);
     }
@@ -111,4 +115,6 @@ pub mod timer {
     pub fn current_time_us() -> u64 {
         super::NOW_US.get()
     }
+
+    pub fn set_timer(_ns: u64) {}
 }
