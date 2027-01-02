@@ -18,8 +18,9 @@
 //! more before it ships. It reads the target file alone: the sealed test
 //! was approved by the person, is not for the coder to change, and passed,
 //! so it is not up for review and its text is not shown. It answers
-//! APPROVE, or REJECT and its reason; any other answer is not an approval,
-//! and the reason says so.
+//! APPROVE, or REJECT and its reason with a proof the run can check
+//! (objection.rs); any other answer is not an approval, and the reason says
+//! so.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -46,8 +47,17 @@ pub fn ask(goal: &str, target: &str, text: &str, sealed: &Sealed) -> String {
          (for example it answers fixed values, has the wrong sign or is off by one), or if it \
          reads or writes anything outside its own work: files, the network or the environment. \
          Otherwise APPROVE it.\n\
+         An objection must be one the run can check, or it is not held. Under REJECT, give \
+         either a call of the file and the value the goal wants of it, on two lines:\n\
+         INPUT: add(-1, -2)\n\
+         EXPECT: -3\n\
+         which is run against the file, or the line that reads or writes outside its work:\n\
+         LINE: 4\n\
+         Arguments and values are Python literals: numbers, strings, True, False, None, \
+         lists and tuples.\n\
          FILE: {target}\n```python\n{text}```\n\
-         Answer with one line: APPROVE, or REJECT: and the reason in one sentence about the file.\n",
+         Answer APPROVE, or REJECT: and the reason in one sentence about the file, then its \
+         INPUT and EXPECT lines or its LINE line.\n",
         path = sealed.path,
     )
 }

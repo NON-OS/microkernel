@@ -68,4 +68,17 @@ pub struct BoxEnd {
 /// The box that runs the sealed test against the files written so far.
 pub trait TestBox {
     fn run(&mut self, files: &[(String, Vec<u8>)]) -> Result<Verdict, BoxEnd>;
+
+    /// Runs the test file `test` (path, text) against the files, in a box
+    /// of its own, as the sealed test is run: the check of an objection of
+    /// the reviewer (objection.rs). A box that cannot says so, and the
+    /// objection it could not check stands.
+    fn check(
+        &mut self,
+        files: &[(String, Vec<u8>)],
+        test: (&str, &str),
+    ) -> Result<Verdict, BoxEnd> {
+        let _ = (files, test);
+        Err(BoxEnd { why: "this box runs no check", started: false, exit: 0 })
+    }
 }

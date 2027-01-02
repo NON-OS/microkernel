@@ -18,7 +18,11 @@ with no network. `agent` alone says how ([words.rs](src/words.rs#L23 "USAGE")).
    sessions open at the same time, in the same waves of engine.tide
    (agent_run `Tide::ask_together`). The tester runs the sealed test in the
    Linux box, the reviewer reads a version that passed, and a failure goes
-   back to the coder with what the test said, up to four tries. A coder
+   back to the coder with what the test said, up to four tries. An
+   objection of the reviewer must name a call and the value it should give,
+   which is run in a box of its own against the file, or a line that reads
+   or writes outside the file; one the box contradicts, or that names
+   neither, is not held, and the run says so. A coder
    that hands back, byte for byte, the file the reviewer rejected stops
    trying: the person sees the file, that the sealed test passed and the
    words of the reviewer, and types yes to ship it as it is; anything else,

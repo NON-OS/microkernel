@@ -42,6 +42,10 @@ const WRONG: &str = "FILE: calc.py\n```python\ndef add(a, b):\n    return a - b\
 const RIGHT: &str = "FILE: calc.py\n```python\ndef add(a, b):\n    return a + b\n```\n";
 /// RIGHT written another way: a changed file, which goes to the reviewer.
 const RIGHT2: &str = "FILE: calc.py\n```python\ndef add(a, b):\n    \"\"\"The sum of a and b.\"\"\"\n    return a + b\n```\n";
+/// A proof under a REJECT that the box bears out against RIGHT: the
+/// reviewer is wrong, but the run can only hold a file to what it is told,
+/// so the objection stands.
+const STANDS: &str = "\nINPUT: add(2, 2)\nEXPECT: 5";
 const UP: &str = "FILE: words.py\n```python\ndef up(s):\n    return s.upper()\n```\n";
 
 /// The stand-in coder: each role answers from its own list, in order.
@@ -119,13 +123,34 @@ struct HostBox {
     dir: String,
     sealed: Sealed,
     runs: Rc<RefCell<u32>>,
+    checks: Rc<RefCell<u32>>,
 }
 
 impl TestBox for HostBox {
     fn run(&mut self, files: &[(String, Vec<u8>)]) -> Result<Verdict, BoxEnd> {
         *self.runs.borrow_mut() += 1;
+        let sealed = self.sealed.clone();
+        self.run_test(files, &sealed.path, &sealed.text)
+    }
+    fn check(
+        &mut self,
+        files: &[(String, Vec<u8>)],
+        test: (&str, &str),
+    ) -> Result<Verdict, BoxEnd> {
+        *self.checks.borrow_mut() += 1;
+        self.run_test(files, test.0, test.1)
+    }
+}
+
+impl HostBox {
+    fn run_test(
+        &mut self,
+        files: &[(String, Vec<u8>)],
+        path: &str,
+        text: &str,
+    ) -> Result<Verdict, BoxEnd> {
         let _ = std::fs::remove_dir_all(&self.dir);
-        let script = driver_in(&self.dir, files, &self.sealed.path, &self.sealed.text, "w");
+        let script = driver_in(&self.dir, files, path, text, "w");
         let mut child = Command::new("python3")
             .arg("-")
             .stdin(Stdio::piped())
@@ -148,11 +173,13 @@ impl TestBox for HostBox {
 struct HostBoxes {
     case: &'static str,
     runs: Rc<RefCell<u32>>,
+    checks: Rc<RefCell<u32>>,
 }
 impl Boxes for HostBoxes {
     fn test_box(&mut self, task: usize, sealed: &Sealed) -> Box<dyn TestBox + '_> {
         let dir = format!("{}/drive-{}-{task}", env!("CARGO_TARGET_TMPDIR"), self.case);
-        Box::new(HostBox { dir, sealed: sealed.clone(), runs: self.runs.clone() })
+        let (runs, checks) = (self.runs.clone(), self.checks.clone());
+        Box::new(HostBox { dir, sealed: sealed.clone(), runs, checks })
     }
 }
 
@@ -183,6 +210,7 @@ struct Goal {
     kept: Kept,
     model: Model,
     box_runs: u32,
+    box_checks: u32,
 }
 
 fn run(case: &'static str, model: Model, yes: Option<&'static str>) -> Goal {
@@ -192,16 +220,16 @@ fn run(case: &'static str, model: Model, yes: Option<&'static str>) -> Goal {
 fn run_says(case: &'static str, mut model: Model, says: &[&'static str]) -> Goal {
     let mut printer = Printer::new(Vec::new());
     let mut files = Files::default();
-    let runs = Rc::new(RefCell::new(0));
-    let mut boxes = HostBoxes { case, runs: runs.clone() };
+    let (runs, checks) = (Rc::new(RefCell::new(0)), Rc::new(RefCell::new(0)));
+    let mut boxes = HostBoxes { case, runs: runs.clone(), checks: checks.clone() };
     let mut kept = Kept::default();
     let mut clock = Tick(0);
     let ports = Ports { folder: &mut files, boxes: &mut boxes, logs: &mut kept, clock: &mut clock };
     let mut person = Says(says.iter().copied().collect());
     let done = goal("add numbers", &mut model, &mut person, ports, &mut printer);
     let out = String::from_utf8(printer.out).unwrap();
-    let box_runs = *runs.borrow();
-    Goal { code: done.code, ended: done.ended, out, files, kept, model, box_runs }
+    let (box_runs, box_checks) = (*runs.borrow(), *checks.borrow());
+    Goal { code: done.code, ended: done.ended, out, files, kept, model, box_runs, box_checks }
 }
 
 fn files(pairs: &[(&'static str, &[&'static str])]) -> BTreeMap<&'static str, VecDeque<Answer>> {
@@ -388,7 +416,7 @@ fn a_reviewer_that_rejects_sends_the_coder_back() {
     let model = Model {
         plans: [Ok(PLAN_ONE.into())].into(),
         files: files(&[("calc.py", &[RIGHT, RIGHT2])]),
-        reviews: [Ok("REJECT: it has no docstring".into()), Ok("APPROVE".into())].into(),
+        reviews: [Ok(format!("REJECT: it has no docstring{STANDS}")), Ok("APPROVE".into())].into(),
         ..Model::default()
     };
     let g = run("review", model, Some("yes"));
@@ -423,7 +451,7 @@ fn same_twice() -> Model {
     Model {
         plans: [Ok(PLAN_ONE.into())].into(),
         files: files(&[("calc.py", &[RIGHT, RIGHT, RIGHT, RIGHT])]),
-        reviews: [Ok("REJECT: the test does not cover negative numbers".into())].into(),
+        reviews: [Ok(format!("REJECT: the test does not cover negative numbers{STANDS}"))].into(),
         ..Model::default()
     }
 }
@@ -460,7 +488,7 @@ fn the_same_file_handed_back_and_a_no_ends_it_unshipped() {
     for (case, says) in [("same-no", &["yes", "no"][..]), ("same-eof", &["yes"][..])] {
         let g = run_says(case, same_twice(), says);
         assert_eq!(g.code, NOT_SHIPPED, "{case}: {}", g.out);
-        let want = "the reviewer rejected it and the person did not ship it: the test does not cover negative numbers";
+        let want = "the reviewer rejected it and the person did not ship it: the test does not cover negative numbers (add(2, 2) should give 5; the box said: AssertionError: 4 != 5)";
         assert!(
             matches!(&g.ended[0], (_, Ended::NotShipped(w)) if w == want),
             "{case}: {:?}",
@@ -479,8 +507,11 @@ fn with_two_tasks_each_is_decided_on_its_own() {
     let model = Model {
         plans: [Ok(PLAN_TWO.into())].into(),
         files: files(&[("calc.py", &[RIGHT, RIGHT]), ("words.py", &[UP, UP])]),
-        reviews: [Ok("REJECT: calc is too short".into()), Ok("REJECT: words is too short".into())]
-            .into(),
+        reviews: [
+            Ok(format!("REJECT: calc is too short{STANDS}")),
+            Ok("REJECT: words is too short\nINPUT: up('ab')\nEXPECT: 'ab'".into()),
+        ]
+        .into(),
         room: 2,
         ..Model::default()
     };
@@ -531,4 +562,53 @@ fn a_plan_whose_test_passes_with_no_code_is_refused_before_the_coder_writes() {
     ));
     assert!(g.files.0.is_empty(), "the coder wrote nothing");
     assert_eq!(g.box_runs, 1);
+}
+
+/// The boot that stayed red: the file passes every sealed test, and the
+/// reviewer rejects it for a reason it cannot show. It is not held, and the
+/// file ships; no check runs, as there is nothing to run.
+#[test]
+fn an_objection_with_nothing_to_check_is_not_held_and_the_file_ships() {
+    let model = Model {
+        plans: [Ok(PLAN_ONE.into())].into(),
+        files: files(&[("calc.py", &[WRONG, RIGHT])]),
+        reviews: [Ok("REJECT: The test_calc.py file does not cover all possible cases for adding two numbers, such as adding negative numbers.".into())].into(),
+        ..Model::default()
+    };
+    let g = run("unheld", model, Some("yes"));
+    assert_eq!(g.code, 0, "{}", g.out);
+    for said in [
+        "reviewer: rejects it: The test_calc.py file does not cover",
+        "run: the reviewer named no input and no line to check its objection by, so the objection is not held",
+        "run: calc.py: shipped, sha256 ",
+    ] {
+        assert!(g.out.contains(said), "missing {said:?} in:\n{}", g.out);
+    }
+    assert_eq!(g.box_checks, 0);
+}
+
+#[test]
+fn an_objection_the_box_contradicts_is_said_so_and_the_file_ships() {
+    let model = Model {
+        plans: [Ok(PLAN_ONE.into())].into(),
+        files: files(&[("calc.py", &[WRONG, RIGHT])]),
+        reviews: [Ok(
+            "REJECT: it fails for negative numbers\nINPUT: add(-1, -2)\nEXPECT: -3".into()
+        )]
+        .into(),
+        ..Model::default()
+    };
+    let g = run("contradicted", model, Some("yes"));
+    assert_eq!(g.code, 0, "{}", g.out);
+    for said in [
+        "tester: runs add(-1, -2) in the box; the reviewer expects -3",
+        "tester: add(-1, -2): 1 passed, 0 failed",
+        "run: the box ran add(-1, -2) and got -3, as the reviewer expects, so the objection is not held",
+        "run: calc.py: shipped, sha256 ",
+    ] {
+        assert!(g.out.contains(said), "missing {said:?} in:\n{}", g.out);
+    }
+    assert_eq!((g.box_runs, g.box_checks), (3, 1), "red first, red, green, then the check");
+    let k = kinds(&g.kept.0[&1]);
+    assert_eq!(k.iter().filter(|x| *x == "TestRun").count(), 4, "{k:?}");
 }

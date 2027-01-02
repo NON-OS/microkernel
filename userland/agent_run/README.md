@@ -32,8 +32,14 @@ two tasks name the same file. `review.rs` is the reviewer: a version the
 sealed test passed is read once more, the file alone, for what the goal asks
 of every input and for reads and writes outside its work; the sealed test is
 named as passed and not shown, as it is not up for review. Only an answer of
-APPROVE ships it; a REJECT and its reason, or anything else, is a try that
-failed, told to the next. A coder that then hands back the same file byte
+APPROVE ships it. A REJECT must carry a proof the run can check
+(`objection.rs`): a call of the file and the value the goal wants of it,
+which the box runs against the file as a test of its own, or the line that
+reads or writes outside its work. An objection the box contradicts, whose
+line does no such thing, or that names no proof is not held, said so, and
+the file ships, as the sealed test passed. One that stands, or any other
+answer, is a try that failed, told to the next with its proof. A file the
+sealed test fails never reaches the reviewer. A coder that then hands back the same file byte
 for byte has no more to give: the run waits for the person
 (`Step::Deciding`, `objection`, `decide`), who ships it over the reviewer or
 ends it unshipped, and the log records which. `show.rs` is what a person

@@ -254,3 +254,27 @@ fn a_box_that_ends_with_no_verdict_says_so_by_its_exit() {
     let end = b.run(&files(1)).unwrap_err();
     assert_eq!((end.why, end.exit), ("the box ended before its verdict", 137));
 }
+
+/// The check of an objection runs in a box of its own, as the sealed test
+/// does: its own test file is laid and run, with a word of its own.
+#[test]
+fn a_check_runs_its_own_test_in_a_box_of_its_own() {
+    let check = ("objection_check.py", "import calc\nprint('check')\n");
+    let mut s = start(Then::Verdict { passed: 1, failed: 0, exit: 0 });
+    s.sealed = nonos_hash::sha256(check.1.as_bytes());
+    let seen = s.seen.clone();
+    let mut clock = Tick(0);
+    let mut b = SealedBox::new(&mut s, &mut clock, sealed(), "run3");
+    let v = b.check(&files(10), check).unwrap();
+    assert_eq!((v.passed, v.failed), (1, 0));
+    assert_eq!(v.sealed_digest, nonos_hash::sha256(check.1.as_bytes()));
+    let script = String::from_utf8(seen.borrow().fed.concat()).unwrap();
+    assert!(
+        script.contains("b'objection_check.py'") && script.contains("b'objection_check'"),
+        "{script}"
+    );
+    assert!(!script.contains("b'test_calc.py'"), "the sealed test is not what the check runs");
+    assert!(script.contains(&format!("{TAG} run3-1 ")), "the word of the check");
+    assert_eq!(b.next_word(), "run3-2");
+    assert_eq!(seen.borrow().started, 1);
+}

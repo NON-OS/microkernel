@@ -33,6 +33,10 @@ const BAD: &str = "FILE: adder.py\n```python\ndef add(a, b):\n    return a - b\n
 const GOOD2: &str =
     "FILE: adder.py\n```python\ndef add(a, b):\n    total = a + b\n    return total\n```\n";
 
+/// A proof under a REJECT: a call the box of these tests cannot run, so
+/// the objection stands, as one the run could not check does.
+const PROOF: &str = "\nINPUT: add(2, 2)\nEXPECT: 4";
+
 struct Model(VecDeque<Answer>, Vec<String>);
 impl Engine for Model {
     fn ask(&mut self, prompt: &str, _: u32) -> Answer {
@@ -176,7 +180,7 @@ fn a_rejected_version_is_tried_again_with_the_reason_and_an_approved_one_ships()
     let mut m = Model(
         VecDeque::from([
             Ok(GOOD.into()),
-            Ok("REJECT: it only adds 2 and 3".into()),
+            Ok(format!("REJECT: it only adds 2 and 3{PROOF}")),
             Ok(GOOD2.into()),
             Ok("APPROVE".into()),
         ]),
@@ -198,7 +202,7 @@ fn a_rejected_version_is_tried_again_with_the_reason_and_an_approved_one_ships()
 #[test]
 fn a_coder_going_back_and_forth_between_two_rejected_files_waits_for_the_person() {
     let mut r = run();
-    let no = |why: &str| Ok(format!("REJECT: {why}"));
+    let no = |why: &str| Ok(format!("REJECT: {why}{PROOF}"));
     let said = [Ok(GOOD.into()), no("no text"), Ok(GOOD2.into()), no("no minus"), Ok(GOOD.into())];
     let mut m = Model(VecDeque::from(said), vec![]);
     let (mut d, mut b, mut s) = (Dir::default(), Box1(sealed().digest), Seen::default());
@@ -216,7 +220,8 @@ fn a_coder_going_back_and_forth_between_two_rejected_files_waits_for_the_person(
 fn a_last_try_the_reviewer_rejects_does_not_blame_the_test() {
     let mut r = run();
     r.tries_left = 1;
-    let mut m = Model(VecDeque::from([Ok(GOOD.into()), Ok("REJECT: no text".into())]), vec![]);
+    let mut m =
+        Model(VecDeque::from([Ok(GOOD.into()), Ok(format!("REJECT: no text{PROOF}"))]), vec![]);
     let (mut d, mut b, mut s) = (Dir::default(), Box1(sealed().digest), Seen::default());
     let step = r.step_shown(&mut m, &mut d, &mut b, &mut s, 2);
     let why = "the reviewer rejected it and no try is left";
@@ -314,7 +319,7 @@ fn the_reviewer_reads_the_file_alone_and_is_told_the_sealed_test_passed() {
 /// `why`: the second is the same file byte for byte.
 fn handed_back(why: &str) -> (Run, Model, Seen) {
     let mut r = run();
-    let reject = format!("REJECT: {why}");
+    let reject = format!("REJECT: {why}{PROOF}");
     let mut m = Model(VecDeque::from([Ok(GOOD.into()), Ok(reject), Ok(GOOD.into())]), vec![]);
     let (mut d, mut b, mut s) = (Dir::default(), Box1(sealed().digest), Seen::default());
     assert_eq!(r.step_shown(&mut m, &mut d, &mut b, &mut s, 2), Step::Again);

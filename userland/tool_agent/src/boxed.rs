@@ -96,9 +96,31 @@ impl<'a> SealedBox<'a> {
 
 impl TestBox for SealedBox<'_> {
     fn run(&mut self, files: &[(String, Vec<u8>)]) -> Result<Verdict, BoxEnd> {
+        let (path, text) = (self.sealed.path.clone(), self.sealed.text.clone());
+        self.run_test(files, &path, &text)
+    }
+
+    /// The check of an objection of the reviewer: its test run as the
+    /// sealed test is, in a box of its own, with a word of its own.
+    fn check(
+        &mut self,
+        files: &[(String, Vec<u8>)],
+        test: (&str, &str),
+    ) -> Result<Verdict, BoxEnd> {
+        self.run_test(files, test.0, test.1)
+    }
+}
+
+impl SealedBox<'_> {
+    fn run_test(
+        &mut self,
+        files: &[(String, Vec<u8>)],
+        test_path: &str,
+        test_text: &str,
+    ) -> Result<Verdict, BoxEnd> {
         let word = self.next_word();
         self.tries += 1;
-        let text = script::driver(files, &self.sealed.path, &self.sealed.text, &word);
+        let text = script::driver(files, test_path, test_text, &word);
         let start = self.clock.now_ms();
         let mut child = self.starter.start().map_err(|e| BoxEnd {
             why: not_started(e),

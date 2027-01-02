@@ -31,6 +31,7 @@ extern crate alloc;
 
 pub mod diff;
 pub mod log;
+pub mod objection;
 pub mod plan;
 pub mod ports;
 pub mod prompt;

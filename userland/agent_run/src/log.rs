@@ -86,6 +86,15 @@ impl Log {
         self.put(t, &Event::TestRun(e));
     }
 
+    /// A check of an objection of the reviewer, run in the box as a test
+    /// that is not sealed.
+    pub fn checked(&mut self, t: u64, v: &Verdict, suite: &str) {
+        let (passed, failed, duration_ms) = (v.passed, v.failed, v.duration_ms);
+        let e =
+            TestRun { task: TASK, passed, failed, ignored: 0, duration_ms, sealed: false, suite };
+        self.put(t, &Event::TestRun(e));
+    }
+
     /// A box that ended before the sealed test did.
     pub fn box_ended(&mut self, t: u64, end: &BoxEnd) {
         let e = BoxRun {

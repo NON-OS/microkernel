@@ -28,6 +28,7 @@ use alloc::vec::Vec;
 use nonos_eventlog::{LogHeader, Outcome};
 
 use crate::log::Log;
+use crate::objection::{self, Proof};
 use crate::ports::{Answer, Engine, Folder, TestBox};
 use crate::review::Said;
 use crate::sealed::Sealed;
@@ -349,25 +350,114 @@ impl Run {
             show.line(Role::Reviewer, &format!("reads {}", self.target));
             let ask = review::ask(&self.goal, &self.target, &text, &self.sealed);
             let said = engine.ask_shown(&ask, REVIEW_NEW, &mut |p| show.words(Role::Reviewer, p));
-            match said.map(|a| review::said(&a)) {
+            let answer = match said {
                 Err(why) => {
                     let why = format!("the reviewer was not answered: {why}");
                     return self.end_shown(show, t, Outcome::Failed, &why);
                 }
-                Ok(Said::Reject(why)) => {
+                Ok(a) => a,
+            };
+            let held = match review::said(&answer) {
+                Said::Approve => None,
+                Said::Reject(why) => {
                     show.line(Role::Reviewer, &format!("rejects it: {why}"));
+                    self.hold(&why, &answer, &text, tbox, show, t)
+                }
+            };
+            match held {
+                Some(why) => {
                     self.rejected.push(Objection { text: text.clone(), why: why.clone() });
                     let said = format!("The test passed, but the reviewer rejected it: {why}");
                     let out = "the reviewer rejected it and no try is left";
                     return self.again_shown(show, t, said, out);
                 }
-                Ok(Said::Approve) => show.line(Role::Reviewer, "approves it"),
+                None if matches!(review::said(&answer), Said::Approve) => {
+                    show.line(Role::Reviewer, "approves it")
+                }
+                None => {}
             }
         }
         if v.failed == 0 && v.passed > 0 {
             return self.ship(t, &text, show);
         }
         self.again_shown(show, t, v.said, TEST_FAILS)
+    }
+
+    /// Whether an objection of the reviewer stands: the reason it stands
+    /// on, with its proof, or None when it is not held, said on `show`.
+    fn hold(
+        &mut self,
+        why: &str,
+        answer: &str,
+        text: &str,
+        tbox: &mut dyn TestBox,
+        show: &mut dyn Show,
+        t: u64,
+    ) -> Option<String> {
+        let not_held = |show: &mut dyn Show, because: String| {
+            show.line(Role::Run, &format!("{because}, so the objection is not held"));
+            None
+        };
+        match objection::proof(answer) {
+            None => not_held(
+                show,
+                String::from("the reviewer named no input and no line to check its objection by"),
+            ),
+            Some(Proof::Line(n)) => match text.lines().nth(n - 1) {
+                Some(l) if objection::outside(l) => Some(format!("{why} (line {n}: {})", l.trim())),
+                Some(l) => not_held(
+                    show,
+                    format!("line {n} ({}) reads and writes nothing outside the file", l.trim()),
+                ),
+                None => not_held(show, format!("the file has no line {n}")),
+            },
+            Some(Proof::Call { name, args, expect }) => {
+                let call = objection::shown(&name, &args);
+                let path = objection::check_path(&self.target);
+                let test = objection::check_test(&self.target, &name, &args, &expect);
+                show.line(
+                    Role::Tester,
+                    &format!("runs {call} in the box; the reviewer expects {expect}"),
+                );
+                let files = alloc::vec![(self.target.clone(), text.as_bytes().to_vec())];
+                match tbox.check(&files, (&path, &test)) {
+                    Ok(v) => {
+                        self.log.checked(t, &v, &path);
+                        let title = format!("{call}: {} passed, {} failed", v.passed, v.failed);
+                        show.block(Role::Tester, &title, &v.said);
+                        if v.sealed_digest != nonos_hash::sha256(test.as_bytes()) {
+                            show.line(Role::Run, "the box ran another check; the objection stands");
+                            return Some(why.to_string());
+                        }
+                        if v.failed == 0 && v.passed > 0 {
+                            return if v.said.contains("skipped") {
+                                not_held(show, format!("the file makes no call {call}"))
+                            } else {
+                                not_held(
+                                    show,
+                                    format!("the box ran {call} and got {expect}, as the reviewer expects"),
+                                )
+                            };
+                        }
+                        let box_said = objection::failure(&v.said);
+                        Some(format!(
+                            "{why} ({call} should give {expect}; the box said: {box_said})"
+                        ))
+                    }
+                    Err(end) if !end.started => {
+                        show.line(
+                            Role::Run,
+                            &format!("the objection could not be checked ({}); it stands", end.why),
+                        );
+                        Some(why.to_string())
+                    }
+                    Err(end) => {
+                        self.log.box_ended(t, &end);
+                        Some(format!("{why} ({call} did not finish in the box: {})", end.why))
+                    }
+                }
+            }
+        }
     }
 
     fn ship(&mut self, t: u64, text: &str, show: &mut dyn Show) -> Step {
