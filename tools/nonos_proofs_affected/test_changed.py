@@ -25,6 +25,10 @@ from pathlib import Path
 from . import affected
 
 CARD = "".join(f"pub const R{i}: u32 = {i};\n" for i in range(40))
+MOUNT = '#[path = "../../../kern/card.rs"]\nmod card;\n'
+FOLDER = '#[path = "../../../kern/card/mod.rs"]\nmod card;\n'
+NAMES = ('fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }\n'
+         'const CARD: &str = "kern/card.rs";\n')
 
 
 def git(root, *args):
@@ -57,6 +61,15 @@ class Moved(unittest.TestCase):
 
     def test_the_crate_that_lost_a_file_is_picked_with_the_one_that_gained_it(self):
         self.assertEqual(self.picked("u/a_proofs/src/card.rs", "mod card;\n"), ["a_proofs", "b_proofs"])
+
+    def test_a_crate_that_mounts_what_is_gone_is_picked(self):
+        self.assertEqual(self.picked("kern/card.rs", MOUNT), ["a_proofs", "b_proofs"])
+        self.assertEqual(self.picked("kern/card/mod.rs", FOLDER), ["a_proofs", "b_proofs"])
+        self.assertEqual(self.picked("kern/card/deep/part.rs", FOLDER), ["a_proofs", "b_proofs"])
+
+    def test_a_crate_whose_test_names_what_is_gone_is_picked(self):
+        self.assertEqual(self.picked("kern/card.rs", NAMES), ["a_proofs", "b_proofs"])
+        self.assertEqual(self.picked("kern/other.rs", NAMES), ["b_proofs"])
 
 
 if __name__ == "__main__":

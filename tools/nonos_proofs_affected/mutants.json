@@ -298,5 +298,17 @@
   "file": "tools/nonos_proofs_affected/affected.py",
   "old": "\"diff\", \"--no-renames\", \"--name-only\"",
   "new": "\"diff\", \"--name-only\""
+ },
+ {
+  "name": "a-mount-that-is-gone-dropped",
+  "file": "tools/nonos_proofs_affected/inputs.py",
+  "old": "            dirs.add(p)\n            continue\n",
+  "new": "            continue\n"
+ },
+ {
+  "name": "a-name-that-is-gone-dropped",
+  "file": "tools/nonos_proofs_affected/inputs.py",
+  "old": "(\"/\" in lit or (anchor / lit).exists())",
+  "new": "(anchor / lit).exists()"
  }
 ]

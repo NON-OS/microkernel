@@ -126,7 +126,8 @@ def mounted(crate, root):
 
 
 def inputs(crate, root):
-    """(dirs, files): what `crate` compiles or reads, inside `root`. Neither
+    """(dirs, files): what `crate` compiles or reads, inside `root`, and among
+    the dirs each path a source names that is not in the tree. Neither
     the root nor a whole top-level directory that is not a crate is one here:
     what a test reads at run time, a whole top-level directory included, is
     added by `tested`, for the runs of tests; a build reads none of it."""
@@ -134,7 +135,12 @@ def inputs(crate, root):
     dirs, files, todo = set(), set(), [crate.resolve()]
     while todo:
         p = todo.pop()
-        if p == root or p in dirs or p in files or not p.exists():
+        if p == root or p in dirs or p in files:
+            continue
+        # A named path that is gone, file or folder: the change that took it
+        # away is the one the crate must be built on.
+        if not p.exists():
+            dirs.add(p)
             continue
         if p.parent == root and p.is_dir() and not (p / "Cargo.toml").exists():
             continue
@@ -150,9 +156,10 @@ def _read_at_run(crate, root):
     it, that climbs out of it, or one after CARGO_MANIFEST_DIR. A string that
     names a folder above the crate (the root, userland/) is where it joins
     other names: each string of the crate that names a path below that
-    folder is read too. A folder above the crate is never read whole."""
+    folder is read too, with a folder in it also when it is gone. A folder
+    above the crate is never read whole."""
     texts = [s.read_text(errors="replace") for s in crate.rglob("*.rs") if "target" not in s.relative_to(crate).parts]
-    strings = [lit for t in texts for lit in STRING.findall(t)]
+    strings = {lit for t in texts for lit in STRING.findall(t)}
     after = [crate.as_posix() + lit for t in texts for lit in MANIFEST.findall(t)]
     after += [(crate / lit).as_posix() for t in texts for lit in MANIFEST_JOIN.findall(t)]
     after += [(crate / lit).as_posix() for lit in strings if lit.startswith("../")]
@@ -162,12 +169,12 @@ def _read_at_run(crate, root):
             continue
         if crate.is_relative_to(p):
             anchors.add(p)
-        elif p.exists():
+        else:
             found.add(p)
     for anchor in anchors:
         for lit in strings:
             lit = lit.strip("/")
-            if lit and not lit.startswith(".") and (anchor / lit).exists():
+            if lit and not lit.startswith(".") and ("/" in lit or (anchor / lit).exists()):
                 found.add((anchor / lit).resolve())
     return frozenset(anchors), frozenset(p for p in found if not crate.is_relative_to(p))
 
@@ -183,6 +190,7 @@ def walkers(root):
     return out
 
 
+@functools.cache
 def walked(crate, root):
     """The top-level directories, not crates, that `crate` reads whole at run time."""
     root, crate = root.resolve(), crate.resolve()
@@ -201,7 +209,7 @@ def tested(crate, root):
     for p in _read_at_run(crate, root)[1]:
         if p in walked(crate, root) and p.name in kept:
             continue
-        (dirs if p.is_dir() else files).add(p)
+        (files if p.is_file() else dirs).add(p)
     return dirs, files
 
 
