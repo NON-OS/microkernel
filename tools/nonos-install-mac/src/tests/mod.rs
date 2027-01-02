@@ -30,6 +30,7 @@ mod partition_tests;
 mod preflight_tests;
 mod prepare_edges_tests;
 mod records_tests;
+mod recovery_mount_tests;
 mod recovery_tests;
 mod refusals_tests;
 #[cfg(feature = "partition")]

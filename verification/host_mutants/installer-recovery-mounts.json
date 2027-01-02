@@ -1,0 +1,34 @@
+[
+ {
+  "name": "failed-mount-stops",
+  "file": "tools/nonos-install-mac/src/recovery.rs",
+  "old": "diskutil mount \"$SYSTEM_UUID\" >/dev/null 2>&1 || true",
+  "new": "diskutil mount \"$SYSTEM_UUID\" >/dev/null 2>&1 || false",
+  "crate": "tools/nonos-install-mac",
+  "test": "recovery_mount_tests"
+ },
+ {
+  "name": "failed-data-mount-stops",
+  "file": "tools/nonos-install-mac/src/recovery.rs",
+  "old": "diskutil mount \"$DATA_UUID\" >/dev/null 2>&1 || true",
+  "new": "diskutil mount \"$DATA_UUID\" >/dev/null 2>&1 || false",
+  "crate": "tools/nonos-install-mac",
+  "test": "recovery_mount_tests"
+ },
+ {
+  "name": "locked-volume-not-unlocked",
+  "file": "tools/nonos-install-mac/src/recovery.rs",
+  "old": "^ *Locked: *Yes'; then",
+  "new": "^ *Locked: *No'; then",
+  "crate": "tools/nonos-install-mac",
+  "test": "recovery_mount_tests"
+ },
+ {
+  "name": "folder-taken-for-a-mount",
+  "file": "tools/nonos-install-mac/src/recovery.rs",
+  "old": "= \"Yes\" ] && [ -n \"$2\" ]",
+  "new": "= \"Yes\" ] || [ -n \"$2\" ]",
+  "crate": "tools/nonos-install-mac",
+  "test": "recovery_mount_tests"
+ }
+]
