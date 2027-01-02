@@ -31,6 +31,7 @@ for folder in ("nonos-ci", "scripts", "tools/doc_cite", "tools/extraction", "too
 import check_tool_suites  # noqa: E402
 import lint_changed  # noqa: E402
 from moved_tree import moved  # noqa: E402
+from tools.nonos_capsule_check import check as capsule_check  # noqa: E402
 
 PAIRS = {"docs/old.md": "docs/new.md", "src/old.rs": "src/new.rs", "a/Cargo.toml": "b/Cargo.toml"}
 LISTS = re.compile(r"git diff [^)\n]*--name-only[^)\n]*")
@@ -66,6 +67,10 @@ class Lists(unittest.TestCase):
 
     def test_the_suites_that_read_a_moved_file_are_found_by_both_paths(self):
         self.assertEqual(check_tool_suites.changed(self.root, "main"), sorted([*PAIRS, *PAIRS.values()]))
+
+    def test_the_capsule_that_lost_a_file_is_checked(self):
+        self.assertEqual(sorted(capsule_check.changed(self.root, "main")),
+                         sorted(self.root / p for p in [*PAIRS, *PAIRS.values()]))
 
 
 if __name__ == "__main__":

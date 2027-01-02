@@ -59,7 +59,7 @@ def capsules(root):
 
 def changed(root, base):
     """The files that differ between `base` and HEAD, as absolute paths."""
-    out = subprocess.run(["git", "-C", str(root), "diff", "--name-only", f"{base}...HEAD"],
+    out = subprocess.run(["git", "-C", str(root), "diff", "--no-renames", "--name-only", f"{base}...HEAD"],
                          check=True, capture_output=True, text=True).stdout
     return [(Path(root) / line).resolve() for line in out.splitlines() if line]
 
