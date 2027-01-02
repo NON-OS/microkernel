@@ -15,8 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Synchronous exception entries. From EL0, SVC, FP/SIMD and SME traps are
-//! handled here; anything else, and every EL1 trap, goes to the trap contract.
+//! handled here. From EL1, an access to a page that is mapped by now runs
+//! again. Anything else goes to the trap contract.
 
+use crate::arch::aarch64::exceptions::early_walk;
 use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
 use crate::arch::aarch64::fpu::{try_enable_for_current_task, try_sme_for_current_task};
 use crate::arch::trap::contract::deliver;
@@ -30,9 +32,12 @@ use super::svc;
 /// Called only by the EL1 vector entry, with `frame` the frame it just saved
 /// on the stack of this CPU, live and unaliased until this returns.
 #[no_mangle]
-pub(crate) unsafe extern "C" fn aarch64_exc_sync_current(frame: *mut ExceptionFrame) -> ! {
+pub(crate) unsafe extern "C" fn aarch64_exc_sync_current(frame: *mut ExceptionFrame) {
     // SAFETY: the frame of the vector entry, live and unaliased (this fn contract).
     let frame = unsafe { &*frame };
+    if early_walk::is_over(frame) {
+        return;
+    }
     deliver(frame)
 }
 

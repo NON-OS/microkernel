@@ -17089,6 +17089,13 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "src/arch/aarch64",
+   "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
+   "src/arch/x86_64/acpi/parser/other/hmat_entry.rs",
+   "src/arch/x86_64/acpi/parser/other/hmat_query.rs",
+   "src/arch/x86_64/acpi/parser/other/slit_matrix.rs",
+   "src/arch/x86_64/acpi/parser/other/srat_decode.rs",
+   "src/arch/x86_64/acpi/parser/other/srat_entry.rs",
    "userland/shootdown_proofs"
   ],
   "md": [],

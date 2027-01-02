@@ -17,11 +17,13 @@
 //! The preemption tick: rearms the timer for the next 10 ms period, runs the
 //! tick of the scheduler and wakes the sleepers whose deadline has passed.
 
+use crate::arch::aarch64::exceptions::say_run_again;
 use crate::arch::aarch64::timer::set_timer;
 use crate::interrupts::timer::{clock, tick_count};
 use crate::process::scheduler::preemption::tick;
 
 pub(super) const TICK_PERIOD_NS: u64 = 10_000_000;
+const TICKS_PER_MINUTE: u64 = 60_000_000_000 / TICK_PERIOD_NS;
 
 pub(super) fn timer_tick(_intid: u32) {
     super::rest::fired();
@@ -47,7 +49,11 @@ pub(super) fn timer_tick(_intid: u32) {
     // on a line its own CPU is writing.
     match tick_count() {
         1 => crate::sys::boot_log::ok("TICK", "first preemption tick on the boot CPU"),
-        100 => crate::sys::boot_log::ok("TICK", "100 preemption ticks, 1 s at 100 Hz"),
+        100 => {
+            crate::sys::boot_log::ok("TICK", "100 preemption ticks, 1 s at 100 Hz");
+            say_run_again(false);
+        }
+        ticks if ticks % TICKS_PER_MINUTE == 0 => say_run_again(true),
         _ => {}
     }
 }

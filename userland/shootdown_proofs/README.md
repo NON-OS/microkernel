@@ -30,6 +30,17 @@ Three properties are checked in every reachable state:
   that will answer it, so the wait ends.
 - No AP can park while it holds a lock taken in `bring_up`.
 
+## A fault that came too early
+
+`src/tests/early_walk_tests.rs` runs the aarch64 files
+`exceptions/early_walk/` over a walker, a clock and CPUs of its own. A kernel
+load or store that found no translation for a kernel address runs again when
+the walker finds the page now, for the access that was made. Every other
+exception takes the path it had. One instruction goes back for one address 8
+times within 10 ms at most. PAR_EL1 is put back, for a walk the exception came
+in between, and each CPU counts what it ran again for the log. `verification/host_mutants/early-walk.json` has a
+mutant for each rule.
+
 ## Results
 
 Every machine from 2 to 4 CPUs is searched, with every number of APs online
@@ -67,4 +78,4 @@ cargo test --release
 cargo clippy --release --tests -- -D warnings
 ```
 
-13 tests, about 50 seconds on one core, most of it the five-CPU search.
+26 tests, about 50 seconds on one core, most of it the five-CPU search.

@@ -20,11 +20,13 @@
 mod address;
 mod asid;
 mod fault;
+mod par;
 mod stage;
 
 pub use address::virt_to_phys;
 pub use asid::current_asid;
 pub use fault::TranslationFault;
+pub use par::{read_par, write_par};
 pub use stage::{
     translate_stage1_read, translate_stage1_write, translate_user_read, translate_user_write,
 };

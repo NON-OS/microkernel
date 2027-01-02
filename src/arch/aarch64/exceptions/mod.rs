@@ -18,6 +18,7 @@
 //! decoding, VBAR_EL1 install and check, and the generic trap contract.
 
 pub mod contract;
+mod early_walk;
 pub mod frame;
 pub mod handlers;
 pub mod install;
@@ -26,6 +27,7 @@ pub mod syndrome;
 pub(crate) mod terminal;
 pub mod verify;
 
+pub(crate) use early_walk::say_run_again;
 pub use frame::ExceptionFrame;
 pub use install::install_vbar_el1;
 pub use syndrome::{decode_esr, ExceptionClass};

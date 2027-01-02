@@ -1,0 +1,194 @@
+[
+ {
+  "name": "early-walk-permission-too",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": "esr & 0x3c == TRANSLATION",
+  "new": "esr & 0x3c == TRANSLATION || esr & 0x3c == 0x0c",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-any-abort",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": "!data_abort || ",
+  "new": "",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-address-of-a-process",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": " || far < KERNEL_SPACE_START",
+  "new": "",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-first-address-left-out",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": "far < KERNEL",
+  "new": "far <= KERNEL",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-address-not-valid",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": "esr & NO_ADDRESS != 0 || ",
+  "new": "",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-store-as-load",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": "if write { Access::Write }",
+  "new": "if write { Access::Read }",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-maintenance-as-store",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": " && esr & MAINTENANCE == 0",
+  "new": "",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-for-ever",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": "(times <= MOST).then_some(",
+  "new": "(times <= u64::MAX).then_some(",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-never-again",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": "last.times + 1) } else",
+  "new": "MOST + 1) } else",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-any-address-counts",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": "last.far == far && ",
+  "new": "",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-any-instruction-counts",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": "last.elr == elr && ",
+  "new": "",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-time-forgets-nothing",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": " && now_us.wrapping_sub(last.since_us) < GAP_US",
+  "new": "",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-one-count-for-all",
+  "file": "src/arch/aarch64/exceptions/early_walk/mod.rs",
+  "old": "seen::of(cpu_id())",
+  "new": "seen::of(cpu_id().min(0))",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-not-asked",
+  "file": "src/arch/aarch64/exceptions/early_walk/mod.rs",
+  "old": "found.is_ok() && may_go_back(frame)",
+  "new": "may_go_back(frame)",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-no-barrier",
+  "file": "src/arch/aarch64/exceptions/early_walk/mod.rs",
+  "old": "    instruction_barrier();\n",
+  "new": "",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-barrier-after-walk",
+  "file": "src/arch/aarch64/exceptions/early_walk/mod.rs",
+  "old": "    instruction_barrier();\n    let found = match access {\n        Access::Read => translate_stage1_read(frame.far),\n        Access::Write => translate_stage1_write(frame.far),\n    };\n",
+  "new": "    let found = match access {\n        Access::Read => translate_stage1_read(frame.far),\n        Access::Write => translate_stage1_write(frame.far),\n    };\n    instruction_barrier();\n",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-not-kept",
+  "file": "src/arch/aarch64/exceptions/early_walk/seen.rs",
+  "old": "word.store(value, Relaxed);",
+  "new": "let _ = (word, value);",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-given-up-first",
+  "file": "src/arch/aarch64/exceptions/handlers/sync.rs",
+  "old": "early_walk::is_over(frame)",
+  "new": "false",
+  "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-par-not-put-back",
+  "file": "src/arch/aarch64/exceptions/early_walk/mod.rs",
+  "old": "    write_par(par);\n",
+  "new": "",
+  "test": "early_count_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-time-from-the-last",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": "(last.since_us, last.times + 1)",
+  "new": "(now_us, last.times + 1)",
+  "test": "early_count_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-not-counted",
+  "file": "src/arch/aarch64/exceptions/early_walk/mod.rs",
+  "old": "        count::note(cpu_id());\n",
+  "new": "",
+  "test": "early_count_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-refused-is-counted",
+  "file": "src/arch/aarch64/exceptions/early_walk/mod.rs",
+  "old": "    let Some(slot) = seen::of(cpu_id()) else { return false };\n",
+  "new": "    let Some(slot) = seen::of(cpu_id()) else { return false };\n    count::note(cpu_id());\n",
+  "test": "early_count_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-growth-not-said",
+  "file": "src/arch/aarch64/exceptions/early_walk/count.rs",
+  "old": "grown && sum == SAID",
+  "new": "grown || sum == SAID",
+  "test": "early_count_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-count-never-said",
+  "file": "src/arch/aarch64/timer/preemption/handler.rs",
+  "old": "            say_run_again(false);\n",
+  "new": "",
+  "test": "early_count_tests",
+  "crate": "userland/shootdown_proofs"
+ }
+]

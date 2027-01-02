@@ -2,8 +2,16 @@
 //! The x86_64 TLB shootdown protocol, searched over every interleaving of
 //! one round with the CPUs it must reach and the APs that come up during it.
 
+#[cfg(test)]
+mod arch;
 pub mod model;
 pub mod search;
+#[cfg(test)]
+mod smp;
 
 #[cfg(test)]
+mod sys;
+#[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod walker;
