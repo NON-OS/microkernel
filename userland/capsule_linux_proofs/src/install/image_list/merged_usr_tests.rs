@@ -60,7 +60,7 @@ fn install(placed: &str) -> Links {
 #[test]
 fn bin_qwenchat_is_still_the_image_s_after_a_debian_install() {
     // An install before C10e left a whole /bin link; it is taken out.
-    holding(&[(key(b"/etc/nonos-links").as_bytes(), b"/bin usr/bin\n/lib usr/lib\n")]);
+    holding(&[(key(Links::ADDED).as_bytes(), b"/bin usr/bin\n/lib usr/lib\n")]);
     let links =
         install("/usr/bin/sh /usr/bin/qwenchat /usr/bin/bash /usr/sbin/iptables /usr/sbin/route");
     let walk = |p: &[u8]| links.follow(p.to_vec(), true);

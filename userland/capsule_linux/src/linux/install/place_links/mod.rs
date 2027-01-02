@@ -17,7 +17,7 @@
 //! A package's links, written into the table the personality follows.
 //!
 //! The store holds files and nothing else, so a link is a `path target` line
-//! in /etc/nonos-links, the table busybox's applets already resolve through.
+//! in /etc/nonos-links-added, read after the image's own /etc/nonos-links.
 //! A symbolic link keeps its target as written, relative or not; a hard link
 //! names another member of the archive, so it becomes an absolute one.
 //! Resolution passes every result through `visible`, so no link leaves the

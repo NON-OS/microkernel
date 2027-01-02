@@ -18,9 +18,10 @@
 
 use alloc::vec::Vec;
 
-use super::table::{current, replace};
+use super::table::{current, replace, shipped};
 
-/// Add `links` (path, target) to the table, skipping paths it already has.
+/// Add `links` (path, target) to the table, skipping paths it or the
+/// table of the image already has.
 /// The paths this added, which the package's manifest keeps so an uninstall
 /// takes out its own lines and no other's, or None when the table could not
 /// be written.
@@ -28,10 +29,12 @@ pub(in super::super) fn record(links: &[(Vec<u8>, Vec<u8>)]) -> Option<Vec<Vec<u
     if links.is_empty() {
         return Some(Vec::new());
     }
+    let shipped = shipped()?;
     let mut table = current()?;
     let mut added: Vec<Vec<u8>> = Vec::new();
     for (path, target) in links {
-        if has(&table, path) || path.contains(&b' ') || path.contains(&b'\n') {
+        if has(&shipped, path) || has(&table, path) || path.contains(&b' ') || path.contains(&b'\n')
+        {
             continue;
         }
         if target.contains(&b'\n') {

@@ -19,8 +19,8 @@
 //! The store has files and nothing else, and a distribution leans on links:
 //! busybox finds its applets through /bin/ls pointing at /bin/busybox, and
 //! libraries are found through their soname links. The image lists its links
-//! in /etc/nonos-links, one `path target` a line, and resolution follows them
-//! a component at a time. Every result passes through `visible` again, so a
+//! in /etc/nonos-links, one `path target` a line, an install lists its own in
+//! /etc/nonos-links-added, and resolution follows them a component at a time. Every result passes through `visible` again, so a
 //! link cannot point out of the tree of the guest, and a program reached through
 //! one is proved by its own path, those of never the link.
 

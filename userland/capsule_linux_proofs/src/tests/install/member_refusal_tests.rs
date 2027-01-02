@@ -40,6 +40,7 @@ fn the_personality_s_own_paths_are_refused_however_they_are_spelled() {
     for n in [
         &b"etc/nonos-links"[..],
         b"etc//nonos-links",
+        b"etc/nonos-links-added",
         b"etc/./nonos-boot-guest",
         b"etc/nonos-install-max",
         b"usr/share/nonos",

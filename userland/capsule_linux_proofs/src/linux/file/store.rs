@@ -61,7 +61,13 @@ pub fn read(at: &Key, max: u32) -> Result<Vec<u8>, Fail> {
     }
 }
 
+/// The table of the image is a release file, which vfs keeps read-only.
+const RELEASE: &[u8] = b"/linux/etc/nonos-links";
+
 pub fn write(at: &Key, data: &[u8]) -> Result<(), Fail> {
+    if at.as_bytes() == RELEASE {
+        return Err("vfs open failed");
+    }
     FILES.with(|f| f.borrow_mut().insert(at.as_bytes().to_vec(), data.to_vec()));
     Ok(())
 }

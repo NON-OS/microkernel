@@ -21,9 +21,8 @@ use alloc::format;
 use alloc::vec::Vec;
 
 use super::super::launch::Launch;
-use super::find::text;
 use super::unread::unread;
-use crate::linux::file::{key, store_read, store_stat};
+use crate::linux::file::{key, store_read};
 use crate::linux::guest::Links;
 use crate::linux::say::say;
 
@@ -71,8 +70,8 @@ pub(in super::super) fn launch(program: &[u8], args: Vec<Vec<u8>>, max: u32) -> 
         Err(line) => line,
     };
     say(line.as_bytes());
-    if let (Err(why), Ok(_)) = (links, store_stat(&key(Links::TABLE))) {
-        say(format!("linux: link table {} unread: {why}\n", text(Links::TABLE)).as_bytes());
+    if let Err(why) = links {
+        say(format!("linux: the link table is unread: {why}\n").as_bytes());
     }
     None
 }

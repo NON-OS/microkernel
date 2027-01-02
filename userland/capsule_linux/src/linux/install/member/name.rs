@@ -26,8 +26,12 @@
 use alloc::vec::Vec;
 
 /// Files under the root the personality keeps, reads or writes itself.
-pub const RESERVED_FILES: [&[u8]; 3] =
-    [b"/etc/nonos-links", b"/etc/nonos-boot-guest", b"/etc/nonos-install-max"];
+pub const RESERVED_FILES: [&[u8]; 4] = [
+    b"/etc/nonos-links",
+    b"/etc/nonos-links-added",
+    b"/etc/nonos-boot-guest",
+    b"/etc/nonos-install-max",
+];
 /// Directories under the root that are the personality's (its keymap).
 pub const RESERVED_DIRS: [&[u8]; 1] = [b"/usr/share/nonos"];
 
