@@ -13,7 +13,9 @@ use std::time::{Duration, Instant};
 use crate::arch::aarch64::apple::fast_ipi::FastIpi;
 use crate::arch::aarch64::apple::fiq_sources::Snapshot;
 use crate::arch::aarch64::boot::multicore::checkin_wait::CHECKIN_NS;
-use crate::arch::aarch64::boot::multicore::{aarch64_ap_entry, is_left_out, online_cpu_count};
+use crate::arch::aarch64::boot::multicore::{
+    aarch64_ap_entry, is_left_out, online_cpu_count, roster,
+};
 use crate::arch::aarch64::interrupt_controller as controller;
 
 /// Bit 31 of MPIDR_EL1, RES1, which is no part of the affinity.
@@ -40,6 +42,9 @@ pub enum Answer {
     Stops,
     /// Stops in its check-in, and registers once the boot CPU has gone on.
     Returns,
+    /// Reads at EL1 the id of the first secondary, as a VMPIDR_EL2 nobody
+    /// wrote may have it.
+    Another,
     /// Still in its check-in when the time is up, and done with it soon after.
     Slow,
 }
@@ -133,12 +138,14 @@ pub fn start(
         Answer::Refused => return Err(b"PSCI CPU_ON refused it"),
         Answer::Never => return Ok(()),
         Answer::Comes | Answer::Deaf | Answer::NoController | Answer::Late => {}
-        Answer::Stops | Answer::Returns | Answer::Slow => {}
+        Answer::Stops | Answer::Returns | Answer::Slow | Answer::Another => {}
     }
     let machine = MACHINE.load(Ordering::SeqCst);
     std::thread::spawn(move || {
         BORN_IN.set(machine);
-        MPIDR.set(affinity | MPIDR_RES1);
+        let first = roster::affinity_of(1).unwrap();
+        let reads = if answer == Answer::Another { first } else { affinity };
+        MPIDR.set(reads | MPIDR_RES1);
         while answer == Answer::Late && !is_left_out(index) {
             std::thread::yield_now();
         }
@@ -183,6 +190,7 @@ pub fn current_time_ns() -> u64 {
         Answer::NoController => core.parked || core.registered.is_some(),
         Answer::Slow => core.up || core.joining && !is_late(),
         Answer::Stops | Answer::Returns => core.joining,
+        Answer::Another => is_left_out(roster::index_of(*affinity).unwrap()),
         _ => true,
     });
     let taken = cores.values().all(|core| !core.fast_ipi && !core.busy);

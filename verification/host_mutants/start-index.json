@@ -1,0 +1,18 @@
+[
+ {
+  "name": "start-index-not-checked",
+  "file": "src/arch/aarch64/boot/multicore/ap_entry.rs",
+  "old": "if index != started_as {",
+  "new": "if false {",
+  "test": "start_order",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "start-index-wrong-place",
+  "file": "src/arch/aarch64/boot/multicore/ap_entry.rs",
+  "old": "drop_out(started_as, \"the id",
+  "new": "drop_out(index, \"the id",
+  "test": "start_order",
+  "crate": "userland/roster_proofs"
+ }
+]

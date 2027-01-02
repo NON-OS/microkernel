@@ -21,6 +21,7 @@ Host proofs for the dense CPU index on aarch64: the device tree CPU list laid ou
 | A full roster keeps the boot CPU; a list without it leaves it alone | [`arrange_tests.rs:32`](src/arrange_tests.rs#L32 "a_full_roster_keeps_the_boot_cpu_wherever_it_was_listed"), [`:40`](src/arrange_tests.rs#L40 "a_list_without_the_boot_cpu_leaves_it_alone") |
 | The last step of a CPU that stays away is read back as the assembly writes it, with the exception it took; one that took its release and ran nothing, and one outside the roster, are told apart | [`start_record_tests.rs`](src/start_record_tests.rs#L41 "the_assembly_and_the_record_agree") |
 | Each step is said where what it names is done | [`start_order_tests.rs`](src/start_order_tests.rs "each_step_is_said_once_what_it_names_is_done") |
+| A CPU that reads the id of another is left out, and never takes its index | [`start_order_tests.rs`](src/start_order_tests.rs "a_cpu_that_reads_the_id_of_another_never_takes_its_place") |
 | On generated lists the layout follows the rule and no index aliases | [`generated_tests.rs:15`](src/generated_tests.rs#L15 "the_layout_follows_the_rule_and_no_index_aliases") |
 | No aarch64 file folds a CPU index into a table (`% MAX_CPUS`, `.min(MAX_CPUS - 1)`); the two table sizes are one | [`sweep_tests.rs:27`](src/sweep_tests.rs#L27 "no_aarch64_file_folds_a_cpu_index"), [`:43`](src/sweep_tests.rs#L43 "the_two_table_sizes_are_one") |
 | One strict index; a secondary is checked, then registered at its index; every generic table takes the dense index; tree-ordered data goes by tree position | [`users_tests.rs:18`](src/users_tests.rs#L18 "one_strict_index"), [`:34`](src/users_tests.rs#L34 "a_secondary_is_checked_then_registered_at_its_index"), [`:54`](src/users_tests.rs#L54 "every_generic_table_takes_the_dense_index_on_aarch64"), [`:68`](src/users_tests.rs#L68 "tree_ordered_data_goes_through_the_tree_position") |
@@ -39,7 +40,7 @@ Host proofs for the dense CPU index on aarch64: the device tree CPU list laid ou
 cargo test --manifest-path userland/roster_proofs/Cargo.toml
 ```
 
-Run on 2027-01-02: 39 passed, 0 failed.
+Run on 2027-01-02: 40 passed, 0 failed.
 
 ## Limits
 

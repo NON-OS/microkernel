@@ -41,6 +41,12 @@ pub extern "C" fn aarch64_ap_entry(started_as: usize) -> ! {
     let Some(index) = roster::index_of(cpu::mpidr_affinity()) else {
         park_outside_roster(cpu::mpidr_affinity())
     };
+    // Nor one that finds the place of another: at EL1 the id is what
+    // VMPIDR_EL2 holds, and two CPUs at one index would share its per-CPU
+    // block and its stack guard.
+    if index != started_as {
+        drop_out(started_as, "the id it reads at EL1 is that of another CPU");
+    }
     // Then, in this function that never returns: every CPU signs with the
     // boot the key of CPU or none does (security::pac). The MMU is already on, from
     // `_aarch64_secondary_start`, and TCR_EL1 does not change after this, so a

@@ -1,8 +1,25 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The order of a start: each step is said in the source where what
-//! it names is done.
+//! The order of a start: a CPU is held to the index it was started as, and
+//! each step is said in the source where what it names is done.
 
 use std::fs;
+
+use crate::arch::aarch64::boot::multicore::online_cpu_count;
+use crate::bring_up_tests::boot;
+use crate::cores::{of, Answer};
+use crate::start_record_tests::said;
+
+#[test]
+fn a_cpu_that_reads_the_id_of_another_never_takes_its_place() {
+    let _turn = boot(0x0, &[(0x3, Answer::Another), (0x1_0103, Answer::Another)]);
+    assert_eq!(online_cpu_count(), 8);
+    of(0x1, |core| assert!(core.registered.is_some() && core.block == Some(1)));
+    let mut out = said();
+    out.retain(|line| line.contains("left out"));
+    out.sort();
+    let why = "is left out: the id it reads at EL1 is that of another CPU";
+    assert_eq!(out, [3, 9].map(|n| format!("[SMP] cpu {n} (affinity 0x1) {why}")));
+}
 
 #[test]
 fn each_step_is_said_once_what_it_names_is_done() {
