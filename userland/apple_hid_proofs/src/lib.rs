@@ -80,4 +80,6 @@ mod refused_tests;
 #[cfg(test)]
 mod relay_tests;
 #[cfg(test)]
+mod speed_tests;
+#[cfg(test)]
 mod typing_tests;

@@ -1,0 +1,57 @@
+[
+ {
+  "name": "pad-speed-slow-motion-lost",
+  "file": "userland/capsule_driver_i2c_hid/src/input/gesture/motion.rs",
+  "old": "    *acc -= out * den;",
+  "new": "    *acc = 0;",
+  "crate": "userland/apple_hid_proofs",
+  "test": "speed_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "pad-speed-by-the-height-too",
+  "file": "userland/capsule_driver_i2c_hid/src/input/gesture/motion.rs",
+  "old": "step_axis(&mut self.acc_y, dyp, gain, den)",
+  "new": "step_axis(&mut self.acc_y, dyp, gain, den / 2)",
+  "crate": "userland/apple_hid_proofs",
+  "test": "speed_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "pad-speed-the-same-however-fast",
+  "file": "userland/capsule_driver_i2c_hid/src/input/gesture/motion.rs",
+  "old": "GAIN_FLOOR_X16 + speed / GAIN_SPEED_DIV",
+  "new": "GAIN_FLOOR_X16",
+  "crate": "userland/apple_hid_proofs",
+  "test": "speed_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "pad-speed-past-the-limit",
+  "file": "userland/capsule_driver_i2c_hid/src/input/gesture/motion.rs",
+  "old": "speed / GAIN_SPEED_DIV).min(GAIN_CEIL_X16)",
+  "new": "speed * 4)",
+  "crate": "userland/apple_hid_proofs",
+  "test": "speed_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "pad-scroll-rest-of-a-notch-lost",
+  "file": "userland/capsule_driver_i2c_hid/src/input/gesture/scroll.rs",
+  "old": "(self.scroll_y as i32 + notches * step) as u32",
+  "new": "y",
+  "crate": "userland/apple_hid_proofs",
+  "test": "speed_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]
