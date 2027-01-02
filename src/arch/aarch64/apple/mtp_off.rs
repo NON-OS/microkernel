@@ -30,6 +30,8 @@ pub enum Off {
     Attach,
     /// Its DART is not in service.
     NoUnit,
+    /// Firmware locked its DART, so the kernel sets no stream of it.
+    Locked,
     /// Its DART does not have the stream.
     NoStream,
     /// Its DART did not finish a flush, or firmware locked it since.

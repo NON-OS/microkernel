@@ -27,7 +27,7 @@
 //! is halted, every run is unmapped and then freed (`mtp_hold`), and only then
 //! is the domain dropped, which turns the stream off and frees its tables.
 
-use crate::arch::aarch64::iommu::dart::backend::address_width;
+use crate::arch::aarch64::iommu::dart::backend::{address_width, was_left};
 use crate::memory::iommu::{DeviceAddress, IommuDomain};
 
 use super::super::asc_cpu::Cpu;
@@ -81,7 +81,9 @@ pub fn start(now: u64) -> Result<Option<Starting>, Off> {
         Some(Err(_)) => return Err(Off::Tree),
     };
     let domain = IommuDomain::allocate().map_err(|_| Off::NoDomain)?;
-    domain.attach_device(DeviceAddress::dart(info.dart, info.stream)).map_err(mtp_why::attach)?;
+    domain
+        .attach_device(DeviceAddress::dart(info.dart, info.stream))
+        .map_err(|e| mtp_why::attach(e, was_left(info.dart, info.stream)))?;
     let reach = 1u64.checked_shl(u32::from(address_width(info.dart).unwrap_or(0))).unwrap_or(0);
     let window = mtp_range::window(range(), reach);
     state::say_range(window);

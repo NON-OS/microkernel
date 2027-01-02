@@ -40,6 +40,7 @@ pub fn words(reached: Reached, off: Option<Off>) -> Option<&'static str> {
         Off::NoDomain => "built-in: no IOMMU domain for MTP (K22)",
         Off::Attach => "built-in: the DART stream of MTP would not attach (K23)",
         Off::NoUnit => "built-in: the DART of MTP is not in service (K46)",
+        Off::Locked => "built-in: firmware locked the DART of MTP (K53)",
         Off::NoStream => "built-in: the DART of MTP does not have its stream (K47)",
         Off::Unit => "built-in: the DART of MTP did not take its reset or a flush (K48)",
         Off::NoMemory => "built-in: the DART of MTP reaches no whole page (K24)",

@@ -6,7 +6,7 @@ it exchanges, and the events and reports that come out.
 ## Bringing MTP up
 
 [`mtp::start`](../../src/arch/aarch64/apple/mtp/driver.rs#L77 "start") gives MTP its own IOMMU domain, attached to the DART
-and stream the tree names ([`driver.rs:84`](../../src/arch/aarch64/apple/mtp/driver.rs#L84 "attach_device")), and every buffer its RTKit asks for
+and stream the tree names ([`driver.rs:85`](../../src/arch/aarch64/apple/mtp/driver.rs#L85 "attach_device")), and every buffer its RTKit asks for
 is mapped there ([`driver.rs:53`](../../src/arch/aarch64/apple/mtp/driver.rs#L53 "CpuAndMemory")); nothing
 is mapped one to one or bypasses the DART. MTP mailbox and DockChannel windows
 are mapped as device memory by the boot, with the interrupt controller
@@ -37,8 +37,8 @@ frees its tables. A run whose unmap failed is never freed
 The boot census shows this: its keyboard row is up once MTP enabled the keyboard and a
 driver read from it, until then missing with one sentence and a code ([`words`](../../src/arch/aarch64/apple/mtp_state_words.rs#L33 "words")).
 [input-codes.md](input-codes.md) lists the codes. A start that ran out of time is told by what
-its CPU and the power states read then ([`why`](../../src/arch/aarch64/apple/mtp_why.rs#L73 "why")), a keyboard that stays away by what the
-transport sent, took and answered ([`transport`](../../src/arch/aarch64/apple/mtp_why.rs#L93 "transport")). K34 and K35 tell that the first stage
+its CPU and the power states read then ([`why`](../../src/arch/aarch64/apple/mtp_why.rs#L76 "why")), a keyboard that stays away by what the
+transport sent, took and answered ([`transport`](../../src/arch/aarch64/apple/mtp_why.rs#L96 "transport")). K34 and K35 tell that the first stage
 left MTP out ([`left_out`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L36 "left_out")). No key is told.
 
 The layout is that of Asahi the Linux driver (AsahiLinux/linux at 201be96,

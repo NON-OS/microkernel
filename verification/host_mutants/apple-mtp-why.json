@@ -482,5 +482,38 @@
   "args": [
    "--offline"
   ]
+ },
+ {
+  "name": "mtp-why-a-lock-is-not-told",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "        _ if was == Some(Was::Locked) => Off::Locked,\n",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-any-stream-seen-before-is-a-lock",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "was == Some(Was::Locked)",
+  "new": "was.is_some()",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-a-lock-has-the-code-of-no-unit",
+  "file": "src/arch/aarch64/apple/mtp_state_words.rs",
+  "old": "firmware locked the DART of MTP (K53)",
+  "new": "the DART of MTP is not in service (K46)",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
  }
 ]

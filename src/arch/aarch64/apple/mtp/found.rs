@@ -22,6 +22,8 @@
 use super::super::mtp_streams::shown;
 use super::described::{described, refused_at};
 use crate::arch::aarch64::iommu::dart::backend;
+use crate::arch::aarch64::iommu::dart::regs::PROTECT_TTBR_TCR;
+use crate::arch::aarch64::iommu::dart::was::Was;
 use crate::sys::serial::Line;
 
 pub fn say_found() {
@@ -31,11 +33,14 @@ pub fn say_found() {
     }
     let Some(Ok(Some(mtp))) = described() else { return };
     let Some(left) = backend::look(mtp.dart) else {
-        return Line::new().str(b"[MTP] its DART is not in service").end();
+        let locked = backend::was_left(mtp.dart, mtp.stream) == Some(Was::Locked);
+        let why: &[u8] = if locked { b": firmware locked it" } else { b"" };
+        return Line::new().str(b"[MTP] its DART is not in service").str(why).end();
     };
     let mut l = Line::new();
     l.str(b"[MTP] dart as found: ").dec(u64::from(left.streams));
     l.str(b" streams, PROTECT ").hex(u64::from(left.protect));
+    l.str(if left.protect & PROTECT_TTBR_TCR == 0 { b" (not locked)" } else { b" (locked)" });
     l.str(b"; each that is on or has a table, and that of MTP:").end();
     for h in shown(&left, mtp.stream) {
         let mut l = Line::new();

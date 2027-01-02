@@ -47,8 +47,9 @@ ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard he
 | K50 | that DART stopped it on another stream than the one attached | as K49 |
 | K51 | that DART stopped it at an address the kernel had not given | as K49 |
 | K52 | that DART stopped it for another reason: a read or a write not let through, or a code not known | as K49 |
+| K53 | firmware locked the DART of MTP, so the kernel can set no stream of it | report with the `[DART]` and `[MTP]` lines |
 
-From K20 to K48 the driver has given up until the next restart. K49 to K52 are told
+From K20 to K48, and at K53, the driver has given up until the next restart. K49 to K52 are told
 in place of any other code ([`waits_for`](../../src/arch/aarch64/apple/mtp_kept.rs#L58 "waits_for")), as the rest follows from them. A report needs the
 code, the lines named and the version of NONOS. The codes hold nothing of what
 was typed.
@@ -61,7 +62,7 @@ and nothing types, report the `driver.apple_hid` lines
 
 Once the DARTs are in service and before anything is written to that of MTP, the log
 names each of its streams that is on or has a table, and the one MTP is given, with
-its TCR and no address ([`say_found`](../../src/arch/aarch64/apple/mtp/found.rs#L27 "say_found")).
+its TCR and no address ([`say_found`](../../src/arch/aarch64/apple/mtp/found.rs#L29 "say_found")).
 The first stage writes to no DART, so this is what iBoot left. Stream 0 with TCR 0x1 and a table
 set means that iBoot had mapped something for MTP, which the reset at the first attach
 turns off. A refused device tree (K20) is told there by its part

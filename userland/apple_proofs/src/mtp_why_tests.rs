@@ -12,6 +12,7 @@ use crate::apple::mtp_why::{attach, Stood};
 use crate::apple::rtkit::{Message, Mgmt};
 use crate::apple::rtkit_boot::{Fault, Phase};
 use crate::apple::rtkit_session::SessionError;
+use crate::dart::was::Was;
 use crate::memory::iommu::IommuError;
 
 const fn cpu(control: u32, status: u32) -> Words {
@@ -72,6 +73,7 @@ fn each_of_these_ends_has_a_code_of_its_own() {
     let ends = [
         (Nothing, Off::Attach),
         (Nothing, Off::NoUnit),
+        (Nothing, Off::Locked),
         (Nothing, Off::NoStream),
         (Nothing, Off::Unit),
         (Started, Off::NothingThere),
@@ -100,11 +102,15 @@ fn each_of_these_ends_has_a_code_of_its_own() {
 
 #[test]
 fn a_stream_that_would_not_attach_is_told_by_its_dart() {
-    assert_eq!(attach(IommuError::NoIommu), Off::NoUnit);
-    assert_eq!(attach(IommuError::NotInitialized), Off::NoUnit);
-    assert_eq!(attach(IommuError::InvalidDevice), Off::NoStream);
-    assert_eq!(attach(IommuError::BackendFault), Off::Unit);
+    assert_eq!(attach(IommuError::NoIommu, None), Off::NoUnit);
+    for e in [IommuError::NoIommu, IommuError::BackendFault] {
+        assert_eq!(attach(e, Some(Was::Locked)), Off::Locked);
+        assert_ne!(attach(e, Some(Was::Translating)), Off::Locked);
+    }
+    assert_eq!(attach(IommuError::NotInitialized, None), Off::NoUnit);
+    assert_eq!(attach(IommuError::InvalidDevice, None), Off::NoStream);
+    assert_eq!(attach(IommuError::BackendFault, None), Off::Unit);
     for e in [IommuError::DeviceAttachFailed, IommuError::PageTableExhausted] {
-        assert_eq!(attach(e), Off::Attach);
+        assert_eq!(attach(e, None), Off::Attach);
     }
 }

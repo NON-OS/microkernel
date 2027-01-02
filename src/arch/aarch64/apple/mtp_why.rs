@@ -25,6 +25,7 @@ use super::mtp_range::FIRMWARE;
 use super::mtp_state::{Off, Reached};
 use super::rtkit_boot::Phase;
 use crate::arch::aarch64::iommu::dart::unit_types::Fault;
+use crate::arch::aarch64::iommu::dart::was::Was;
 use crate::memory::iommu::IommuError;
 
 /// Either bit of the status word set reads as an idle CPU (macOS 26.7.3,
@@ -35,9 +36,11 @@ const CPU_IDLE: u32 = 0b11;
 /// the walk (regs.rs).
 const NO_ENTRY: [u16; 4] = [1, 2, 4, 8];
 
-/// Why the stream of MTP would not attach.
-pub fn attach(e: IommuError) -> Off {
+/// Why the stream of MTP would not attach, to a DART that left that stream as
+/// `was`. One that is locked is not in service either, or is refused later.
+pub fn attach(e: IommuError, was: Option<Was>) -> Off {
     match e {
+        _ if was == Some(Was::Locked) => Off::Locked,
         IommuError::NoIommu | IommuError::NotInitialized => Off::NoUnit,
         IommuError::InvalidDevice => Off::NoStream,
         IommuError::BackendFault => Off::Unit,
