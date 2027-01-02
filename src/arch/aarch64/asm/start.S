@@ -17,6 +17,7 @@
 
 #include "el2.h"
 #include "mmu_on.h"
+#include "start_step.h"
 
 .section .text._start, "ax", %progbits
 .balign 16
@@ -141,11 +142,12 @@ _start:
 
 
 /* AP entry. PSCI CPU_ON arranges for this hart to land here with
- *   x0 = context_id (= stack_top picked by the kernel)
+ *   x0 = context_id (= its record in AARCH64_START, by physical address)
  * at the EL PSCI chooses, which is EL2 on a CPU whose firmware entered
- * the boot CPU there. SCTLR_EL1 is reset to the
- * same safe value as on BSP entry and VBAR_EL1 is installed here;
- * per-CPU GIC / timer setup happens in Rust before IRQs are unmasked. */
+ * the boot CPU there; spin_table_start.S branches here with the same x0.
+ * SCTLR_EL1 is reset to the same safe value as on BSP entry and VBAR_EL1 is
+ * installed here; per-CPU GIC / timer setup happens in Rust before IRQs are
+ * unmasked. Each step is said in the record (start_step.h). */
 
 .section .text._aarch64_secondary_start, "ax", %progbits
 .balign 16
@@ -153,8 +155,26 @@ _start:
 .type  _aarch64_secondary_start, %function
 
 _aarch64_secondary_start:
+    mov     x13, x0
+    START_SAY START_ENTERED
+    ldr     x0, [x13, #START_STACK]
+    cbz     x0, .L_ap_hang
+    START_SAY START_STACKED
+
+    /* EL2 keeps these vectors; EL1 has them until its own are installed. */
+    adrp    x14, _aarch64_start_vectors
+    add     x14, x14, :lo12:_aarch64_start_vectors
+    mrs     x9, CurrentEL
+    cmp     x9, #(2 << 2)
+    b.ne    1f
+    msr     vbar_el2, x14
+    isb
     /* Before the stack: at EL2 it would be SP_EL2, not the CPU's own. */
+1:
     drop_from_el2
+    msr     vbar_el1, x14
+    isb
+    START_SAY START_DROPPED
     mov     sp, x0
 
     mov     x1, #0x0838
@@ -165,12 +185,16 @@ _aarch64_secondary_start:
     /* The boot CPU's translation and caching, before any Rust (mmu_on.h).
      * Leaves the kernel's distance above its load address in x7. */
     MMU_ON_FROM_CONTEXT
+    START_SAY START_MMU_ON
 
-    /* Vectors and FP/SIMD before any Rust runs, as on the boot CPU.
-     * x0 still carries the context id, so x1 does the work. Both the
+    /* A first store to the stack while the vectors above still hold: the
+     * kernel's own save to this stack, and would fault in it for ever. */
+    str     xzr, [sp, #-16]
+
+    /* Vectors and FP/SIMD before any Rust runs, as on the boot CPU. Both the
      * vectors and the Rust entry are taken where the kernel runs: at its
      * high alias once it has moved there (boot/high.rs), x7 above here.
-     * The stack in x0 is already that address. BR through x16 is the
+     * The stack is already that address. BR through x16 is the
      * register form `bti c` admits. */
     mov     x1, #(3 << 20)
     msr     cpacr_el1, x1
@@ -181,6 +205,7 @@ _aarch64_secondary_start:
     isb
 
     mov     x29, xzr
+    ldr     x0, [x13, #START_INDEX]     /* its index in the roster */
     adrp    x16, aarch64_ap_entry
     add     x16, x16, :lo12:aarch64_ap_entry
     add     x16, x16, x7

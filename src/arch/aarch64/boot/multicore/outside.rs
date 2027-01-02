@@ -24,6 +24,7 @@ use crate::sys::serial::Line;
 /// Say which CPU, once, and wait for ever with interrupts masked. The line
 /// goes through the lock of the console, which no per-CPU table backs.
 pub fn park_outside_roster(affinity: u64) -> ! {
+    super::stray::leave(affinity);
     Line::new()
         .str(b"[SMP] CPU with affinity ")
         .hex(affinity)

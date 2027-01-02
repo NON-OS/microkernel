@@ -20,37 +20,14 @@
 //! v0.4, 5.4.2).
 //!
 //! The parked CPU reads with its MMU and caches off, so everything it will
-//! read, the release word and the stack table, is written to the point of
+//! read, the release word and its record, is written to the point of
 //! coherency first (Arm ARM, DDI 0487, DC CVAC and the cache-disabled
 //! behaviour of data accesses), and SEV follows a DSB so the wake cannot
 //! overtake the write it announces.
 
-use core::sync::atomic::{AtomicU64, Ordering};
-
 use crate::arch::aarch64::boot::info::BootInfo;
 use crate::arch::aarch64::mmu::pointer::ram;
 use crate::arch::cache_flush::flush_and_fence;
-
-/// As many CPUs as `spin_table_start.S` searches for; it hard-codes the 64.
-const SLOTS: usize = 64;
-
-/// (affinity, stack top) pairs, read by `_aarch64_spin_table_start`.
-#[no_mangle]
-static AARCH64_SPIN_STACKS: [AtomicU64; 2 * SLOTS] = [const { AtomicU64::new(0) }; 2 * SLOTS];
-
-/// Give the CPU with `affinity` its stack, in the table its entry code reads.
-pub(super) fn assign_stack(
-    slot: usize,
-    affinity: u64,
-    stack_top: u64,
-) -> Result<(), &'static [u8]> {
-    let pair = AARCH64_SPIN_STACKS.get(2 * slot..2 * slot + 2);
-    let pair = pair.ok_or(&b"no spin-table slot"[..])?;
-    pair[0].store(affinity, Ordering::Relaxed);
-    pair[1].store(stack_top, Ordering::Release);
-    flush_and_fence(pair.as_ptr() as u64, 16);
-    Ok(())
-}
 
 /// Write `entry` to the release word at `release` and wake the parked CPUs.
 ///

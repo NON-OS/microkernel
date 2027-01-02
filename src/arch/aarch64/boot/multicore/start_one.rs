@@ -21,8 +21,7 @@ use crate::arch::aarch64::boot::info::BootInfo;
 use crate::arch::aarch64::mmu::image_pa;
 use crate::arch::aarch64::psci;
 
-use super::roster;
-use super::spin_table;
+use super::{roster, spin_table, start_record};
 
 /// Start the CPU at dense `index`: released from its spin table when firmware
 /// parked it on one, powered on through PSCI otherwise.
@@ -34,30 +33,26 @@ pub(super) fn start(
 ) -> Result<(), &'static [u8]> {
     // The release addresses are in the order of the tree, the index those of the roster.
     let release = roster::tree_index(index).and_then(|at| info.cpu_release.get(at).copied());
-    match release.flatten() {
-        Some(word) => release_parked(info, index, affinity, stack_top, word),
-        None => power_on(affinity, stack_top),
+    let release = release.flatten();
+    // The record first: the CPU looks for it as soon as it runs.
+    let record = start_record::prepare(index, affinity, stack_top, release.unwrap_or(0))
+        .ok_or(&b"no start record"[..])?;
+    match release {
+        Some(word) => release_parked(info, word),
+        None => power_on(affinity, image_pa(record)),
     }
 }
 
 /// PSCI names a core by its MPIDR affinity. Passing the loop counter instead
 /// only lands on the right core when a board has a single cluster numbered
 /// from zero.
-fn power_on(affinity: u64, stack_top: u64) -> Result<(), &'static [u8]> {
+fn power_on(affinity: u64, record: u64) -> Result<(), &'static [u8]> {
     // Physical: the CPU starts with its MMU off.
     let entry = image_pa(_aarch64_secondary_start as unsafe extern "C" fn() as usize as u64);
-    psci::cpu_on(affinity, entry, stack_top).map_err(|_| &b"PSCI CPU_ON refused it"[..])
+    psci::cpu_on(affinity, entry, record).map_err(|_| &b"PSCI CPU_ON refused it"[..])
 }
 
-fn release_parked(
-    info: &BootInfo,
-    index: usize,
-    affinity: u64,
-    stack_top: u64,
-    word: u64,
-) -> Result<(), &'static [u8]> {
-    // The stack first: the CPU looks for it the moment the word changes.
-    spin_table::assign_stack(index, affinity, stack_top)?;
+fn release_parked(info: &BootInfo, word: u64) -> Result<(), &'static [u8]> {
     let entry = image_pa(_aarch64_spin_table_start as unsafe extern "C" fn() as usize as u64);
     spin_table::release(info, word, entry)
 }

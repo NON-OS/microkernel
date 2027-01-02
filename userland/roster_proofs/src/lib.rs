@@ -25,6 +25,8 @@ mod generated_tests;
 mod hw_id_tests;
 mod reached_tests;
 mod roll_tests;
+mod start_order_tests;
+mod start_record_tests;
 mod still_counter_tests;
 mod sweep_tests;
 mod users_tests;

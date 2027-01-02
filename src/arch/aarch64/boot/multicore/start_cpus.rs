@@ -24,7 +24,7 @@ use crate::sys::serial;
 
 use super::checkin_wait::CheckinWait;
 use super::state::{online_cpu_count, ROLL};
-use super::{left_out, roster, start_one};
+use super::{left_out, roster, start_one, stray};
 
 /// Power on every CPU the device tree listed except the one running this.
 ///
@@ -58,7 +58,7 @@ fn wait_for_checkin() {
         let mut joining: Option<CheckinWait> = None;
         while !ROLL.is_settled(index) {
             let now = current_time_ns();
-            if wait.is_over(now) && !leave_out(index, b"it did not check in") {
+            if wait.is_over(now) && !miss(index) {
                 let more = joining.get_or_insert_with(|| CheckinWait::new(now));
                 if more.is_over(now) {
                     give_up(index);
@@ -67,6 +67,7 @@ fn wait_for_checkin() {
             core::hint::spin_loop();
         }
     }
+    stray::say();
     // Said either way, so a boot where every core came up says so rather than
     // saying nothing, and a boot check can read the count.
     let mut l = serial::Line::new();
@@ -83,6 +84,15 @@ fn leave_out(index: usize, reason: &[u8]) -> bool {
     left
 }
 
+/// Its time to check in is up, and it is not at it.
+fn miss(index: usize) -> bool {
+    let missed = leave_out(index, b"it did not check in");
+    if missed {
+        left_out::say_last_step(index);
+    }
+    missed
+}
+
 /// It may have registered itself already, and would be waited for in every
 /// shootdown. Should it come back, it finds itself given up and parks.
 fn give_up(index: usize) {
@@ -90,5 +100,6 @@ fn give_up(index: usize) {
         crate::smp::retire_secondary(index);
         let affinity = roster::affinity_of(index).unwrap_or(0);
         left_out::say(index, affinity, b"it stopped while it checked in");
+        left_out::say_last_step(index);
     }
 }

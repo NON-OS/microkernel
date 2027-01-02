@@ -18,6 +18,7 @@
 //! point and the address a spin-table CPU is released to.
 
 extern "C" {
+    /// x0: the record of the CPU, by physical address (`start_step.h`).
     pub fn _aarch64_secondary_start();
     /// Where a spin-table CPU is released to (`spin_table_start.S`).
     pub fn _aarch64_spin_table_start();

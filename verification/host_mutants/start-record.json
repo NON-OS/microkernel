@@ -1,0 +1,98 @@
+[
+ {
+  "name": "start-record-entered-not-said",
+  "file": "src/arch/aarch64/asm/start.S",
+  "old": "    START_SAY START_ENTERED\n",
+  "new": "",
+  "test": "start_order",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "start-record-stack-not-tried",
+  "file": "src/arch/aarch64/asm/start.S",
+  "old": "    str     xzr, [sp, #-16]\n",
+  "new": "",
+  "test": "start_order",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "start-record-no-el2-vectors",
+  "file": "src/arch/aarch64/asm/start.S",
+  "old": "    msr     vbar_el2, x14\n",
+  "new": "",
+  "test": "start_order",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "start-record-no-el1-vectors",
+  "file": "src/arch/aarch64/asm/start.S",
+  "old": "    msr     vbar_el1, x14\n",
+  "new": "",
+  "test": "start_order",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "start-record-interrupts-not-said",
+  "file": "src/arch/aarch64/boot/multicore/ap_entry.rs",
+  "old": "    reached(index, Step::Interrupts);\n",
+  "new": "",
+  "test": "start_order",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "start-record-offset",
+  "file": "src/arch/aarch64/asm/start_step.h",
+  "old": "#define START_STEP        24",
+  "new": "#define START_STEP        32",
+  "test": "start_record",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "start-record-shared-line",
+  "file": "src/arch/aarch64/boot/multicore/start_record.rs",
+  "old": "#[repr(C, align(128))]",
+  "new": "#[repr(C, align(64))]",
+  "test": "start_record",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "start-record-step-number",
+  "file": "src/arch/aarch64/boot/multicore/start_step.rs",
+  "old": "Entered = 1,",
+  "new": "Entered = 2,",
+  "test": "start_record",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "start-record-fault-not-said",
+  "file": "src/arch/aarch64/boot/multicore/start_record.rs",
+  "old": "(level != 0).then",
+  "new": "(level == 9).then",
+  "test": "start_record",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "start-record-release-not-read",
+  "file": "src/arch/aarch64/boot/multicore/start_record.rs",
+  "old": "core::ptr::read_volatile(at) == 0",
+  "new": "core::ptr::read_volatile(at) != 0",
+  "test": "start_record",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "start-record-release-said-late",
+  "file": "src/arch/aarch64/boot/multicore/left_out.rs",
+  "old": "step.is_none() && ",
+  "new": "",
+  "test": "start_record",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "start-record-stray-zero",
+  "file": "src/arch/aarch64/boot/multicore/stray.rs",
+  "old": "store(affinity | STRAY,",
+  "new": "store(affinity,",
+  "test": "start_record",
+  "crate": "userland/roster_proofs"
+ }
+]

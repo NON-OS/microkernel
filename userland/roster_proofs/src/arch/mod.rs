@@ -7,6 +7,11 @@ pub mod cpu {
     pub use crate::cores::idle_cpu;
 }
 
+/// The caches of the host are coherent.
+pub mod cache_flush {
+    pub fn flush_and_fence(_: u64, _: u64) {}
+}
+
 pub(crate) use aarch64::cpu::own_core_kind;
 
 #[path = "../../../../src/arch/aarch64"]
@@ -23,7 +28,10 @@ pub mod aarch64 {
             mod roster_fill;
             pub mod roster_order;
             mod start_cpus;
+            mod start_record;
+            pub mod start_step;
             mod state;
+            mod stray;
             mod outside {
                 pub use crate::cores::{park, park_outside_roster};
             }
@@ -32,6 +40,38 @@ pub mod aarch64 {
             }
 
             pub use ap_entry::aarch64_ap_entry;
+            /// The start record, as the boot CPU reads it.
+            pub mod record {
+                pub fn prepare(
+                    index: usize,
+                    affinity: u64,
+                    stack: u64,
+                    release: u64,
+                ) -> Option<u64> {
+                    super::start_record::prepare(index, affinity, stack, release)
+                }
+                pub fn reached(index: usize, step: super::start_step::Step) {
+                    super::start_record::reached(index, step);
+                }
+                pub fn last(
+                    index: usize,
+                ) -> (Option<super::start_step::Step>, Option<super::start_step::Fault>)
+                {
+                    super::start_record::last(index)
+                }
+                pub fn took_release(index: usize) -> bool {
+                    super::start_record::took_release(index)
+                }
+                pub fn say_last_step(index: usize) {
+                    super::left_out::say_last_step(index);
+                }
+                pub fn leave_stray(affinity: u64) {
+                    super::stray::leave(affinity);
+                }
+                pub fn say_stray() {
+                    super::stray::say();
+                }
+            }
             pub use outside::park_outside_roster;
             pub use start_cpus::start_secondary_cpus;
             pub use state::{is_left_out, online_cpu_count};
@@ -137,6 +177,13 @@ pub mod aarch64 {
 
     pub mod mmu {
         pub fn publish_for_secondaries() {}
+
+        /// One to one, as before the MMU is on.
+        pub mod pointer {
+            pub fn ram<T>(pa: u64) -> Option<*mut T> {
+                Some(pa as *mut T)
+            }
+        }
     }
 
     pub mod security {

@@ -28,7 +28,10 @@ pub mod roster_order;
 mod spin_table;
 mod start_cpus;
 mod start_one;
+mod start_record;
+pub mod start_step;
 mod state;
+mod stray;
 
 pub use ap_entry::aarch64_ap_entry;
 pub use outside::park_outside_roster;

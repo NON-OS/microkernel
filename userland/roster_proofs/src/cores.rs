@@ -142,7 +142,7 @@ pub fn start(
         while answer == Answer::Late && !is_left_out(index) {
             std::thread::yield_now();
         }
-        aarch64_ap_entry()
+        aarch64_ap_entry(index)
     });
     Ok(())
 }

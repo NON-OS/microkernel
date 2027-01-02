@@ -29,10 +29,13 @@ use crate::arch::aarch64::timer::{arm_on_secondary as install_preemption_tick, i
 use super::left_out::drop_out;
 use super::outside::{park, park_outside_roster};
 use super::roster;
+use super::start_record::reached;
+use super::start_step::Step;
 use super::state::ROLL;
 
 #[no_mangle]
-pub extern "C" fn aarch64_ap_entry() -> ! {
+pub extern "C" fn aarch64_ap_entry(started_as: usize) -> ! {
+    reached(started_as, Step::Rust);
     // A CPU the roster does not hold stops before anything below indexes a
     // per-CPU table by it.
     let Some(index) = roster::index_of(cpu::mpidr_affinity()) else {
@@ -63,6 +66,8 @@ pub extern "C" fn aarch64_ap_entry() -> ! {
     if let Err(reason) = install_preemption_tick() {
         drop_out(index, reason);
     }
+
+    reached(index, Step::Interrupts);
 
     // Its own descriptor, at its roster index, before it counts as online:
     // `smp::cpu_id()` answers that index, and IPIs find it by this id.
