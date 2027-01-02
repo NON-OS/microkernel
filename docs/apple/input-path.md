@@ -66,6 +66,10 @@ MTP describes each interface once. The relay keeps the latest descriptor and
 feature report of each, 64 KiB in all at most ([`KEPT_MAX`](../../src/arch/aarch64/apple/hid_relay_said.rs#L28 "KEPT_MAX")). A driver the
 supervisor started again is a new process: at its first read the reports that
 waited are dropped and it is given those first ([`read_by`](../../src/arch/aarch64/apple/hid_relay.rs#L92 "read_by")).
+It starts with no key held, Caps Lock off and the default layout, whatever they
+were before. It cannot ask the keyboard, since its one call only reads
+records; nothing in NONOS sets the Caps Lock light of this keyboard yet, so
+a restart changes nothing about the light.
 
 [`mtp::Running`](../../src/arch/aarch64/apple/mtp/run.rs#L46 "Running") holds MTP once it is up, and [`mtp::step`](../../src/arch/aarch64/apple/mtp/service.rs#L44 "step") polls it, from the
 loop of init and before each read of the driver, so a key waits for neither.

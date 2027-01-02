@@ -75,5 +75,16 @@
   "args": [
    "--offline"
   ]
+ },
+ {
+  "name": "apple-restart-caps-lock-on",
+  "file": "userland/capsule_driver_usb_hid/src/hid/keyboard/new.rs",
+  "old": "caps_lock: false",
+  "new": "caps_lock: true",
+  "crate": "userland/apple_hid_proofs",
+  "test": "restart_tests",
+  "args": [
+   "--offline"
+  ]
  }
 ]

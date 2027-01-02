@@ -6,6 +6,9 @@
 use crate::model::keyboard::{A, B, LEFT_SHIFT};
 use crate::model::mac::Mac;
 
+/// Usage 39h of the keyboard page.
+const CAPS_LOCK: u8 = 0x39;
+
 /// A Mac whose driver died with `a` held, and another in its place.
 fn again(mods: u8) -> Mac {
     let mut mac = Mac::up();
@@ -47,4 +50,21 @@ fn a_held_shift_is_that_of_the_next_report() {
     assert_eq!(mac.turn(), ["-B"]);
     mac.hold(0, &[B]);
     assert_eq!(mac.turn(), ["+b"], "no Shift stays");
+}
+
+#[test]
+fn caps_lock_is_off_after_the_restart_whatever_it_was_and_turns_on_as_before() {
+    let mut mac = Mac::up();
+    let tap = |mac: &mut Mac, key: u8| {
+        mac.hold(0, &[key]);
+        mac.hold(0, &[]);
+        mac.turn()
+    };
+    tap(&mut mac, CAPS_LOCK);
+    assert_eq!(tap(&mut mac, A), ["+A", "-A"], "on before");
+    mac.driver_started_again();
+    assert_eq!(mac.turn().len(), 0);
+    assert_eq!(tap(&mut mac, A), ["+a", "-a"], "off in the new driver");
+    tap(&mut mac, CAPS_LOCK);
+    assert_eq!(tap(&mut mac, A), ["+A", "-A"]);
 }
