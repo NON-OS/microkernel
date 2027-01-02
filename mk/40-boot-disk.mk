@@ -130,14 +130,14 @@ NONOS_STORE_DEV_ENTRIES := \
 # which says so when no drive is mounted, and the pip.conf keeping pip to
 # that wheelhouse.
 NONOS_STORE_DEMO_ENTRIES += \
-		--entry /usr/lib/python314.zip=target/upstream-cpython/lib/python314.zip \
-		--entry /usr/lib/python3.14/os.py=target/upstream-cpython/lib/python3.14/os.py \
-		--entry /usr/lib/python3.14/lib-dynload/README=target/upstream-cpython/lib/python3.14/lib-dynload/README \
-		--entry /usr/lib/python3.14/build-details.json=target/upstream-cpython/lib/python3.14/build-details.json \
-		--entry /usr/lib/python3.14/nopkg/pip/__init__.py=target/upstream-cpython/lib/python3.14/nopkg/pip/__init__.py \
-		--entry /usr/lib/python3.14/nopkg/pip/__main__.py=target/upstream-cpython/lib/python3.14/nopkg/pip/__main__.py \
-		--entry /usr/lib/python3.14/site-packages/pip.pth=target/upstream-cpython/lib/python3.14/site-packages/pip.pth \
-		--entry /usr/pip.conf=target/upstream-cpython/pip.conf
+		--entry /usr/lib/python314.zip=target/upstream-cpython$(NONOS_UPSTREAM_SUFFIX)/lib/python314.zip \
+		--entry /usr/lib/python3.14/os.py=target/upstream-cpython$(NONOS_UPSTREAM_SUFFIX)/lib/python3.14/os.py \
+		--entry /usr/lib/python3.14/lib-dynload/README=target/upstream-cpython$(NONOS_UPSTREAM_SUFFIX)/lib/python3.14/lib-dynload/README \
+		--entry /usr/lib/python3.14/build-details.json=target/upstream-cpython$(NONOS_UPSTREAM_SUFFIX)/lib/python3.14/build-details.json \
+		--entry /usr/lib/python3.14/nopkg/pip/__init__.py=target/upstream-cpython$(NONOS_UPSTREAM_SUFFIX)/lib/python3.14/nopkg/pip/__init__.py \
+		--entry /usr/lib/python3.14/nopkg/pip/__main__.py=target/upstream-cpython$(NONOS_UPSTREAM_SUFFIX)/lib/python3.14/nopkg/pip/__main__.py \
+		--entry /usr/lib/python3.14/site-packages/pip.pth=target/upstream-cpython$(NONOS_UPSTREAM_SUFFIX)/lib/python3.14/site-packages/pip.pth \
+		--entry /usr/pip.conf=target/upstream-cpython$(NONOS_UPSTREAM_SUFFIX)/pip.conf
 
 # nonos_regrtest.py, which unpacks the test suite of CPython under /tmp and
 # runs it a module at a time (userland/nonos_cpython). The zip of the suite
@@ -146,8 +146,8 @@ NONOS_STORE_DEMO_ENTRIES += \
 # nonos.toml [store] asks for cpython_tests, and the QEMU disk only with
 # NONOS_CPYTHON_TESTS=1.
 NONOS_STORE_CPYTHON_TEST_ENTRIES := \
-		--entry /usr/lib/nonos_regrtest.py=target/upstream-cpython/lib/nonos_regrtest.py \
-		--entry /usr/lib/python3.14/site-packages/nonos-regrtest.pth=target/upstream-cpython/lib/nonos-regrtest.pth
+		--entry /usr/lib/nonos_regrtest.py=target/upstream-cpython$(NONOS_UPSTREAM_SUFFIX)/lib/nonos_regrtest.py \
+		--entry /usr/lib/python3.14/site-packages/nonos-regrtest.pth=target/upstream-cpython$(NONOS_UPSTREAM_SUFFIX)/lib/nonos-regrtest.pth
 
 # The upstream std test suite (userland/capsule_std_tests), which spawn_proof
 # starts when the store carries it: the seal of a development image packs it only

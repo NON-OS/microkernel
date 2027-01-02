@@ -286,6 +286,12 @@ class Targets(unittest.TestCase):
         for kind in ("ed25519", "mldsa65"):
             self.assertEqual(names.count(f"driver_apple_hid_publisher_{kind}"), 1, kind)
 
+    def test_the_store_takes_the_python_of_its_own_architecture(self):
+        """Each architecture builds CPython in a folder of its own."""
+        zips = "$(filter /usr/lib/python314.zip=%,$(NONOS_STORE_ENTRIES))"
+        self.assertIn("=target/upstream-cpython/", self.read(zips))
+        self.assertIn("=target/upstream-cpython-aarch64/", self.read(zips, "NONOS_USER_TARGET=aarch64-nonos-user"))
+
     def test_doctor_passes_on_what_it_is_asked(self):
         r = make("doctor", "HOST_PY=echo", "FOR=build usb", "JSON=1")
         self.assertEqual(r.stdout, "tools/nonos-doctor --json build usb\n")
