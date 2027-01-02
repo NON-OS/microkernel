@@ -23,8 +23,9 @@
 //! same tables, so they cannot differ; a DART of another walk is refused. A
 //! flush that sticks turns every stream of the domain off. A map before the first
 //! attach has no tables to go in, and is refused. A DART is probed at boot
-//! without a write, and reset (every stream off) only when its first device
-//! attaches, so a DART firmware still uses keeps its streams until then.
+//! without a write, and reset (every stream off) only when a device attaches
+//! and no other uses it, so a DART firmware still uses keeps its streams until
+//! then, and one that was off in between is set up anew.
 
 extern crate alloc;
 use alloc::vec::Vec;

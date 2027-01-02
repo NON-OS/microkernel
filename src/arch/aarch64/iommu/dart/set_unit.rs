@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A DART the set may use (set.rs): probed at boot, reset on first use.
+//! A DART the set may use (set.rs): probed at boot, reset on use.
 
 use super::geometry::{self, Geometry};
 use super::left::Left;
@@ -26,7 +26,7 @@ pub struct Unit<R: DartRegs + Copy> {
     pub phandle: u32,
     pub geometry: Geometry,
     pub(super) regs: R,
-    /// The driver, once the DART has been reset for its first device.
+    /// The driver, once the DART has been reset for a device.
     pub(super) dart: Option<Dart<R>>,
     /// What firmware had it doing, read before its first reset.
     pub left: Option<Left>,

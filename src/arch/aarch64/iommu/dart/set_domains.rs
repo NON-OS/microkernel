@@ -35,8 +35,8 @@ impl<R: DartRegs + Copy> DartSet<R> {
 
     /// Translate stream `sid` of the DART `phandle` names through the
     /// domain. The first attach builds its root for the walk of that DART;
-    /// another DART joins only when it walks the same tables. A DART is
-    /// reset when its first device attaches. A stream whose flush sticks is
+    /// another DART joins only when it walks the same tables. A DART no
+    /// domain uses is reset first: it may have been off since. A stream whose flush sticks is
     /// turned off again before this returns.
     pub fn attach<T: Tables>(
         &mut self,
@@ -70,8 +70,9 @@ impl<R: DartRegs + Copy> DartSet<R> {
                 space
             }
         };
+        let used = self.domains.iter().flatten().any(|o| o.uses(u));
         let unit = &mut self.units[u];
-        if unit.dart.is_none() {
+        if unit.dart.is_none() || !used {
             // Once: after a reset that stuck the registers say nothing of it.
             unit.left.get_or_insert_with(|| Left::read(&unit.regs, geometry.streams));
             unit.dart = Some(Dart::reset(unit.regs).map_err(SetError::Dart)?);

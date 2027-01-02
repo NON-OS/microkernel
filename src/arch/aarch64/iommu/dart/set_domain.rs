@@ -54,6 +54,11 @@ impl Domain {
         self.reach.iter().flatten().any(|r| r.unit == unit && r.holds(sid))
     }
 
+    /// Whether any stream of `unit` is attached to the domain.
+    pub(super) fn uses(&self, unit: usize) -> bool {
+        self.reach.iter().flatten().any(|r| r.unit == unit)
+    }
+
     /// Whether a stream of `unit` has a place in the domain.
     pub(super) fn has_room(&self, unit: usize) -> bool {
         self.reach.iter().any(|r| r.is_none_or(|r| r.unit == unit))

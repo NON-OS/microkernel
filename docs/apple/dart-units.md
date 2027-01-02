@@ -91,11 +91,11 @@ no `iommus` for a device behind such a node, so it gets no DMA.
 
 ## Domains
 
-[`set.rs:70`](../../src/arch/aarch64/iommu/dart/set.rs#L70 "DartSet") ([`set_domains.rs:41`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L41 "attach"), [`src/arch/aarch64/iommu/dart/set_map.rs:59`](../../src/arch/aarch64/iommu/dart/set_map.rs#L59 "map")) is what the kernel
+[`set.rs:71`](../../src/arch/aarch64/iommu/dart/set.rs#L71 "DartSet") ([`set_domains.rs:41`](../../src/arch/aarch64/iommu/dart/set_domains.rs#L41 "attach"), [`src/arch/aarch64/iommu/dart/set_map.rs:59`](../../src/arch/aarch64/iommu/dart/set_map.rs#L59 "map")) is what the kernel
 IOMMU contract drives. A DART is probed at boot without a write, and a
-firmware-locked one is refused ([`set_unit.rs:38`](../../src/arch/aarch64/iommu/dart/set_unit.rs#L38 "probe")). It is reset, every stream off, only when its
-first device attaches, so a DART firmware still uses keeps its streams
-until then ([`set.rs:25`](../../src/arch/aarch64/iommu/dart/set.rs#L25 "DART")).
+firmware-locked one is refused ([`set_unit.rs:38`](../../src/arch/aarch64/iommu/dart/set_unit.rs#L38 "probe")). It is reset, every stream off, only when a
+device attaches and no other uses it: one firmware still uses keeps its streams
+until then ([`set.rs:25`](../../src/arch/aarch64/iommu/dart/set.rs#L25 "DART")), one that lost its registers between two uses is set up anew ([`dart_again_tests.rs:20`](../../userland/apple_proofs/src/dart_again_tests.rs#L20 "a_dart_that_lost_its_registers_unused_is_set_up_for_the_next_device")).
 
 A domain has one set of tables, built for the first DART a device of it
 attaches to. A device behind two DARTs, as a USB controller of the M5 is,
