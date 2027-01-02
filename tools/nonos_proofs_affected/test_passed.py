@@ -107,6 +107,13 @@ class Key(unittest.TestCase):
         self.commit()
         self.assertEqual(self.key(), was)
 
+    def test_a_page_and_a_nested_crate_below_an_input_leave_the_key(self):
+        was = self.key()
+        for path in ("u/a_proofs/NOTES.md", "lib/other/README.md"):
+            self.write(path, "new")
+        self.commit()
+        self.assertEqual(self.key(), was)
+
     def test_the_compiler_the_flags_and_a_signed_file_change_it(self):
         was = self.key()
         with mock.patch.object(Passes, "_rustc", return_value="rustc 2"):

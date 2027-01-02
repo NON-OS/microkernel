@@ -310,5 +310,53 @@
   "file": "tools/nonos_proofs_affected/inputs.py",
   "old": "(\"/\" in lit or (anchor / lit).exists())",
   "new": "(anchor / lit).exists()"
+ },
+ {
+  "name": "a-page-no-source-names-counts",
+  "file": "tools/nonos_proofs_affected/given.py",
+  "old": "not path.endswith(\".md\") and ",
+  "new": ""
+ },
+ {
+  "name": "a-nested-crate-counts",
+  "file": "tools/nonos_proofs_affected/given.py",
+  "old": "nested = [x for x in entry[\"exclude\"] if under(path, x)]",
+  "new": "nested = []"
+ },
+ {
+  "name": "a-nested-crate-a-test-names-is-left-out",
+  "file": "tools/nonos_proofs_affected/given.py",
+  "old": "any(all(under(d, x) for x in nested) for d in above)",
+  "new": "not nested"
+ },
+ {
+  "name": "a-page-the-table-gives-is-left-out",
+  "file": "tools/nonos_proofs_affected/given.py",
+  "old": "if any(under(path, m) for m in entry[\"md\"]):",
+  "new": "if False:"
+ },
+ {
+  "name": "a-page-named-alone-is-left-out",
+  "file": "tools/nonos_proofs_affected/given.py",
+  "old": "if path in files or path in dirs:",
+  "new": "if False:"
+ },
+ {
+  "name": "a-lane-with-no-line-reads-nothing",
+  "file": "tools/nonos_proofs_affected/given.py",
+  "old": "return bool(above)",
+  "new": "return False"
+ },
+ {
+  "name": "a-pass-rests-on-pages-it-cannot-read",
+  "file": "tools/nonos_proofs_affected/passed.py",
+  "old": "or given.reads(entry, path, dirs, files)]",
+  "new": "or given.reads(None, path, dirs, files)]"
+ },
+ {
+  "name": "a-pass-rests-on-every-page",
+  "file": "tools/nonos_proofs_affected/passed.py",
+  "old": "if path.endswith(\".md\") or any(under(path, m) for m in entry[\"md\"]):",
+  "new": "if any(under(path, m) for m in entry[\"md\"]):"
  }
 ]

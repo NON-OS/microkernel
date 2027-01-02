@@ -31,7 +31,9 @@ import platform
 import subprocess
 import time
 
+from . import given
 from .discover import as_lane
+from .given import under
 from .inputs import tested
 
 LASTS = 24 * 3600
@@ -44,14 +46,10 @@ def _git(root, *args):
                           capture_output=True, text=True).stdout
 
 
-def under(p, d):
-    return d == "." or p == d or p.startswith(d + "/")
-
-
 def reads(entry, path):
-    """Whether tools/nix/src.nix gives the build `path`, markdown too."""
-    if any(under(path, m) for m in entry["md"]):
-        return True
+    """Whether tools/nix/src.nix gives the build `path`, a page only by name."""
+    if path.endswith(".md") or any(under(path, m) for m in entry["md"]):
+        return any(under(path, m) for m in entry["md"])
     return any(under(path, i) for i in entry["include"]) \
         and not any(under(path, x) for x in entry["exclude"])
 
@@ -62,16 +60,10 @@ def above(name):
     return {"/".join([*parts[:n], "Cargo.toml"]) for n in range(len(parts))}
 
 
-def over(path):
-    """A path and each directory over it."""
-    parts = path.split("/")
-    return ["/".join(parts[:n]) for n in range(1, len(parts) + 1)]
-
-
 class Passes:
     def __init__(self, root, store, env, never=()):
         self.root, self.store, self.never = root, store, set(never)
-        self.table = json.loads((root / "tools/nix/inputs.json").read_text())
+        self.table = given.table(root)
         self.head = _git(root, "rev-parse", "HEAD")
         self.clean = self.unchanged()
         self.blobs = {}
@@ -104,11 +96,11 @@ class Passes:
             return None
         up = above(name)
         dirs, files = tested(crate, self.root)
-        found = {p.relative_to(self.root).as_posix() for p in dirs | files}
+        dirs, files = ({p.relative_to(self.root).as_posix() for p in found} for found in (dirs, files))
         lines = self.host + [name, lane.name, " ".join(lane.args)] + [
             f"{meta} {path}" for path, meta in self.blobs.items()
             if path.startswith(TOOL) or path in up or reads(entry, path)
-            or not found.isdisjoint(over(path))]
+            or given.reads(entry, path, dirs, files)]
         for path in entry["signed"]:
             f = self.root / path
             if f.is_file():

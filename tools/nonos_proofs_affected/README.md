@@ -25,6 +25,10 @@ while GitHub Actions is off on this repository.
   module directory counts whole, since a module may have children.
 - `affected.py` takes the files that differ from the base and keeps each
   crate whose inputs hold one of them.
+- `given.py` says which files below those inputs a test can read. A page no
+  source names, and a crate nested in another such as its `fuzz/`, are left
+  out, as `tools/nix/src.nix` leaves them out of the same tests by
+  `tools/nix/inputs.json`. A crate that table does not list keeps them all.
 - `__main__.py` runs `cargo test --quiet --locked` in each crate. All of
   them share one target directory, `NONOS_PROOFS_TARGET`, by default
   `target/proofs-host`, so the dependencies they share build once. It
