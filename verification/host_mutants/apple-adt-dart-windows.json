@@ -1,0 +1,42 @@
+[
+ {
+  "name": "adt-dart-reg-not-held-to-whole-windows",
+  "file": "nonos-apple-stage1/src/adt_dart.rs",
+  "old": "if stride == 0 || reg == 0 || !reg.is_multiple_of(stride) {",
+  "new": "if stride == 0 || reg == 0 {",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_dart_window"
+ },
+ {
+  "name": "adt-dart-empty-reg-not-refused",
+  "file": "nonos-apple-stage1/src/adt_dart.rs",
+  "old": "stride == 0 || reg == 0 ||",
+  "new": "stride == 0 ||",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_dart_window"
+ },
+ {
+  "name": "adt-dart-other-windows-not-translated",
+  "file": "nonos-apple-stage1/src/adt_dart.rs",
+  "old": "        lineage.reg(i).map_err(DartError::Adt)?;\n",
+  "new": "        let _ = lineage.reg(i);\n",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_dart_window"
+ },
+ {
+  "name": "adt-dart-least-window-refused",
+  "file": "nonos-apple-stage1/src/adt_dart.rs",
+  "old": "size < WINDOW_MIN",
+  "new": "size <= WINDOW_MIN",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_dart_window"
+ },
+ {
+  "name": "adt-dart-one-window-fewer",
+  "file": "nonos-apple-stage1/src/adt_dart.rs",
+  "old": "windows > 32",
+  "new": "windows >= 32",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "adt_dart_window"
+ }
+]
