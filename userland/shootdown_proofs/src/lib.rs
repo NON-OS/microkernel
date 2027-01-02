@@ -4,6 +4,8 @@
 
 #[cfg(test)]
 mod arch;
+#[cfg(test)]
+mod memory;
 pub mod model;
 pub mod search;
 #[cfg(test)]

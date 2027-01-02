@@ -27,7 +27,7 @@
 //! depends on the invalidation (freeing the old frame, handing the address
 //! range to someone else) can run before the round completes.
 
-use super::shootdown::flush_tlb_range_smp;
+use super::shootdown::{ask_range_smp, flush_tlb_range_smp};
 use crate::memory::addr::VirtAddr;
 use crate::memory::paging::tlb;
 
@@ -39,7 +39,7 @@ pub(super) struct PendingFlush {
 }
 
 impl PendingFlush {
-    pub(super) fn one(va: VirtAddr, asid: u32) -> Self {
+    fn one(va: VirtAddr, asid: u32) -> Self {
         Self { start: va, pages: 1, asid }
     }
     /// Nothing owed.
@@ -57,9 +57,27 @@ impl PendingFlush {
         Self::one(va, asid)
     }
 
+    /// What clearing the leaf at `va` owes. Where one invalidation reaches
+    /// every cpu it is made here, under the lock: once the lock is free the
+    /// entry reads as absent, and `after_install` asks nothing of the other
+    /// cpus for an absent one. Elsewhere the round drops it on each cpu.
+    pub(super) fn after_remove(va: VirtAddr, asid: u32) -> Self {
+        if tlb::reaches_every_cpu() {
+            return Self::one_local_now(va, asid);
+        }
+        Self::one(va, asid)
+    }
+
+    /// Where one invalidation reaches every cpu, `one_local_now` has made it
+    /// for each page of the token; the round is still owed, since a copy that
+    /// translated the page in software ends only at its acknowledgement
+    /// (`usercopy/direct.rs`).
     pub(super) fn commit(self) {
         if self.pages == 0 {
             return;
+        }
+        if tlb::reaches_every_cpu() {
+            return ask_range_smp(self.start, self.pages, self.asid);
         }
         flush_tlb_range_smp(self.start, self.pages, self.asid);
     }

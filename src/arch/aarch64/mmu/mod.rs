@@ -69,7 +69,7 @@ pub use table::PageTable;
 pub use thread_stacks::{
     alloc_thread_stack, free_thread_stack, thread_stacks_in_use, ThreadStackError, THREAD_SLOTS,
 };
-pub use tlb::{flush_tlb_all, flush_tlb_asid, flush_tlb_page};
+pub use tlb::{flush_tlb_all, flush_tlb_asid, flush_tlb_page, flush_tlb_page_here};
 pub use translation::virt_to_phys;
 pub use ttbr::{read_ttbr0, read_ttbr1, set_ttbr0, set_ttbr1};
 pub use uncached_block::make_block_uncached;

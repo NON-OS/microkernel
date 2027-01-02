@@ -22,7 +22,9 @@ mod invalidate;
 mod write_protect;
 
 pub use cr3::{get_cr3, set_cr3};
-pub use invalidate::{invalidate_all, invalidate_page, invalidate_range};
+pub use invalidate::{
+    invalidate_all, invalidate_page, invalidate_page_here, invalidate_range, reaches_every_cpu,
+};
 pub use write_protect::{
     disable_write_protection, enable_write_protection, with_write_protection_disabled,
 };

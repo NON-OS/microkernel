@@ -55,6 +55,7 @@ mod summary;
 mod trace;
 mod wait;
 
+pub(super) use flush::ask_range_smp;
 pub use flush::{flush_tlb_all_smp, flush_tlb_one_smp, flush_tlb_range_smp};
 pub use handle::{handle_shootdown_ipi, shootdown_in_flight};
 #[cfg(feature = "nonos-smp-shootdown-proof")]

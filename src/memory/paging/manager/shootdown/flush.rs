@@ -62,3 +62,18 @@ pub fn flush_tlb_all_smp(asid: u32) {
     // slot; the IPI handler treats that as `invalidate_all`.
     broadcast(VirtAddr::new(0), 0, asid);
 }
+
+/// The round alone, for pages this cpu has already invalidated.
+pub(in crate::memory::paging::manager) fn ask_range_smp(
+    start: VirtAddr,
+    page_count: usize,
+    asid: u32,
+) {
+    if cpus_online() <= 1 {
+        return;
+    }
+    if page_count > 32 {
+        return broadcast(VirtAddr::new(0), 0, asid);
+    }
+    broadcast(start, page_count as u32, asid);
+}

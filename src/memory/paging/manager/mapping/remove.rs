@@ -56,6 +56,6 @@ impl PagingManager {
          * cores running it and no others.
          */
         let asid = mutation_asid(va, Some(crate::smp::percpu::active_asid()));
-        Ok((pa, PendingFlush::one(va, asid)))
+        Ok((pa, PendingFlush::after_remove(va, asid)))
     }
 }

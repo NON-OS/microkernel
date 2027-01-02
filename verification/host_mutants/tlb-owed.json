@@ -1,0 +1,146 @@
+[
+ {
+  "name": "tlb-valid-entry-here-only",
+  "file": "src/memory/paging/manager/pending_flush_install.rs",
+  "old": "return Self::one_local_now(va, asid);",
+  "new": "tlb::invalidate_page_here(va);\n            return Self::none();",
+  "test": "owed_tests::a_valid_entry",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-valid-entry-as-absent",
+  "file": "src/memory/paging/manager/pending_flush_install.rs",
+  "old": "if replaced_present {",
+  "new": "if false {",
+  "test": "owed_tests::a_valid_entry",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-absent-entry-everywhere",
+  "file": "src/memory/paging/manager/pending_flush_install.rs",
+  "old": "tlb::invalidate_page_here(va);",
+  "new": "tlb::invalidate_page(va);",
+  "test": "owed_tests::a_page_mapped",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-absent-entry-not-at-all",
+  "file": "src/memory/paging/manager/pending_flush_install.rs",
+  "old": "        tlb::invalidate_page_here(va);\n",
+  "new": "",
+  "test": "owed_tests::a_page_mapped",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-running-absent-by-zero",
+  "file": "src/memory/paging/manager/mapping/install.rs",
+  "old": "pte_is_present(old)\n        };",
+  "new": "old != 0\n        };",
+  "test": "owed_tests::a_page_mapped",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-running-always-absent",
+  "file": "src/memory/paging/manager/mapping/install.rs",
+  "old": "pte_is_present(old)\n        };",
+  "new": "false\n        };",
+  "test": "owed_tests::a_valid_entry",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-other-absent-by-zero",
+  "file": "src/memory/paging/manager/mapping/install_in_asid.rs",
+  "old": "pte_is_present(old)\n        };",
+  "new": "old != 0\n        };",
+  "test": "owed_tests::a_page_mapped",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-other-always-absent",
+  "file": "src/memory/paging/manager/mapping/install_in_asid.rs",
+  "old": "pte_is_present(old)\n        };",
+  "new": "false\n        };",
+  "test": "owed_tests::a_valid_entry",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-under-lock-not-at-all",
+  "file": "src/memory/paging/manager/pending_flush.rs",
+  "old": "        tlb::invalidate_page(va);\n",
+  "new": "",
+  "test": "owed_tests::an_entry_reads",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-under-lock-here-only",
+  "file": "src/memory/paging/manager/pending_flush.rs",
+  "old": "tlb::invalidate_page(va);",
+  "new": "tlb::invalidate_page_here(va);",
+  "test": "owed_tests::an_entry_reads",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-cleared-dropped-after-unlock",
+  "file": "src/memory/paging/manager/pending_flush.rs",
+  "old": "        if tlb::reaches_every_cpu() {\n            return Self::one_local_now(va, asid);\n        }\n",
+  "new": "",
+  "test": "owed_tests::an_entry_reads",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-no-round-after-unlock",
+  "file": "src/memory/paging/manager/pending_flush.rs",
+  "old": "return ask_range_smp(self.start, self.pages, self.asid);",
+  "new": "return;",
+  "test": "owed_tests::an_entry_reads",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-invalidated-again-after-unlock",
+  "file": "src/memory/paging/manager/pending_flush.rs",
+  "old": "            return ask_range_smp(self.start, self.pages, self.asid);",
+  "new": "",
+  "test": "owed_tests::an_entry_reads",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-round-only-everywhere",
+  "file": "src/memory/paging/manager/pending_flush.rs",
+  "old": "        if tlb::reaches_every_cpu() {\n            return ask_range_smp",
+  "new": "        if true {\n            return ask_range_smp",
+  "test": "owed_tests::an_unmap_that",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-round-for-a-lone-cpu",
+  "file": "src/memory/paging/manager/shootdown/flush.rs",
+  "old": "    asid: u32,\n) {\n    if cpus_online() <= 1 {",
+  "new": "    asid: u32,\n) {\n    if false {",
+  "test": "owed_tests::a_refused",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-long-run-by-page",
+  "file": "src/memory/paging/manager/shootdown/flush.rs",
+  "old": "    if page_count > 32 {\n        return broadcast(VirtAddr::new(0), 0, asid);\n    }\n",
+  "new": "",
+  "test": "owed_run_tests::a_run_unmapped",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-one-asked-before-dropped",
+  "file": "src/memory/paging/manager/shootdown/flush.rs",
+  "old": "    tlb::invalidate_page(va);\n    if cpus_online() <= 1 {\n        return;\n    }\n    broadcast(va, 1, asid);",
+  "new": "    if cpus_online() > 1 {\n        broadcast(va, 1, asid);\n    }\n    tlb::invalidate_page(va);",
+  "test": "owed_run_tests::every_round",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-all-not-dropped",
+  "file": "src/memory/paging/manager/shootdown/flush.rs",
+  "old": "    tlb::invalidate_all();\n",
+  "new": "",
+  "test": "owed_run_tests::every_round",
+  "crate": "userland/shootdown_proofs"
+ }
+]

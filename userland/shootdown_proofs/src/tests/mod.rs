@@ -57,5 +57,7 @@ mod early_count_tests;
 mod early_user_tests;
 mod early_walk_tests;
 mod mutant_tests;
+mod owed_run_tests;
+mod owed_tests;
 mod park_tests;
 mod round_tests;

@@ -46,6 +46,23 @@ allows is found by the instruction. A fault of EL0 on a kernel address asks
 nothing. `verification/host_mutants/early-walk.json` has a
 mutant for each rule.
 
+## What a change owes
+
+`src/tests/owed_tests.rs` and `src/tests/owed_run_tests.rs` run the kernel
+files themselves (`mapping/install.rs`, `install_in_asid.rs`, `remove.rs`,
+`remove_in_asid.rs`, `pending_flush.rs`, `pending_flush_install.rs` and
+`shootdown/flush.rs`) over one page table and a TLB that writes down each
+request. They run on a machine whose invalidation reaches every CPU, as on
+aarch64, and on one where it does not:
+
+- a page mapped over an invalid entry asks the CPU that maps it alone;
+- a valid entry that is replaced is dropped on every CPU;
+- where one invalidation reaches every CPU, a cleared entry has been dropped
+  on all of them before the paging lock is free;
+- no round is asked for before the invalidation it is about.
+
+`verification/host_mutants/tlb-owed.json` has a mutant for each rule.
+
 ## Results
 
 Every machine from 2 to 4 CPUs is searched, with every number of APs online
@@ -83,4 +100,4 @@ cargo test --release
 cargo clippy --release --tests -- -D warnings
 ```
 
-33 tests, about 50 seconds on one core, most of it the five-CPU search.
+40 tests, about 50 seconds on one core, most of it the five-CPU search.

@@ -47,3 +47,16 @@ pub fn invalidate_range(start: VirtAddr, page_count: usize) {
         invalidate_page(VirtAddr::new(start.as_u64() + (i * PAGE_SIZE_4K) as u64));
     }
 }
+
+/// Drop the translation for one page on this CPU, and on no other.
+#[inline]
+pub fn invalidate_page_here(va: VirtAddr) {
+    crate::arch::paging::invalidate_page_here(va.as_u64());
+}
+
+/// Whether the two calls that are not `_here` are done on every CPU when
+/// they return.
+#[inline(always)]
+pub const fn reaches_every_cpu() -> bool {
+    crate::arch::paging::invalidation_reaches_every_cpu()
+}

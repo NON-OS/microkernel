@@ -47,14 +47,20 @@ impl PendingFlush {
     /// tables themselves are freed only with an address space no cpu is
     /// running, and loading CR3 drops the paging-structure caches for it.
     ///
-    /// The local `invlpg` is not required by that argument; it is kept because
-    /// it costs one instruction on this cpu and no other, and it keeps this
-    /// cpu clean even if some path ever clears an entry without flushing.
+    /// The invalidation of this cpu is not required by that argument; it is
+    /// kept because it costs no other cpu anything, and it keeps this cpu
+    /// clean even if some path ever clears an entry without flushing. One that
+    /// reached every cpu would make each of them stop for a page none of them
+    /// has seen, with the manager lock held.
+    ///
+    /// On aarch64 another cpu can still fault once on the new page, from a walk
+    /// made before the store; the kernel runs that access again
+    /// (`exceptions/early_walk`).
     pub(super) fn after_install(va: VirtAddr, asid: u32, replaced_present: bool) -> Self {
         if replaced_present {
             return Self::one_local_now(va, asid);
         }
-        tlb::invalidate_page(va);
+        tlb::invalidate_page_here(va);
         Self::none()
     }
 }
