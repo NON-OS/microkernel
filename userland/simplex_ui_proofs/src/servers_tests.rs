@@ -19,10 +19,11 @@
 //! the header, and what the core says of a failed test is held as every
 //! string from outside is.
 
-use crate::fixture::{event, ready};
+use crate::fixture::{event, ready, recorded};
 use crate::model::focus::Focus;
 use crate::model::servers::{smp_host, Server, NOT_A_SERVER, ONION_ONLY_TOR, SERVER_MAX};
 use crate::proto::cmd::Cmd;
+use crate::proto::envelope::Incoming;
 
 const SRV: &str = "smp://u2dS9sG8nMNURyZwqASV4yROM28Er0luVTx5X1CsMrU=@smp.example.org:5223";
 
@@ -86,6 +87,30 @@ fn a_typed_server_is_tested_and_set_only_once_it_passed() {
     assert!(m.apply(event(r#"{"type":"cmdOk"}"#)));
     assert_eq!(m.notice, "new chats use your server at smp.example.org");
     assert!(m.server.is_none() && m.outbox.is_empty());
+}
+
+#[test]
+fn a_server_whose_answer_went_with_the_channel_is_tested_once_more() {
+    let passed = r#"{"type":"serverTestResult","testFailure":null}"#;
+    for setting in [false, true] {
+        let mut m = typed(&format!("/server {SRV}"));
+        if setting {
+            m.apply(event(passed));
+        }
+        m.lost();
+        let again = [Cmd::Network, Cmd::FilesFolder, Cmd::Chats, Cmd::TestServer(SRV.into())];
+        assert_eq!(m.outbox, again, "once, and not set before it passed");
+        m.outbox.clear();
+        m.apply(Incoming { corr: None, resp: recorded("/_get chats 1 pcc=on") });
+        assert_eq!(m.notice, "testing the server at smp.example.org");
+        m.apply(event(passed));
+        assert_eq!(m.outbox, [Cmd::SetServer(SRV.into())]);
+        m.outbox.clear();
+        m.apply(event(r#"{"type":"cmdOk"}"#));
+        assert!(m.server.is_none());
+        m.lost();
+        assert_eq!(m.outbox, [Cmd::Network, Cmd::FilesFolder, Cmd::Chats], "a server set is done");
+    }
 }
 
 #[test]

@@ -53,7 +53,9 @@ impl Model {
     }
 
     /// The channel went down after it was up. The window says so, and the
-    /// commands not yet sent wait behind the network and the chat list.
+    /// commands not yet sent wait behind the network and the chat list. A
+    /// server being tested or set is tested once more: its answer went with
+    /// the channel.
     pub fn lost(&mut self) {
         self.conn = Conn::Offline;
         self.resent = true;
@@ -61,9 +63,12 @@ impl Model {
         let kept: Vec<Cmd> = take(&mut self.outbox)
             .into_iter()
             .filter(|c| !matches!(c, Cmd::Network | Cmd::FilesFolder | Cmd::Chats))
+            .filter(|c| !matches!(c, Cmd::TestServer(_) | Cmd::SetServer(_)))
             .collect();
-        self.outbox =
-            [Cmd::Network, Cmd::FilesFolder, Cmd::Chats].into_iter().chain(kept).collect();
+        self.outbox = [Cmd::Network, Cmd::FilesFolder, Cmd::Chats].into();
+        let server = self.server_again();
+        self.outbox.extend(server);
+        self.outbox.extend(kept);
     }
 }
 

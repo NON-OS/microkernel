@@ -39,7 +39,7 @@ impl Model {
                 }
                 self.conn = Conn::Ready;
                 if self.notice == LOST || self.notice == super::lost::HELD {
-                    self.notice.clear();
+                    self.notice = self.server_waits().unwrap_or_default();
                 }
                 for data in list {
                     self.take_chat(data, false);

@@ -71,6 +71,10 @@ pub fn smp_host(s: &str) -> Option<&str> {
     fine.then_some(hosts)
 }
 
+fn testing(host: &str) -> String {
+    format!("testing the server at {host}")
+}
+
 impl Model {
     /// `/server <address>`: tested by the core when it reads as one.
     pub(super) fn ask_server(&mut self, address: &str) {
@@ -78,9 +82,23 @@ impl Model {
             self.notice = String::from(NOT_A_SERVER);
             return;
         };
-        self.notice = format!("testing the server at {host}");
+        self.notice = testing(host);
         self.server = Some(Server::Testing(String::from(address)));
         self.outbox.push(Cmd::TestServer(String::from(address)));
+    }
+
+    /// The test asked for once more of a core whose channel was lost under
+    /// it or under the setting after it; None when no server waited.
+    pub(super) fn server_again(&mut self) -> Option<Cmd> {
+        let (Server::Testing(a) | Server::Setting(a)) = self.server.take()?;
+        self.server = Some(Server::Testing(a.clone()));
+        Some(Cmd::TestServer(a))
+    }
+
+    /// The words of a server whose test has no answer yet.
+    pub(super) fn server_waits(&self) -> Option<String> {
+        let Some(Server::Testing(a)) = &self.server else { return None };
+        smp_host(a).map(testing)
     }
 
     /// The core tested the server: `why` is empty when it passed.

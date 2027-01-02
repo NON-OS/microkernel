@@ -1,5 +1,13 @@
 [
  {
+  "name": "server-test-forgotten",
+  "file": "userland/capsule_simplex_ui/src/model/lost.rs",
+  "old": "        self.outbox.extend(server);\n",
+  "new": "",
+  "crate": "userland/simplex_ui_proofs",
+  "test": "servers_tests"
+ },
+ {
   "name": "send-before-chats",
   "file": "userland/capsule_simplex_ui/src/model/lost.rs",
   "old": "            let held = self.conn != Conn::Ready && matches!(cmd, Cmd::Send(..));",
