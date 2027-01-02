@@ -1,0 +1,79 @@
+[
+ {
+  "name": "battery-line-charge-not-read-is-zero",
+  "file": "src/arch/aarch64/apple/smc_battery_line.rs",
+  "old": "None => line.put(NOT_READ),",
+  "new": "None => line.put(b\"0 %\"),",
+  "crate": "userland/apple_proofs",
+  "test": "smc_battery_line_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "battery-line-charge-past-full",
+  "file": "src/arch/aarch64/apple/smc_battery_line.rs",
+  "old": "p @ 0..=100",
+  "new": "p",
+  "crate": "userland/apple_proofs",
+  "test": "smc_battery_line_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "battery-line-charge-loses-a-digit",
+  "file": "src/arch/aarch64/apple/smc_battery_line.rs",
+  "old": "usize::from(p < 100)",
+  "new": "usize::from(p <= 100)",
+  "crate": "userland/apple_proofs",
+  "test": "smc_battery_line_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "battery-line-charger-not-read-is-out",
+  "file": "src/arch/aarch64/apple/smc_battery_line.rs",
+  "old": "Some(Value::U32(0)) => b\"out\"",
+  "new": "None | Some(Value::U32(0)) => b\"out\"",
+  "crate": "userland/apple_proofs",
+  "test": "smc_battery_line_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "battery-line-charger-turned-round",
+  "file": "src/arch/aarch64/apple/smc_battery_line.rs",
+  "old": "Some(Value::U32(0)) => b\"out\"",
+  "new": "Some(Value::U32(1..)) => b\"out\"",
+  "crate": "userland/apple_proofs",
+  "test": "smc_battery_line_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "battery-line-lid-not-read-is-open",
+  "file": "src/arch/aarch64/apple/smc_battery_line.rs",
+  "old": "None => NOT_READ,\n",
+  "new": "None => b\"open\",\n",
+  "crate": "userland/apple_proofs",
+  "test": "smc_battery_line_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "battery-line-lid-turned-round",
+  "file": "src/arch/aarch64/apple/smc_battery_line.rs",
+  "old": "Some(true) => b\"closed\"",
+  "new": "Some(true) => b\"open\"",
+  "crate": "userland/apple_proofs",
+  "test": "smc_battery_line_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

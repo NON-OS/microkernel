@@ -34,14 +34,14 @@ pub struct Line {
 }
 
 impl Line {
-    fn new(words: &[u8]) -> Self {
+    pub(super) fn new(words: &[u8]) -> Self {
         let mut line = Line { bytes: [0; LINE_MAX], len: 0 };
         line.put(words);
         line
     }
 
     /// All of `words`, or as many as there is room for.
-    fn put(&mut self, words: &[u8]) {
+    pub(super) fn put(&mut self, words: &[u8]) {
         for (to, from) in self.bytes.iter_mut().skip(self.len).zip(words) {
             *to = *from;
             self.len += 1;

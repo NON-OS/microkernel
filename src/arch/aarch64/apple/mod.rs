@@ -114,6 +114,7 @@ pub mod sart_memory;
 mod sart_slot;
 pub mod smc;
 pub mod smc_battery;
+pub mod smc_battery_line;
 pub mod smc_events;
 pub mod smc_first_read;
 pub mod smc_heat;

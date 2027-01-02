@@ -26,6 +26,7 @@ use spin::Mutex;
 
 use super::asc_window::AscWindow;
 use super::rtkit_session::SessionError;
+use super::smc_battery_line::battery_line;
 use super::smc_first_read as first_read;
 use super::smc_link::{Link, LinkError, Told};
 use super::smc_report::{self as report, Button};
@@ -114,7 +115,8 @@ fn turns(held: &mut Held, now: u64) -> Result<(), LinkError> {
 }
 
 fn say(link: &Link<AscWindow>) {
-    let lines = [first_read::silent(|k| link.got(k)), first_read::heat(|k| link.got(k))];
+    let got = |k| link.got(k);
+    let lines = [Some(battery_line(got)), first_read::silent(got), first_read::heat(got)];
     lines.iter().flatten().for_each(|line| boot_log::ok("SMC", line.text()));
 }
 

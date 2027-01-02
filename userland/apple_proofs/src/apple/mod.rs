@@ -146,6 +146,8 @@ mod sart_slot;
 pub mod smc;
 #[path = "../../../../src/arch/aarch64/apple/smc_battery.rs"]
 pub mod smc_battery;
+#[path = "../../../../src/arch/aarch64/apple/smc_battery_line.rs"]
+pub mod smc_battery_line;
 #[path = "../../../../src/arch/aarch64/apple/smc_events.rs"]
 pub mod smc_events;
 #[path = "../../../../src/arch/aarch64/apple/smc_first_read.rs"]

@@ -234,6 +234,8 @@ mod sart_model;
 #[cfg(test)]
 mod sart_tests;
 #[cfg(test)]
+mod smc_battery_line_tests;
+#[cfg(test)]
 mod smc_battery_tests;
 #[cfg(test)]
 mod smc_events_tests;
