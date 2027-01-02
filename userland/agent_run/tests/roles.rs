@@ -196,6 +196,34 @@ fn a_rejected_version_is_tried_again_with_the_reason_and_an_approved_one_ships()
 }
 
 #[test]
+fn a_coder_going_back_and_forth_between_two_rejected_files_waits_for_the_person() {
+    let mut r = run();
+    let no = |why: &str| Ok(format!("REJECT: {why}"));
+    let said = [Ok(GOOD.into()), no("no text"), Ok(GOOD2.into()), no("no minus"), Ok(GOOD.into())];
+    let mut m = Model(VecDeque::from(said), vec![]);
+    let (mut d, mut b, mut s) = (Dir::default(), Box1(sealed().digest), Seen::default());
+    assert_eq!(r.step_shown(&mut m, &mut d, &mut b, &mut s, 2), Step::Again);
+    assert_eq!(r.step_shown(&mut m, &mut d, &mut b, &mut s, 3), Step::Again);
+    assert_eq!(r.step_shown(&mut m, &mut d, &mut b, &mut s, 4), Step::Deciding);
+    assert_eq!(
+        r.objection().map(|o| o.why.as_str()),
+        Some("no text"),
+        "why that file was rejected"
+    );
+}
+
+#[test]
+fn a_last_try_the_reviewer_rejects_does_not_blame_the_test() {
+    let mut r = run();
+    r.tries_left = 1;
+    let mut m = Model(VecDeque::from([Ok(GOOD.into()), Ok("REJECT: no text".into())]), vec![]);
+    let (mut d, mut b, mut s) = (Dir::default(), Box1(sealed().digest), Seen::default());
+    let step = r.step_shown(&mut m, &mut d, &mut b, &mut s, 2);
+    let why = "the reviewer rejected it and no try is left";
+    assert_eq!(step, Step::Ended(Ended::NotShipped(why.into())));
+}
+
+#[test]
 fn a_silent_reviewer_ends_the_run_unshipped() {
     let mut r = run();
     let mut m = Model(VecDeque::from([Ok(GOOD.into())]), vec![]);

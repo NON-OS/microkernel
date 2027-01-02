@@ -2,10 +2,18 @@
  {
   "name": "same-file-goes-to-the-reviewer-again",
   "file": "userland/agent_run/src/run.rs",
-  "old": ".filter(|o| o.text == text)",
-  "new": ".filter(|_| false)",
+  "old": ".find(|o| o.text == text)",
+  "new": ".find(|_| false)",
   "crate": "userland/agent_run",
   "test": "the_same_file_handed_back"
+ },
+ {
+  "name": "only-the-last-rejection-is-kept",
+  "file": "userland/agent_run/src/run.rs",
+  "old": "self.rejected.iter().find(",
+  "new": "self.rejected.last().filter(",
+  "crate": "userland/agent_run",
+  "test": "a_coder_going_back_and_forth"
  },
  {
   "name": "a-yes-over-the-reviewer-does-not-ship",

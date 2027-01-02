@@ -49,6 +49,9 @@ pub struct Objection {
     pub why: String,
 }
 
+/// Why a run ends whose last try did not pass.
+const TEST_FAILS: &str = "the sealed test still fails and no try is left";
+
 /// What a call left the run doing.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Step {
@@ -80,8 +83,9 @@ pub struct Run {
     /// The text last written to the target, for the diff of the next.
     written: String,
     tries: u8,
-    /// The last file the reviewer rejected, and why.
-    rejected: Option<Objection>,
+    /// Every file the reviewer rejected, and why: a coder may go back and
+    /// forth between two of them.
+    rejected: Vec<Objection>,
     /// The same file handed back: the person decides.
     deciding: Option<Objection>,
 }
@@ -111,7 +115,7 @@ impl Run {
             review: false,
             written: String::new(),
             tries: 0,
-            rejected: None,
+            rejected: Vec::new(),
             deciding: None,
         }
     }
@@ -276,6 +280,7 @@ impl Run {
                 show,
                 t,
                 String::from("the answer held no file in a ``` block"),
+                TEST_FAILS,
             );
         };
         if self.sealed.is(&path) {
@@ -316,6 +321,7 @@ impl Run {
                     show,
                     t,
                     format!("the sealed test did not finish: {}", end.why),
+                    TEST_FAILS,
                 );
             }
         };
@@ -330,7 +336,7 @@ impl Run {
             return self.end_shown(show, t, Outcome::Refused, why);
         }
         if v.failed == 0 && v.passed > 0 && self.review {
-            if let Some(o) = self.rejected.as_ref().filter(|o| o.text == text) {
+            if let Some(o) = self.rejected.iter().find(|o| o.text == text) {
                 // Asking again would only spend the tries left on the same file.
                 let o = o.clone();
                 show.line(
@@ -350,9 +356,10 @@ impl Run {
                 }
                 Ok(Said::Reject(why)) => {
                     show.line(Role::Reviewer, &format!("rejects it: {why}"));
-                    self.rejected = Some(Objection { text: text.clone(), why: why.clone() });
+                    self.rejected.push(Objection { text: text.clone(), why: why.clone() });
                     let said = format!("The test passed, but the reviewer rejected it: {why}");
-                    return self.again_shown(show, t, said);
+                    let out = "the reviewer rejected it and no try is left";
+                    return self.again_shown(show, t, said, out);
                 }
                 Ok(Said::Approve) => show.line(Role::Reviewer, "approves it"),
             }
@@ -360,7 +367,7 @@ impl Run {
         if v.failed == 0 && v.passed > 0 {
             return self.ship(t, &text, show);
         }
-        self.again_shown(show, t, v.said)
+        self.again_shown(show, t, v.said, TEST_FAILS)
     }
 
     fn ship(&mut self, t: u64, text: &str, show: &mut dyn Show) -> Step {
@@ -373,8 +380,10 @@ impl Run {
         Step::Ended(ended)
     }
 
-    fn again_shown(&mut self, show: &mut dyn Show, t: u64, said: String) -> Step {
-        let step = self.again(t, said);
+    /// Another try, told what was `said` of this one; `out` is why the run
+    /// ends when none is left.
+    fn again_shown(&mut self, show: &mut dyn Show, t: u64, said: String, out: &str) -> Step {
+        let step = self.again(t, said, out);
         match &step {
             Step::Again => show.line(
                 Role::Run,
@@ -393,10 +402,10 @@ impl Run {
         self.end(t, outcome, why)
     }
 
-    fn again(&mut self, t: u64, said: String) -> Step {
+    fn again(&mut self, t: u64, said: String, out: &str) -> Step {
         self.tries_left = self.tries_left.saturating_sub(1);
         if self.tries_left == 0 {
-            return self.end(t, Outcome::Failed, "the sealed test still fails and no try is left");
+            return self.end(t, Outcome::Failed, out);
         }
         self.last = Some(said);
         Step::Again
