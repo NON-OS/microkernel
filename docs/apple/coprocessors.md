@@ -67,7 +67,7 @@ through the IOMMU of the coprocessor: DART for most ([dart.md](dart.md)), whose 
 whole 16 KiB pages, and for ANS a SART whose M5 variant has no sourced
 layout (release row A-SART). The SMC has no IOMMU, so it is given no memory: only
 a buffer at an address of its own, outside the RAM, is agreed to
-([`give`](../../src/arch/aarch64/apple/smc_own_memory.rs#L52 "give")).
+([`give`](../../src/arch/aarch64/apple/smc_own_memory.rs#L56 "give")).
 
 ## Parts
 

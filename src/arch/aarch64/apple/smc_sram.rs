@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The RTKit buffers of the SMC, which lie in its own SRAM: each request comes
-//! with the address the SMC chose, and is answered with that address, as
-//! m1n1 and Linux macsmc.c answer it. A request without one asks for
+//! with the address the SMC chose, and is answered with that address
+//! (smc_own_memory.rs says why). A request without one asks for
 //! RAM, which the SMC is never given. The kernel neither maps nor touches
 //! these buffers; it keeps the addresses, up to `KEPT`, for the log that
 //! says where the SRAM of the SMC lies. Pure.

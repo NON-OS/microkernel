@@ -19,6 +19,10 @@
 //! machine would be open to it unconfined; a request for some is refused,
 //! and with it the session. A buffer at an address the SMC names itself is its
 //! own memory and is agreed to, unless it touches the RAM of the machine.
+//! It is answered with that address. m1n1 (src/rtkit.c at e7183b642483) and
+//! Linux (rtkit.c, macsmc.c, AsahiLinux/linux at 7ca6b7fb9274) send no answer
+//! for such a buffer, nor is one sent to MTP (mtp_sram.rs). The answer stays
+//! here until the SMC of an M5 was seen to start without it.
 //! The kernel neither maps nor reads those buffers. Pure.
 
 use super::rtkit_session::Buffers;

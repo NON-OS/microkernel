@@ -43,7 +43,7 @@ shared buffer ([`smc_first_read.rs:57`](../../src/arch/aarch64/apple/smc_first_r
 button and temperatures are a closed list that is only read ([`smc_keys.rs:34`](../../src/arch/aarch64/apple/smc_keys.rs#L34 "Key")). Each comes in the
 answer itself, so they need no shared buffer, which the kernel only reads ([smc.md](smc.md), [`smc.rs:53`](../../src/arch/aarch64/apple/smc.rs#L53 "without_buffer")). The one session the
 kernel holds polls them ([`smc_service.rs:58`](../../src/arch/aarch64/apple/smc_service.rs#L58 "step")), stepped from the loop of init and never waited for;
-an SMC that asks for RAM is refused, since no DART is before it ([`smc_own_memory.rs:51`](../../src/arch/aarch64/apple/smc_own_memory.rs#L51 "Buffers")). The
+an SMC that asks for RAM is refused, since no DART is before it ([`smc_own_memory.rs:55`](../../src/arch/aarch64/apple/smc_own_memory.rs#L55 "Buffers")). The
 charge, the charger, whether the battery is charged and the minutes left ([`smc_battery.rs:44`](../../src/arch/aarch64/apple/smc_battery.rs#L44 "report_word"))
 answer `MkBatteryStatus`, and the lid and power button post their keys to the shell
 ([`smc_report.rs:54`](../../src/arch/aarch64/apple/smc_report.rs#L54 "lid_button")). The hottest temperature is kept with no mark on it ([`smc_heat.rs:75`](../../src/arch/aarch64/apple/smc_heat.rs#L75 "thermal_word")), and
