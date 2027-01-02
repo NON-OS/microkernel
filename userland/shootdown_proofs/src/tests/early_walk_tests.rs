@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! A kernel access that faulted before the CPU saw a page that is mapped: the
-//! kernel file over `walker`.
+//! kernel file over `walker`. `early_user_tests.rs` has the accesses of EL0.
 
 use crate::arch::aarch64::exceptions::{is_over, ExceptionFrame};
 use crate::smp::MAX_CPUS;
@@ -59,7 +59,6 @@ fn no_other_exception_asks_the_walker() {
         ("a TLB conflict", LOAD & !0x3f | 0x30, VA),
         ("a fault on the walk itself", LOAD & !0x3f | 0x17, VA),
         ("an instruction abort", 0x21 << 26 | 0x07, VA),
-        ("an abort of EL0", 0x24 << 26 | 0x07, VA),
         ("no address", LOAD | 1 << 10, VA),
         ("an address of a process", LOAD, 0x0000_7FFF_FFFF_F000),
         ("below the kernel", LOAD, 0xFFFF_7FFF_FFFF_FFF8),

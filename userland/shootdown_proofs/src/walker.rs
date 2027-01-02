@@ -10,12 +10,16 @@ pub enum Asked {
     Barrier,
     Read(u64),
     Write(u64),
+    UserRead(u64),
+    UserWrite(u64),
 }
 
 /// What the walker finds at every address.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Page {
     Absent,
+    /// There, and not for EL0.
+    Closed,
     ReadOnly,
     Writable,
 }
@@ -55,16 +59,40 @@ pub mod mmu {
             PAR.set(par);
         }
 
-        pub fn translate_stage1_read(va: u64) -> Result<u64, ()> {
-            ask(Asked::Read(va));
-            PAR.set(va);
-            (PAGE.get() != Page::Absent).then_some(va).ok_or(())
+        pub struct TranslationFault(Page);
+
+        impl TranslationFault {
+            pub fn is_permission_fault(&self) -> bool {
+                self.0 != Page::Absent
+            }
         }
 
-        pub fn translate_stage1_write(va: u64) -> Result<u64, ()> {
+        fn walk(va: u64, good: &[Page]) -> Result<u64, TranslationFault> {
+            good.contains(&PAGE.get()).then_some(va).ok_or(TranslationFault(PAGE.get()))
+        }
+
+        pub fn translate_stage1_read(va: u64) -> Result<u64, TranslationFault> {
+            ask(Asked::Read(va));
+            PAR.set(va);
+            walk(va, &[Page::Closed, Page::ReadOnly, Page::Writable])
+        }
+
+        pub fn translate_stage1_write(va: u64) -> Result<u64, TranslationFault> {
             ask(Asked::Write(va));
             PAR.set(va);
-            (PAGE.get() == Page::Writable).then_some(va).ok_or(())
+            walk(va, &[Page::Writable])
+        }
+
+        pub fn translate_user_read(va: u64) -> Result<u64, TranslationFault> {
+            ask(Asked::UserRead(va));
+            PAR.set(va);
+            walk(va, &[Page::ReadOnly, Page::Writable])
+        }
+
+        pub fn translate_user_write(va: u64) -> Result<u64, TranslationFault> {
+            ask(Asked::UserWrite(va));
+            PAR.set(va);
+            walk(va, &[Page::Writable])
         }
     }
 }

@@ -38,7 +38,12 @@ load or store that found no translation for a kernel address runs again when
 the walker finds the page now, for the access that was made. Every other
 exception takes the path it had. One instruction goes back for one address 8
 times within 10 ms at most. PAR_EL1 is put back, for a walk the exception came
-in between, and each CPU counts what it ran again for the log. `verification/host_mutants/early-walk.json` has a
+in between, and each CPU counts what it ran again for the log.
+
+`src/tests/early_user_tests.rs` does the same for a load, a store and a fetch
+of EL0. There the walker is asked only whether the page is there: what it
+allows is found by the instruction. A fault of EL0 on a kernel address asks
+nothing. `verification/host_mutants/early-walk.json` has a
 mutant for each rule.
 
 ## Results
@@ -78,4 +83,4 @@ cargo test --release
 cargo clippy --release --tests -- -D warnings
 ```
 
-26 tests, about 50 seconds on one core, most of it the five-CPU search.
+32 tests, about 50 seconds on one core, most of it the five-CPU search.

@@ -4,13 +4,13 @@
   "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
   "old": "esr & 0x3c == TRANSLATION",
   "new": "esr & 0x3c == TRANSLATION || esr & 0x3c == 0x0c",
-  "test": "early_walk_tests",
+  "test": "early_",
   "crate": "userland/shootdown_proofs"
  },
  {
   "name": "early-walk-any-abort",
   "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
-  "old": "!data_abort || ",
+  "old": "!(user || class == EC_DATA_ABORT_SAME) || ",
   "new": "",
   "test": "early_walk_tests",
   "crate": "userland/shootdown_proofs"
@@ -18,16 +18,16 @@
  {
   "name": "early-walk-address-of-a-process",
   "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
-  "old": " || far < KERNEL_SPACE_START",
-  "new": "",
+  "old": "else { far >= KERNEL_SPACE_START }",
+  "new": "else { true }",
   "test": "early_walk_tests",
   "crate": "userland/shootdown_proofs"
  },
  {
   "name": "early-walk-first-address-left-out",
   "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
-  "old": "far < KERNEL",
-  "new": "far <= KERNEL",
+  "old": "far >= KERNEL",
+  "new": "far > KERNEL",
   "test": "early_walk_tests",
   "crate": "userland/shootdown_proofs"
  },
@@ -42,8 +42,8 @@
  {
   "name": "early-walk-store-as-load",
   "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
-  "old": "if write { Access::Write }",
-  "new": "if write { Access::Read }",
+  "old": "(false, true) => Access::Write",
+  "new": "(false, true) => Access::Read",
   "test": "early_walk_tests",
   "crate": "userland/shootdown_proofs"
  },
@@ -106,8 +106,8 @@
  {
   "name": "early-walk-not-asked",
   "file": "src/arch/aarch64/exceptions/early_walk/mod.rs",
-  "old": "found.is_ok() && may_go_back(frame)",
-  "new": "may_go_back(frame)",
+  "old": "found && may_go_back(frame)",
+  "new": "(found || true) && may_go_back(frame)",
   "test": "early_walk_tests",
   "crate": "userland/shootdown_proofs"
  },
@@ -122,8 +122,8 @@
  {
   "name": "early-walk-barrier-after-walk",
   "file": "src/arch/aarch64/exceptions/early_walk/mod.rs",
-  "old": "    instruction_barrier();\n    let found = match access {\n        Access::Read => translate_stage1_read(frame.far),\n        Access::Write => translate_stage1_write(frame.far),\n    };\n",
-  "new": "    let found = match access {\n        Access::Read => translate_stage1_read(frame.far),\n        Access::Write => translate_stage1_write(frame.far),\n    };\n    instruction_barrier();\n",
+  "old": "    instruction_barrier();\n    let found = match access {\n        Access::Read => translate_stage1_read(frame.far).is_ok(),\n        Access::Write => translate_stage1_write(frame.far).is_ok(),\n        Access::UserRead => is_there(translate_user_read(frame.far)),\n        Access::UserWrite => is_there(translate_user_write(frame.far)),\n    };\n",
+  "new": "    let found = match access {\n        Access::Read => translate_stage1_read(frame.far).is_ok(),\n        Access::Write => translate_stage1_write(frame.far).is_ok(),\n        Access::UserRead => is_there(translate_user_read(frame.far)),\n        Access::UserWrite => is_there(translate_user_write(frame.far)),\n    };\n    instruction_barrier();\n",
   "test": "early_walk_tests",
   "crate": "userland/shootdown_proofs"
  },
@@ -138,9 +138,89 @@
  {
   "name": "early-walk-given-up-first",
   "file": "src/arch/aarch64/exceptions/handlers/sync.rs",
-  "old": "early_walk::is_over(frame)",
-  "new": "false",
+  "old": "!early_walk::is_over(frame)",
+  "new": "true",
   "test": "early_walk_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-user-fetch-left-out",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": "[0x20, 0x24]",
+  "new": "[0x24, 0x24]",
+  "test": "early_",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-user-data-left-out",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": "[0x20, 0x24]",
+  "new": "[0x20, 0x20]",
+  "test": "early_",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-user-asks-for-the-kernel",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": "if user { far & KERNEL_HALF == 0 }",
+  "new": "if user { true }",
+  "test": "early_",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-user-tag-refused",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": "far & KERNEL_HALF == 0",
+  "new": "far >> 55 == 0",
+  "test": "early_",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-user-store-as-load",
+  "file": "src/arch/aarch64/exceptions/early_walk/rule.rs",
+  "old": "(true, true) => Access::UserWrite",
+  "new": "(true, true) => Access::UserRead",
+  "test": "early_",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-user-as-the-kernel",
+  "file": "src/arch/aarch64/exceptions/early_walk/mod.rs",
+  "old": "is_there(translate_user_read(frame.far))",
+  "new": "is_there(translate_stage1_read(frame.far))",
+  "test": "early_",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-user-store-as-the-kernel",
+  "file": "src/arch/aarch64/exceptions/early_walk/mod.rs",
+  "old": "is_there(translate_user_write(frame.far))",
+  "new": "is_there(translate_stage1_write(frame.far))",
+  "test": "early_",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-user-page-not-for-this",
+  "file": "src/arch/aarch64/exceptions/early_walk/mod.rs",
+  "old": "fault.is_permission_fault()",
+  "new": "{ let _ = fault; false }",
+  "test": "early_",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-user-missing-is-there",
+  "file": "src/arch/aarch64/exceptions/early_walk/mod.rs",
+  "old": "fault.is_permission_fault()",
+  "new": "{ let _ = fault; true }",
+  "test": "early_",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-user-given-up-first",
+  "file": "src/arch/aarch64/exceptions/handlers/sync.rs",
+  "old": "        if early_walk::is_over(frame) {\n            return;\n        }\n",
+  "new": "",
+  "test": "early_",
   "crate": "userland/shootdown_proofs"
  },
  {

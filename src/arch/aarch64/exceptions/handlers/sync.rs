@@ -14,16 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Synchronous exception entries. From EL0, SVC, FP/SIMD and SME traps are
-//! handled here. From EL1, an access to a page that is mapped by now runs
-//! again. Anything else goes to the trap contract.
+//! Synchronous exception entries: SVC, FP/SIMD and SME traps of EL0, and an
+//! access to a page that is mapped by now. The rest is for the trap contract.
 
-use crate::arch::aarch64::exceptions::early_walk;
-use crate::arch::aarch64::exceptions::frame::ExceptionFrame;
+use crate::arch::aarch64::exceptions::{early_walk, frame::ExceptionFrame};
 use crate::arch::aarch64::fpu::{try_enable_for_current_task, try_sme_for_current_task};
 use crate::arch::trap::contract::deliver;
-use crate::process::accounting;
-use crate::process::signal::SIGILL;
+use crate::process::{accounting, signal::SIGILL};
 use crate::sys::serial::Line;
 
 use super::svc;
@@ -35,10 +32,9 @@ use super::svc;
 pub(crate) unsafe extern "C" fn aarch64_exc_sync_current(frame: *mut ExceptionFrame) {
     // SAFETY: the frame of the vector entry, live and unaliased (this fn contract).
     let frame = unsafe { &*frame };
-    if early_walk::is_over(frame) {
-        return;
+    if !early_walk::is_over(frame) {
+        deliver(frame)
     }
-    deliver(frame)
 }
 
 const EC_FP_ACCESS: u8 = 0x07;
@@ -82,6 +78,9 @@ fn serve_lower(frame: &mut ExceptionFrame) {
         refuse_sme(frame)
     }
     if EC_ABORT_LOWER.contains(&ec) {
+        if early_walk::is_over(frame) {
+            return;
+        }
         let pid = crate::process::current_pid().unwrap_or(0);
         accounting::bump(pid, accounting::Kind::Fault);
         accounting::bump_total(accounting::Total::Faults);

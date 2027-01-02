@@ -7,7 +7,8 @@ use crate::sys::serial::SAID;
 use crate::walker::{Page, CPU, NOW_US, PAGE, PAR};
 
 const KERNEL: [(u64, u64); 2] = [(0x25, 0xFFFF_FF50_0000_1000), (0x25, 0xFFFF_FF50_0000_1008)];
-const PLACES: [(u64, u64); 2] = KERNEL;
+const PLACES: [(u64, u64); 4] =
+    [KERNEL[0], KERNEL[1], (0x24, 0x0040_0000_1000), (0x20, 0x0040_0000_1000)];
 fn said_for(cpu: usize) -> Option<String> {
     say_run_again(false);
     let line = SAID.take().pop().unwrap();

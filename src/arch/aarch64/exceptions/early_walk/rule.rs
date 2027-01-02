@@ -19,31 +19,46 @@
 use crate::arch::aarch64::mmu::KERNEL_SPACE_START;
 
 const EC_DATA_ABORT_SAME: u64 = 0x25;
-/// DFSC without its level: a translation fault (Arm ARM, ESR_EL1, ISS of a
-/// data abort).
+/// Instruction and data aborts from EL0.
+const EC_ABORT_LOWER: [u64; 2] = [0x20, 0x24];
+/// DFSC or IFSC without its level: a translation fault (Arm ARM, ESR_EL1,
+/// ISS of a data abort and of an instruction abort).
 const TRANSLATION: u64 = 0x04;
 const WRITE: u64 = 1 << 6;
 /// Cache maintenance says write, and needs the right to read.
 const MAINTENANCE: u64 = 1 << 8;
 /// FAR_EL1 does not hold the address.
 const NO_ADDRESS: u64 = 1 << 10;
+/// Set in an address TTBR1 translates; the byte above it is a tag.
+const KERNEL_HALF: u64 = 1 << 55;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Access {
     Read,
     Write,
+    UserRead,
+    UserWrite,
 }
 
-/// The access to ask about: a load or store of the kernel, to a kernel
-/// address, that found no translation. None for every other exception.
+/// The access to ask about, one that found no translation: a load or store of
+/// the kernel to a kernel address, or a load, store or fetch of EL0 in its own
+/// half. None for every other exception. A process that reaches for a kernel
+/// address is not asked for: the time to its signal would tell what is mapped.
 pub fn asks(esr: u64, far: u64) -> Option<Access> {
-    let data_abort = esr >> 26 & 0x3f == EC_DATA_ABORT_SAME;
+    let class = esr >> 26 & 0x3f;
+    let user = EC_ABORT_LOWER.contains(&class);
+    let own = if user { far & KERNEL_HALF == 0 } else { far >= KERNEL_SPACE_START };
     let untranslated = esr & 0x3c == TRANSLATION;
-    if !data_abort || !untranslated || esr & NO_ADDRESS != 0 || far < KERNEL_SPACE_START {
+    if !(user || class == EC_DATA_ABORT_SAME) || !untranslated || esr & NO_ADDRESS != 0 || !own {
         return None;
     }
     let write = esr & WRITE != 0 && esr & MAINTENANCE == 0;
-    Some(if write { Access::Write } else { Access::Read })
+    Some(match (user, write) {
+        (false, false) => Access::Read,
+        (false, true) => Access::Write,
+        (true, false) => Access::UserRead,
+        (true, true) => Access::UserWrite,
+    })
 }
 
 /// The fault this CPU went back from last, when it first did, and how many
