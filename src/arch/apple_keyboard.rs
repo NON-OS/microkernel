@@ -22,13 +22,15 @@ pub(crate) fn apple_keyboard() -> Option<Result<(), &'static str>> {
     #[cfg(all(feature = "nonos-capsule-driver-apple-hid", target_arch = "aarch64"))]
     {
         use crate::arch::aarch64::apple::mtp::{
-            described, keyboard_waits_for, left_out, DRIVER_ENDED,
+            described, keyboard_waits_for, left_out, unread, DRIVER_ENDED, DRIVER_UNREAD,
         };
         use crate::hardware::apple_hid_capsule::shared_state;
         use crate::userspace::init::gave_up;
         if left_out().is_some() || !matches!(described(), None | Some(Ok(None))) {
             let ended = || gave_up(shared_state).then_some(DRIVER_ENDED);
-            return Some(keyboard_waits_for().or_else(ended).map_or(Ok(()), Err));
+            let waits = || unread().then_some(DRIVER_UNREAD);
+            let why = keyboard_waits_for().or_else(ended).or_else(waits);
+            return Some(why.map_or(Ok(()), Err));
         }
     }
     None

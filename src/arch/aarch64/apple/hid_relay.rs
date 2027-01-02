@@ -101,6 +101,11 @@ impl Relay {
         self.said = said;
     }
 
+    /// Whether a process has read from here.
+    pub fn was_read(&self) -> bool {
+        self.reader.is_some()
+    }
+
     /// Put a record of a known kind and length in, if there is room.
     fn offer(&mut self, kind: u8, iface: u8, bytes: &[u8]) -> bool {
         let seq = self.seq;

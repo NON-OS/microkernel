@@ -35,10 +35,22 @@ pub enum Reached {
     Hello,
     Endpoints,
     Running,
+    /// Only packets out of form came.
+    Garbled,
+    /// Whole packets came and named no interface.
+    Nameless,
+    /// It named others and not the keyboard.
+    Others,
     /// The transport named the keyboard, not all of it yet.
     Named,
     Enabling,
     NotEnabled,
+    /// It did not answer the enable of the keyboard.
+    Unanswered,
+    /// Its FIFO did not take a command whole.
+    Untaken,
+    /// It said the keyboard is ready with an error.
+    Unready,
     Enabled,
 }
 

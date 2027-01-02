@@ -86,5 +86,16 @@
   "args": [
    "--offline"
   ]
+ },
+ {
+  "name": "apple-restart-an-unread-keyboard-is-up",
+  "file": "src/arch/apple_keyboard.rs",
+  "old": ".or_else(ended).or_else(waits)",
+  "new": ".or_else(ended)",
+  "crate": "userland/kernel_proofs",
+  "test": "supervisor_driver",
+  "args": [
+   "--offline"
+  ]
  }
 ]

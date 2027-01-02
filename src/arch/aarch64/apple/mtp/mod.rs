@@ -26,8 +26,8 @@ mod service;
 mod state;
 mod windows;
 
-pub use super::mtp_state_words::DRIVER_ENDED;
+pub use super::mtp_state_words::{DRIVER_ENDED, DRIVER_UNREAD};
 pub use described::{describe, describe_left_out, described, left_out};
-pub use run::RELAY;
+pub use run::{unread, RELAY};
 pub use service::step;
 pub use state::keyboard_waits_for;

@@ -1,7 +1,7 @@
 # When the built-in keyboard does not come up
 
 On an Apple Mac the keyboard row of the boot census is up, or missing with one
-sentence and a K code ([`mtp_state_words.rs:30`](../../src/arch/aarch64/apple/mtp_state_words.rs#L30 "words")). It is in the boot log as a `[CENSUS]`
+sentence and a K code ([`mtp_state_words.rs:33`](../../src/arch/aarch64/apple/mtp_state_words.rs#L33 "words")). It is in the boot log as a `[CENSUS]`
 line ([`run.rs:82`](../../src/hardware/boot_census/run.rs#L82 "say")) and in About, under System, Devices. Without a keyboard and a trackpad
 neither can be opened: note the code while the log is on the screen. The USB-C
 ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard helps.
@@ -10,9 +10,14 @@ ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard he
 |---|---|---|
 | K0 | MTP, the coprocessor of the keyboard, is not started yet | wait, then report |
 | K1, K2, K3 | started; said hello; named its endpoints | 2 seconds later it is up, or K27 to K33 |
-| K4, K5 | it runs, and has not named the keyboard, or not all of it | restart, then report |
-| K7 | the keyboard is asked for, no answer yet | wait a second: it is up or K8 |
-| K8 | MTP refused the keyboard or did not answer | restart, then report |
+| K4, K5 | it runs: nothing came on its HID channel; the keyboard is not named whole | restart, then report |
+| K7 | the keyboard is asked for, no answer yet | wait a second: it is up, K8, K13 or K14 |
+| K8 | MTP refused the keyboard | restart, then report |
+| K9 | MTP and the keyboard are up; no driver has read from them | wait, then report the `DRIVER-APPLE-HID` lines |
+| K10, K11, K12 | what MTP sends: only packets out of form; none naming an interface; other interfaces alone | report with the `[MTP]` lines |
+| K13 | MTP did not answer the enable of the keyboard | restart, then report |
+| K14 | the FIFO to MTP has no room for a command | as K10 |
+| K15 | MTP says the keyboard is ready with an error | report with the `[MTP] event` lines |
 | K20 | the kernel could not read MTP in the device tree | install stage and kernel of one build |
 | K21 | the first stage did not hand over the window that starts MTP | as K20: the stage is older |
 | K22 | the kernel has no IOMMU domain for MTP | report with the `[DART]` lines |

@@ -26,6 +26,9 @@ pub const WORDS_MAX: usize = 87;
 pub const DRIVER_ENDED: &str =
     "built-in: its driver ended too often, off until the next restart (K36)";
 
+/// MTP is up and no process has read from it yet.
+pub const DRIVER_UNREAD: &str = "built-in: MTP is up, its driver has not read from it yet (K9)";
+
 /// None once the keyboard is enabled.
 pub fn words(reached: Reached, off: Option<Off>) -> Option<&'static str> {
     let Some(off) = off else { return waiting(reached) };
@@ -65,9 +68,15 @@ fn waiting(reached: Reached) -> Option<&'static str> {
         Reached::Hello => "built-in: MTP said hello, no endpoints yet (K2)",
         Reached::Endpoints => "built-in: MTP named its endpoints, not powered on yet (K3)",
         Reached::Running => "built-in: MTP runs and has not named the keyboard (K4)",
+        Reached::Garbled => "built-in: MTP runs and sends only packets out of form (K10)",
+        Reached::Nameless => "built-in: MTP runs, sends packets and names no interface (K11)",
+        Reached::Others => "built-in: MTP named other interfaces and no keyboard (K12)",
         Reached::Named => "built-in: MTP has not named the whole keyboard yet (K5)",
         Reached::Enabling => "built-in: the keyboard is asked for, no answer yet (K7)",
         Reached::NotEnabled => "built-in: MTP did not enable the keyboard (K8)",
+        Reached::Unanswered => "built-in: MTP did not answer the enable of the keyboard (K13)",
+        Reached::Untaken => "built-in: the FIFO to MTP does not take a command (K14)",
+        Reached::Unready => "built-in: MTP says the keyboard started with an error (K15)",
         Reached::Enabled => return None,
     })
 }

@@ -80,3 +80,9 @@ fn the_row_says_it_once_mtp_itself_has_nothing_to_say() {
     assert!(ROW.contains("keyboard_waits_for().or_else(ended)"));
     assert!(WATCH.contains("w.gave_up && w.state_fn as usize == state_fn as usize"));
 }
+
+#[test]
+fn a_driver_that_never_read_is_told_last() {
+    assert!(ROW.contains("unread().then_some(DRIVER_UNREAD)"));
+    assert!(ROW.contains("keyboard_waits_for().or_else(ended).or_else(waits)"));
+}

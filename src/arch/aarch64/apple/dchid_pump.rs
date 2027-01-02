@@ -48,6 +48,10 @@ pub struct Pump {
     sent_at: u64,
     /// Packets refused: a header out of form or a wrong sum.
     pub refused: u32,
+    /// Packets taken whole.
+    pub taken: u32,
+    /// A command failed that the FIFO had not taken whole, and has not since.
+    pub stuck: bool,
 }
 
 impl Default for Pump {
@@ -61,6 +65,8 @@ impl Default for Pump {
             tx_sent: 0,
             sent_at: 0,
             refused: 0,
+            taken: 0,
+            stuck: false,
         }
     }
 }
@@ -84,6 +90,7 @@ impl Pump {
         // Also one the FIFO has not taken whole: it may never take the rest.
         if start.waiting() && now.saturating_sub(self.sent_at) >= COMMAND_NS {
             start.timed_out();
+            self.stuck = self.tx_sent < self.tx_len;
         }
         if self.tx_sent == self.tx_len {
             if let Some(n) = start.next_command(&mut self.tx) {
@@ -91,6 +98,7 @@ impl Pump {
             }
         }
         self.tx_sent += ch.send(&self.tx[self.tx_sent..self.tx_len]);
+        self.stuck &= self.tx_sent < self.tx_len;
         while self.have < self.want {
             let got = ch.recv(&mut self.rx[self.have..self.want]);
             if got == 0 {
@@ -114,6 +122,7 @@ impl Pump {
         let n = self.have;
         (self.have, self.want) = (0, HDR_LEN);
         if route(&self.rx[..n], start, report, action)? {
+            self.taken = self.taken.saturating_add(1);
             return Ok(true);
         }
         self.refused = self.refused.saturating_add(1);

@@ -34,13 +34,12 @@ unmapped, then freed, and then the domain is dropped, which turns the stream off
 frees its tables. A run whose unmap failed is never freed
 ([`coproc_memory.rs:131`](../../src/arch/aarch64/apple/coproc_memory.rs#L131 "kept")). The keyboard is then off until the next restart.
 
-The boot census shows this: its keyboard row is up once MTP enabled the keyboard,
-until then missing with one sentence and a code for the step ([`words`](../../src/arch/aarch64/apple/mtp_state_words.rs#L30 "words")).
-K0 to K5, K7 and K8 name what is waited for, K20 to K26 what stopped the start, K27 to K29 what
-a silent MTP had said, K30 to K33 how one that talked failed. Where a start ran out of time, K37 to K42 say
-what its CPU and the power states read then ([`why`](../../src/arch/aarch64/apple/mtp_why.rs#L42 "why")). K34 and K35 tell that the
-first stage left MTP out, unread or without its DART
-([`left_out`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L36 "left_out")). No key is told.
+The boot census shows this: its keyboard row is up once MTP enabled the keyboard and a
+driver read from it, until then missing with one sentence and a code ([`words`](../../src/arch/aarch64/apple/mtp_state_words.rs#L33 "words")).
+[input-codes.md](input-codes.md) lists the codes. A start that ran out of time is told by what
+its CPU and the power states read then ([`why`](../../src/arch/aarch64/apple/mtp_why.rs#L45 "why")), a keyboard that stays away by what the
+transport sent, took and answered ([`transport`](../../src/arch/aarch64/apple/mtp_why.rs#L65 "transport")). K34 and K35 tell that the first stage
+left MTP out ([`left_out`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L36 "left_out")). No key is told.
 
 The layout is that of Asahi the Linux driver (AsahiLinux/linux at 201be96,
 `drivers/soc/apple/dockchannel.c`). The device tree gives its config window,
@@ -109,7 +108,7 @@ a block longer than what is left. An interface of 16 or more, or a field cut sho
 ## The start
 
 Each interface MTP announces is enabled once its announcement is whole, in the
-order they come and whatever becomes of another ([`dchid_start.rs:87`](../../src/arch/aarch64/apple/dchid_start.rs#L87 "enable")), as
+order they come and whatever becomes of another ([`dchid_start.rs:93`](../../src/arch/aarch64/apple/dchid_start.rs#L93 "enable")), as
 macOS 26.7.3 (25G342) was seen to do on the M5. Linux enables STM first and the
 rest once STM is ready. Whether the firmware keeps the keyboard quiet until STM
 runs is not known. A ready event with a status other than 0 is said and not

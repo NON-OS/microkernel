@@ -31,6 +31,7 @@ use super::super::dchid_start::Start;
 use super::super::hid_relay::{Relay, KIND_FEATURE};
 use super::super::mtp_hold::Hold;
 use super::super::mtp_state::{Off, Reached};
+use super::super::mtp_why::transport;
 use super::super::rtkit_session::Event;
 use super::driver::Mtp;
 use super::heard;
@@ -41,6 +42,11 @@ use crate::sys::boot_log;
 /// The channel the HID capsule reads the HID bytes of MTP from; None until MTP
 /// is up.
 pub static RELAY: Mutex<Option<Relay>> = Mutex::new(None);
+
+/// MTP is up and no process has read from it.
+pub fn unread() -> bool {
+    RELAY.lock().as_ref().is_some_and(|r| !r.was_read())
+}
 
 /// MTP and the HID transport over it.
 pub struct Running {
@@ -95,7 +101,7 @@ impl Running {
     }
 
     pub fn reached(&self) -> Reached {
-        Reached::of(&self.hid.ifaces)
+        transport(&self.hid, &self.pump)
     }
 
     /// Take MTP down: its CPU halted, its runs unmapped, then freed, then its domain

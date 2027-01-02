@@ -15,10 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Closer to why MTP stands still than its step alone: what its CPU and the
-//! power states said when a start ran out of time. Pure.
+//! power states said when a start ran out of time, and what the HID transport
+//! has sent, taken and answered since. Pure.
 
 use super::asc_cpu::{Words, CPU_RUN};
-use super::mtp_state::Off;
+use super::dchid_pump::Pump;
+use super::dchid_start::Start;
+use super::mtp_state::{Off, Reached};
 use super::rtkit_boot::Phase;
 
 /// Either bit of the status word set reads as an idle CPU (macOS 26.7.3,
@@ -55,5 +58,20 @@ impl Stood {
             Phase::Running => Off::IopPower,
             _ => off,
         }
+    }
+}
+
+/// How far the keyboard is with RTKit running.
+pub fn transport(hid: &Start, pump: &Pump) -> Reached {
+    let named = |name: &[u8]| hid.ifaces.iter().position(|i| i.is_some_and(|i| i.name() == name));
+    let of_keyboard = |bits: u16| named(b"keyboard").is_some_and(|i| bits & 1 << i != 0);
+    match Reached::of(&hid.ifaces) {
+        Reached::Running if hid.ifaces.iter().any(Option::is_some) => Reached::Others,
+        Reached::Running if pump.taken > 0 => Reached::Nameless,
+        Reached::Running if pump.refused > 0 => Reached::Garbled,
+        Reached::Enabling | Reached::NotEnabled if pump.stuck => Reached::Untaken,
+        Reached::NotEnabled if of_keyboard(hid.unanswered) => Reached::Unanswered,
+        Reached::Enabled if of_keyboard(hid.unready) => Reached::Unready,
+        reached => reached,
     }
 }

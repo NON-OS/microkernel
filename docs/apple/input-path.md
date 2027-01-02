@@ -33,14 +33,14 @@ as an MTP that is described.
 
 ## Running the transport
 
-[`Pump::step`](../../src/arch/aarch64/apple/dchid_pump.rs#L76 "step") runs one round. It sends what the start has
+[`Pump::step`](../../src/arch/aarch64/apple/dchid_pump.rs#L82 "step") runs one round. It sends what the start has
 queued, a packet at a time, resumed where the FIFO filled. It takes in
 what the FIFO holds, a header and then the rest that header says, into a
 buffer of the largest packet a header can describe (8 + 0xfffc + 4
 bytes, [`PACKET_MAX`](../../src/arch/aarch64/apple/dchid_pump.rs#L37 "PACKET_MAX")). A whole packet is decoded: a reply closes the command it answers,
 an event goes to the start, a device report to the caller. A packet
 refused, a header out of form or a wrong sum, is counted and dropped, and
-reading goes on from the next byte ([`dchid_pump.rs:107`](../../src/arch/aarch64/apple/dchid_pump.rs#L107 "refused")). Either
+reading goes on from the next byte ([`dchid_pump.rs:115`](../../src/arch/aarch64/apple/dchid_pump.rs#L115 "refused")). Either
 ends the round, so a FIFO that reads as all ones holds nobody
 ([test](../../userland/apple_proofs/src/dchid_pump_dead_tests.rs#L49 "a_step_ends_when_every_register_reads_all_ones")). A command unanswered, or not taken whole by the FIFO,
 for a second, the Linux `COMMAND_TIMEOUT_MS`, fails ([`COMMAND_NS`](../../src/arch/aarch64/apple/dchid_pump.rs#L38 "COMMAND_NS")).
@@ -71,14 +71,14 @@ were before. It cannot ask the keyboard, since its one call only reads
 records; nothing in NONOS sets the Caps Lock light of this keyboard yet, so
 a restart changes nothing about the light.
 
-[`mtp::Running`](../../src/arch/aarch64/apple/mtp/run.rs#L46 "Running") holds MTP once it is up, and [`mtp::step`](../../src/arch/aarch64/apple/mtp/service.rs#L44 "step") polls it, from the
+[`mtp::Running`](../../src/arch/aarch64/apple/mtp/run.rs#L52 "Running") holds MTP once it is up, and [`mtp::step`](../../src/arch/aarch64/apple/mtp/service.rs#L44 "step") polls it, from the
 loop of init and before each read of the driver, so a key waits for neither.
 Each poll serves its RTKit session and runs the HID transport; every interface
-descriptor and report goes into [`mtp::RELAY`](../../src/arch/aarch64/apple/mtp/run.rs#L43 "RELAY"), which is made when MTP
-comes up and closed when it goes down ([`run.rs:55`](../../src/arch/aarch64/apple/mtp/run.rs#L55 "RELAY"), [`run.rs:104`](../../src/arch/aarch64/apple/mtp/run.rs#L104 "RELAY")). Messages MTP sends on its own
+descriptor and report goes into [`mtp::RELAY`](../../src/arch/aarch64/apple/mtp/run.rs#L44 "RELAY"), which is made when MTP
+comes up and closed when it goes down ([`run.rs:61`](../../src/arch/aarch64/apple/mtp/run.rs#L61 "RELAY"), [`run.rs:110`](../../src/arch/aarch64/apple/mtp/run.rs#L110 "RELAY")). Messages MTP sends on its own
 RTKit endpoints carry nothing the kernel uses and are dropped
-([`run.rs:66`](../../src/arch/aarch64/apple/mtp/run.rs#L66 "App")). Taking MTP down closes the relay, unmaps its runs, frees
-them, then drops its domain ([`stop`](../../src/arch/aarch64/apple/mtp/run.rs#L103 "stop")).
+([`run.rs:72`](../../src/arch/aarch64/apple/mtp/run.rs#L72 "App")). Taking MTP down closes the relay, unmaps its runs, frees
+them, then drops its domain ([`stop`](../../src/arch/aarch64/apple/mtp/run.rs#L109 "stop")).
 
 The decoders are split from the USB transport
 ([`userland/hid_decode`](../../userland/capsule_driver_usb_hid/Cargo.toml#L24 "nonos_hid_decode")).

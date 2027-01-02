@@ -80,6 +80,16 @@ impl Mtp {
         }
     }
 
+    pub fn pump(&self) -> &Pump {
+        &self.pump
+    }
+
+    /// A header out of form.
+    pub fn garble(&mut self) {
+        self.fifo.inbound.borrow_mut().extend([0xff; 8]);
+        self.step();
+    }
+
     pub fn event(&mut self, d: &[u8]) {
         self.packet(0, CHANNEL_REPORT, 0, 0, 0, d);
     }

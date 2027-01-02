@@ -104,7 +104,10 @@ impl Start {
 
     /// The outstanding command had no answer in time: it failed.
     pub fn timed_out(&mut self) {
-        if self.outstanding.is_some() {
+        if let Some(c) = self.outstanding {
+            if let Then::Enabled(i) = c.then {
+                self.unanswered |= 1 << i;
+            }
             self.finish(false, &[]);
         }
     }

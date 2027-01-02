@@ -44,6 +44,10 @@ pub struct Start {
     /// command is refused: an acknowledgement says only what was done.
     pub gpio_pulse: bool,
     pub(super) heard: Heard,
+    /// Interfaces whose enable had no answer, one bit each.
+    pub(super) unanswered: u16,
+    /// Interfaces that last said they are ready with an error, one bit each.
+    pub(super) unready: u16,
 }
 
 impl Default for Start {
@@ -57,6 +61,8 @@ impl Default for Start {
             answer: None,
             gpio_pulse: false,
             heard: Heard::default(),
+            unanswered: 0,
+            unready: 0,
         }
     }
 }
@@ -89,6 +95,8 @@ impl Start {
                 Ok(None)
             }
             Event::Ready { iface } => {
+                self.unready =
+                    self.unready & !(1 << iface) | u16::from(ready_status(raw) != 0) << iface;
                 // Ready before it is announced whole, it is still to be enabled.
                 let f = self.ifaces[usize::from(iface)].as_mut();
                 let f = f.filter(|f| f.phase != Phase::Announcing && ready_status(raw) == 0);

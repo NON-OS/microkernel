@@ -130,5 +130,148 @@
   "args": [
    "--offline"
   ]
+ },
+ {
+  "name": "mtp-why-others-named-is-silence",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "Reached::Running if hid.ifaces.iter().any(Option::is_some) => Reached::Others,\n        ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_transport_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-packets-without-a-name-is-silence",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "Reached::Running if pump.taken > 0 => Reached::Nameless,\n        ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_transport_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-garbled-is-silence",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "Reached::Running if pump.refused > 0 => Reached::Garbled,\n        ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_transport_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-a-full-fifo-is-no-answer",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "Reached::Enabling | Reached::NotEnabled if pump.stuck => Reached::Untaken,\n        ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_transport_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-no-answer-is-a-refusal",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "Reached::NotEnabled if of_keyboard(hid.unanswered) => Reached::Unanswered,\n        ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_transport_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-any-interface-unanswered-counts",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "if of_keyboard(hid.unanswered)",
+  "new": "if hid.unanswered != 0",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_transport_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-any-interface-with-an-error-counts",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "if of_keyboard(hid.unready)",
+  "new": "if hid.unready != 0",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_transport_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-ready-with-an-error-is-up",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "Reached::Enabled if of_keyboard(hid.unready) => Reached::Unready,\n        ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_transport_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-an-error-stays-for-good",
+  "file": "src/arch/aarch64/apple/dchid_start.rs",
+  "old": "self.unready & !(1 << iface) |",
+  "new": "self.unready |",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_transport_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-a-stuck-fifo-stays-so",
+  "file": "src/arch/aarch64/apple/dchid_pump.rs",
+  "old": "self.stuck &= self.tx_sent < self.tx_len;",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_transport_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-any-late-command-is-stuck",
+  "file": "src/arch/aarch64/apple/dchid_pump.rs",
+  "old": "self.stuck = self.tx_sent < self.tx_len;",
+  "new": "self.stuck = true;\n            self.tx_len = self.tx_sent + usize::from(self.tx_sent == self.tx_len);",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_transport_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-a-packet-taken-is-not-counted",
+  "file": "src/arch/aarch64/apple/dchid_pump.rs",
+  "old": "self.taken = self.taken.saturating_add(1);",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_transport_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-an-unread-relay-counts-as-read",
+  "file": "src/arch/aarch64/apple/hid_relay.rs",
+  "old": "self.reader.is_some()",
+  "new": "true",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_transport_tests",
+  "args": [
+   "--offline"
+  ]
  }
 ]
