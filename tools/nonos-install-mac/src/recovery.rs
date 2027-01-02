@@ -85,9 +85,9 @@ finish() {{
 trap finish EXIT
 
 say "checking this is NONOS's paired one true recoveryOS (bputil -d)"
-bputil -d -v "$VGID" >/tmp/nonos-bp.txt
-grep -q ': Paired' /tmp/nonos-bp.txt || {{ say "not NONOS's paired recoveryOS: choose NONOS at startup"; exit 1; }}
-grep -q 'one true recoveryOS' /tmp/nonos-bp.txt || {{ say "not 1TR: hold the power button from off"; exit 1; }}
+POLICY="$(bputil -d -v "$VGID")"
+echo "$POLICY" | grep -q ': Paired' || {{ say "not NONOS's paired recoveryOS: choose NONOS at startup"; exit 1; }}
+echo "$POLICY" | grep -q 'one true recoveryOS' || {{ say "not 1TR: hold the power button from off"; exit 1; }}
 
 # Each volume by UUID, held to NONOS's group and its name before anything
 # touches it, and again before kmutil.

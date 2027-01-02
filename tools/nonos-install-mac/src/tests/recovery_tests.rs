@@ -221,6 +221,15 @@ fn a_volume_of_another_group_or_name_stops_the_script_before_either_command() {
 }
 
 #[test]
+fn the_script_keeps_no_file_but_its_log_in_tmp() {
+    // Under a fixed name there, a second run empties what the first reads.
+    let (sys, data) = (uuid_of("disk3s8"), uuid_of("disk3s7"));
+    let s = script(&target(NONOS_GROUP, &sys, &data), "nonos-install-mac 0.1.0").unwrap();
+    let kept: Vec<&str> = s.lines().filter(|l| l.contains("/tmp")).collect();
+    assert_eq!(kept, ["LOG=/tmp/nonos-recovery.log"]);
+}
+
+#[test]
 fn the_script_is_valid_sh() {
     let (sys, data) = (uuid_of("disk3s8"), uuid_of("disk3s7"));
     let s = script(&target(NONOS_GROUP, &sys, &data), "nonos-install-mac 0.1.0").unwrap();
