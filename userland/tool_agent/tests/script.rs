@@ -148,3 +148,18 @@ fn tests_that_print_ok_in_a_run_that_exits_with_a_failure_do_not_pass() {
     assert!(v.failed >= 1);
     assert!(text.contains("exit=3"), "{text}");
 }
+
+#[test]
+fn every_file_a_shell_box_lays_is_read_only() {
+    let files = vec![
+        ("calc.c".to_string(), b"int add(int a, int b) { return a + b; }\n".to_vec()),
+        ("main.c".to_string(), b"int main(void) { return 0; }".to_vec()),
+    ];
+    let build = nonos_agent::script::build_of(agent_run::Lang::C).unwrap();
+    let s = nonos_agent::script::driver_sh(build, &files, "test_main.c", "int x;\n", "w", true);
+    for f in ["'calc.c'", "'main.c'", "'test_main.c'"] {
+        let laid = s.find(&format!("cat > {f}")).unwrap();
+        let locked = s.find(&format!("chmod 444 {f}")).unwrap();
+        assert!(laid < locked, "{s}");
+    }
+}

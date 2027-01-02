@@ -29,13 +29,13 @@ with no network. `agent` alone says how ([words.rs](src/words.rs#L25 "USAGE")).
    trying: the person sees the file, that the sealed test passed and the
    words of the reviewer, and types yes to ship it as it is; anything else,
    or the end of input, ends the task unshipped. The log records the
-   decision of the person ([drive.rs](src/drive.rs#L329 "decide")). A call
+   decision of the person ([drive.rs](src/drive.rs#L331 "decide")). A call
    the file answers with another value than the reviewer expects, of a file
    the sealed test passed, is asked of the person: they see the call, what
    the file gives and what the reviewer expects, and type yes if the value
    of the file is right, and it ships; anything else holds the reviewer
    right, and the coder tries again; the end of input, nobody to ask, ends
-   the task unshipped ([drive.rs](src/drive.rs#L354 "ask_value")).
+   the task unshipped ([drive.rs](src/drive.rs#L356 "ask_value")).
 5. Each step is printed as it happens: who works, the words of the model as
    they come, each diff, each test run with its output, each retry and its
    reason, and the file shipped ([print.rs](src/print.rs#L28 "Printer")).
@@ -67,7 +67,7 @@ in the image of the toolchain, `linux --box strict --in rust sh -s`,
 lays the files, builds the test (`rustc --test`, `gcc` with the test and
 the file, or `go test -c`), runs it, counts `test ... ok` and `FAILED`
 lines, `ok` and `not ok` lines, or `--- PASS` and `--- FAIL` lines, and prints the verdict line as the Python script does
-([script.rs](src/script.rs#L278 "driver_sh")). A build that fails is a failed
+([script.rs](src/script.rs#L282 "driver_sh")). A build that fails is a failed
 try, and the coder is told what the compiler said. The image must be
 installed from the stick; a box that finds no image says so.
 
@@ -92,7 +92,7 @@ test links at `/usr/lib/go/nonos-std`, built by its own go at the build of
 the image with [go_std.sh](go_std.sh) (61 MB in the image, 9.4 s, 286
 MiB on the host), and the box links it into the folder of the run and
 compiles only the files of the run there, one job at a time, without vet
-or cgo ([script.rs](src/script.rs#L213 "GO_BEFORE")). Measured in a 16 MiB
+or cgo ([script.rs](src/script.rs#L214 "GO_BEFORE")). Measured in a 16 MiB
 tmpfs standing for the `/tmp` of the box: 3.5 MiB at the peak for a test
 of the packages prebuilt, 7.6 MiB for one that compiles `math/big` besides,
 and 106 to 119 MiB of memory, on a 4 GB machine as on an 8 GB one. A go
@@ -130,7 +130,7 @@ memory for a coder model, or engine.tide is not running, so nothing was started
 memory, stops half way, or runs past its time: the line of agent_run says so.
 A goal with a file not shipped ends with "The goal was not met: nothing was
 shipped." or "The goal was met in part: 1 of 2 files shipped."
-([drive.rs](src/drive.rs#L371 "goal_sentence")).
+([drive.rs](src/drive.rs#L373 "goal_sentence")).
 A box that does not start says why ([boxed.rs](src/boxed.rs#L95 "not_started")); one killed at its
 time limit or that ends with no verdict costs the try. Ctrl+C ends the
 program: the box ends with it, since a box is a run of its caller, and

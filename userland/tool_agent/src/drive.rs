@@ -249,6 +249,8 @@ pub fn goal_in<W: Write>(
                     let mut shown = Shown { to: out, task: tag(i) };
                     let line = format!("{used} shipped; {}, which uses it, starts", runs[i].target);
                     shown.line(Role::Run, &line);
+                    let text = runs[d].shipped_text().unwrap_or("").as_bytes().to_vec();
+                    runs[i].lay(&used, &text);
                     let sealed = runs[i].sealed.clone();
                     let mut tbox = boxes.test_box(i + 1, &sealed);
                     runs[i].red_first(tbox.as_mut(), &mut shown, now);

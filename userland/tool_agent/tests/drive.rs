@@ -705,3 +705,63 @@ fn a_task_whose_used_file_is_not_shipped_ends_unshipped_unwritten() {
     assert!(!g.out.contains("writes words.py"), "{}", g.out);
     assert!(!g.model.asked.iter().any(|a| a.starts_with("You write") && a.contains("words.py")));
 }
+
+/// A program of words that calls the calc.py the first task ships.
+const TWICE: &str =
+    "FILE: words.py\n```python\nimport calc\n\n\ndef twice(s):\n    return calc.add(s, s)\n```\n";
+
+#[test]
+fn the_file_a_task_uses_is_laid_read_only_in_its_box_and_shown_to_the_coder() {
+    let plan = plan_uses().replace(
+        "self.assertEqual(words.up('ab'), 'AB')",
+        "self.assertEqual(words.twice('ab'), 'abab')",
+    );
+    let model = Model {
+        plans: [Ok(plan)].into(),
+        files: files(&[("calc.py", &[RIGHT]), ("words.py", &[TWICE])]),
+        room: 2,
+        ..Model::default()
+    };
+    let g = run("laid", model, Some("yes"));
+    assert_eq!(g.code, 0, "{}", g.out);
+    assert!(g.out.contains("tester 2: test_words.py: 0 passed, 1 failed, 1 ms, before any code"));
+    assert!(g.out.contains("tester 2: test_words.py: 1 passed, 0 failed"), "{}", g.out);
+    let ask = g
+        .model
+        .asked
+        .iter()
+        .find(|a| a.starts_with("You write") && a.contains("words.py"))
+        .unwrap();
+    assert!(
+        ask.contains("words.py uses calc.py, shipped already; it is laid beside it, read-only.")
+            && ask.contains("def add(a, b):\n    return a + b\n"),
+        "{ask}"
+    );
+    use std::os::unix::fs::PermissionsExt;
+    let laid = format!("{}/drive-laid-2/calc.py", env!("CARGO_TARGET_TMPDIR"));
+    let mode = std::fs::metadata(&laid).unwrap().permissions().mode() & 0o777;
+    assert_eq!(mode, 0o444, "{laid}");
+    assert_eq!(std::fs::read(&laid).unwrap(), b"def add(a, b):\n    return a + b\n");
+}
+
+#[test]
+fn the_check_of_an_objection_runs_with_the_file_the_task_uses_laid() {
+    let plan = plan_uses().replace(
+        "self.assertEqual(words.up('ab'), 'AB')",
+        "self.assertEqual(words.twice('ab'), 'abab')",
+    );
+    let model = Model {
+        plans: [Ok(plan)].into(),
+        files: files(&[("calc.py", &[RIGHT]), ("words.py", &[TWICE])]),
+        reviews: [
+            Ok("APPROVE".into()),
+            Ok("REJECT: it fails for one letter\nINPUT: twice('a')\nEXPECT: 'aa'".into()),
+        ]
+        .into(),
+        room: 2,
+        ..Model::default()
+    };
+    let g = run("laid-check", model, Some("yes"));
+    assert_eq!(g.code, 0, "{}", g.out);
+    assert!(g.out.contains("the box ran twice('a') and got 'aa', as the reviewer expects, so the objection is not held"), "{}", g.out);
+}

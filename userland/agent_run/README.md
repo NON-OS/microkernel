@@ -27,7 +27,9 @@ edit, each test run, the close and the build.
 module and the sealed test that proves it, written by the model for the
 person to read before any code is asked for. A second task may use the file of the first
 (`TASK main.rs USES calc.rs`): its run waits until that file ships, and
-ends unshipped, unwritten, when it does not. A plan is refused by name when
+ends unshipped, unwritten, when it does not. The file it uses is laid beside its target in
+each of its boxes, the check of an objection included, and shown to the
+coder to call; each box lays every file read-only (`chmod 444`). A plan is refused by name when
 a task file is not a module name of the folder, a test is not
 `test_<module>.py`, does not import its module or holds no unittest test, or
 two tasks name the same file. `review.rs` is the reviewer: a version the

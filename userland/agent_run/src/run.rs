@@ -102,6 +102,9 @@ pub struct Run {
     asking: Option<(Question, String)>,
     /// The language of the file and its sealed test.
     lang: Lang,
+    /// Files shipped by the task this one uses, laid read-only beside the
+    /// target in each box of the run.
+    laid: Vec<(String, Vec<u8>)>,
 }
 
 impl Run {
@@ -133,6 +136,7 @@ impl Run {
             deciding: None,
             asking: None,
             lang: Lang::Python,
+            laid: Vec::new(),
         }
     }
 
@@ -145,6 +149,18 @@ impl Run {
     /// The language of the run.
     pub fn lang(&self) -> Lang {
         self.lang
+    }
+
+    /// Lays `bytes`, the file `path` an earlier task shipped, beside the
+    /// target in each box of the run, read-only, and shows it to the coder.
+    pub fn lay(&mut self, path: &str, bytes: &[u8]) {
+        self.laid.retain(|(p, _)| p != path);
+        self.laid.push((path.to_string(), bytes.to_vec()));
+    }
+
+    /// The text the run shipped, once it has.
+    pub fn shipped_text(&self) -> Option<&str> {
+        matches!(self.ended, Some(Ended::Shipped { .. })).then_some(self.written.as_str())
     }
 
     /// The run, with a reviewer reading each version the sealed test passed.
@@ -252,7 +268,7 @@ impl Run {
             Role::Tester,
             &format!("runs {} before any code; it must fail", self.sealed.path),
         );
-        let v = match tbox.run(&[]) {
+        let v = match tbox.run(&self.laid) {
             Ok(v) => v,
             Err(end) => {
                 self.log.box_ended(t, &end);
@@ -323,13 +339,18 @@ impl Run {
         }
         self.tries += 1;
         show.line(Role::Coder, &format!("writes {} (try {})", self.target, self.tries));
-        Some(prompt::ask_in(
-            self.lang,
-            &self.goal,
-            &self.target,
-            &self.sealed,
-            self.last.as_deref(),
-        ))
+        let mut ask =
+            prompt::ask_in(self.lang, &self.goal, &self.target, &self.sealed, self.last.as_deref());
+        for (path, bytes) in &self.laid {
+            ask.push_str(&format!(
+                "\n{} uses {path}, shipped already; it is laid beside it, read-only. Call it; \
+                 do not write it:\n```{}\n{}```\n",
+                self.target,
+                self.lang.fence(),
+                String::from_utf8_lossy(bytes)
+            ));
+        }
+        Some(ask)
     }
 
     /// The rest of a try once the coder answered: the file written, the
@@ -386,8 +407,8 @@ impl Run {
         let title = format!("{} written, {} bytes; the change", self.target, text.len());
         show.block(Role::Coder, &title, &change);
         self.written = text.clone();
-        let files: Vec<(String, Vec<u8>)> =
-            alloc::vec![(self.target.clone(), text.clone().into_bytes())];
+        let mut files = self.laid.clone();
+        files.push((self.target.clone(), text.clone().into_bytes()));
         // A box that ends early costs this try, not the run: a small model
         // often writes a loop that never returns, and the next try is told.
         show.line(Role::Tester, &format!("runs {} in the box", self.sealed.path));
@@ -482,7 +503,8 @@ impl Run {
         t: u64,
     ) -> Held {
         let said = objection::Said { why, answer };
-        objection::hold(self.lang, &self.target, said, text, tbox, show, Some((&mut self.log, t)))
+        let log = Some((&mut self.log, t));
+        objection::hold_beside(self.lang, &self.target, said, (text, &self.laid), tbox, show, log)
     }
 
     fn ship(&mut self, t: u64, text: &str, show: &mut dyn Show) -> Step {

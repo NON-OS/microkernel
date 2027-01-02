@@ -91,6 +91,7 @@ for p, b in FILES:
     os.makedirs(os.path.dirname(q), exist_ok=True)
     with open(q, 'wb') as f:
         f.write(b)
+    os.chmod(q, 0o444)
 r = subprocess.run([sys.executable or 'python3', '-m', 'unittest', '-v', {module}],
                    cwd=D, stdin=subprocess.DEVNULL, capture_output=True)
 for line in (r.stdout + r.stderr).decode('utf-8', 'replace').splitlines():
@@ -266,6 +267,9 @@ fn write_file(path: &str, text: &str, word: &str) -> String {
     if !last.is_empty() {
         out.push_str(&format!("printf '%s' {} >> {}\n", quoted(last), quoted(path)));
     }
+    // What the box lays it reads and never writes: a file shipped by an
+    // earlier task beside the file of this one, the file, and the test.
+    out.push_str(&format!("chmod 444 {}\n", quoted(path)));
     out
 }
 

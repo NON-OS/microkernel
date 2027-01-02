@@ -494,6 +494,20 @@ pub fn hold(
     text: &str,
     tbox: &mut dyn TestBox,
     show: &mut dyn Show,
+    log: Option<(&mut Log, u64)>,
+) -> Held {
+    hold_beside(lang, target, said, (text, &[]), tbox, show, log)
+}
+
+/// `hold`, with the files laid beside `text` in the box of its check: the
+/// file shipped by the task it uses, read-only.
+pub fn hold_beside(
+    lang: Lang,
+    target: &str,
+    said: Said<'_>,
+    (text, beside): (&str, &[(String, Vec<u8>)]),
+    tbox: &mut dyn TestBox,
+    show: &mut dyn Show,
     mut log: Option<(&mut Log, u64)>,
 ) -> Held {
     let Said { why, answer } = said;
@@ -526,7 +540,8 @@ pub fn hold(
                 Role::Tester,
                 &format!("runs {call} in the box; the reviewer expects {expect}"),
             );
-            let files = alloc::vec![(target.to_string(), text.as_bytes().to_vec())];
+            let mut files = beside.to_vec();
+            files.push((target.to_string(), text.as_bytes().to_vec()));
             match tbox.check(&files, (&path, &test)) {
                 Ok(v) => {
                     if let Some((l, t)) = log.as_mut() {

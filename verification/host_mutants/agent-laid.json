@@ -1,0 +1,42 @@
+[
+ {
+  "name": "the-used-file-is-not-laid",
+  "file": "userland/tool_agent/src/drive.rs",
+  "old": "                    runs[i].lay(&used, &text);",
+  "new": "                    let _ = (&used, &text);",
+  "crate": "userland/tool_agent",
+  "test": "the_file_a_task_uses_is_laid_read_only"
+ },
+ {
+  "name": "a-python-box-lays-files-writable",
+  "file": "userland/tool_agent/src/script.rs",
+  "old": "    os.chmod(q, 0o444)\n",
+  "new": "",
+  "crate": "userland/tool_agent",
+  "test": "the_file_a_task_uses_is_laid_read_only"
+ },
+ {
+  "name": "a-shell-box-lays-files-writable",
+  "file": "userland/tool_agent/src/script.rs",
+  "old": "    out.push_str(&format!(\"chmod 444 {}\\n\", quoted(path)));\n",
+  "new": "",
+  "crate": "userland/tool_agent",
+  "test": "every_file_a_shell_box_lays_is_read_only"
+ },
+ {
+  "name": "the-coder-is-not-shown-the-used-file",
+  "file": "userland/agent_run/src/run.rs",
+  "old": "        for (path, bytes) in &self.laid {",
+  "new": "        for (path, bytes) in self.laid.iter().take(0) {",
+  "crate": "userland/tool_agent",
+  "test": "the_file_a_task_uses_is_laid_read_only"
+ },
+ {
+  "name": "a-check-runs-without-the-used-file",
+  "file": "userland/agent_run/src/objection.rs",
+  "old": "            let mut files = beside.to_vec();",
+  "new": "            let mut files = Vec::new();",
+  "crate": "userland/tool_agent",
+  "test": "the_check_of_an_objection_runs_with_the_file"
+ }
+]
