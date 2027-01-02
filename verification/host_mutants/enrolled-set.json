@@ -1,0 +1,74 @@
+[
+ {
+  "name": "enrolled-set-not-asked",
+  "file": "mk/26-enrolled-set.mk",
+  "old": "$(ZK_CAPSULE_ROOT): $(NONOS_ENROLLED_SET)",
+  "new": "$(ZK_CAPSULE_ROOT):",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/zk_root_cache",
+   "-t",
+   "tools",
+   "-p",
+   "test_enrolled_set.py"
+  ]
+ },
+ {
+  "name": "enrolled-set-read-once",
+  "file": "mk/26-enrolled-set.mk",
+  "old": "$(NONOS_ENROLLED_SET): nonos-mk-enrolled-set-force",
+  "new": "$(NONOS_ENROLLED_SET):",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/zk_root_cache",
+   "-t",
+   "tools",
+   "-p",
+   "test_enrolled_set.py"
+  ]
+ },
+ {
+  "name": "enrolled-set-always-written",
+  "file": "mk/26-enrolled-set.mk",
+  "old": "[ -f \"$@\" ] && [ \"$$(cat \"$@\")\" = \"$$want\" ] || ",
+  "new": "",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/zk_root_cache",
+   "-t",
+   "tools",
+   "-p",
+   "test_enrolled_set.py"
+  ]
+ },
+ {
+  "name": "enrolled-set-in-a-reuse-build",
+  "file": "mk/26-enrolled-set.mk",
+  "old": "ifneq ($(NONOS_TRUST_REUSE),1)",
+  "new": "ifneq (0,1)",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "discover",
+   "-s",
+   "tools/zk_root_cache",
+   "-t",
+   "tools",
+   "-p",
+   "test_enrolled_set.py"
+  ]
+ }
+]
