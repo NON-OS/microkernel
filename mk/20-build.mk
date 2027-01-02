@@ -1484,7 +1484,7 @@ nonos-mk-from-config: $(FROM_CONFIG_DEPS) nonos-mk-check-deps nonos-mk-ensure-si
 # The same three for an image of your own, signed with the development keys of
 # this checkout. The keys are made first and by a make of their own, because
 # the rules of the certificates are read with the names of the keys there are.
-OWN_KEY_NAMES = $(sort $(foreach s,$(NONOS_VERIFIED_CAPSULES) $(_NONOS_NAMED_DEV),\
+OWN_KEY_NAMES = $(sort $(foreach s,$(NONOS_VERIFIED_CAPSULES) $(_NONOS_NAMED_DEV) driver-apple-hid,\
 	$(foreach k,$($(s)_KEY_ED_SEED) $($(s)_KEY_MLDSA_SEED),$(notdir $(basename $(k))))))
 .PHONY: nonos-mk-own-keys nonos-mk-own-image nonos-mk-run-own-image nonos-mk-own-usb-img
 nonos-mk-own-keys: $(CAPSULE_SIGN_BIN)

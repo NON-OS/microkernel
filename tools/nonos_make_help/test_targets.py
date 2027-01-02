@@ -281,6 +281,11 @@ class Targets(unittest.TestCase):
             self.assertEqual(self.read(words, *args).strip(), "end", args)
         self.assertIn("tide_publisher_ed25519", self.read("$(OWN_KEY_NAMES)").split(), "its key is made all the same")
 
+    def test_the_own_keys_have_those_of_a_driver_only_the_arm_desktop_carries(self):
+        names = self.read("$(OWN_KEY_NAMES)").split()
+        for kind in ("ed25519", "mldsa65"):
+            self.assertEqual(names.count(f"driver_apple_hid_publisher_{kind}"), 1, kind)
+
     def test_doctor_passes_on_what_it_is_asked(self):
         r = make("doctor", "HOST_PY=echo", "FOR=build usb", "JSON=1")
         self.assertEqual(r.stdout, "tools/nonos-doctor --json build usb\n")
