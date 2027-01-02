@@ -188,6 +188,8 @@ mod mtp_bring_up_tests;
 #[cfg(test)]
 mod mtp_fault_tests;
 #[cfg(test)]
+mod mtp_kept_tests;
+#[cfg(test)]
 mod mtp_model;
 #[cfg(test)]
 mod mtp_model_fifo;

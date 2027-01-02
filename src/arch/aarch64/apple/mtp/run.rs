@@ -85,7 +85,7 @@ impl Running {
                 break;
             }
         }
-        let memory = &mut self.mtp.memory.memory;
+        let memory = &mut self.mtp.memory.held.memory;
         match self.pad.step(&mut self.hid, now, |iface| pad::load(memory, iface)) {
             Told::Nothing => {}
             Told::Surface { iface, answer } => {
@@ -109,7 +109,7 @@ impl Running {
     pub fn stop(mut self) -> usize {
         *RELAY.lock() = None;
         let kept = self.mtp.memory.release();
-        let (found, left) = self.mtp.memory.cpu.found_and_left();
+        let (found, left) = self.mtp.memory.held.cpu.found_and_left();
         state::say_cpu(found, left);
         drop(self.mtp);
         kept

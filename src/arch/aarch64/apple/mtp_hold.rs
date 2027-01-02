@@ -35,6 +35,25 @@ impl<S: DmaSpace, F: DmaFrames> Hold for CoprocMemory<S, F> {
     }
 }
 
+/// `held`, with a look at what its end would cover up taken just before it.
+pub struct Looked<H> {
+    pub held: H,
+    pub look: fn(),
+}
+
+impl<H: Buffers> Buffers for Looked<H> {
+    fn give(&mut self, endpoint: u8, bytes: u64, at: Option<u64>) -> Option<u64> {
+        self.held.give(endpoint, bytes, at)
+    }
+}
+
+impl<H: Hold> Hold for Looked<H> {
+    fn release(&mut self) -> usize {
+        (self.look)();
+        self.held.release()
+    }
+}
+
 pub struct CpuAndMemory<C: CpuRegs, S: DmaSpace, F: DmaFrames> {
     pub cpu: Cpu<C>,
     pub memory: CoprocMemory<S, F>,

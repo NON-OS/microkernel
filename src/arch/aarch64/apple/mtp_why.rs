@@ -31,6 +31,10 @@ use crate::memory::iommu::IommuError;
 /// 25G342).
 const CPU_IDLE: u32 = 0b11;
 
+/// The codes of a fault at an address without an entry, each of one level of
+/// the walk (regs.rs).
+const NO_ENTRY: [u16; 4] = [1, 2, 4, 8];
+
 /// Why the stream of MTP would not attach.
 pub fn attach(e: IommuError) -> Off {
     match e {
@@ -46,6 +50,7 @@ pub fn attach(e: IommuError) -> Off {
 pub fn fault(f: Fault, ours: u8) -> Off {
     match f {
         _ if f.stream != ours => Off::OtherStream,
+        _ if !NO_ENTRY.contains(&f.code) => Off::NotLet,
         _ if FIRMWARE.contains(&f.iova) => Off::OwnFirmware,
         _ => Off::NotGiven,
     }

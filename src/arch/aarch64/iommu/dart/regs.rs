@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The registers of the t8110 DART (`apple,t8110-dart`), as Linux driver names
-//! them (drivers/iommu/apple-dart.c, torvalds/linux master). Offsets are
+//! them (drivers/iommu/apple-dart.c, AsahiLinux/linux at 7ca6b7fb9274). Offsets are
 //! from the window of the DART as the device tree gives it.
 
 /// A register of the window of the DART. Only this file makes one, and every one
@@ -39,6 +39,7 @@ pub const ERROR_MASK: Reg = Reg(0x104);
 pub const ERROR_ADDR_LO: Reg = Reg(0x170);
 pub const ERROR_ADDR_HI: Reg = Reg(0x174);
 pub const PROTECT: Reg = Reg(0x200);
+const ERROR_STREAMS: u64 = 0x1c0;
 const ENABLE_STREAMS: u64 = 0xc00;
 const TCR: u64 = 0x1000;
 const TTBR: u64 = 0x1400;
@@ -76,6 +77,12 @@ pub const fn enable_word(word: u32) -> Reg {
     Reg(ENABLE_STREAMS + 4 * (word % 8) as u64)
 }
 
+/// The word of ERROR_STREAMS that holds the fault bits of streams `32 * word`
+/// to `32 * word + 31`, cleared by ones; `word` as in `enable_word`.
+pub const fn error_word(word: u32) -> Reg {
+    Reg(ERROR_STREAMS + 4 * (word % 8) as u64)
+}
+
 /// Whether `r` is a stream TCR or TTBR, and those of which stream.
 pub const fn stream_of(r: Reg) -> Option<(bool, u8)> {
     match r.0 {
@@ -89,9 +96,10 @@ pub const fn tlb_flush(sid: u8) -> u32 {
     TLB_CMD_FLUSH_SID | sid as u32
 }
 
-/// The stream and code of an ERROR value, when its flag is set.
+/// The stream and code of an ERROR value, when its flag is set. All ones is
+/// what a window reads where nothing answers, and names no fault.
 pub const fn error(value: u32) -> Option<(u8, u16)> {
-    if value & ERROR_FLAG == 0 {
+    if value & ERROR_FLAG == 0 || value == u32::MAX {
         return None;
     }
     Some((((value >> 20) & 0xff) as u8, (value & 0x7fff) as u16))

@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The fault a DART records (unit.rs): its stream, code and device address,
-//! read and cleared at once.
+//! read and cleared at once, as Linux clears it (regs.rs).
 
-use super::regs::{error, ERROR, ERROR_ADDR_HI, ERROR_ADDR_LO};
+use super::regs::{error, error_word, ERROR, ERROR_ADDR_HI, ERROR_ADDR_LO};
 use super::set::DartSet;
 use super::unit::{Dart, DartRegs, Fault};
 
@@ -29,6 +29,9 @@ impl<R: DartRegs> Dart<R> {
         let lo = u64::from(self.regs.read32(ERROR_ADDR_LO));
         let hi = u64::from(self.regs.read32(ERROR_ADDR_HI));
         self.regs.write32(ERROR, value);
+        for word in 0..self.geometry.streams.div_ceil(32) {
+            self.regs.write32(error_word(word), u32::MAX);
+        }
         Some(Fault { stream, code, iova: (hi << 32) | lo })
     }
 }

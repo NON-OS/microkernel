@@ -38,7 +38,7 @@ use super::super::coproc_memory_kernel::{DomainSpace, RunFrames};
 use super::super::dockchannel::Channel;
 use super::super::dockchannel_window::ChannelWindow;
 use super::super::mtp_bring_up::{BringUp, Came};
-use super::super::mtp_hold::CpuAndMemory;
+use super::super::mtp_hold::{CpuAndMemory, Looked};
 use super::super::mtp_range;
 use super::super::mtp_state::{Off, Reached};
 use super::super::mtp_why::{self, Stood};
@@ -47,8 +47,9 @@ use super::described::{described, left_out, range};
 use super::state;
 use super::windows::{windows, Windows};
 
-/// The CPU of MTP and the memory it was given.
-type Memory = CpuAndMemory<AscCpuWindow, DomainSpace, RunFrames>;
+/// The CPU of MTP and the memory it was given. What its DART stopped is read
+/// before they are taken back: the end of MTP may itself be stopped there.
+type Memory = Looked<CpuAndMemory<AscCpuWindow, DomainSpace, RunFrames>>;
 
 /// MTP running: its session, the memory its RTKit was given, and the
 /// DockChannel its HID transport speaks over.
@@ -91,7 +92,8 @@ pub fn start(now: u64) -> Result<Option<Starting>, Off> {
         true => BringUp::listen(mailbox, now),
         false => BringUp::wake(mailbox, now),
     };
-    Ok(Some(Starting { bring_up, memory: CpuAndMemory { cpu, memory }, channel }))
+    let memory = Looked { held: CpuAndMemory { cpu, memory }, look: state::look_at_dart };
+    Ok(Some(Starting { bring_up, memory, channel }))
 }
 
 impl Starting {
@@ -114,7 +116,7 @@ impl Starting {
             }
             Ok(Came::Up(session)) => Ok(Stepped::Up(Mtp { session, memory, channel })),
             Err(failed) => {
-                let (found, left) = memory.cpu.found_and_left();
+                let (found, left) = memory.held.cpu.found_and_left();
                 state::say_cpu(found, left);
                 state::say_power(iop, ap);
                 Err(Stood { phase, iop, ap, found, left }.why(failed.why.into()))

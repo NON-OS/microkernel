@@ -46,7 +46,7 @@ flowchart LR
 
 | Property | Shown by |
 |---|---|
-| Every register the driver can name is aligned and inside the 0x1800-byte window ([`regs.rs:62`](../../src/arch/aarch64/iommu/dart/regs.rs#L62 "WINDOW_LEN")) | [`dart_tests.rs:66`](../../userland/apple_proofs/src/dart_tests.rs#L66 "every_register_the_driver_can_name_lies_aligned_inside_the_window") |
+| Every register the driver can name is aligned and inside the 0x1800-byte window ([`regs.rs:63`](../../src/arch/aarch64/iommu/dart/regs.rs#L63 "WINDOW_LEN")) | [`dart_tests.rs:66`](../../userland/apple_proofs/src/dart_tests.rs#L66 "every_register_the_driver_can_name_lies_aligned_inside_the_window") |
 | Geometry and entries as Linux reads and writes them; refusals | [`dart_tests.rs:48`](../../userland/apple_proofs/src/dart_tests.rs#L48 "a_page_entry_holds_its_address_and_access"); fuzz target [`dart_entries`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_entries.rs#L30 "fuzz_target") |
 | The tables say exactly what was mapped, never alias, never lose a mapping | [`dart_table_tests.rs:51`](../../userland/apple_proofs/src/dart_table_tests.rs#L51 "a_page_maps_translates_and_unmaps"); fuzz target [`dart_table`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_table.rs#L59 "fuzz_target") |
 | Reset, TTBR before TCR, a barrier before each TLB command, retire flushes every stream on the space | [`dart_unit_tests.rs:47`](../../userland/apple_proofs/src/dart_unit_tests.rs#L47 "attach_orders_the_tables_then_the_ttbr_then_the_tcr_then_the_flush"); fuzz target [`dart_unit`](../../userland/apple_proofs/fuzz/fuzz_targets/dart_unit.rs#L40 "fuzz_target") |

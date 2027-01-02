@@ -56,7 +56,7 @@ pub fn step() {
     match &*service {
         Service::Waking(starting) => state::reached(starting.reached()),
         Service::Up(running) => state::reached(running.reached()),
-        Service::New | Service::Off => {}
+        Service::New | Service::Off => return,
     }
     state::look_at_dart();
 }

@@ -1,12 +1,11 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! What the DART of MTP stopped is read once, from that DART alone and only
-//! once it is taken, and is told in place of all that may follow from it.
+//! once it is taken, and told by its stream, its code and its address.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::HashMap;
 
 use crate::apple::mtp_range::FIRMWARE;
-use crate::apple::mtp_state::{Off, Reached};
-use crate::apple::mtp_state_words::{words, words_of, WORDS_MAX};
+use crate::apple::mtp_state::Off;
 use crate::apple::mtp_why::fault;
 use crate::dart::regs::*;
 use crate::dart::set::{DartSet, Unit};
@@ -40,6 +39,13 @@ fn only_a_dart_that_was_taken_is_asked_and_once() {
     assert_eq!(set.fault(9), None);
     assert_eq!(set.fault(7), Some(Fault { stream: 2, code: 0x42, iova: 0x104_0000 }));
     assert_eq!(set.fault(7), None);
+    let all_ones = || mtp.writes().iter().filter(|w| **w == (error_word(0), u32::MAX)).count();
+    assert_eq!((all_ones(), mtp.get(error_word(1))), (1, 0), "the word of its eight streams");
+    assert!((0..=255).all(|w| error_word(w).offset() + 4 <= 0x1e0), "eight words");
+    mtp.set(ERROR, u32::MAX);
+    let before = mtp.writes().len();
+    assert_eq!(set.fault(7), None, "all ones is no answer");
+    assert_eq!(mtp.writes().len(), before);
 }
 
 #[test]
@@ -56,23 +62,13 @@ fn a_fault_is_told_by_its_stream_and_then_by_its_address() {
 }
 
 #[test]
-fn a_fault_is_told_first_and_never_of_a_keyboard_that_is_up() {
-    let stops = [Off::OwnFirmware, Off::OtherStream, Off::NotGiven];
-    let mut codes = BTreeSet::new();
-    for stop in stops {
-        let said = words(Reached::Started, Some(stop)).unwrap();
-        assert!(said.len() <= WORDS_MAX && said.starts_with("built-in: "), "{said}");
-        codes.insert(said);
-        for (reached, off) in [
-            (Reached::Started, None),
-            (Reached::Started, Some(Off::Timeout)),
-            (Reached::Running, None),
-            (Reached::Enabled, Some(Off::Crashed)),
-        ] {
-            assert_eq!(words_of(reached, off, Some(stop)), Some(said));
-            assert_eq!(words_of(reached, off, None), words(reached, off));
-        }
-        assert_eq!(words_of(Reached::Enabled, None, Some(stop)), None);
+fn only_an_address_without_an_entry_is_told_as_not_given() {
+    for code in [1, 2, 4, 8] {
+        assert_eq!(fault(Fault { stream: 0, code, iova: 0 }, 0), Off::NotGiven);
+        assert_eq!(fault(Fault { stream: 0, code, iova: 0x100_0000 }, 0), Off::OwnFirmware);
     }
-    assert_eq!(codes.len(), stops.len());
+    for (code, iova) in [(0x10, 0), (0x20, 0), (0, 0), (3, 0), (0x40, 0), (0x10, 0x100_0000)] {
+        assert_eq!(fault(Fault { stream: 0, code, iova }, 0), Off::NotLet, "{code:#x}");
+    }
+    assert_eq!(fault(Fault { stream: 1, code: 0x10, iova: 0 }, 0), Off::OtherStream);
 }

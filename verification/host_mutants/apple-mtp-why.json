@@ -363,10 +363,10 @@
   ]
  },
  {
-  "name": "mtp-fault-of-a-keyboard-that-is-up",
-  "file": "src/arch/aarch64/apple/mtp_state_words.rs",
-  "old": "let why = words(reached, off)?;",
-  "new": "let why = words(reached, off).unwrap_or_default();",
+  "name": "mtp-fault-all-ones-is-a-fault",
+  "file": "src/arch/aarch64/iommu/dart/regs.rs",
+  "old": " || value == u32::MAX",
+  "new": "",
   "crate": "userland/apple_proofs",
   "test": "mtp_fault_tests",
   "args": [
@@ -374,10 +374,109 @@
   ]
  },
  {
+  "name": "mtp-fault-the-stream-bits-stay",
+  "file": "src/arch/aarch64/iommu/dart/unit_fault.rs",
+  "old": "self.regs.write32(error_word(word), u32::MAX);",
+  "new": "let _ = error_word(word);",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_fault_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-stream-bits-past-the-dart",
+  "file": "src/arch/aarch64/iommu/dart/unit_fault.rs",
+  "old": "self.geometry.streams.div_ceil(32)",
+  "new": "8",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_fault_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-looked-at-after-the-end",
+  "file": "src/arch/aarch64/apple/mtp_hold.rs",
+  "old": "        (self.look)();\n        self.held.release()",
+  "new": "        let kept = self.held.release();\n        (self.look)();\n        kept",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_kept_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-one-of-before-stays-once-up",
+  "file": "src/arch/aarch64/apple/mtp_kept.rs",
+  "old": "if reached == Reached::Enabled {",
+  "new": "if false {",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_kept_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-a-later-one-takes-its-place",
+  "file": "src/arch/aarch64/apple/mtp_kept.rs",
+  "old": "self.stopped.get_or_insert(why);",
+  "new": "self.stopped = Some(why);",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_kept_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
   "name": "mtp-fault-told-behind-the-rest",
-  "file": "src/arch/aarch64/apple/mtp_state_words.rs",
-  "old": "stopped.map_or(Some(why), |stopped| words(reached, Some(stopped)))",
-  "new": "off.or(stopped).map_or(Some(why), |stopped| words(reached, Some(stopped)))",
+  "file": "src/arch/aarch64/apple/mtp_kept.rs",
+  "old": "self.stopped.or(self.off)",
+  "new": "self.off.or(self.stopped)",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_kept_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-asked-for-again",
+  "file": "src/arch/aarch64/apple/mtp_kept.rs",
+  "old": "self.stopped.is_none() && ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_kept_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-asked-for-once-up",
+  "file": "src/arch/aarch64/apple/mtp_kept.rs",
+  "old": " && self.waits_for().is_some()",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_kept_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-any-code-is-one-without-an-entry",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "        _ if !NO_ENTRY.contains(&f.code) => Off::NotLet,\n",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_fault_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-a-write-not-let-is-one-without-an-entry",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "[u16; 4] = [1, 2, 4, 8]",
+  "new": "[u16; 5] = [1, 2, 4, 8, 0x10]",
   "crate": "userland/apple_proofs",
   "test": "mtp_fault_tests",
   "args": [

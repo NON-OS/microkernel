@@ -6,7 +6,7 @@ the domains a device is confined to.
 ## One unit
 
 [`Dart::reset`](../../src/arch/aarch64/iommu/dart/unit.rs#L40 "reset") reads the geometry, then the PROTECT register. If firmware
-locked the TTBRs and TCRs (bit 0, [`regs.rs:50`](../../src/arch/aarch64/iommu/dart/regs.rs#L50 "PROTECT_TTBR_TCR")), it refuses and writes
+locked the TTBRs and TCRs (bit 0, [`regs.rs:51`](../../src/arch/aarch64/iommu/dart/regs.rs#L51 "PROTECT_TTBR_TCR")), it refuses and writes
 nothing. Otherwise, as Linux does, it ([`unit.rs:47-58`](../../src/arch/aarch64/iommu/dart/unit.rs#L47-L58 "sid")):
 
 1. writes every stream TCR and TTBR to 0;

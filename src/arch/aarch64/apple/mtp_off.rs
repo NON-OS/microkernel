@@ -55,6 +55,8 @@ pub enum Off {
     OtherStream,
     /// Its DART stopped it at an address nothing was given at.
     NotGiven,
+    /// Its DART stopped it for another reason than an address without an entry.
+    NotLet,
     Crashed,
     /// A buffer it asked for could not be had.
     Buffer,

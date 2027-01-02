@@ -20,42 +20,38 @@
 use spin::Mutex;
 
 use super::super::asc_cpu::Words;
+use super::super::mtp_kept::Kept;
 use super::super::mtp_range::Window;
 use super::super::mtp_state::{Off, Reached};
-use super::super::mtp_state_words::words_of;
 use super::super::mtp_why;
 use super::described::described;
 use crate::arch::aarch64::iommu::dart::backend;
 use crate::sys::serial::Line;
 
-static STATE: Mutex<(Reached, Option<Off>)> = Mutex::new((Reached::Nothing, None));
-
-/// What the first fault of its DART says.
-static STOPPED: Mutex<Option<Off>> = Mutex::new(None);
+static STATE: Mutex<Kept> = Mutex::new(Kept::EMPTY);
 
 pub(super) fn reached(r: Reached) {
-    STATE.lock().0 = r;
+    STATE.lock().reached(r);
 }
 
 pub(super) fn off(why: Off) {
-    STATE.lock().1 = Some(why);
+    STATE.lock().off(why);
 }
 
 /// Why the keyboard is not enabled; None once it is.
 pub fn keyboard_waits_for() -> Option<&'static str> {
-    let (reached, off) = *STATE.lock();
-    words_of(reached, off, *STOPPED.lock())
+    STATE.lock().waits_for()
 }
 
 /// Keep and say the first fault its DART records while the keyboard is not
 /// up: the address tells its firmware from a buffer, and no report is in it.
 pub(super) fn look_at_dart() {
     let Some(Ok(Some(mtp))) = described() else { return };
-    if STOPPED.lock().is_some() || keyboard_waits_for().is_none() {
+    if !STATE.lock().wants_fault() {
         return;
     }
     let Some(f) = backend::fault(mtp.dart) else { return };
-    *STOPPED.lock() = Some(mtp_why::fault(f, mtp.stream));
+    STATE.lock().stopped(mtp_why::fault(f, mtp.stream));
     let mut l = Line::new();
     l.str(b"[MTP] its DART stopped stream ").dec(u64::from(f.stream));
     l.str(b" code=").hex(u64::from(f.code)).str(b" address=").hex(f.iova).end();
