@@ -15,11 +15,21 @@ mod error_report_tests;
 #[cfg(test)]
 mod frames;
 #[cfg(test)]
+mod interrupt_tests;
+#[cfg(test)]
 mod kernel;
 #[cfg(test)]
 mod memory;
 #[cfg(test)]
+mod page_table_tests;
+#[cfg(test)]
 mod refusal_tests;
+#[cfg(test)]
+mod registers;
+#[cfg(test)]
+mod reset_tests;
+#[cfg(test)]
+mod stream_entry_tests;
 #[cfg(test)]
 mod watch;
 #[cfg(test)]

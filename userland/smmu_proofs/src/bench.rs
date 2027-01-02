@@ -6,33 +6,18 @@
 use std::cell::{Cell, RefCell};
 
 pub use crate::frames::*;
+pub use crate::registers::*;
 
 use crate::arch::fdt::find::smmu::SmmuInfo;
-use crate::memory::addr::PhysAddr;
 use crate::smmu::encode::pte;
 use crate::smmu::{bring_up, describe};
-
-const WINDOW: usize = 0x2_0000;
-
-#[repr(align(65536))]
-struct Window([u64; WINDOW / 8]);
+use crate::watch::{COMMANDS, CR0_SEEN, STE_SEEN, STUCK};
 
 thread_local! {
-    static REGS: *mut u8 = (&raw mut Box::leak(Box::new(Window([0; WINDOW / 8]))).0).cast();
     /// Commands the unit takes before it stops answering.
     pub static ANSWERS: Cell<usize> = const { Cell::new(usize::MAX) };
     /// ASID, device page and physical page, as the unit last walked them.
     static TLB: RefCell<Vec<(u64, u64, u64)>> = const { RefCell::new(Vec::new()) };
-}
-
-pub fn mapped<T>(va: u64, offset: u64) -> *mut T {
-    assert!(offset as usize + size_of::<T>() <= WINDOW);
-    (va + offset) as *mut T
-}
-
-pub fn map_device_memory(_: PhysAddr, len: usize) -> Result<PhysAddr, ()> {
-    assert!(len <= WINDOW);
-    Ok(PhysAddr::new(REGS.with(|r| *r as u64)))
 }
 
 /// An SMMUv3 as the one of QEMU describes itself, and the driver on it.
@@ -42,34 +27,34 @@ pub fn start() {
 }
 
 pub fn describe_unit() {
+    describe_as(true, 106, 109);
+}
+
+pub fn describe_as(coherent: bool, eventq_intid: u32, gerror_intid: u32) {
     reg(0x00, 1 << 1 | 0b10 << 2 | 1 << 4 | 1 << 12 | 0b01 << 27);
     reg(0x04, 16 | 8 << 21 | 7 << 16);
     reg(0x14, 1 << 4 | 0b101);
-    let (eventq_intid, gerror_intid) = (106, 109);
     let (base, size) = (0x905_0000, WINDOW as u64);
     // SAFETY: nothing is at `base`: the registers are those of this thread.
     unsafe {
-        let info = SmmuInfo { base, size, phandle: 1, coherent: true, eventq_intid, gerror_intid };
+        let info = SmmuInfo { base, size, phandle: 1, coherent, eventq_intid, gerror_intid };
         describe(info, None);
     }
 }
 
-pub fn reg(offset: u64, value: u32) {
-    // SAFETY: inside the window of this thread (`mapped`).
-    unsafe { mapped::<u32>(REGS.with(|r| *r as u64), offset).write_volatile(value) }
-}
-
-pub fn get<T>(offset: u64) -> T {
-    // SAFETY: inside the window of this thread (`mapped`).
-    unsafe { mapped::<T>(REGS.with(|r| *r as u64), offset).read_volatile() }
-}
-
-fn word(phys: u64) -> u64 {
+pub fn word(phys: u64) -> u64 {
     // SAFETY: inside the RAM of this thread (`ram`), 8-byte aligned.
     unsafe { ram::<u64>(phys).unwrap().read_volatile() }
 }
 
-pub fn publish() {}
+/// What the unit could fetch from here on.
+pub fn publish() {
+    STE_SEEN.with_borrow_mut(|seen| {
+        if let Some((sid, all)) = seen {
+            all.extend(entry(*sid).map(|at| (word(at), word(at + 8))));
+        }
+    });
+}
 
 pub fn until(mut done: impl FnMut() -> bool) -> bool {
     done() || {
@@ -80,9 +65,14 @@ pub fn until(mut done: impl FnMut() -> bool) -> bool {
 
 /// The unit catches up with its registers and its command queue.
 fn unit() {
-    reg(0x24, get(0x20));
-    reg(0x54, get(0x50));
-    reg(0x44, get::<u32>(0x44) & !(1 << 31));
+    let answers = |at| STUCK.get() != Some(at);
+    CR0_SEEN.with_borrow_mut(|seen| seen.push(get(0x20)));
+    for (at, of) in [(0x24, 0x20), (0x54, 0x50)].into_iter().filter(|(at, _)| answers(*at)) {
+        reg(at, get(of));
+    }
+    if answers(0x44) {
+        reg(0x44, get::<u32>(0x44) & !(1 << 31));
+    }
     let (base, prod) = (get::<u64>(0x90), get::<u32>(0x98));
     let (queue, size) = (base & 0xf_ffff_ffff_f000, 1u32 << (base & 0x1f));
     let mut cons = get::<u32>(0x9c);
@@ -90,6 +80,7 @@ fn unit() {
         let Some(left) = ANSWERS.get().checked_sub(1) else { return };
         ANSWERS.set(left);
         let command = word(queue + u64::from(cons % size) * 16);
+        COMMANDS.with_borrow_mut(|all| all.push(command & 0xff));
         TLB.with_borrow_mut(|tlb| match command & 0xff {
             0x11 => tlb.retain(|(asid, ..)| *asid != command >> 48),
             0x30 => tlb.clear(),
@@ -100,11 +91,16 @@ fn unit() {
     }
 }
 
+/// Where the entry of stream `sid` lies; None without a table for it.
+fn entry(sid: u32) -> Option<u64> {
+    let l1 = word((get::<u64>(0x80) & 0xf_ffff_ffff_ffc0) + u64::from(sid >> 6) * 8);
+    (l1 & 0x1f != 0).then_some((l1 & !0x3f) + u64::from(sid & 63) * 64)
+}
+
 /// The context descriptor stream `sid` translates through, by the tables in
 /// RAM alone; None while it aborts.
 pub fn descriptor(sid: u32) -> Option<u64> {
-    let l1 = word((get::<u64>(0x80) & 0xf_ffff_ffff_ffc0) + u64::from(sid >> 6) * 8);
-    let ste = (l1 & 0x1f != 0).then(|| word((l1 & !0x3f) + u64::from(sid & 63) * 64))?;
+    let ste = word(entry(sid)?);
     (ste & 0b1111 == 0b1011).then_some(ste & 0xf_ffff_ffff_ffc0)
 }
 

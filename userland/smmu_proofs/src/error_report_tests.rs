@@ -7,6 +7,8 @@ use crate::driver_tests::alone;
 use crate::memory::iommu::IommuDomain;
 use crate::watch::LOG;
 
+const GERROR: u64 = 0x60;
+const GERRORN: u64 = 0x64;
 const EVENTQ_BASE: u64 = 0xa0;
 const EVENTQ_PROD: u64 = 0x1_00a8;
 const EVENTQ_CONS: u64 = 0x1_00ac;
@@ -31,6 +33,32 @@ fn call() -> Vec<String> {
 }
 
 #[test]
+fn each_event_is_said_once_with_its_stream_and_address() {
+    alone(|| {
+        assert!(call().is_empty());
+        fault(0, 70, 0x7f_c060_3000);
+        fault(1, 8, 0x1000);
+        reg(EVENTQ_PROD, 2);
+        let line = |sid, at| format!("[SMMU] event F_TRANSLATION stream={sid:#x} address={at:#x}");
+        assert_eq!(call(), [line(70, 0x7f_c060_3000u64), line(8, 0x1000)]);
+        assert_eq!(get::<u32>(EVENTQ_CONS), 2);
+        assert!(call().is_empty());
+    });
+}
+
+#[test]
+fn a_full_queue_is_emptied_in_one_call() {
+    alone(|| {
+        for at in 0..128 {
+            fault(at, at, 0);
+        }
+        reg(EVENTQ_PROD, 128);
+        assert_eq!(call().len(), 128);
+        assert_eq!(get::<u32>(EVENTQ_CONS), 128);
+    });
+}
+
+#[test]
 fn a_loss_is_said_once_and_the_next_one_too() {
     alone(|| {
         for (events, lost) in [(1, LOST), (2, 0)] {
@@ -44,5 +72,15 @@ fn a_loss_is_said_once_and_the_next_one_too() {
         reg(EVENTQ_PROD, 2 | LOST);
         assert_eq!(call(), [LOST_LINE], "with no event behind it");
         assert_eq!(get::<u32>(EVENTQ_CONS), 2 | LOST);
+    });
+}
+
+#[test]
+fn a_global_error_is_said_once_and_acknowledged() {
+    alone(|| {
+        reg(GERROR, 1 << 2);
+        assert_eq!(call(), ["[SMMU] global error 0x4"]);
+        assert_eq!(get::<u32>(GERRORN), 1 << 2);
+        assert!(call().is_empty());
     });
 }

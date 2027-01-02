@@ -4,16 +4,10 @@
 pub mod arch {
     pub mod aarch64 {
         pub mod boot_cell {
-            pub use spin::Once as BootOnce;
+            pub use crate::watch::BootOnce;
         }
         pub mod gic {
-            pub fn configure_spi(_: u32, _edge: bool) -> Result<(), ()> {
-                Ok(())
-            }
-            pub fn register_irq_handler(_: u32, _: fn(u32)) -> Result<(), ()> {
-                Ok(())
-            }
-            pub fn enable_irq(_: u32) {}
+            pub use crate::watch::{configure_spi, enable_irq, register_irq_handler};
         }
         pub mod mmu {
             pub mod pointer {

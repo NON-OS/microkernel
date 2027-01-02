@@ -1,0 +1,250 @@
+[
+ {
+  "name": "smmu-event-queue-one-a-call",
+  "file": "src/arch/aarch64/iommu/smmu/eventq.rs",
+  "old": "1u32 << self.log2",
+  "new": "1u32 >> self.log2",
+  "crate": "userland/smmu_proofs",
+  "test": "error_report"
+ },
+ {
+  "name": "smmu-event-address-from-the-next",
+  "file": "src/arch/aarch64/iommu/smmu/eventq.rs",
+  "old": "words[at + 2]",
+  "new": "words[at + 3]",
+  "crate": "userland/smmu_proofs",
+  "test": "error_report"
+ },
+ {
+  "name": "smmu-global-error-said-when-none",
+  "file": "src/arch/aarch64/iommu/smmu/gerror.rs",
+  "old": "active == 0",
+  "new": "false",
+  "crate": "userland/smmu_proofs",
+  "test": "error_report"
+ },
+ {
+  "name": "smmu-global-error-not-acknowledged",
+  "file": "src/arch/aarch64/iommu/smmu/gerror.rs",
+  "old": "    regs.write32(GERRORN, raised);\n",
+  "new": "",
+  "crate": "userland/smmu_proofs",
+  "test": "error_report"
+ },
+ {
+  "name": "smmu-incoherent-unit-taken",
+  "file": "src/arch/aarch64/iommu/smmu/init.rs",
+  "old": "!info.coherent",
+  "new": "false",
+  "crate": "userland/smmu_proofs",
+  "test": "reset_tests"
+ },
+ {
+  "name": "smmu-left-on-by-firmware",
+  "file": "src/arch/aarch64/iommu/smmu/reset.rs",
+  "old": "    set_cr0(regs, 0)?;\n",
+  "new": "",
+  "crate": "userland/smmu_proofs",
+  "test": "reset_tests"
+ },
+ {
+  "name": "smmu-gbpa-not-waited-for",
+  "file": "src/arch/aarch64/iommu/smmu/reset.rs",
+  "old": "GBPA_UPDATE == 0",
+  "new": "GBPA_UPDATE != 2",
+  "crate": "userland/smmu_proofs",
+  "test": "reset_tests"
+ },
+ {
+  "name": "smmu-commands-before-their-queue",
+  "file": "src/arch/aarch64/iommu/smmu/reset.rs",
+  "old": "    set_cr0(regs, CR0_CMDQEN)?;\n",
+  "new": "",
+  "crate": "userland/smmu_proofs",
+  "test": "reset_tests"
+ },
+ {
+  "name": "smmu-on-with-its-events-at-once",
+  "file": "src/arch/aarch64/iommu/smmu/reset.rs",
+  "old": "    set_cr0(regs, CR0_CMDQEN | CR0_EVENTQEN)?;\n",
+  "new": "",
+  "crate": "userland/smmu_proofs",
+  "test": "reset_tests"
+ },
+ {
+  "name": "smmu-cr1-other-shareability",
+  "file": "src/arch/aarch64/iommu/smmu/regs.rs",
+  "old": "0b11 << 10",
+  "new": "0b10 << 10",
+  "crate": "userland/smmu_proofs",
+  "test": "reset_tests"
+ },
+ {
+  "name": "smmu-cr2-without-ptm",
+  "file": "src/arch/aarch64/iommu/smmu/regs.rs",
+  "old": "1 << 1 | 1 << 2",
+  "new": "1 << 1",
+  "crate": "userland/smmu_proofs",
+  "test": "reset_tests"
+ },
+ {
+  "name": "smmu-base-without-ra",
+  "file": "src/arch/aarch64/iommu/smmu/regs.rs",
+  "old": "BASE_RA: u64 = 1 << 62",
+  "new": "BASE_RA: u64 = 0",
+  "crate": "userland/smmu_proofs",
+  "test": "reset_tests"
+ },
+ {
+  "name": "smmu-linear-stream-table",
+  "file": "src/arch/aarch64/iommu/smmu/regs.rs",
+  "old": "STRTAB_FMT_2LVL: u32 = 1 << 16",
+  "new": "STRTAB_FMT_2LVL: u32 = 0",
+  "crate": "userland/smmu_proofs",
+  "test": "reset_tests"
+ },
+ {
+  "name": "smmu-split-not-told",
+  "file": "src/arch/aarch64/iommu/smmu/strtab.rs",
+  "old": "u32::from(SPLIT) << 6",
+  "new": "u32::from(SPLIT) >> 6",
+  "crate": "userland/smmu_proofs",
+  "test": "reset_tests"
+ },
+ {
+  "name": "smmu-interrupt-zero-wired",
+  "file": "src/arch/aarch64/iommu/smmu/irq.rs",
+  "old": "intid == 0",
+  "new": "false",
+  "crate": "userland/smmu_proofs",
+  "test": "interrupt_tests"
+ },
+ {
+  "name": "smmu-interrupt-as-a-level",
+  "file": "src/arch/aarch64/iommu/smmu/irq.rs",
+  "old": "configure_spi(intid, true)",
+  "new": "configure_spi(intid, false)",
+  "crate": "userland/smmu_proofs",
+  "test": "interrupt_tests"
+ },
+ {
+  "name": "smmu-interrupt-without-handler",
+  "file": "src/arch/aarch64/iommu/smmu/irq.rs",
+  "old": "is_ok()\n            && gic",
+  "new": "is_ok()\n            || gic",
+  "crate": "userland/smmu_proofs",
+  "test": "interrupt_tests"
+ },
+ {
+  "name": "smmu-interrupts-off-not-said",
+  "file": "src/arch/aarch64/iommu/smmu/irq.rs",
+  "old": "!wait::until(|| regs.read32(IRQ_CTRLACK) == enable)",
+  "new": "false",
+  "crate": "userland/smmu_proofs",
+  "test": "interrupt_tests"
+ },
+ {
+  "name": "smmu-empty-range-mapped",
+  "file": "src/arch/aarch64/iommu/smmu/pgtable.rs",
+  "old": "        || size == 0\n",
+  "new": "",
+  "crate": "userland/smmu_proofs",
+  "test": "page_table_tests"
+ },
+ {
+  "name": "smmu-part-of-a-page-mapped",
+  "file": "src/arch/aarch64/iommu/smmu/pgtable.rs",
+  "old": "        || !size.is_multiple_of(PAGE)\n",
+  "new": "",
+  "crate": "userland/smmu_proofs",
+  "test": "page_table_tests"
+ },
+ {
+  "name": "smmu-past-the-end-mapped",
+  "file": "src/arch/aarch64/iommu/smmu/pgtable.rs",
+  "old": "        || !pte::in_range(iova, size)\n",
+  "new": "",
+  "crate": "userland/smmu_proofs",
+  "test": "page_table_tests"
+ },
+ {
+  "name": "smmu-physical-off-its-page",
+  "file": "src/arch/aarch64/iommu/smmu/pgtable.rs",
+  "old": "!phys.is_multiple_of(PAGE)",
+  "new": "false",
+  "crate": "userland/smmu_proofs",
+  "test": "page_table_tests"
+ },
+ {
+  "name": "smmu-refused-map-makes-tables",
+  "file": "src/arch/aarch64/iommu/smmu/pgtable.rs",
+  "old": "leaf(ttb, page, false)?.is_some_and",
+  "new": "leaf(ttb, page, true)?.is_some_and",
+  "crate": "userland/smmu_proofs",
+  "test": "page_table_tests"
+ },
+ {
+  "name": "smmu-refused-unmap-makes-tables",
+  "file": "src/arch/aarch64/iommu/smmu/pgtable_unmap.rs",
+  "old": "leaf(ttb, page, false)?.is_some_and",
+  "new": "leaf(ttb, page, true)?.is_some_and",
+  "crate": "userland/smmu_proofs",
+  "test": "page_table_tests"
+ },
+ {
+  "name": "smmu-unmapped-page-unmapped",
+  "file": "src/arch/aarch64/iommu/smmu/pgtable_unmap.rs",
+  "old": "return Err(IommuError::NotMapped);",
+  "new": "break;",
+  "crate": "userland/smmu_proofs",
+  "test": "page_table_tests"
+ },
+ {
+  "name": "smmu-entry-order-turned",
+  "file": "src/arch/aarch64/iommu/smmu/ste_write.rs",
+  "old": "CONFIG_MASK == 0",
+  "new": "CONFIG_MASK != 0",
+  "crate": "userland/smmu_proofs",
+  "test": "stream_entry"
+ },
+ {
+  "name": "smmu-new-table-not-told",
+  "file": "src/arch/aarch64/iommu/smmu/strtab_write.rs",
+  "old": "            q.run(regs, &[cmd::cfgi_all()])?;\n",
+  "new": "",
+  "crate": "userland/smmu_proofs",
+  "test": "stream_entry"
+ },
+ {
+  "name": "smmu-stream-past-the-table",
+  "file": "src/arch/aarch64/iommu/smmu/strtab.rs",
+  "old": "u64::from(sid) < 1",
+  "new": "u64::from(sid) <= 1",
+  "crate": "userland/smmu_proofs",
+  "test": "stream_entry"
+ },
+ {
+  "name": "smmu-one-stream-too-many",
+  "file": "src/arch/aarch64/iommu/smmu/domain.rs",
+  "old": "self.count == MAX_STREAMS",
+  "new": "self.count > MAX_STREAMS",
+  "crate": "userland/smmu_proofs",
+  "test": "stream_entry"
+ },
+ {
+  "name": "smmu-leaving-stream-takes-the-last",
+  "file": "src/arch/aarch64/iommu/smmu/domain.rs",
+  "old": "            self.streams.copy_within(at + 1..self.count, at);\n",
+  "new": "",
+  "crate": "userland/smmu_proofs",
+  "test": "stream_entry"
+ },
+ {
+  "name": "smmu-full-queue-written-over",
+  "file": "src/arch/aarch64/iommu/smmu/cmdq.rs",
+  "old": "!wait::until(|| !is_full(self.prod, regs.read32(CMDQ_CONS), log2))",
+  "new": "false",
+  "crate": "userland/smmu_proofs",
+  "test": "stream_entry"
+ }
+]
