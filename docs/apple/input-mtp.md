@@ -5,9 +5,9 @@ it exchanges, and the events and reports that come out.
 
 ## Bringing MTP up
 
-[`mtp::start`](../../src/arch/aarch64/apple/mtp/driver.rs#L74 "start") gives MTP its own IOMMU domain, attached to the DART
-and stream the tree names ([`driver.rs:81`](../../src/arch/aarch64/apple/mtp/driver.rs#L81 "attach_device")), and every buffer its RTKit asks for
-is mapped there ([`driver.rs:50`](../../src/arch/aarch64/apple/mtp/driver.rs#L50 "CpuAndMemory")); nothing
+[`mtp::start`](../../src/arch/aarch64/apple/mtp/driver.rs#L75 "start") gives MTP its own IOMMU domain, attached to the DART
+and stream the tree names ([`driver.rs:82`](../../src/arch/aarch64/apple/mtp/driver.rs#L82 "attach_device")), and every buffer its RTKit asks for
+is mapped there ([`driver.rs:51`](../../src/arch/aarch64/apple/mtp/driver.rs#L51 "CpuAndMemory")); nothing
 is mapped one to one or bypasses the DART. MTP mailbox and DockChannel windows
 are mapped as device memory by the boot, with the interrupt controller
 ([`boot_devices.rs:49`](../../src/arch/aarch64/mmu/boot_devices.rs#L49 "mtp")), and the driver reaches them at their device
@@ -37,7 +37,8 @@ frees its tables. A run whose unmap failed is never freed
 The boot census shows this: its keyboard row is up once MTP enabled the keyboard,
 until then missing with one sentence and a code for the step ([`words`](../../src/arch/aarch64/apple/mtp_state_words.rs#L30 "words")).
 K0 to K5, K7 and K8 name what is waited for, K20 to K26 what stopped the start, K27 to K29 what
-a silent MTP had said, K30 to K33 how one that talked failed. K34 and K35 tell that the
+a silent MTP had said, K30 to K33 how one that talked failed. Where a start ran out of time, K37 to K42 say
+what its CPU and the power states read then ([`why`](../../src/arch/aarch64/apple/mtp_why.rs#L42 "why")). K34 and K35 tell that the
 first stage left MTP out, unread or without its DART
 ([`left_out`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L36 "left_out")). No key is told.
 

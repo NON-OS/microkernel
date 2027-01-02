@@ -1,0 +1,134 @@
+[
+ {
+  "name": "mtp-why-a-closer-end-is-lost",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "if off != Off::Timeout {",
+  "new": "if off == Off::Refused {",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-a-window-of-ones-is-idle",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "_ if self.left.control == u32::MAX => Off::NothingThere,\n            ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-a-woken-cpu-told-as-started",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "Phase::Hello if self.found.control & CPU_RUN != 0 => Off::Asleep,\n            ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-a-start-that-did-not-hold-is-silence",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "Phase::Hello if self.left.control & CPU_RUN == 0 => Off::NotRun,\n            ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-one-idle-bit",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "const CPU_IDLE: u32 = 0b11;",
+  "new": "const CPU_IDLE: u32 = 0b01;",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-any-status-is-idle",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "self.left.status & CPU_IDLE != 0",
+  "new": "self.left.status != 0",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-another-power-state-is-silence",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "Phase::Power if self.iop != 0 => Off::IopPower,\n            ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-any-power-answer-is-silence",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "Phase::ApPower if self.ap == 0 => Off::ApSilent,",
+  "new": "Phase::ApPower if self.ap != 1 => Off::ApSilent,",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-power-lost-is-silence",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "Phase::Running => Off::IopPower,",
+  "new": "Phase::Running => off,",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-a-version-is-a-refusal",
+  "file": "src/arch/aarch64/apple/mtp_state.rs",
+  "old": "SessionError::Boot(Fault::Version { .. }) => Off::Version,",
+  "new": "SessionError::Boot(Fault::Version { .. }) => Off::Refused,",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-early-is-a-refusal",
+  "file": "src/arch/aarch64/apple/mtp_state.rs",
+  "old": "SessionError::Early(_) => Off::Early,",
+  "new": "SessionError::Early(_) => Off::Refused,",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-a-crash-once-up-is-one-of-the-start",
+  "file": "src/arch/aarch64/apple/mtp_state_words.rs",
+  "old": "Off::Crashed if reached == Reached::Enabled =>",
+  "new": "Off::Crashed if reached == Reached::Nothing =>",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

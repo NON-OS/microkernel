@@ -40,9 +40,20 @@ pub fn words(reached: Reached, off: Option<Off>) -> Option<&'static str> {
         Off::Windows => "built-in: a register window of MTP is too small (K25)",
         Off::NothingThere => "built-in: nothing answers at the registers of MTP (K26)",
         Off::Timeout => late(reached),
+        Off::NotRun => "built-in: the CPU of MTP did not stay started (K37)",
+        Off::Idle => "built-in: the CPU of MTP was started, reads idle and gave no hello (K38)",
+        Off::Asleep => "built-in: MTP ran already and did not answer the wake (K39)",
+        Off::IopPower => "built-in: MTP told a power state that is not on (K40)",
+        Off::ApSilent => "built-in: MTP did not answer the power state of this side (K41)",
+        Off::ApPower => "built-in: MTP answered another power state than it was told (K42)",
+        Off::Crashed if reached == Reached::Enabled => {
+            "built-in: MTP crashed once the keyboard was up (K45)"
+        }
         Off::Crashed => "built-in: the firmware of MTP crashed (K30)",
         Off::Buffer => "built-in: MTP asked for a buffer it could not have (K31)",
         Off::Refused => "built-in: MTP said what its protocol does not allow (K32)",
+        Off::Version => "built-in: MTP speaks no RTKit version this kernel does (K43)",
+        Off::Early => "built-in: MTP spoke to its driver before its RTKit was up (K44)",
         Off::Transport => "built-in: the transport of MTP could not queue a command (K33)",
     })
 }

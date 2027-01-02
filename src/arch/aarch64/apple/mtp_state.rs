@@ -21,7 +21,8 @@
 
 use super::dchid_start::{Iface, Phase as Of};
 use super::mtp_bring_up::BringUpError;
-use super::rtkit_boot::Phase;
+pub use super::mtp_off::Off;
+use super::rtkit_boot::{Fault, Phase};
 use super::rtkit_session::SessionError;
 
 /// The last step seen done; a start that fails within a step may have gone
@@ -39,29 +40,6 @@ pub enum Reached {
     Enabling,
     NotEnabled,
     Enabled,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Off {
-    Tree,
-    /// The first stage could not read MTP in the tree it was given.
-    Unread,
-    /// The first stage kept no DART for it.
-    NoDart,
-    /// The tree of a stage that does not hand over the ASC window.
-    NoAsc,
-    NoDomain,
-    Attach,
-    NoMemory,
-    Windows,
-    NothingThere,
-    Timeout,
-    Crashed,
-    /// A buffer it asked for could not be had.
-    Buffer,
-    /// It said what RTKit does not say then.
-    Refused,
-    Transport,
 }
 
 impl From<Phase> for Reached {
@@ -94,6 +72,8 @@ impl From<SessionError> for Off {
         match e {
             SessionError::Crashed => Off::Crashed,
             SessionError::NoBuffer(_) | SessionError::BadBuffer(_) => Off::Buffer,
+            SessionError::Boot(Fault::Version { .. }) => Off::Version,
+            SessionError::Early(_) => Off::Early,
             _ => Off::Refused,
         }
     }

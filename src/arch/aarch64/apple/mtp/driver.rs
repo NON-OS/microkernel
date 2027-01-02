@@ -41,6 +41,7 @@ use super::super::mtp_bring_up::{BringUp, Came};
 use super::super::mtp_hold::CpuAndMemory;
 use super::super::mtp_range;
 use super::super::mtp_state::{Off, Reached};
+use super::super::mtp_why::Stood;
 use super::super::rtkit_session::Session;
 use super::described::{described, left_out, range};
 use super::state;
@@ -106,7 +107,7 @@ impl Starting {
         // and if the stream will not go off either, the domain keeps its
         // tables.
         // A start that ends in silence heard nothing since.
-        let (iop, ap) = bring_up.power();
+        let (phase, (iop, ap)) = (bring_up.phase(), bring_up.power());
         match bring_up.step(&mut memory, now) {
             Ok(Came::Waking(bring_up)) => {
                 Ok(Stepped::Waking(Starting { bring_up, memory, channel }))
@@ -116,7 +117,7 @@ impl Starting {
                 let (found, left) = memory.cpu.found_and_left();
                 state::say_cpu(found, left);
                 state::say_power(iop, ap);
-                Err(failed.why.into())
+                Err(Stood { phase, iop, ap, found, left }.why(failed.why.into()))
             }
         }
     }

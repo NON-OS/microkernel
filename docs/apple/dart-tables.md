@@ -42,7 +42,7 @@ of neither read nor write.
 
 A refused mapping writes nothing, and a mapping that runs out of tables part
 way leaves every earlier one as it was
-([`dart_table_tests.rs:89`](../../userland/apple_proofs/src/dart_table_tests.rs#L89 "running_out_of_tables_part_way_keeps_what_was_mapped")). [`translate`](../../src/arch/aarch64/iommu/dart/table.rs#L106 "translate") answers for an address
+([`dart_table_tests.rs:100`](../../userland/apple_proofs/src/dart_table_tests.rs#L100 "running_out_of_tables_part_way_keeps_what_was_mapped")). [`translate`](../../src/arch/aarch64/iommu/dart/table.rs#L106 "translate") answers for an address
 past the reach with nothing, never with an alias of a lower address.
 
 [`unmap`](../../src/arch/aarch64/iommu/dart/table.rs#L93 "unmap") returns a [`Stale`](../../src/arch/aarch64/iommu/dart/table_types.rs#L47 "Stale") token, not the page. The token carries the space

@@ -20,7 +20,7 @@ ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard he
 | K24 | the addresses of the DART hold no whole page | report with the `[MTP]` lines |
 | K25 | a register window is smaller than the driver needs | as K20 |
 | K26 | the registers of MTP read as nothing there | shut down, start, then report |
-| K27, K28, K29 | MTP fell silent: before hello; after it; before it was powered on | shut down, start, report with the `[MTP]` lines |
+| K27, K28, K29 | MTP fell silent: its CPU runs, no hello; after it; before it told that it is on | shut down, start, report with the `[MTP]` lines |
 | K30 | the firmware of MTP crashed | shut down, start, then report |
 | K31 | MTP asked for a buffer it could not have | report with the `[MTP]` lines |
 | K32 | MTP sent a message its protocol does not allow then | report with the `[MTP]` lines |
@@ -28,6 +28,14 @@ ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard he
 | K34 | the first stage could not read MTP in the tree of iBoot | report the macOS version |
 | K35 | the first stage kept no DART for MTP | report the `DARTs` lines of the stage |
 | K36 | MTP is up; the driver that reads it ended, and 3 restarts did not help | restart, then report the `DRIVER-APPLE-HID` lines |
+| K37 | the run bit that starts the CPU of MTP reads clear again | shut down, start, report with the `[MTP]` lines |
+| K38 | that CPU was started, reads idle and gave no hello | as K37 |
+| K39 | MTP ran before NONOS started it, and did not answer the wake | as K37 |
+| K40 | MTP told a power state of its own that is not on | report with the `[MTP] power` line |
+| K41, K42 | asked to take the power state of this side: no answer; another state | as K40 |
+| K43 | the RTKit of MTP speaks no version this kernel does | report the macOS version |
+| K44 | MTP spoke to its driver before its RTKit was up | restart, then report |
+| K45 | the firmware of MTP crashed once the keyboard was up | restart, then report what was done last |
 
 From K20 on the driver has given up until the next restart. A report needs the
 code, the lines named and the version of NONOS. The codes hold nothing of what

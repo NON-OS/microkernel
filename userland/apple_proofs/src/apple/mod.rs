@@ -87,12 +87,16 @@ mod hwcap_rules;
 pub mod mtp_bring_up;
 #[path = "../../../../src/arch/aarch64/apple/mtp_hold.rs"]
 pub mod mtp_hold;
+#[path = "../../../../src/arch/aarch64/apple/mtp_off.rs"]
+pub mod mtp_off;
 #[path = "../../../../src/arch/aarch64/apple/mtp_range.rs"]
 pub mod mtp_range;
 #[path = "../../../../src/arch/aarch64/apple/mtp_state.rs"]
 pub mod mtp_state;
 #[path = "../../../../src/arch/aarch64/apple/mtp_state_words.rs"]
 pub mod mtp_state_words;
+#[path = "../../../../src/arch/aarch64/apple/mtp_why.rs"]
+pub mod mtp_why;
 #[cfg(test)]
 #[path = "../../../../src/kernel_core/init/framebuffer/packing.rs"]
 pub mod packing;
