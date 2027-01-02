@@ -205,5 +205,23 @@
   "test": "tests::two",
   "args": [],
   "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "usb-nic-swap-not-told",
+  "file": "userland/nonos_usbnet/src/nnet/stats.rs",
+  "old": "        self.down_owed = DOWN_ANSWERS;\n",
+  "new": "",
+  "test": "tests::two",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "usb-nic-swap-told-to-one-asker",
+  "file": "userland/nonos_usbnet/src/nnet/stats.rs",
+  "old": "const DOWN_ANSWERS: u8 = 2;",
+  "new": "const DOWN_ANSWERS: u8 = 1;",
+  "test": "stats_gone_tests",
+  "args": [],
+  "crate": "userland/usbnet_proofs"
  }
 ]

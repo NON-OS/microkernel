@@ -29,7 +29,7 @@ Each for every adapter.
 | `src/tests/bind.rs` | a bind that fails once is tried again; an adapter put in late is found |
 | `src/tests/boot.rs` | an adapter in its port since before boot leases, also when driver.xhci0 comes up two minutes later or the cable goes in two minutes later |
 | `src/tests/torn.rs` | an adapter torn out while receiving is given back, its one slot once, and leases again; torn out at any request of its bind it leaves no slot behind and leases when put back |
-| `src/tests/two.rs` | with two adapters of different kinds each driver takes its own, the preferred one carries the lease, and the other takes over when it or its cable is pulled; of two alike the second carries on when the first goes |
+| `src/tests/two.rs` | with two adapters of different kinds each driver takes its own, the preferred one carries the lease, and the other takes over when it or its cable is pulled; of two alike the second carries on when the first goes, with a lease of its own |
 
 The mutants are in `verification/host_mutants/usbnet-e2e.json`.
 

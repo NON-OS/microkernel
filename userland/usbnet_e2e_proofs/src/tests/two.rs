@@ -65,7 +65,18 @@ fn an_unused_one_pulled_and_put_back_still_takes_over() {
     }
 }
 
-each_adapter!(of_two_alike_the_second_carries_on_when_the_first_goes);
+each_adapter!(
+    of_two_alike_the_second_carries_on_when_the_first_goes,
+    the_network_behind_the_second_is_asked_for_a_lease,
+);
+
+/// The driver is on the second before net.core next asks for the link.
+fn the_network_behind_the_second_is_asked_for_a_lease(name: &'static str) {
+    let d = both(&[name, name]);
+    d.ports[0].unplug();
+    assert!(d.within(30_000, |d| d.leases(1) == 1), "the lease of the first was kept");
+    assert!(d.within(5_000, |d| d.leased().is_some()), "no lease");
+}
 
 fn of_two_alike_the_second_carries_on_when_the_first_goes(name: &'static str) {
     let d = both(&[name, name]);

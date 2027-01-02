@@ -43,3 +43,14 @@ fn looks_failed_in_a_row_tell_it_with_the_sends_or_alone() {
     s.lost();
     assert_eq!((s.unanswered(), s.failing, s.losses), (0, 0, 1), "the next one starts clean");
 }
+
+#[test]
+fn after_a_loss_the_link_reads_down_to_both_askers_of_a_pass() {
+    let mut s = Stats::default();
+    assert!(s.link(true), "no loss, nothing owed");
+    s.lost();
+    assert_eq!([(); 3].map(|()| s.link(true)), [false, false, true]);
+    s.lost();
+    assert_eq!([(); 3].map(|()| s.link(false)), [false; 3]);
+    assert!(s.link(true), "answers with no device count too");
+}
