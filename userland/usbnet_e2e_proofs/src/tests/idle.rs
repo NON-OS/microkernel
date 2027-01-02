@@ -6,29 +6,11 @@ use super::each_adapter;
 use crate::device::link_up;
 use crate::world::World;
 
-each_adapter!(@ rtl8153
-    its_link_follows_the_cable
-    torn_out_it_is_given_back_and_found_again
-    one_that_cannot_say_its_link_is_kept
-    one_that_misses_a_request_now_and_then_is_kept
-);
-each_adapter!(@ ax88179
-    its_link_follows_the_cable
-    torn_out_it_is_given_back_and_found_again
-    one_that_cannot_say_its_link_is_kept
-    one_that_misses_a_request_now_and_then_is_kept
-);
-each_adapter!(@ ncm
-    its_link_follows_the_cable
-    torn_out_it_is_given_back_and_found_again
-    one_that_cannot_say_its_link_is_kept
-    one_that_misses_a_request_now_and_then_is_kept
-);
-each_adapter!(@ ecm
-    its_link_follows_the_cable
-    torn_out_it_is_given_back_and_found_again
-    one_that_cannot_say_its_link_is_kept
-    one_that_misses_a_request_now_and_then_is_kept
+each_adapter!(
+    its_link_follows_the_cable,
+    torn_out_it_is_given_back_and_found_again,
+    one_that_cannot_say_its_link_is_kept,
+    one_that_misses_a_request_now_and_then_is_kept,
 );
 
 /// Ask for the link once a second until it reads `up`.

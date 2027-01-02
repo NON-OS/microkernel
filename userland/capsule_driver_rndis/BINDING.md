@@ -45,7 +45,11 @@ per receive. A malformed message is dropped.
 The link reads up once bound unless the device indicated a disconnect
 while the bind waited, and from then on follows what the device sends
 unasked. The interrupt IN endpoint of its control interface is configured and
-looked at once every 64 receives. When it says a response waits, one
+looked at once every 64 receives, and once every eight requests with no
+receive among them, as of a card the stack does not use; there a look that
+fails is followed by GET_STATUS, and so is silence after one the device did
+not answer. Eight unanswered in a row, and the device is taken as gone; an
+answer ends the row. When it says a response waits, one
 GET_ENCAPSULATED_RESPONSE is read: INDICATE_STATUS with MEDIA_CONNECT or
 MEDIA_DISCONNECT sets the link, and a KEEPALIVE is answered with
 KEEPALIVE_CMPLT under its RequestID (Remote NDIS 1.0, as recalled,

@@ -23,7 +23,7 @@ use core::ops::Range;
 
 use nonos_usbnet::nic::ETH_FRAME_MAX;
 use nonos_usbnet::xhci::BULK_MAX;
-use nonos_usbnet::{Bus, Pipes, Taken};
+use nonos_usbnet::{Bus, Pipes, Present, Taken};
 
 use super::init::Limits;
 use super::packet::PACKET_HDR;
@@ -48,12 +48,29 @@ pub struct Rndis<B> {
     pub notify: Option<u8>,
     pub(super) link: bool,
     pub(super) looks: u32,
+    /// Requests since the last receive.
+    pub(super) idle: u32,
+    pub(super) present: Present,
 }
 
 impl<B: Bus> Rndis<B> {
     pub fn new(bus: B, station: ([u8; 6], Taken), pipes: Pipes, limits: Limits) -> Self {
         let (rx, tx) = (vec![0; RX_LEN], vec![0; PACKET_HDR + ETH_FRAME_MAX + 1]);
         let (queue, notify, link) = (VecDeque::new(), None, true);
-        Self { bus, station, pipes, limits, rx, queue, tx, comm: 0, notify, link, looks: 0 }
+        Self {
+            bus,
+            station,
+            pipes,
+            limits,
+            rx,
+            queue,
+            tx,
+            comm: 0,
+            notify,
+            link,
+            looks: 0,
+            idle: 0,
+            present: Present::default(),
+        }
     }
 }

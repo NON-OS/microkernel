@@ -126,6 +126,24 @@
   "crate": "userland/usbnet_e2e_proofs"
  },
  {
+  "name": "rndis-link-not-seen-while-idle",
+  "file": "userland/capsule_driver_rndis/src/rndis/nic.rs",
+  "old": "        watch(self)",
+  "new": "        None",
+  "test": "tests::idle::rndis",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "rndis-gone-not-seen-while-idle",
+  "file": "userland/capsule_driver_rndis/src/rndis/link_watch.rs",
+  "old": "nic.present.after(&mut nic.bus, came)",
+  "new": "nic.present.after(&mut nic.bus, came.or(Some(true)))",
+  "test": "tests::idle::rndis",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
   "name": "lease-shown-with-no-link",
   "file": "userland/capsule_net_core/src/iface/relink.rs",
   "old": "            state::set_lease(None);\n",

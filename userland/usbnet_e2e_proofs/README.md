@@ -24,7 +24,7 @@ Each for every adapter.
 | `src/tests/lease.rs` | a lease comes under the drawn station address; full frames come back whole |
 | `src/tests/cable.rs` | a pulled cable drops the lease, and its return asks for one again |
 | `src/tests/unplug.rs` | an adapter torn out while sending is given back after a bounded number of transfers, its one slot once; put in again it leases with the same station address |
-| `src/tests/idle.rs` | for the adapters it names: one the stack does not use follows its cable, is found gone when torn out and found again, and is kept when only its status endpoint fails, or when it misses a request now and then |
+| `src/tests/idle.rs` | an adapter the stack does not use follows its cable, is found gone when torn out and found again, and is kept when only its status endpoint fails, or when it misses a request now and then |
 | `src/tests/bind.rs` | a bind that fails once is tried again; an adapter put in late is found |
 
 The mutants are in `verification/host_mutants/usbnet-e2e.json`.

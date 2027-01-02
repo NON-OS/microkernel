@@ -20,7 +20,7 @@
 use nonos_usbnet::{Bus, Nic, Taken};
 
 use super::link::Rndis;
-use super::link_watch::look_at_link;
+use super::link_watch::{look_at_link, watch};
 use super::transfer::{recv, send};
 
 impl<B: Bus> Nic for Rndis<B> {
@@ -44,5 +44,9 @@ impl<B: Bus> Nic for Rndis<B> {
     fn recv(&mut self, out: &mut [u8]) -> Result<Option<usize>, i32> {
         look_at_link(self);
         recv(self, out)
+    }
+
+    fn look(&mut self) -> Option<Result<(), i32>> {
+        watch(self)
     }
 }
