@@ -30,8 +30,8 @@ bound nothing on hardware.
 
 ## The cost of proving
 
-The same build proves the six capsules, the kernel and the loader with
-`nonos-stark-enroll`, which prints a line for each proof and its totals ([batch.rs](../../nonos-stark-enroll/src/stark/batch.rs#L69 "total")).
+At commit 5360fa7449 the same build proved the six capsules, the kernel
+and the loader with `nonos-stark-enroll`, which prints a line for each proof and its totals ([batch.rs](../../nonos-stark-enroll/src/stark/batch.rs#L69 "total")).
 Measured on an x86_64 host with 4 vCPUs and 15 GB of RAM, from a clean
 checkout, with format 8 proofs at commit 5360fa7449:
 
@@ -50,9 +50,15 @@ proofs: 1 total, 0 from the cache, 1 proved, 1 workers, 0.7 s wall, peak RSS 315
 
 The format 7 column came from `getrusage(RUSAGE_CHILDREN)` after each call,
 before the tool reported its own. Run again with nothing changed, the
-build proves nothing: the records of the capsules and the loader are
-current, and the proof of the kernel comes from `target/proof-cache` ([`mk/00-config.mk:72`](../../mk/00-config.mk#L72 "NONOS_PROOF_CACHE")) in 3 ms
+build proved nothing: the records of the capsules and the loader were
+current, and the proof of the kernel came from `target/proof-cache` ([`mk/00-config.mk:72`](../../mk/00-config.mk#L72 "NONOS_PROOF_CACHE")) in 3 ms
 (`proof: slot 0 kind Kernel format 8 3 ms peak 7512 KiB cache`).
+
+A capsule is no longer proved: a tree of capsules alone is enrolled
+natively, each trailer its v5 path bound to its slot and no proof made
+([`enroll_native`](../../nonos-stark-enroll/src/policy.rs#L42 "enroll_native")), so the capsule row
+is a record of the build before that change. The kernel and the loader
+are proved in format 8 as above.
 
 ## The proofs a machine makes
 
