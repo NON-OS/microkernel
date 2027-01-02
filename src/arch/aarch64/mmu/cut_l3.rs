@@ -31,7 +31,8 @@ use super::state::PageTable;
 use super::PageAttributes;
 
 const CUTS: usize = 12;
-const TABLES: usize = 16;
+/// A table for every bound in the identity and in the direct map.
+const TABLES: usize = 2 * CUTS;
 const PAGE: u64 = 4096;
 
 static CUT: [AtomicU64; CUTS] = [const { AtomicU64::new(0) }; CUTS];
