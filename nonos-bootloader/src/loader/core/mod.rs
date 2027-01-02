@@ -16,6 +16,7 @@
 
 mod alloc;
 mod constants;
+mod dyn_entry;
 mod dynamic;
 mod elf_validate;
 mod exec;

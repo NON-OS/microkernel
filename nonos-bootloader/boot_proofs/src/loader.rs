@@ -20,6 +20,9 @@
 
 #[path = "../../src/loader/file/device_kind.rs"]
 pub mod device_kind;
+#[cfg(test)]
+#[path = "dyn_entry_tests.rs"]
+mod dyn_entry_tests;
 #[path = "../../src/loader/file/types.rs"]
 pub mod file_types;
 #[path = "../../src/loader/file/floor_shadow.rs"]

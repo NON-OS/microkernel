@@ -22,7 +22,6 @@
 extern crate alloc;
 
 use alloc::format;
-use uefi::prelude::Status;
 use uefi::table::boot::MemoryType;
 
 use crate::crypto::sig::CapsuleMetadata;
@@ -34,6 +33,7 @@ use crate::paging::KERNEL_READS;
 
 use super::alloc::record_alloc;
 use super::constants::{MAX_ALLOCS, PAGE_SIZE};
+use super::dyn_entry::dyn_entry_offset;
 use super::types::ValidationResult;
 
 pub fn load_dyn_kernel(
@@ -71,12 +71,10 @@ pub fn load_dyn_kernel(
     let image_len = (pages_needed * PAGE_SIZE) as u64;
     apply_relocations(v, base_phys, load_bias, image_len, payload)?;
 
-    let entry_virt = v.elf.header.e_entry as u64;
-    let entry_offset = entry_virt.saturating_sub(base);
-    let entry_phys = base_phys.checked_add(entry_offset).ok_or(LoaderError::UefiError {
-        desc: "entry overflow",
-        status: Status::OUT_OF_RESOURCES,
-    })? as usize;
+    let entry_offset = dyn_entry_offset(v.elf.header.e_entry, v.min_addr, v.max_addr)
+        .ok_or(LoaderError::EntryNotInRange)?;
+    // The offset lies inside the span just allocated at `base_phys`.
+    let entry_phys = (base_phys + entry_offset) as usize;
 
     let image = KernelImage {
         address: base_phys as usize,

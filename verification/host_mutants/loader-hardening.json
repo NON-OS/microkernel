@@ -961,5 +961,32 @@
   "test": "policy_key",
   "args": [],
   "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dyn-entry-below-the-base",
+  "file": "nonos-bootloader/src/loader/core/dyn_entry.rs",
+  "old": "entry >= min_addr && ",
+  "new": "",
+  "test": "dyn_entry",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dyn-entry-past-the-end",
+  "file": "nonos-bootloader/src/loader/core/dyn_entry.rs",
+  "old": " && entry < max_addr",
+  "new": "",
+  "test": "dyn_entry",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
+ },
+ {
+  "name": "dyn-entry-at-the-end",
+  "file": "nonos-bootloader/src/loader/core/dyn_entry.rs",
+  "old": "entry < max_addr",
+  "new": "entry <= max_addr",
+  "test": "dyn_entry",
+  "args": [],
+  "crate": "nonos-bootloader/boot_proofs"
  }
 ]
