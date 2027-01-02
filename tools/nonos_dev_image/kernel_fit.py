@@ -189,12 +189,13 @@ def check(attr):
     the copy, and stop when the bootloader would refuse it."""
     out = paths.sh("nix", "build", f".#{attr}.kernel", "--out-link", paths.gcroot(f"{attr}.kernel"),
                    "--print-out-paths", capture=True)
-    why = refusal((Path(out) / "nonos-kernel").read_bytes(), loader_limit(paths.TREE))
+    built = paths.on_disk(out) / "nonos-kernel"
+    why = refusal(built.read_bytes(), loader_limit(paths.TREE))
     if why:
         sys.exit(f"nonos-dev-image: {why}; carry fewer features, or split them over two images")
     # Every syscall against the task's kernel stack, with the
     # deepest interrupt on top (kernel_stack.py).
-    kernel, stack = kernel_stack.read(Path(out) / "nonos-kernel"), kernel_stack.stack_of(paths.TREE)
+    kernel, stack = kernel_stack.read(built), kernel_stack.stack_of(paths.TREE)
     print("\n".join("nonos-dev-image: " + line for line in kernel_stack.say(kernel, stack)))
     why = kernel_stack.refusal(kernel, stack)
     if why:

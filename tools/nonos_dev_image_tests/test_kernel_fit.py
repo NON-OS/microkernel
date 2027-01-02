@@ -201,6 +201,12 @@ class KernelFit(unittest.TestCase):
                                       kernel_fit.paths.gcroot("qemu-dev.kernel"),
                                       "--print-out-paths", capture=True)
 
+    def test_a_kernel_in_a_store_of_the_callers_own_is_read_there(self):
+        for config, where in (("store = /own", "/own/nix/store/x"), ("cores = 2\nstore=/b", "/b/nix/store/x"),
+                              ("store = daemon", "/nix/store/x"), ("", "/nix/store/x")):
+            with mock.patch.dict("os.environ", {"NIX_CONFIG": config}):
+                self.assertEqual(str(kernel_fit.paths.on_disk("/nix/store/x")), where)
+
     def test_a_kernel_short_of_stack_stops_the_build(self):
         sh, limit, read = self.built(elf((0, 0x100000, 400 * MIB)))
         with sh, limit, read, mock.patch.object(kernel_fit.kernel_stack, "refusal", return_value="short"):

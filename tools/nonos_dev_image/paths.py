@@ -83,6 +83,18 @@ def gcroot(name):
     return str(TREE / "target/gcroots" / name)
 
 
+def on_disk(out):
+    """Where the store path `out` lies on this machine: below the root of a
+    store the caller keeps of its own (`store = DIR` in NIX_CONFIG), whose
+    paths nix still names from /nix/store."""
+    root = ""
+    for line in os.environ.get("NIX_CONFIG", "").splitlines():
+        key, _, value = line.partition("=")
+        if key.strip() == "store":
+            root = value.strip()
+    return Path(root + out if root.startswith("/") else out)
+
+
 def tree_home():
     """Where the files of the copy live: outside the checkout, one place per
     checkout. Cargo reads every .cargo/config.toml from the directory it runs
