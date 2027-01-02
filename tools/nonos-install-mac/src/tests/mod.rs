@@ -28,6 +28,7 @@ mod partition_tests;
 mod preflight_tests;
 mod records_tests;
 mod recovery_tests;
+mod refusals_tests;
 mod root_tests;
 #[cfg(feature = "partition")]
 mod steps_partition_tests;

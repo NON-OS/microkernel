@@ -1,0 +1,74 @@
+[
+ {
+  "name": "any-volume-is-nonos",
+  "file": "tools/nonos-install-mac/src/guard.rs",
+  "old": "return Err(Refusal::NotThere);",
+  "new": "",
+  "crate": "tools/nonos-install-mac",
+  "test": "refusals_tests"
+ },
+ {
+  "name": "group-of-macos-taken",
+  "file": "tools/nonos-install-mac/src/guard.rs",
+  "old": "if group.eq_ignore_ascii_case(default_group) {\n        return Err(Refusal::DefaultGroup(group));\n    }\n    Ok(group)",
+  "new": "Ok(group)",
+  "crate": "tools/nonos-install-mac",
+  "test": "refusals_tests"
+ },
+ {
+  "name": "size-with-a-sign",
+  "file": "tools/nonos-install-mac/src/record.rs",
+  "old": "!uuid.is_empty() && uuid",
+  "new": "!uuid.is_empty() || uuid",
+  "crate": "tools/nonos-install-mac",
+  "test": "refusals_tests"
+ },
+ {
+  "name": "size-said-twice",
+  "file": "tools/nonos-install-mac/src/record.rs",
+  "old": "if r.store_size.replace(size).is_some()",
+  "new": "if r.store_size.replace(size).is_some() && false",
+  "crate": "tools/nonos-install-mac",
+  "test": "refusals_tests"
+ },
+ {
+  "name": "volume-said-twice",
+  "file": "tools/nonos-install-mac/src/record.rs",
+  "old": "if slot.replace(uuid.to_owned()).is_some()",
+  "new": "if slot.replace(uuid.to_owned()).is_some() && false",
+  "crate": "tools/nonos-install-mac",
+  "test": "refusals_tests"
+ },
+ {
+  "name": "no-uuid-on-record",
+  "file": "tools/nonos-install-mac/src/record.rs",
+  "old": "if !is_uuid(uuid) {",
+  "new": "if false {",
+  "crate": "tools/nonos-install-mac",
+  "test": "refusals_tests"
+ },
+ {
+  "name": "script-takes-any-word",
+  "file": "tools/nonos-install-mac/src/recovery.rs",
+  "old": "!s.is_empty() && s.chars()",
+  "new": "!s.is_empty() || s.chars()",
+  "crate": "tools/nonos-install-mac",
+  "test": "refusals_tests"
+ },
+ {
+  "name": "second-key-not-named",
+  "file": "tools/nonos-install-mac/src/verify.rs",
+  "old": "|| bundle[104..136]",
+  "new": "&& bundle[104..136]",
+  "crate": "tools/nonos-install-mac",
+  "test": "refusals_tests"
+ },
+ {
+  "name": "no-key-admits",
+  "file": "tools/nonos-install-mac/src/verify.rs",
+  "old": "Err(_) => false,",
+  "new": "Err(_) => true,",
+  "crate": "tools/nonos-install-mac",
+  "test": "refusals_tests"
+ }
+]
