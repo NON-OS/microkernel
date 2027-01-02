@@ -4,7 +4,7 @@
 //! for it ends.
 
 use crate::arch::aarch64::interrupt_controller::say_reached;
-use crate::bring_up_tests::{boot, served, M5};
+use crate::bring_up_tests::{boot, served, until, M5};
 use crate::cores::Answer;
 use crate::sys::serial::SAID;
 
@@ -20,6 +20,10 @@ fn every_core_takes_the_ipi_it_is_asked_for() {
         let _turn = boot(first, &[]);
         say_reached(1);
         assert_eq!(said(), ["[AIC] 9 of 9 other cores take a fast IPI"]);
+        // A core says it is reached before it has written down what it served.
+        until("the IPI is served on every other core", || {
+            M5.iter().all(|&a| a == first || served(a, 1) > 0)
+        });
         assert!(M5.iter().all(|&a| a == first || served(a, 1) == 1));
     }
 }

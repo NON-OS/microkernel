@@ -38,7 +38,7 @@ pub(crate) fn boot(boot: u64, odd: &[(u64, Answer)]) -> MutexGuard<'static, ()> 
 }
 
 /// Run the boot CPU until `done`, as its own idle loop would.
-fn until(what: &str, done: impl Fn() -> bool) {
+pub(crate) fn until(what: &str, done: impl Fn() -> bool) {
     let start = Instant::now();
     while !done() {
         assert!(start.elapsed() < Duration::from_secs(20), "{what}");
