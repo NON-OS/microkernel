@@ -162,6 +162,12 @@ jobs:
           key: ${{ steps.medium.outputs.key }}-${{ github.run_id }}
           restore-keys: |
             ${{ steps.medium.outputs.key }}-
+      # The go of the go image builds its library in a user namespace of its
+      # own (tools/nonos_linux_pack/image_go_std.py), which the AppArmor of
+      # the runner refuses by default.
+      - name: Let the app image build use user namespaces
+        if: steps.medium.outputs.command != ''
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Make the app images the stick lacks
         if: steps.medium.outputs.command != ''
         env:
