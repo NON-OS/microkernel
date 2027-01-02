@@ -1,0 +1,60 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""Each script that asks git for the files a unit changed is given a unit that
+deletes files and adds near copies elsewhere. It must see the new paths, and
+the old ones too unless it asks for added and changed files alone."""
+
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "nonos-ci"))
+
+from moved_tree import moved  # noqa: E402
+
+PAIRS = {"docs/old.md": "docs/new.md", "src/old.rs": "src/new.rs", "a/Cargo.toml": "b/Cargo.toml"}
+LISTS = re.compile(r"git diff [^)\n]*--name-only[^)\n]*")
+
+
+class Shell(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.root = Path(d.name).resolve()
+        moved(self.root, PAIRS)
+
+    def holds(self, script):
+        commands = LISTS.findall((ROOT / script).read_text())
+        self.assertTrue(commands, script)
+        for command in commands:
+            got = subprocess.run(["bash", "-c", f"base=main; {command}"], cwd=self.root, check=True,
+                                 capture_output=True, text=True).stdout.split()
+            suffix = [s for s in (".md", ".rs", "Cargo.toml") if f"*{s}" in command]
+            want = {n for n in PAIRS.values() if n.endswith(tuple(suffix))}
+            if "--diff-filter=AM" not in command:
+                want |= {o for o in PAIRS if o.endswith(tuple(suffix))}
+            self.assertEqual(set(got), want, command)
+
+    def test_the_local_checks_see_both_paths_of_a_move(self):
+        self.holds("nonos-ci/local-checks.sh")
+
+
+if __name__ == "__main__":
+    unittest.main()

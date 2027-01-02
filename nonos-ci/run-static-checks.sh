@@ -5503,6 +5503,15 @@ else
     fail_with "lint_changed: a changed proof crate is not linted, or linted past the flake's exceptions"
 fi
 unset lcg_out
+# A file deleted beside a near copy of it is two changed files to each script
+# that asks git for them (nonos-ci/test_changed_files.py).
+if chg_out="$(python3 -m unittest -q nonos-ci/test_changed_files.py 2>&1)"; then
+    note ok "a moved file is seen at both its paths (test_changed_files)"
+else
+    printf '%s\n' "${chg_out}" >&2
+    fail_with "test_changed_files: a script that lists changed files misses a path of a move"
+fi
+unset chg_out
 # The attest lane extra-cap fixture is one capsule-sign accepts, so the
 # kernel is the one that refuses its extra cap.
 if arf_out="$(python3 -m unittest -q nonos-ci/test_attest_refusal_fixture_check.py 2>&1 && NONOS_IN_FLAKE=1 python3 nonos-ci/attest_refusal_fixture_check.py 2>&1)"; then

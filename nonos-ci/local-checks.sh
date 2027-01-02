@@ -63,7 +63,7 @@ screens() {
 # never blocks this one and this its never lands.
 safety() {
     local touched out
-    touched="$(git diff --name-only --diff-filter=AM "$base..HEAD" -- '*.rs')"
+    touched="$(git diff --no-renames --name-only --diff-filter=AM "$base..HEAD" -- '*.rs')"
     [ -n "$touched" ] || return 0
     out="$(python3 tools/ratchets/safety_comments.py 2>&1)"
     ! grep -F -f <(sed 's/^/::error::/; s/$/:/' <<< "$touched") <<< "$out"
@@ -84,7 +84,7 @@ proofs() {
 # unit that did not make it stale.
 starks() {
     local touched out
-    touched="$(git diff --name-only "$base..HEAD" -- '*Cargo.lock' '*Cargo.toml' flake.lock tools/nonos-starks-sync tools/nonos_starks)"
+    touched="$(git diff --no-renames --name-only "$base..HEAD" -- '*Cargo.lock' '*Cargo.toml' flake.lock tools/nonos-starks-sync tools/nonos_starks)"
     [ -n "$touched" ] || return 0
     out="$(python3 tools/nonos-starks-sync --check 2>&1)" && return 0
     if grep -qxE 'flake.lock|tools/nonos-starks-sync|tools/nonos_starks/.*' <<< "$touched"; then
