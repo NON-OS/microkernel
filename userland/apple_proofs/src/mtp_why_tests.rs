@@ -8,7 +8,7 @@ use crate::apple::asc_cpu::{Words, CPU_RUN};
 use crate::apple::mtp_bring_up::BringUpError;
 use crate::apple::mtp_state::{Off, Reached};
 use crate::apple::mtp_state_words::{words, WORDS_MAX};
-use crate::apple::mtp_why::{attach, Stood};
+use crate::apple::mtp_why::{attach, domain, Stood};
 use crate::apple::rtkit::{Message, Mgmt};
 use crate::apple::rtkit_boot::{Fault, Phase};
 use crate::apple::rtkit_session::SessionError;
@@ -113,4 +113,17 @@ fn a_stream_that_would_not_attach_is_told_by_its_dart() {
     for e in [IommuError::DeviceAttachFailed, IommuError::PageTableExhausted] {
         assert_eq!(attach(e, None), Off::Attach);
     }
+}
+
+#[test]
+fn no_domain_is_told_by_the_dart_where_that_is_why() {
+    for e in [IommuError::NoIommu, IommuError::NotInitialized] {
+        assert_eq!(domain(e, None), Off::NoUnit);
+        assert_eq!(domain(e, Some(Was::Locked)), Off::Locked);
+    }
+    for e in [IommuError::DomainExhausted, IommuError::BackendFault] {
+        assert_eq!(domain(e, None), Off::NoDomain);
+    }
+    const DRIVER: &str = include_str!("../../../src/arch/aarch64/apple/mtp/driver.rs");
+    assert!(DRIVER.contains("mtp_why::domain(e, was_left(info.dart, info.stream))"));
 }

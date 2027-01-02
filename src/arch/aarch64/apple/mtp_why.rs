@@ -38,6 +38,15 @@ const CPU_IDLE: u32 = 0b11;
 /// AsahiLinux/linux at 7ca6b7fb9274); only on the older t8020 is 8 a write.
 const NO_ENTRY: [u16; 4] = [1, 2, 4, 8];
 
+/// Why there is no domain for MTP: where no DART at all is in service that is
+/// why, and not the domain.
+pub fn domain(e: IommuError, was: Option<Was>) -> Off {
+    match attach(e, was) {
+        off @ (Off::Locked | Off::NoUnit) => off,
+        _ => Off::NoDomain,
+    }
+}
+
 /// Why the stream of MTP would not attach, to a DART that left that stream as
 /// `was`. One that is locked is not in service either, or is refused later.
 pub fn attach(e: IommuError, was: Option<Was>) -> Off {

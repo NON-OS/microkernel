@@ -58,6 +58,8 @@ fn a_refused_tree_is_said_before_any_dart_is_asked_for() {
     const FOUND: &str = include_str!("../../../src/arch/aarch64/apple/mtp/found.rs");
     let at = |text: &str, what: &str| text.find(what).unwrap_or_else(|| panic!("{what} is gone"));
     assert!(at(POSTURE, "mtp::say_refused();") < at(POSTURE, "match crate::arch"));
+    assert!(at(POSTURE, "DMA is unrestricted") < at(POSTURE, "mtp::say_found();"));
+    assert!(at(POSTURE, "mtp::say_found();") < at(POSTURE, "decide_no_iommu_posture("));
     let said = &FOUND[at(FOUND, "pub fn say_refused() {")..at(FOUND, "pub fn say_found() {")];
     assert!(said.contains("refused_at()") && !said.contains("backend"));
 }

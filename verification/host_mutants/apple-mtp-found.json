@@ -130,5 +130,16 @@
   "args": [
    "--offline"
   ]
+ },
+ {
+  "name": "mtp-found-not-said-without-a-dart",
+  "file": "src/arch/report_dma_posture.rs",
+  "old": "crate::arch::aarch64::apple::mtp::say_found();",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_streams_tests",
+  "args": [
+   "--offline"
+  ]
  }
 ]

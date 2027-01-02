@@ -592,5 +592,38 @@
   "args": [
    "--offline"
   ]
+ },
+ {
+  "name": "mtp-why-no-dart-is-no-domain",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "off @ (Off::Locked | Off::NoUnit) => off",
+  "new": "off @ Off::Locked => off",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-a-lock-is-no-domain",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "off @ (Off::Locked | Off::NoUnit) => off",
+  "new": "off @ Off::NoUnit => off",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-no-domain-is-a-refused-stream",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "        _ => Off::NoDomain,\n",
+  "new": "        off => off,\n",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
  }
 ]

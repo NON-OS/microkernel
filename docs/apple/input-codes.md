@@ -65,7 +65,8 @@ names each of its streams that is on or has a table, and the one MTP is given, w
 its TCR and no address ([`say_found`](../../src/arch/aarch64/apple/mtp/found.rs#L37 "say_found")).
 The first stage writes to no DART, so this is what iBoot left. Stream 0 with TCR 0x1 and a table
 set means that iBoot had mapped something for MTP, which the reset at the first attach
-turns off. A refused device tree (K20) is told there by its part
+turns off. Where the DART of MTP did not come into service, or none did, the log says that and
+whether firmware locked it. A refused device tree (K20) is told there by its part
 ([`words`](../../src/arch/fdt/find/mtp_part.rs#L32 "words")).
 
 ## Buffers MTP names itself

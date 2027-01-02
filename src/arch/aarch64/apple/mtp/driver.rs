@@ -80,7 +80,8 @@ pub fn start(now: u64) -> Result<Option<Starting>, Off> {
         Some(Ok(None)) | None => return left_out().map_or(Ok(None), Err),
         Some(Err(_)) => return Err(Off::Tree),
     };
-    let domain = IommuDomain::allocate().map_err(|_| Off::NoDomain)?;
+    let domain = IommuDomain::allocate()
+        .map_err(|e| mtp_why::domain(e, was_left(info.dart, info.stream)))?;
     domain
         .attach_device(DeviceAddress::dart(info.dart, info.stream))
         .map_err(|e| mtp_why::attach(e, was_left(info.dart, info.stream)))?;

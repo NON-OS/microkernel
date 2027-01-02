@@ -42,7 +42,6 @@ pub(crate) fn report_dma_posture() {
                         .dec(count as u64)
                         .str(b" apple,t8110 in service; each is reset, every stream off, when its first device is claimed")
                         .end();
-                    crate::arch::aarch64::apple::mtp::say_found();
                 }
                 Err(dart) => Line::new()
                     .str(b"[IOMMU] ")
@@ -53,6 +52,8 @@ pub(crate) fn report_dma_posture() {
                     .end(),
             },
         }
+        // Without a DART in service too: that may be what MTP lacks.
+        crate::arch::aarch64::apple::mtp::say_found();
         decide_no_iommu_posture(select_vendor());
         report_posture();
     }
