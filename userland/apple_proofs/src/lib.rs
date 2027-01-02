@@ -78,9 +78,13 @@ mod aic_tests;
 #[cfg(test)]
 mod ans_again_tests;
 #[cfg(test)]
+mod ans_down_tests;
+#[cfg(test)]
 mod ans_edge_tests;
 #[cfg(test)]
 mod ans_entry_tests;
+#[cfg(test)]
+mod ans_kept_tests;
 #[cfg(test)]
 mod ans_model;
 #[cfg(test)]
