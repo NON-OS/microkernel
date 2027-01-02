@@ -24,7 +24,8 @@ of what was heard, so a proof can tell what came after the wipe from
 what came before it; `row:read:S` waits until the wallet has read an
 account since the last mark, `row:quiet:S` until no job of the shield
 runs, as a job holds the buttons of Notes and the removal of a wallet,
-`row:still:S` until it reads no further account for a while, and
+`row:still:S` until it reads no further account for a while,
+`row:again:S` until it read the account it was created with, and
 `row:review:S` until the answer to a review's batch went back to the
 wallet since the last mark: a call of the pool is reviewed on fresh reads
 of the node once its job is done, and a hold before the review is up signs
@@ -54,7 +55,8 @@ LOCK = "walletlock1"
 MARK = "row:mark"
 READ = "row:read:300"
 QUIET = "row:quiet:900"
-STILL = "row:still:900"
+STILL = "row:still:1800"
+OWN = "row:again:900"
 # The answer of a pool call's review holds the whole code of the contract,
 # which the wallet reads in and checks before the review is up
 # (act/review_gate.rs): it is given the time a payment's review is.
@@ -353,7 +355,7 @@ STEPS = {
     },
     "wipe, then restore from the backup file": {
         "steps": [*REMOVE, MARK, "wait:30", MARK, *press(2), *press(8), f"type:{PASSWORD}",
-                  "key:ret", "wait:150", *press(8), "wait:10", *DEV_CHAIN],
+                  "key:ret", "wait:150", *press(8), "wait:10", *DEV_CHAIN, OWN],
         "proof": proof_file,
     },
     "restore from the words, same addresses on both sides": {

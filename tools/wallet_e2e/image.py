@@ -74,9 +74,9 @@ class Relay:
             asked = row_node.Stream(self.heard) if self.heard is not None else None
             answers = row_node.Answers(asked) if asked else None
             for a, b, cut in ((peer, node, asked), (node, peer, answers)):
-                threading.Thread(target=self._pipe, args=(a, b, cut), daemon=True).start()
+                threading.Thread(target=self._pipe, args=(a, b, cut, asked), daemon=True).start()
 
-    def _pipe(self, src, dst, cut=None):
+    def _pipe(self, src, dst, cut=None, asked=None):
         """`src` to `dst`, each chunk held `delay` and fed to `cut`: a request
         as it comes (row_node.Stream), an answer once it went on, so a review
         counts as answered only when the image has its answer."""
@@ -104,6 +104,8 @@ class Relay:
                     s.close()
                 except OSError:
                     pass
+            if asked:
+                asked.over()
 
     def close(self):
         self.server.close()

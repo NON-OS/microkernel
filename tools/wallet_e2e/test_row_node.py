@@ -173,6 +173,18 @@ class Reviews(unittest.TestCase):
         answers.feed(answer)
         self.assertEqual(heard.mark()[2], 1, "an answer to nothing asked counts for nothing")
 
+    def test_the_node_owes_an_answer_until_it_came_or_the_connection_ended(self):
+        heard = row_node.Heard()
+        asked = row_node.Stream(heard)
+        answers = row_node.Answers(asked)
+        ask = request({"method": "eth_getBalance", "params": [ME, "latest"]})
+        asked.feed(ask + ask)
+        answers.feed(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\n[]")
+        self.assertTrue(heard.waits(), "one of the two came")
+        asked.over()
+        asked.over()
+        self.assertEqual(heard.owed, 0, "let off once")
+
 
 class ThroughTheRelay(unittest.TestCase):
     def test_the_relay_hears_what_the_image_asks_and_carries_it(self):

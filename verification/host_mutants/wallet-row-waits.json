@@ -79,8 +79,8 @@
  {
   "name": "any-answer-a-review",
   "file": "tools/wallet_e2e/row_node.py",
-  "old": "            if self.stream.asked and self.stream.asked.pop(0):",
-  "new": "            if self.stream.asked and (self.stream.asked.pop(0) or True):",
+  "old": "            if review:\n",
+  "new": "            if True:\n",
   "cmd": [
    "sh",
    "-c",
@@ -129,6 +129,39 @@
    "sh",
    "-c",
    "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "still-while-an-answer-is-owed",
+  "file": "tools/wallet_e2e/row.py",
+  "old": " and not w.heard.waits() else 0",
+  "new": " else 0",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "another-account-is-its-own",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "if w.created in w.heard.reads[since:]:",
+  "new": "if w.heard.reads[since:]:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "owed-past-the-end",
+  "file": "tools/wallet_e2e/row_node.py",
+  "old": "            self.heard.owed -= len(self.asked)\n",
+  "new": "            pass\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row_node"
   ]
  }
 ]

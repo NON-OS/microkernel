@@ -100,17 +100,30 @@ def was_read(w, since, wait_s, rest=None):
     return False
 
 
+def again(w, since, wait_s, rest=None):
+    """Whether the wallet reads the account it was created with past the
+    first `since` within `wait_s`. A restored wallet looks for further
+    accounts first, and its own account comes after the batch under way."""
+    for _ in range(wait_s):
+        if w.created in w.heard.reads[since:]:
+            return True
+        (rest or time.sleep)(1)
+    return False
+
+
 def still(w, wait_s, rest=None):
     """Whether the wallet reads no further account for STILL_S within
-    `wait_s`: a look for further accounts asks about the next ones a second
-    after the last were answered (accounts/scan_run.rs). Only what was read
-    from here on counts as known: a wallet restored a second time looks at
-    the accounts the first restore did."""
+    `wait_s`, with no answer of the node owed: a fork takes minutes over a
+    batch of addresses it never read. A look for further accounts asks about
+    the next ones a second after the last were answered
+    (accounts/scan_run.rs). Only what was read from here on counts as known:
+    a wallet restored a second time looks at the accounts the first restore
+    did."""
     start = w.heard.mark()[0]
     at, since = 0, 0
     for _ in range(wait_s):
         now = w.heard.known(start)
-        at, since = now, since + 1 if now == at else 0
+        at, since = now, since + 1 if now == at and not w.heard.waits() else 0
         if since > STILL_S:
             return True
         (rest or time.sleep)(1)
@@ -232,6 +245,8 @@ def one_case(i, name, step, w, drive):
                 at = w.marks[-1] if w.marks else mark
                 if kind == "quiet":
                     done = quiet(drive, wait_s, rest)
+                elif kind == "again":
+                    done = again(w, at[0], wait_s, rest)
                 elif kind == "still":
                     done = still(w, wait_s, rest)
                 elif kind == "review":

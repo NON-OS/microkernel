@@ -189,6 +189,7 @@ key:r
 row:read:300
 wait:20
 row:quiet:900
+row:again:900
 # restore from the words, same addresses on both sides
 row:quiet:900
 key:tab
@@ -298,7 +299,7 @@ key:tab
 key:ret
 wait:3
 wait:5
-row:still:900
+row:still:1800
 row:mark
 key:tab
 key:left

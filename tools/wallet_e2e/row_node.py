@@ -103,6 +103,7 @@ class Heard:
         self.sent = []
         self.methods = {}
         self.reviews = 0
+        self.owed = 0
 
     def call(self, body):
         """One JSON-RPC request or batch, as the relay carried it; whether
@@ -129,6 +130,17 @@ class Heard:
         """The answer to a review's batch went back to the image."""
         with self.lock:
             self.reviews += 1
+
+    def owes(self, more):
+        """The node was asked `more` requests, or answered or was let off
+        that many when below zero."""
+        with self.lock:
+            self.owed += more
+
+    def waits(self):
+        """Whether the wallet waits for an answer of the node."""
+        with self.lock:
+            return self.owed > 0
 
     def known(self, since):
         """How many accounts the wallet read past the first `since` reads,
@@ -189,6 +201,13 @@ class Stream(Framed):
                 self.asked.append(self.heard.call(json.loads(body)))
             except ValueError:
                 self.asked.append(False)
+            self.heard.owes(1)
+
+    def over(self):
+        """The connection ended: what was not answered on it never will be."""
+        with self.heard.lock:
+            self.heard.owed -= len(self.asked)
+            self.asked.clear()
 
 
 class Answers(Framed):
@@ -201,7 +220,12 @@ class Answers(Framed):
 
     def feed(self, chunk):
         for _ in self.bodies(chunk):
-            if self.stream.asked and self.stream.asked.pop(0):
+            try:
+                review = self.stream.asked.pop(0)
+            except IndexError:
+                continue
+            self.stream.heard.owes(-1)
+            if review:
                 self.stream.heard.answered()
 
 

@@ -88,7 +88,7 @@ class Steps(unittest.TestCase):
         for step in rs.STEPS.values():
             every += step.get("steps", [])
         for s in every:
-            if s in (rs.MARK, rs.RESTART, rs.READ, rs.QUIET, rs.STILL, rs.REVIEWED[0]):
+            if s in (rs.MARK, rs.RESTART, rs.READ, rs.QUIET, rs.STILL, rs.OWN, rs.REVIEWED[0]):
                 continue
             kind, _, arg = s.partition(":")
             self.assertIn(kind, KINDS, s)
@@ -194,6 +194,34 @@ class Waits(unittest.TestCase):
         slept.clear()
         self.assertTrue(row.still(w, 300, paced))
         self.assertEqual(len(slept), 200 + row.STILL_S + 1, "the same accounts looked at once more")
+
+    def test_a_look_goes_on_while_the_node_owes_an_answer(self):
+        w, slept = row.Walk(row_node.Heard()), []
+        w.heard.owes(1)
+
+        def rest(secs):
+            slept.append(secs)
+            if len(slept) == 150:
+                w.heard.owes(-1)
+        self.assertFalse(row.still(w, 120, rest))
+        slept.clear()
+        self.assertTrue(row.still(w, 300, rest))
+        self.assertEqual(len(slept), 150 + row.STILL_S)
+
+    def test_the_restored_wallet_is_waited_for_by_its_own_account(self):
+        steps = rs.STEPS["wipe, then restore from the backup file"]["steps"]
+        self.assertEqual(steps[-1], rs.OWN)
+        w, slept = row.Walk(row_node.Heard()), []
+        w.created = CREATED
+        w.heard.reads[:] = [CREATED]
+
+        def rest(secs):
+            slept.append(secs)
+            w.heard.reads.append(CREATED if len(slept) == 9 else "0x" + "22" * 20)
+        self.assertFalse(row.again(w, 1, 5, rest), "another account is not it")
+        slept.clear()
+        self.assertTrue(row.again(w, 1, 20, rest))
+        self.assertEqual(len(slept), 9)
 
     def test_a_long_wait_keeps_the_desktop_awake(self):
         keys = []
