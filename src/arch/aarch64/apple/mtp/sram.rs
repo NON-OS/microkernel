@@ -18,16 +18,19 @@
 
 use super::super::mtp_sram;
 use super::super::rtkit_session::Named;
-use super::described::described;
+use super::described::sram;
 use crate::sys::serial::Line;
 
 pub(super) fn named(endpoint: u8, bytes: u64, at: u64) -> Named {
-    let mtp = described().and_then(|m| m.as_ref().ok()?.as_ref());
-    let named = mtp_sram::named(mtp.and_then(|m| m.asc).map(|asc| asc.0), bytes, at);
+    let named = mtp_sram::named(sram(), bytes, at);
     let mut l = Line::new();
     l.str(b"[MTP] endpoint ").hex(u64::from(endpoint)).str(b" names a buffer of ").dec(bytes);
     l.str(b" bytes at ").hex(at);
-    l.str(if named == Named::Own { b", in its SRAM" } else { b", not in its SRAM: refused" });
+    l.str(match named {
+        Named::Own => b", in its SRAM",
+        Named::Refused => b", not in its SRAM: refused",
+        Named::Given => b", no SRAM of it known",
+    });
     l.end();
     named
 }

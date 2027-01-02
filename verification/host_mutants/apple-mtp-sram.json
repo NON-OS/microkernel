@@ -1,20 +1,9 @@
 [
  {
-  "name": "mtp-sram-of-any-asc",
-  "file": "src/arch/aarch64/apple/mtp_sram.rs",
-  "old": "asc == Some(ASC) && inside",
-  "new": "inside",
-  "crate": "userland/apple_proofs",
-  "test": "mtp_sram_tests",
-  "args": [
-   "--offline"
-  ]
- },
- {
   "name": "mtp-sram-before-its-start",
   "file": "src/arch/aarch64/apple/mtp_sram.rs",
-  "old": "at >= SRAM.0 && ",
-  "new": "",
+  "old": "at.checked_sub(base)",
+  "new": "Some(at.saturating_sub(base))",
   "crate": "userland/apple_proofs",
   "test": "mtp_sram_tests",
   "args": [
@@ -24,8 +13,8 @@
  {
   "name": "mtp-sram-past-its-end",
   "file": "src/arch/aarch64/apple/mtp_sram.rs",
-  "old": "end <= SRAM.0 + SRAM.1",
-  "new": "end <= SRAM.0 + 2 * SRAM.1",
+  "old": "end <= len",
+  "new": "end <= 2 * len",
   "crate": "userland/apple_proofs",
   "test": "mtp_sram_tests",
   "args": [
@@ -35,8 +24,8 @@
  {
   "name": "mtp-sram-none-asked-for",
   "file": "src/arch/aarch64/apple/mtp_sram.rs",
-  "old": "filter(|_| bytes > 0)",
-  "new": "filter(|_| true)",
+  "old": "bytes > 0 && ",
+  "new": "",
   "crate": "userland/apple_proofs",
   "test": "mtp_sram_tests",
   "args": [
@@ -104,6 +93,83 @@
   "old": "own(buffers, e, u64::from(pages) * PAGE, iova)",
   "new": "own(buffers, e, u64::from(pages), iova)",
   "crate": "userland/apple_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-unknown-is-refused",
+  "file": "src/arch/aarch64/apple/mtp_sram.rs",
+  "old": "return Named::Given",
+  "new": "return Named::Refused",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-tree-of-another-name",
+  "file": "src/arch/fdt/find/mtp_sram.rs",
+  "old": " || names != b\"asc\\0sram\\0\"",
+  "new": "",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-tree-two-nodes",
+  "file": "src/arch/fdt/find/mtp_sram.rs",
+  "old": "nodes.next().is_some() || ",
+  "new": "",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-tree-empty",
+  "file": "src/arch/fdt/find/mtp_sram.rs",
+  "old": "sram.1 > 0 && ",
+  "new": "",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-tree-in-the-asc",
+  "file": "src/arch/fdt/find/mtp_sram.rs",
+  "old": "(end <= asc.0 || sram.0 >= asc_end)",
+  "new": "true",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-tree-from-the-asc-on",
+  "file": "src/arch/fdt/find/mtp_sram.rs",
+  "old": "sram.0 >= asc_end",
+  "new": "sram.0 >= asc.0",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-told-for-any-asc",
+  "file": "nonos-apple-stage1/src/kernel_tree_mtp.rs",
+  "old": "if mtp.asc.0 == M5_ASC { 2 } else { 1 }",
+  "new": "2",
+  "crate": "userland/apple_stage1_proofs",
   "test": "mtp_sram_tests",
   "args": [
    "--offline"

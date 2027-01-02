@@ -77,6 +77,7 @@ impl Default for BootInfo {
             mtp_refused_at: None,
             mtp_left_out: None,
             mtp_range: None,
+            mtp_sram: None,
             wdt: Ok(None),
             smc: Ok(None),
             power: Ok(Power::NONE),

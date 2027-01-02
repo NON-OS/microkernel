@@ -14,24 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The SRAM of MTP on the M5, where its RTKit may name a buffer of its own:
-//! 1 MiB, as the tree of Asahi Linux gives it beside that ASC (t8142.dtsi,
-//! AsahiLinux/linux at 7ca6b7fb9274). Linux agrees to a buffer there without
-//! an answer and refuses a named one anywhere else
-//! (drivers/soc/apple/rtkit-helper.c and rtkit.c, same commit). The kernel
-//! neither maps nor reads it. Pure.
+//! The SRAM of MTP, where its RTKit may name a buffer of its own. Linux
+//! agrees to one there without an answer and refuses a named one anywhere else
+//! (drivers/soc/apple/rtkit-helper.c and rtkit.c, AsahiLinux/linux at
+//! 7ca6b7fb9274). The kernel neither maps nor reads it. Pure.
 
 use super::rtkit_session::Named;
 
-const ASC: u64 = 0x3_9460_0000;
-const SRAM: (u64, u64) = (0x3_946c_0000, 0x10_0000);
-
-/// What a buffer of `bytes` at `at` is, named by the MTP whose ASC lies at
-/// `asc`. Of another ASC no SRAM is known.
-pub fn named(asc: Option<u64>, bytes: u64, at: u64) -> Named {
-    let end = at.checked_add(bytes).filter(|_| bytes > 0);
-    let inside = at >= SRAM.0 && end.is_some_and(|end| end <= SRAM.0 + SRAM.1);
-    if asc == Some(ASC) && inside {
+/// What a buffer of `bytes` at `at` is, the SRAM being `sram`, base and
+/// length. With no SRAM known it is given, as to any coprocessor.
+pub fn named(sram: Option<(u64, u64)>, bytes: u64, at: u64) -> Named {
+    let Some((base, len)) = sram else { return Named::Given };
+    let inside = at.checked_sub(base).and_then(|from| from.checked_add(bytes));
+    if bytes > 0 && inside.is_some_and(|end| end <= len) {
         Named::Own
     } else {
         Named::Refused

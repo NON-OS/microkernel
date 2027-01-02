@@ -29,7 +29,9 @@ mod state;
 mod windows;
 
 pub use super::mtp_state_words::{DRIVER_ENDED, DRIVER_UNREAD};
-pub use described::{describe, describe_left_out, describe_refused, described, left_out};
+pub use described::{
+    describe, describe_left_out, describe_refused, describe_sram, described, left_out,
+};
 pub use found::say_found;
 pub use run::{unread, RELAY};
 pub use service::step;

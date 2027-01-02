@@ -80,6 +80,7 @@ pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u
     info.mtp_refused_at = crate::arch::fdt::find::mtp::refused_at(fdt);
     info.mtp_left_out = crate::arch::fdt::find::mtp_left_out::find(fdt);
     info.mtp_range = crate::arch::fdt::find::mtp::range(fdt);
+    info.mtp_sram = crate::arch::fdt::find::mtp_sram::sram(fdt);
     info.wdt = crate::arch::fdt::find::wdt::find(fdt);
     info.smc = crate::arch::fdt::find::smc::find(fdt);
     info.power = crate::arch::fdt::find::power::find(fdt);

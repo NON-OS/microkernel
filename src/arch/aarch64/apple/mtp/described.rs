@@ -30,6 +30,7 @@ use super::super::mtp_state::Off;
 
 static DESCRIBED: Once<Result<Option<MtpInfo>, FdtError>> = Once::new();
 static RANGE: Once<(u64, u64)> = Once::new();
+static SRAM: Once<(u64, u64)> = Once::new();
 static REFUSED_AT: Once<Part> = Once::new();
 static LEFT_OUT: Once<LeftOut> = Once::new();
 
@@ -49,6 +50,16 @@ pub fn described() -> Option<&'static Result<Option<MtpInfo>, FdtError>> {
 
 pub(super) fn range() -> Option<(u64, u64)> {
     RANGE.get().copied()
+}
+
+pub fn describe_sram(sram: Option<(u64, u64)>) {
+    if let Some(sram) = sram {
+        SRAM.call_once(|| sram);
+    }
+}
+
+pub(super) fn sram() -> Option<(u64, u64)> {
+    SRAM.get().copied()
 }
 
 pub fn describe_refused(at: Option<Part>) {

@@ -28,6 +28,7 @@ pub mod msi;
 pub mod mtp;
 pub mod mtp_left_out;
 pub mod mtp_part;
+pub mod mtp_sram;
 pub mod pci;
 pub mod platform;
 pub mod plic;

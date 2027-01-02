@@ -23,12 +23,20 @@
 //! the stage kept, no node is written: the DMA of MTP goes through its DART
 //! or MTP is not described. `nonos,dma-range` on the ASC is the range of device
 //! addresses that DART is meant for, base and length (adt_mtp_range.rs).
+//! The ADT names no SRAM of MTP. It is written as the second window of the
+//! ASC, `sram`, from the tree of Asahi Linux for this chip, and only where the
+//! ASC lies as it does there.
 
 use crate::adt_dart::{DartError, Darts};
 use crate::adt_mtp::Mtp;
 use crate::fdt_write::{FdtWriteError, FdtWriter};
 use crate::kernel_tree::{reg2, Name};
 use crate::kernel_tree_dart::iommus;
+
+/// The ASC of MTP and its SRAM on the M5 (t8142.dtsi, AsahiLinux/linux at
+/// 7ca6b7fb9274).
+const M5_ASC: u64 = 0x3_9460_0000;
+const M5_SRAM: (u64, u64) = (0x3_946c_0000, 0x10_0000);
 
 /// Say that the ADT has an MTP the kernel is not handed, and why: 1 for one
 /// read wrongly, 2 for one whose DART the stage did not keep. Said nowhere,
@@ -50,8 +58,10 @@ pub fn write(
     let Some(dma) = iommus(darts, mtp.iommu_parent) else { return Ok(false) };
     w.begin_node(Name::new("mtp", Some(mtp.asc.0)).as_str())?;
     w.prop_strings("compatible", &["apple,rtk-helper-asc4"])?;
-    w.prop_cells("reg", &reg2(mtp.asc.0, mtp.asc.1))?;
-    w.prop_strings("reg-names", &["asc"])?;
+    let (a, s) = (reg2(mtp.asc.0, mtp.asc.1), reg2(M5_SRAM.0, M5_SRAM.1));
+    let windows = if mtp.asc.0 == M5_ASC { 2 } else { 1 };
+    w.prop_cells("reg", &[a, s].as_flattened()[..4 * windows])?;
+    w.prop_strings("reg-names", &["asc", "sram"][..windows])?;
     w.prop_cells("iommus", &dma)?;
     if let Some((base, len)) = range {
         w.prop_cells("nonos,dma-range", &reg2(base, len))?;

@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! A buffer MTP names in its own SRAM is agreed to without an answer and
 //! without memory given; one named anywhere else ends the session; one that
-//! names no address is given as before.
+//! names no address, and any where no SRAM is known, is given as before.
 
 use crate::apple::mtp_sram::named;
 use crate::apple::rtkit::ep;
@@ -9,10 +9,10 @@ use crate::apple::rtkit_session::{Buffers, Event, Named, SessionError};
 use crate::asc_mailbox_tests::Model;
 use crate::rtkit_session_tests::{booted, sent, Mapper};
 
-const ASC: Option<u64> = Some(0x3_9460_0000);
 const SRAM: u64 = 0x3_946c_0000;
+const KNOWN: Option<(u64, u64)> = Some((SRAM, 0x10_0000));
 
-struct Mtp(Mapper);
+struct Mtp(Mapper, Option<(u64, u64)>);
 
 impl Buffers for Mtp {
     fn give(&mut self, endpoint: u8, bytes: u64, at: Option<u64>) -> Option<u64> {
@@ -20,7 +20,7 @@ impl Buffers for Mtp {
     }
 
     fn named(&mut self, _: u8, bytes: u64, at: u64) -> Named {
-        named(ASC, bytes, at)
+        named(self.1, bytes, at)
     }
 }
 
@@ -35,9 +35,17 @@ fn oslog(bytes: u64, at: u64) -> u64 {
 /// What a session that runs makes of one request, what it sent, and how
 /// often memory was given.
 fn ask(endpoint: u8, payload: u64) -> (Result<Event, SessionError>, usize, usize) {
+    ask_with(KNOWN, endpoint, payload)
+}
+
+fn ask_with(
+    sram: Option<(u64, u64)>,
+    endpoint: u8,
+    payload: u64,
+) -> (Result<Event, SessionError>, usize, usize) {
     let (model, mut b) = (Model::new(16), Mapper::default());
     let mut s = booted(&model, &mut b);
-    let mut mtp = Mtp(Mapper::default());
+    let mut mtp = Mtp(Mapper::default(), sram);
     model.to_ap.borrow_mut().push_back((payload, endpoint.into()));
     let got = s.poll(&mut mtp);
     (got, sent(&model).len(), mtp.0 .0.len())
@@ -47,9 +55,8 @@ fn ask(endpoint: u8, payload: u64) -> (Result<Event, SessionError>, usize, usize
 fn only_what_lies_whole_in_the_sram_is_its_own() {
     for (bytes, at) in [(1, SRAM), (0x10_0000, SRAM), (1, SRAM + 0xf_ffff), (0x4000, SRAM + 0x8000)]
     {
-        assert_eq!(named(ASC, bytes, at), Named::Own, "{bytes:x} {at:x}");
-        assert_eq!(named(Some(0x3_9461_0000), bytes, at), Named::Refused, "another ASC");
-        assert_eq!(named(None, bytes, at), Named::Refused);
+        assert_eq!(named(KNOWN, bytes, at), Named::Own, "{bytes:x} {at:x}");
+        assert_eq!(named(None, bytes, at), Named::Given);
     }
     for (bytes, at) in [
         (0, SRAM),
@@ -61,7 +68,7 @@ fn only_what_lies_whole_in_the_sram_is_its_own() {
         (u64::MAX, SRAM),
         (0x4000, 0x100_0000),
     ] {
-        assert_eq!(named(ASC, bytes, at), Named::Refused, "{bytes:x} {at:x}");
+        assert_eq!(named(KNOWN, bytes, at), Named::Refused, "{bytes:x} {at:x}");
     }
 }
 
@@ -94,9 +101,17 @@ fn it_counts_as_given_so_the_next_is_refused_and_a_crash_is_one() {
     ] {
         let (model, mut b) = (Model::new(16), Mapper::default());
         let mut s = booted(&model, &mut b);
-        let mut mtp = Mtp(Mapper::default());
+        let mut mtp = Mtp(Mapper::default(), KNOWN);
         model.to_ap.borrow_mut().extend([(payload, e.into()); 2]);
         assert_eq!(s.poll(&mut mtp), Ok(Event::Handled));
         assert_eq!(s.poll(&mut mtp), Err(end));
+    }
+}
+
+#[test]
+fn with_no_sram_known_a_named_one_is_given_and_answered_as_before() {
+    for at in [SRAM, 0x100_0000] {
+        assert_eq!(ask_with(None, ep::SYSLOG, buffer(4, at)), (Ok(Event::Handled), 1, 1));
+        assert_eq!(ask_with(None, ep::OSLOG, oslog(0x4000, at)), (Ok(Event::Handled), 1, 1));
     }
 }

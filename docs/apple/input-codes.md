@@ -71,7 +71,9 @@ turns off. A refused device tree (K20) is told there by its part
 ## Buffers MTP names itself
 
 Its RTKit can ask for a buffer and leave the address open: that memory is given
-through its DART and answered. It can name an address too. One in the SRAM of MTP, 1 MiB at
-0x3946c0000 in the tree of Asahi Linux, is its own: it is agreed to with no answer and no
-mapping, as Linux does ([`named`](../../src/arch/aarch64/apple/mtp_sram.rs#L31 "named")). One anywhere else ends the start with K31. The
+through its DART and answered. It can name an address too. One in the SRAM of MTP is its own: it is agreed to with no answer and no
+mapping, as Linux does ([`named`](../../src/arch/aarch64/apple/mtp_sram.rs#L26 "named")). One anywhere else ends the start with K31.
+The tree of firmware names no SRAM, so the first stage hands over the one Asahi Linux
+gives for the M5, where the ASC lies as it does there; with none handed over, a named
+buffer is given like any other ([`sram`](../../src/arch/fdt/find/mtp_sram.rs#L24 "sram")). The
 log names the endpoint, the length and the address of each.
