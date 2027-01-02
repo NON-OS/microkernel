@@ -213,6 +213,15 @@ impl Run {
         self.again_shown(show, t, said, "the reviewer rejected it and no try is left")
     }
 
+    /// Ends the run unshipped, refused for `why`, before or between its
+    /// tries: a run whose task uses a file that was not shipped.
+    pub fn end_for(&mut self, t: u64, why: &str, show: &mut dyn Show) -> Step {
+        if self.ended.is_some() {
+            return self.now();
+        }
+        self.end_shown(show, t, Outcome::Refused, why)
+    }
+
     /// How the run ended, once it has.
     pub fn ended(&self) -> Option<Ended> {
         self.ended.clone()

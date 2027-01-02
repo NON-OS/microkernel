@@ -208,9 +208,21 @@ pub fn goal_in<W: Write>(
         out.line(Role::Run.name(), "stopped before any code: the tests were not approved");
         return finish(&runs, out, clock.now_ms().saturating_sub(begun));
     }
+    // A task that uses the file of another waits until that file ships.
+    let uses: Vec<Option<usize>> = tasks
+        .iter()
+        .map(|t| t.uses.as_ref().and_then(|u| tasks.iter().position(|x| &x.target == u)))
+        .collect();
+    let mut waiting: Vec<bool> = uses.iter().map(Option::is_some).collect();
     // Each sealed test fails first, before any code, or it proves nothing.
     step(out, 3, "each test runs before any code, and must fail");
     for (i, r) in runs.iter_mut().enumerate() {
+        if waiting[i] {
+            let used = uses[i].map_or("", |d| tasks[d].target.as_str());
+            let line = format!("{} waits until {used}, which it uses, ships", r.target);
+            Shown { to: out, task: tag(i) }.line(Role::Run, &line);
+            continue;
+        }
         let sealed = r.sealed.clone();
         let mut tbox = boxes.test_box(i + 1, &sealed);
         r.red_first(tbox.as_mut(), &mut Shown { to: out, task: tag(i) }, clock.now_ms());
@@ -226,8 +238,34 @@ pub fn goal_in<W: Write>(
             );
             stepped = true;
         }
+        for i in 0..runs.len() {
+            let Some(d) = uses[i].filter(|_| waiting[i]) else { continue };
+            let used = runs[d].target.clone();
+            let now = clock.now_ms();
+            match runs[d].ended() {
+                None => continue,
+                Some(Ended::Shipped { .. }) => {
+                    waiting[i] = false;
+                    let mut shown = Shown { to: out, task: tag(i) };
+                    let line = format!("{used} shipped; {}, which uses it, starts", runs[i].target);
+                    shown.line(Role::Run, &line);
+                    let sealed = runs[i].sealed.clone();
+                    let mut tbox = boxes.test_box(i + 1, &sealed);
+                    runs[i].red_first(tbox.as_mut(), &mut shown, now);
+                }
+                Some(Ended::NotShipped(_)) => {
+                    waiting[i] = false;
+                    let why = format!("{used}, the file it uses, was not shipped");
+                    runs[i].end_for(now, &why, &mut Shown { to: out, task: tag(i) });
+                }
+            }
+            logs.keep(i + 1, runs[i].log.w.bytes());
+        }
         let mut asks: Vec<(usize, String)> = Vec::new();
         for (i, r) in runs.iter_mut().enumerate() {
+            if waiting[i] {
+                continue;
+            }
             if let Some(a) = r.coder_ask(&mut Shown { to: out, task: tag(i) }) {
                 asks.push((i, a));
             }

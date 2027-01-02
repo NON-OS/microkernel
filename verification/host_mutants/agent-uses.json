@@ -1,0 +1,42 @@
+[
+ {
+  "name": "a-task-forgets-the-file-it-uses",
+  "file": "userland/agent_run/src/plan.rs",
+  "old": "            task.uses = Some(u);",
+  "new": "            let _ = u;",
+  "crate": "userland/agent_run",
+  "test": "a_task_uses_only_the_file_of_a_task_before_it"
+ },
+ {
+  "name": "a-task-uses-any-file",
+  "file": "userland/agent_run/src/plan.rs",
+  "old": "            if !out.iter().any(|t| t.target == u) {",
+  "new": "            if false {",
+  "crate": "userland/agent_run",
+  "test": "a_task_uses_only_the_file_of_a_task_before_it"
+ },
+ {
+  "name": "a-task-does-not-wait",
+  "file": "userland/tool_agent/src/drive.rs",
+  "old": "let mut waiting: Vec<bool> = uses.iter().map(Option::is_some).collect();",
+  "new": "let mut waiting: Vec<bool> = uses.iter().map(|_| false).collect();",
+  "crate": "userland/tool_agent",
+  "test": "a_task_that_uses_a_file_waits_until_it_ships"
+ },
+ {
+  "name": "a-task-starts-on-a-file-not-shipped",
+  "file": "userland/tool_agent/src/drive.rs",
+  "old": "                Some(Ended::Shipped { .. }) => {",
+  "new": "                Some(_) => {",
+  "crate": "userland/tool_agent",
+  "test": "a_task_whose_used_file_is_not_shipped"
+ },
+ {
+  "name": "a-task-left-open-when-its-file-is-not-shipped",
+  "file": "userland/agent_run/src/run.rs",
+  "old": "        self.end_shown(show, t, Outcome::Refused, why)\n    }\n\n    /// How the run ended",
+  "new": "        self.now()\n    }\n\n    /// How the run ended",
+  "crate": "userland/tool_agent",
+  "test": "a_task_whose_used_file_is_not_shipped"
+ }
+]

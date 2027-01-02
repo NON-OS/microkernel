@@ -128,7 +128,7 @@ fn the_planner_writes_a_sealed_test_for_each_task() {
     assert_eq!(tasks.len(), 2);
     assert_eq!(
         tasks[0],
-        Task { target: "adder.py".into(), sealed: Sealed::new("test_adder.py", TEST) }
+        Task { target: "adder.py".into(), sealed: Sealed::new("test_adder.py", TEST), uses: None }
     );
     assert_eq!(tasks[1].sealed.path, "test_times.py");
     assert!(plan::ask("add and multiply", None).contains("Goal: add and multiply"));
@@ -391,4 +391,29 @@ fn a_run_not_waiting_on_the_person_ignores_a_decision() {
     assert_eq!(r.decide(2, true, &mut s), Step::Again);
     assert!(r.ended().is_none());
     assert!(decided(&r).is_empty());
+}
+
+#[test]
+fn a_task_uses_only_the_file_of_a_task_before_it() {
+    let mul = TEST
+        .replace("adder", "times")
+        .replace("add(2, 3), 5", "mul(2, 3), 6")
+        .replace("import add", "import mul");
+    let uses = |word: &str| {
+        let second = task_answer("times.py", &mul);
+        task_answer("adder.py", TEST)
+            + &second.replace("TASK times.py\n", &format!("TASK times.py {word}\n"))
+    };
+    let tasks = plan::tasks(&uses("USES adder.py")).unwrap();
+    assert_eq!((tasks[0].uses.as_deref(), tasks[1].uses.as_deref()), (None, Some("adder.py")));
+    assert_eq!(tasks[1].target, "times.py");
+    assert_eq!(
+        plan::tasks(&uses("USES other.py")),
+        Err(String::from("times.py uses other.py, which is not the file of a task before it"))
+    );
+    let first = task_answer("adder.py", TEST)
+        .replace("TASK adder.py\n", "TASK adder.py USES times.py\n")
+        + &task_answer("times.py", &mul);
+    assert!(plan::tasks(&first).unwrap_err().contains("not the file of a task before it"));
+    assert!(plan::ask("g", None).contains("end its TASK line with USES and the file of the first"));
 }

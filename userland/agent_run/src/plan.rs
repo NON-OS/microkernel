@@ -19,6 +19,10 @@
 //! to the person before any code is asked for. A plan the run cannot hold
 //! to is refused by name, never mended: the planner is asked once more with
 //! the reason, and a second refusal ends the run before it starts.
+//!
+//! A task may use the file of the task before it (`TASK main.rs USES
+//! calc.rs`): a program and the library it calls. Its run waits until that
+//! file ships, and ends unshipped when it does not.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -31,11 +35,13 @@ use crate::sealed::{normal, Sealed};
 /// The most tasks one goal is split into.
 pub const TASKS_MAX: usize = 2;
 
-/// One task of a plan: the file the coder writes and its sealed test.
+/// One task of a plan: the file the coder writes and its sealed test, and
+/// the file of an earlier task it uses, when it uses one.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Task {
     pub target: String,
     pub sealed: Sealed,
+    pub uses: Option<String>,
 }
 
 /// What the planner is asked; `refused` is the reason the last plan was not
@@ -57,7 +63,8 @@ pub fn ask_in(lang: Lang, goal: &str, refused: Option<&str>) -> String {
          Goal: {goal}\n\
          Split the goal into one task, or two when it has two separate parts. For each task \
          write a test that fails until the task is done and passes once it is: {harness}. \
-         It checks what the goal asks, with real values.\n\
+         It checks what the goal asks, with real values. When the second task calls the \
+         file of the first, end its TASK line with USES and the file of the first.\n\
          Answer with, for each task:\n\
          TASK {target}\n\
          FILE: {test}\n\
@@ -77,15 +84,28 @@ pub fn tasks_in(lang: Lang, answer: &str) -> Result<Vec<Task>, String> {
     let mut rest = answer;
     while let Some(at) = find_task(rest) {
         let line_end = rest[at..].find('\n').map_or(rest.len(), |e| at + e);
-        let target = normal(rest[at + 4..line_end].trim());
+        let line = rest[at + 4..line_end].trim();
+        let (target, uses) = match line.split_once(" USES ") {
+            Some((t, u)) => (normal(t.trim()), Some(normal(u.trim()))),
+            None => (normal(line), None),
+        };
         let after = &rest[line_end..];
         let (path, text, used) = block(after).ok_or_else(|| {
             format!("the task {target} has no test in a ```{} block after it", lang.fence())
         })?;
         rest = &after[used..];
-        let task = check(lang, &target, &path, &text)?;
+        let mut task = check(lang, &target, &path, &text)?;
         if out.iter().any(|t| t.target == task.target || t.sealed.is(&task.sealed.path)) {
             return Err(format!("{} is named by more than one task", task.target));
+        }
+        if let Some(u) = uses {
+            if !out.iter().any(|t| t.target == u) {
+                return Err(format!(
+                    "{} uses {u}, which is not the file of a task before it",
+                    task.target
+                ));
+            }
+            task.uses = Some(u);
         }
         out.push(task);
         if out.len() > TASKS_MAX {
@@ -116,7 +136,7 @@ fn check(lang: Lang, target: &str, path: &str, text: &str) -> Result<Task, Strin
         return Err(format!("the test of {target} is {path}, not {want}"));
     }
     lang.proves(text, stem, &path)?;
-    Ok(Task { target: target.to_string(), sealed: Sealed::new(&path, text) })
+    Ok(Task { target: target.to_string(), sealed: Sealed::new(&path, text), uses: None })
 }
 
 fn find_task(s: &str) -> Option<usize> {

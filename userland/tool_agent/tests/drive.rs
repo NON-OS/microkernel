@@ -656,3 +656,52 @@ fn an_objection_the_box_contradicts_is_said_so_and_the_file_ships() {
     let k = kinds(&g.kept.0[&1]);
     assert_eq!(k.iter().filter(|x| *x == "TestRun").count(), 4, "{k:?}");
 }
+
+/// PLAN_TWO with its second task using the file of the first.
+fn plan_uses() -> String {
+    PLAN_TWO.replace("TASK words.py\n", "TASK words.py USES calc.py\n")
+}
+
+#[test]
+fn a_task_that_uses_a_file_waits_until_it_ships() {
+    let model = Model {
+        plans: [Ok(plan_uses())].into(),
+        files: files(&[("calc.py", &[WRONG, RIGHT]), ("words.py", &[UP])]),
+        room: 2,
+        ..Model::default()
+    };
+    let g = run("uses", model, Some("yes"));
+    assert_eq!(g.code, 0, "{}", g.out);
+    let at = |s: &str| g.out.find(s).unwrap_or_else(|| panic!("missing {s:?} in:\n{}", g.out));
+    let waits = at("run 2: words.py waits until calc.py, which it uses, ships");
+    let shipped = at("run 1: shipped calc.py");
+    let starts = at("run 2: calc.py shipped; words.py, which uses it, starts");
+    let red = at("tester 2: runs test_words.py before any code; it must fail");
+    let writes = at("coder 2: writes words.py (try 1)");
+    assert!(waits < shipped && shipped < starts && starts < red && red < writes, "{}", g.out);
+    assert!(!g.out.contains("the coder writes 2 tasks in the same waves"), "{}", g.out);
+    let asked: Vec<&String> = g.model.asked.iter().filter(|a| a.starts_with("You write")).collect();
+    assert_eq!(asked.len(), 3, "calc.py twice, then words.py");
+    assert!(asked[2].contains("words.py") && !asked[0].contains("words.py"));
+}
+
+#[test]
+fn a_task_whose_used_file_is_not_shipped_ends_unshipped_unwritten() {
+    let model = Model {
+        plans: [Ok(plan_uses())].into(),
+        files: files(&[("calc.py", &[WRONG, WRONG, WRONG, WRONG]), ("words.py", &[UP])]),
+        room: 2,
+        ..Model::default()
+    };
+    let g = run("uses-not", model, Some("yes"));
+    assert_eq!(g.code, NOT_SHIPPED, "{}", g.out);
+    let why = "calc.py, the file it uses, was not shipped";
+    assert!(
+        matches!(&g.ended[1], (t, Ended::NotShipped(w)) if t == "words.py" && w == why),
+        "{:?}",
+        g.ended
+    );
+    assert!(g.out.contains(&format!("run 2: not shipped: {why}")), "{}", g.out);
+    assert!(!g.out.contains("writes words.py"), "{}", g.out);
+    assert!(!g.model.asked.iter().any(|a| a.starts_with("You write") && a.contains("words.py")));
+}
