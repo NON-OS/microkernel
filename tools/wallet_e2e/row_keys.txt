@@ -585,6 +585,7 @@ row:mark
 key:ret
 then:job pool deposit: done:600
 row:review:300
+wait:30
 wait:3
 key:pgdn
 wait:2
@@ -616,6 +617,7 @@ key:ret
 wait:3
 then:job pool prove: done:900
 row:review:300
+wait:30
 wait:3
 key:pgdn
 wait:2
@@ -690,6 +692,7 @@ row:mark
 key:ret
 then:job pool prove: done:900
 row:review:300
+wait:30
 wait:3
 key:pgdn
 wait:2

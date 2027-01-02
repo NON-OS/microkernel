@@ -57,7 +57,7 @@
  {
   "name": "deposit-held-before-its-review",
   "file": "tools/wallet_e2e/row_steps.py",
-  "old": "\"then:job pool deposit: done:600\", REVIEWED, *held(\"deposit-held\")",
+  "old": "\"then:job pool deposit: done:600\", *REVIEWED, *held(\"deposit-held\")",
   "new": "\"then:job pool deposit: done:600\", *held(\"deposit-held\")",
   "cmd": [
    "sh",
@@ -68,7 +68,7 @@
  {
   "name": "withdrawal-held-before-its-review",
   "file": "tools/wallet_e2e/row_steps.py",
-  "old": "\"then:job pool prove: done:900\",\n                  REVIEWED, *held(\"withdraw-held\")",
+  "old": "\"then:job pool prove: done:900\",\n                  *REVIEWED, *held(\"withdraw-held\")",
   "new": "\"then:job pool prove: done:900\",\n                  *held(\"withdraw-held\")",
   "cmd": [
    "sh",

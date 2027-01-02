@@ -55,7 +55,10 @@ MARK = "row:mark"
 READ = "row:read:300"
 QUIET = "row:quiet:900"
 STILL = "row:still:900"
-REVIEWED = "row:review:300"
+# The answer of a pool call's review holds the whole code of the contract,
+# which the wallet reads in and checks before the review is up
+# (act/review_gate.rs): it is given the time a payment's review is.
+REVIEWED = ["row:review:300", "wait:30"]
 RESTART = "row:restart"
 CLIP = re.compile(r"\[ROW-CLIP\] (\S+) (\d+)")
 TRANSFER = "a9059cbb"
@@ -371,8 +374,8 @@ STEPS = {
     },
     "deposit into the pool": {
         "steps": [*PRIVATE, *NOTES, *press(8), *EMPTY, "type:0.005", MARK, "key:ret",
-                  "then:job pool deposit: done:600", REVIEWED, *held("deposit-held"), *CONFIRMED,
-                  MARK, *press(8), "then:job pool prove: done:900", REVIEWED, *held(),
+                  "then:job pool deposit: done:600", *REVIEWED, *held("deposit-held"), *CONFIRMED,
+                  MARK, *press(8), "then:job pool prove: done:900", *REVIEWED, *held(),
                   *CONFIRMED],
         "proof": proof_deposit,
     },
@@ -381,7 +384,7 @@ STEPS = {
     "withdraw": {
         "steps": ["key:esc", "wait:2", *NOTES, *press(9), f"type:{THIRD}", "key:tab",
                   *EMPTY, "type:0.001", MARK, "key:ret", "then:job pool prove: done:900",
-                  REVIEWED, *held("withdraw-held"), *CONFIRMED],
+                  *REVIEWED, *held("withdraw-held"), *CONFIRMED],
         "proof": proof_withdraw,
     },
     "Activity on both sides after a restart": {

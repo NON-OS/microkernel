@@ -88,7 +88,7 @@ class Steps(unittest.TestCase):
         for step in rs.STEPS.values():
             every += step.get("steps", [])
         for s in every:
-            if s in (rs.MARK, rs.RESTART, rs.READ, rs.QUIET, rs.STILL, rs.REVIEWED):
+            if s in (rs.MARK, rs.RESTART, rs.READ, rs.QUIET, rs.STILL, rs.REVIEWED[0]):
                 continue
             kind, _, arg = s.partition(":")
             self.assertIn(kind, KINDS, s)
@@ -151,8 +151,9 @@ class Waits(unittest.TestCase):
             self.assertTrue(holds, name)
             for i in holds:
                 before = steps[:i]
-                at = len(before) - before[::-1].index(rs.REVIEWED) - 1
+                at = len(before) - before[::-1].index(rs.REVIEWED[0]) - 1
                 self.assertTrue(before[at - 1].startswith("then:job pool "), name)
+                self.assertEqual(before[at + 1], "wait:30", "the code of the pool is read in first")
                 start = len(before) - before[::-1].index(rs.MARK) - 1
                 self.assertLess(start, at, "the mark comes before the press that asks")
                 self.assertIn("key:ret", before[start:at], name)
