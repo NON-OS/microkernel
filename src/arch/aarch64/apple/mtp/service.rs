@@ -44,6 +44,9 @@ static SERVICE: Mutex<Service> = Mutex::new(Service::New);
 pub fn step() {
     // Held, another CPU is at this step already: nothing to wait for.
     let Some(mut service) = SERVICE.try_lock() else { return };
+    if matches!(&*service, Service::Off) {
+        return;
+    }
     let was = core::mem::replace(&mut *service, Service::Off);
     *service = next(was, crate::time::monotonic_ns()).unwrap_or_else(|why| {
         state::off(why);
@@ -55,6 +58,7 @@ pub fn step() {
         Service::Up(running) => state::reached(running.reached()),
         Service::New | Service::Off => {}
     }
+    state::look_at_dart();
 }
 
 fn next(was: Service, now: u64) -> Result<Service, Off> {

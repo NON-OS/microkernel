@@ -122,4 +122,4 @@ frame allocator, aligned, zeroed and scrubbed when they go back
 and its stream ([`DeviceAddress::Dart`](../../src/memory/iommu/device.rs#L31 "Dart")), since each DART numbers its
 streams from zero, and refuses a device whose DART is not in service
 ([`iommu_unit.rs:22`](../../src/arch/iommu_unit.rs#L22 "iommu_unit_in_service")). The capabilities say 16 KiB pages and the reach
-of the narrowest DART ([`backend/query.rs:36`](../../src/arch/aarch64/iommu/dart/backend/query.rs#L36 "capabilities")).
+of the narrowest DART ([`backend/query.rs:37`](../../src/arch/aarch64/iommu/dart/backend/query.rs#L37 "capabilities")).

@@ -21,6 +21,8 @@
 /// Past the addresses the firmware of MTP is linked at, 0x1000000 to
 /// 0x10C3000 (macOS 26.7.3, 25G342), in whole pages of 16 KiB.
 const PAST_FIRMWARE: u64 = 0x10C_4000;
+/// Where the firmware of MTP is linked.
+pub const FIRMWARE: core::ops::Range<u64> = 0x100_0000..PAST_FIRMWARE;
 
 /// The window of device addresses, start and end, and why it is that one.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -306,5 +306,82 @@
   "args": [
    "--offline"
   ]
+ },
+ {
+  "name": "mtp-fault-another-dart-is-asked",
+  "file": "src/arch/aarch64/iommu/dart/unit_fault.rs",
+  "old": "self.units[self.unit(phandle)?]",
+  "new": "self.units[self.unit(phandle)?.min(0)]",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_fault_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-the-stream-is-not-looked-at",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "        _ if f.stream != ours => Off::OtherStream,\n",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_fault_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-only-stream-zero-is-ours",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "_ if f.stream != ours =>",
+  "new": "_ if f.stream != 0 =>",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_fault_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-its-firmware-is-any-address",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "        _ if FIRMWARE.contains(&f.iova) => Off::OwnFirmware,\n",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_fault_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-the-firmware-starts-late",
+  "file": "src/arch/aarch64/apple/mtp_range.rs",
+  "old": "0x100_0000..PAST_FIRMWARE",
+  "new": "0x100_4000..PAST_FIRMWARE",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_fault_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-of-a-keyboard-that-is-up",
+  "file": "src/arch/aarch64/apple/mtp_state_words.rs",
+  "old": "let why = words(reached, off)?;",
+  "new": "let why = words(reached, off).unwrap_or_default();",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_fault_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-told-behind-the-rest",
+  "file": "src/arch/aarch64/apple/mtp_state_words.rs",
+  "old": "stopped.map_or(Some(why), |stopped| words(reached, Some(stopped)))",
+  "new": "off.or(stopped).map_or(Some(why), |stopped| words(reached, Some(stopped)))",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_fault_tests",
+  "args": [
+   "--offline"
+  ]
  }
 ]

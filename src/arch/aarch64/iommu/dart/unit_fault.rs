@@ -18,6 +18,7 @@
 //! read and cleared at once.
 
 use super::regs::{error, ERROR, ERROR_ADDR_HI, ERROR_ADDR_LO};
+use super::set::DartSet;
 use super::unit::{Dart, DartRegs, Fault};
 
 impl<R: DartRegs> Dart<R> {
@@ -29,5 +30,13 @@ impl<R: DartRegs> Dart<R> {
         let hi = u64::from(self.regs.read32(ERROR_ADDR_HI));
         self.regs.write32(ERROR, value);
         Some(Fault { stream, code, iova: (hi << 32) | lo })
+    }
+}
+
+impl<R: DartRegs + Copy> DartSet<R> {
+    /// The fault the DART `phandle` names recorded since its reset here; None
+    /// for none, or a DART not taken: what firmware left there is not read.
+    pub fn fault(&self, phandle: u32) -> Option<Fault> {
+        self.units[self.unit(phandle)?].dart.as_ref()?.fault()
     }
 }

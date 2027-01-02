@@ -16,13 +16,15 @@
 
 //! Closer to why MTP stands still than its step alone: what its CPU and the
 //! power states said when a start ran out of time, and what the HID transport
-//! has sent, taken and answered since. Pure.
+//! has sent, taken and answered since, and what its DART stopped. Pure.
 
 use super::asc_cpu::{Words, CPU_RUN};
 use super::dchid_pump::Pump;
 use super::dchid_start::Start;
+use super::mtp_range::FIRMWARE;
 use super::mtp_state::{Off, Reached};
 use super::rtkit_boot::Phase;
+use crate::arch::aarch64::iommu::dart::unit_types::Fault;
 use crate::memory::iommu::IommuError;
 
 /// Either bit of the status word set reads as an idle CPU (macOS 26.7.3,
@@ -36,6 +38,16 @@ pub fn attach(e: IommuError) -> Off {
         IommuError::InvalidDevice => Off::NoStream,
         IommuError::BackendFault => Off::Unit,
         _ => Off::Attach,
+    }
+}
+
+/// What a fault of the DART of MTP says, its stream attached being `ours`.
+/// A stream of another number reaches nothing, whatever it asks for.
+pub fn fault(f: Fault, ours: u8) -> Off {
+    match f {
+        _ if f.stream != ours => Off::OtherStream,
+        _ if FIRMWARE.contains(&f.iova) => Off::OwnFirmware,
+        _ => Off::NotGiven,
     }
 }
 

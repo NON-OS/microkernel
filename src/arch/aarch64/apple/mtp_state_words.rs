@@ -52,6 +52,9 @@ pub fn words(reached: Reached, off: Option<Off>) -> Option<&'static str> {
         Off::IopPower => "built-in: MTP told a power state that is not on (K40)",
         Off::ApSilent => "built-in: MTP did not answer the power state of this side (K41)",
         Off::ApPower => "built-in: MTP answered another power state than it was told (K42)",
+        Off::OwnFirmware => "built-in: the DART of MTP stopped it at its own firmware (K49)",
+        Off::OtherStream => "built-in: the DART of MTP stopped it on another stream (K50)",
+        Off::NotGiven => "built-in: the DART of MTP stopped it at an address not given (K51)",
         Off::Crashed if reached == Reached::Enabled => {
             "built-in: MTP crashed once the keyboard was up (K45)"
         }
@@ -62,6 +65,13 @@ pub fn words(reached: Reached, off: Option<Off>) -> Option<&'static str> {
         Off::Early => "built-in: MTP spoke to its driver before its RTKit was up (K44)",
         Off::Transport => "built-in: the transport of MTP could not queue a command (K33)",
     })
+}
+
+/// The same, with what the DART of MTP stopped told in place of all that may
+/// follow from it. A keyboard that is up is up.
+pub fn words_of(reached: Reached, off: Option<Off>, stopped: Option<Off>) -> Option<&'static str> {
+    let why = words(reached, off)?;
+    stopped.map_or(Some(why), |stopped| words(reached, Some(stopped)))
 }
 
 fn waiting(reached: Reached) -> Option<&'static str> {

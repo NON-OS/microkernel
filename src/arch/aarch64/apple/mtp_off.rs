@@ -49,6 +49,12 @@ pub enum Off {
     ApSilent,
     /// It answered another than the one it was told.
     ApPower,
+    /// Its DART stopped it at the addresses its firmware is linked at.
+    OwnFirmware,
+    /// Its DART stopped it on a stream that is not the one attached.
+    OtherStream,
+    /// Its DART stopped it at an address nothing was given at.
+    NotGiven,
     Crashed,
     /// A buffer it asked for could not be had.
     Buffer,

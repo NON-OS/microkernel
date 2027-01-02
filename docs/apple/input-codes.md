@@ -43,8 +43,12 @@ ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard he
 | K45 | the firmware of MTP crashed once the keyboard was up | restart, then report what was done last |
 | K46, K47 | the DART of MTP is not in service; it does not have the stream | report with the `[DART]` lines |
 | K48 | that DART did not take its reset or a flush | shut down, start, report with the `[DART]` lines |
+| K49 | the DART of MTP stopped it where its own firmware is linked: the DART lost what iBoot had mapped | report with the `[DART]` and `[MTP]` lines |
+| K50 | that DART stopped it on another stream than the one attached | as K49 |
+| K51 | that DART stopped it at an address the kernel had not given | as K49 |
 
-From K20 on the driver has given up until the next restart. A report needs the
+From K20 to K48 the driver has given up until the next restart. K49 to K51 are told
+in place of any other code ([`words_of`](../../src/arch/aarch64/apple/mtp_state_words.rs#L72 "words_of")), as the rest follows from them. A report needs the
 code, the lines named and the version of NONOS. The codes hold nothing of what
 was typed.
 

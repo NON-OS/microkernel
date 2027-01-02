@@ -20,6 +20,7 @@ use crate::memory::iommu::{DeviceAddress, IommuCapabilities, IommuVendor};
 
 use super::super::geometry::PAGE;
 use super::super::set::MAX_DOMAINS;
+use super::super::unit::Fault;
 use super::super::was::{self, Was};
 use super::state::{SET, UNTAKEN};
 
@@ -69,6 +70,12 @@ pub fn address_width(phandle: u32) -> Option<u8> {
 /// before its first reset here; None while that is not known.
 pub fn was_left(phandle: u32, stream: u8) -> Option<Was> {
     was::was_left(SET.lock().as_ref(), &UNTAKEN.lock(), phandle, stream)
+}
+
+/// The fault the DART `phandle` names recorded since its reset here, read
+/// once.
+pub fn fault(phandle: u32) -> Option<Fault> {
+    SET.lock().as_ref()?.fault(phandle)
 }
 
 /// No stream is ever put in bypass.
