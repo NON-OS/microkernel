@@ -1,0 +1,1927 @@
+[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01H[2J[01;01H[=3h[2J[01;01HBdsDxe: failed to load Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x5,0x0): Not Found
+BdsDxe: loading Boot0002 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+BdsDxe: starting Boot0002 "UEFI QEMU HARDDISK QM00001 " from PciRoot(0x0)/Pci(0x1F,0x2)/Sata(0x0,0xFFFF,0x0)
+[2J[01;01H[=3h[2J[01;01H[BOOT] NONOS Bootloader v1.0
+[WARN] gop: [GOP] 1280x800 firmware current pitch=1280px fmt=BGRX fb below 4 GiB panel=0x0mm
+[WARN] gop: [GOP] handle 1 of 2, console out on: 1
+=== Loading Bootloader Configuration ===
+   [INFO] Using default security policy
+   [INFO] Using default network policy
+========================================
+== NØNOS 0.9.3.5 beta · checking the kernel ==
+[ERROR] security: Cannot read SecureBoot: NOT_FOUND
+[ERROR] security: Platform Key missing: NOT_FOUND
+[ERROR] security: Signature DB missing: NOT_FOUND
+=== Security Status ===
+Production Keys: LOADED
+SecureBoot: DISABLED
+PlatformKey: MISSING
+SignatureDB: MISSING
+HW RNG: AVAILABLE
+Measured Boot: ACTIVE
+Ed25519: PASS
+BLAKE3: PASS
+=======================
+=== HW Summary ===
+ACPI: available
+Memory: reported
+CPUs: detected
+Storage: counted
+Network: counted
+Graphics: counted
+PCI: counted
+==================
+[WARN] enforce: SecureBoot not enabled
+[SECURITY] PASSED
+[WARN] enforce: SecureBoot disabled
+[WARN] enforce: PlatformKey not verified
+  [CRYPTO] Kernel bytes: 336175960
+  [CRYPTO] Computing BLAKE3 hash...
+  [CRYPTO] BLAKE3: 77044024a28b5fa3...
+[    1.554] MEASURE     passed       328 ms   77044024a28b5fa326102ae95c889a920152f3e97effe19621d5bcaeda073106
+  [CRYPTO] Extracting Ed25519 + ML-DSA-65 signatures...
+  [CRYPTO] Sig R: 0f4eef8cefd5c680...
+  [CRYPTO] Sig S: 45c156bfdc930b00...
+  [CRYPTO] Verifying Ed25519 signature...
+  [CRYPTO] Ed25519 verify ....................... [PASS]
+  [CRYPTO] Signer key ID: 8eccdff6a9275d36...
+  [CRYPTO] Verifying ML-DSA-65 signature...
+  [CRYPTO] ML-DSA-65 verify .................... [PASS]
+[    1.583] SIGNATURE   passed       5 ms     Ed25519 + ML-DSA-65
+  [CRYPTO] Kernel signature state ............... [PASS]
+[    1.938] PROOF       not checked           path only, no STARK
+[WARN] rollback: floor PCR 4 f4ce13ee6360b72907bc0c8c439c645c39f58a44fd089d1abe504ade97ae4f20; floor approvals: none for this boot path; the floor is held, not raised
+[INFO] rollback: tpm floor none, shadow none
+[WARN] rollback: a TPM is there; no floor could be started in it on this boot path
+[WARN] rollback: no TPM floor: an older signed kernel would boot
+[    1.973] ROLLBACK    not checked           1, no TPM floor
+[    2.050] IMAGE       passed       53 ms    328301 KB
+[INFO] boot: boot entry Boot0004 NØNOS created and placed first: the firmware holds no record of an earlier boot (a new or cleared variable store)
+[WARN] proofs: KERNEL NOT CHECKED: path only, no STARK, root 6b17d9aa
+[WARN] proofs: SECURE BOOT OFF: UEFI Secure Boot disabled
+checked · 3 of 5 passed · 5107 ms
+[PT0]
+[PT1]
+[KTXT]
+[EBS0]
+[EBS1]
+[MMAP1]
+[DMA1]
+[KSAME]
+[CR3OK]
+V>
+NX64
+R
+[NONOS] Handoff OK
+[NONOS] Kernel entry - SSE enabled
+[TIMER] Initialized, TSC freq=3692 MHz
+[BENCH] 250 kernel_entry
+[NONOS] GDT configured
+[NONOS] SYSCALL configured
+[NONOS] Early IDT configured
+[NONOS] Global allocator initialized
+[NONOS] Full IDT loaded
+[BENCH] 253 kernel_idt_ready
+[KLOG WARN] [ACPI] no SRAT table that reads: all memory is treated as one bank
+[NONOS] ACPI tables parsed
+[ACPI] power button: read by NONOS; a press goes to the desktop as the Power key
+[APIC] setting up the processor's interrupt controller (local APIC)
+[APIC] processor's interrupt controller (local APIC) on: ID=0 version 0x0x0000000000000014 mode=xAPIC
+[APIC] setting up the interrupt router (I/O APIC)
+[APIC] turning off the old interrupt chips (8259A PIC)
+[APIC] old interrupt chips (8259A PIC) off: interrupts now come only through the interrupt router (I/O APIC)
+[APIC] the firmware moves 5 of the old interrupt lines to other inputs (MADT overrides)
+[APIC] interrupt router (I/O APIC) on: ID=0 at 0x0x00000000FEC00000, 24 interrupt lines starting at line 0
+[NONOS] APIC initialized
+[APIC] wake timer (one-shot): 60000 ticks per millisecond
+[NONOS] Preemption timer armed
+[BENCH] 276 kernel_timer_ready
+[NONOS] Interrupts enabled
+[NONOS] memory encryption: none
+[PCI] Enumerating PCI devices...
+[PCI] Found 9 devices
+[PCI] 0:0.0 Host Bridge (0x0000000000008086:0x00000000000029C0)
+[PCI] 0:1.0 VGA Controller (0x0000000000001AF4:0x0000000000001050)
+[PCI] 0:2.0 xHCI USB 3.0 (0x0000000000001B36:0x000000000000000D)
+[PCI] 0:31.0 ISA Bridge (0x0000000000008086:0x0000000000002918)
+[PCI] 0:31.2 SATA AHCI (0x0000000000008086:0x0000000000002922)
+[NONOS] PCI enumerated
+[BENCH] 373 kernel_pci_ready
+[NONOS] RNG seed: AVAILABLE - applying...
+[NONOS] RNG seed: from the firmware's EFI_RNG_PROTOCOL
+[NONOS] RNG seed: APPLIED SUCCESSFULLY
+[VMD] no Intel VMD on segment 0; disks are on the root bus
+[ACPI] sci irq=9 device=0x000000000000000B
+[NONOS] hardware broker seeded
+[PLATFORM] hypervisor=kvm
+[NONOS] Entropy: CPU RNG
+[NONOS] boot session nonce latched
+[NONOS] token signing key latched
+[BENCH] 694 kernel_core_ready
+[NONOS] === Security Status ===
+[NONOS] Kernel signature: VERIFIED
+[NONOS] Kernel proof: PATH ONLY, NO STARK
+[NONOS] Secure Boot: DISABLED
+[NONOS] ========================
+[NONOS] Microkernel boot
+[BENCH] 697 microkernel_init_start
+[BOOT-ENTROPY] nonce drawn, hardware generator present
+[MEM] 6638 MiB free to allocate, in a span of 0x0000000000100000..0x0000000280000000
+[DMA] display pool pages=8192
+[DMA] low32 pool pages=2048 floor=1024
+[fbconsole] on-screen log disabled; serial only
+[NONOS] Microkernel init
+[RNG] seeded from: cpu-entropy-instruction cpu-random-instruction firmware-seed
+[SMP] madt aps=7 disabled=0 duplicate=0 invalid=0 unaddressable=0 over_limit=0
+[VM] adopted root 0x000000007E51C000
+[VM-INIT] kernel half populated entries: 256
+[VM-INIT] LAPIC rebased to UC kernel mapping
+[VM-INIT] low half cleared
+[BENCH] 716 vm_ready
+[HEAP] second region 256 MiB
+[CPU-PROT] smep=1 smap=1 umip=1 nx=1 wp=1 pge=1
+[STACK-GUARD] bsp armed 8/8
+[KSEC] 4/4 sections mapped as declared
+[SETUP] choices taken from the loader
+[DMA] boot pass left=0x0000000000000003 stopped=0x0000000000000006 kept_out=0x0000000000000000 owner_ranges=0x0000000000000000 owner found
+[BENCH] 922 dma_protection_start
+[VT-D] units=0x0000000000000001 base=0x00000000FED90000 ver=0x0000000000000010 domains=0x0000000000010000 gaw=0x0000000000000030 levels=0x0000000000000004 cm
+[VT-D] IOMMU unit base=0x00000000FED90000 firmware interrupt remapping=off
+[VT-D] IOMMU unit base=0x00000000FED90000 invalidation=queue
+[VT-D] translation enabled, levels=0x0000000000000004 devices=0x0000000000000009
+[VT-D] enumerated devices blocked until claimed; with reserved memory=0; others denied
+[VT-D] units programmed=0x0000000000000001
+[VT-D] IOMMU interrupt remapping on, entries=256, compatibility format interrupts blocked
+[VT-D] I/O APICs DMAR scopes for remapping: 1 of 1
+[IOMMU] intel-vt-d present, enforcing=1, unconfined grants=0, identity devices=0
+[IOMMU] capabilities aw=48 ir=1 snoop=0 pages=0x0000000000001000 domains=256
+[BENCH] 941 dma_protection_live
+[CPU-FPU] xsave=1 xcr0=0x00000000000000E7 area=2432
+[CRYPTO-POST] 4/4 known-answer tests passed
+[FB] handoff ptr=0x80000000 stride=0x1400 fmt=0x3
+[FB] mapped 1280x800 pitch=5120 BGRX write-combining scale=1
+[BROKER] boot framebuffer lies in its memory: device 1's claim stops the console for good
+[BROKER] boot framebuffer 0x80000000+0x3e8000 published as device 12
+[ACPI] power button: SCI line masked, PM1_EN=0x0000000000000100
+[NONOS] device interrupt routing ready
+[BENCH] 950 process_runtime_ready
+[APIC] wake timer (one-shot): 60000 ticks per millisecond
+[SMP] ap=1 apic=1 online
+[SMP-AP] cpu=1 svr=0x00000000000001FF lvt_timer=0x0000000000000020 init=600000 counting=1 ppr=0x0000000000000000 in_service=none
+[CPU-PROT] cpu=1 smep=1 smap=1 umip=1 nx=1 wp=1 pge=1
+[APIC] wake timer (one-shot): 60000 ticks per millisecond
+[SMP] ap=2 apic=2 online
+[SMP-AP] cpu=2 svr=0x00000000000001FF lvt_timer=0x0000000000000020 init=600000 counting=1 ppr=0x0000000000000000 in_service=none
+[CPU-PROT] cpu=2 smep=1 smap=1 umip=1 nx=1 wp=1 pge=1
+[APIC] wake timer (one-shot): 60000 ticks per millisecond
+[SMP] ap=3 apic=3 online
+[SMP-AP] cpu=3 svr=0x00000000000001FF lvt_timer=0x0000000000000020 init=600000 counting=1 ppr=0x0000000000000000 in_service=none
+[CPU-PROT] cpu=3 smep=1 smap=1 umip=1 nx=1 wp=1 pge=1
+[APIC] wake timer (one-shot): 60000 ticks per millisecond
+[SMP] ap=4 apic=4 online
+[SMP-AP] cpu=4 svr=0x00000000000001FF lvt_timer=0x0000000000000020 init=600000 counting=1 ppr=0x0000000000000000 in_service=none
+[CPU-PROT] cpu=4 smep=1 smap=1 umip=1 nx=1 wp=1 pge=1
+[APIC] wake timer (one-shot): 60000 ticks per millisecond
+[SMP] ap=5 apic=5 online
+[SMP-AP] cpu=5 svr=0x00000000000001FF lvt_timer=0x0000000000000020 init=600000 counting=1 ppr=0x0000000000000000 in_service=none
+[CPU-PROT] cpu=5 smep=1 smap=1 umip=1 nx=1 wp=1 pge=1
+[APIC] wake timer (one-shot): 60000 ticks per millisecond
+[SMP] ap=6 apic=6 online
+[SMP-AP] cpu=6 svr=0x00000000000001FF lvt_timer=0x0000000000000020 init=600000 counting=1 ppr=0x0000000000000000 in_service=none
+[CPU-PROT] cpu=6 smep=1 smap=1 umip=1 nx=1 wp=1 pge=1
+[APIC] wake timer (one-shot): 60000 ticks per millisecond
+[SMP] ap=7 apic=7 online
+[SMP-AP] cpu=7 svr=0x00000000000001FF lvt_timer=0x0000000000000020 init=600000 counting=1 ppr=0x0000000000000000 in_service=none
+[SMP] answered=7 online=8
+[CPU-PROT] cpu=7 smep=1 smap=1 umip=1 nx=1 wp=1 pge=1
+[SMP] 7 other processors answered; 8 processors run in all, the boot one included
+[SMP-PROOF] cpu_count=8 PASS
+[SMP] AP TSC rate 3692 MHz, the boot CPU's
+[NONOS] Core ready
+[BENCH] 1057 microkernel_core_ready
+[BENCH] 1058 microkernel_main_start
+[TPM] interface CRB at 0xFED40000, locality 0 (id 0x25C11, ACPI agrees)
+[BOOT-ATTEST] bootloader measured and enrolled, epoch 1
+[AGGREGATE] capsule manifests proved; dev root, embedded
+[IMAGE] features 162 sha256 905a52f2086065e2005fba2e2ee231621a569e3f697ab38e724726592d4ad423
+[UKERNEL] Creating init
+[BENCH] 1235 init_process_created
+[UKERNEL] Entering userspace
+[BENCH] 1236 init_enter_userspace
+[INIT] Starting
+[INIT] boot profile: Standard
+[BENCH] 1237 capsule_spawn_start:ramfs
+[BENCH] 1239 capsule_attest_ok:ramfs
+[ZK-ATTEST] ok ramfs vendor
+[BENCH] 1241 capsule_preflight_ok:ramfs
+[SPAWN] name=ramfs pid=0x0000000000000002 caps=0x0000000000000038 entry=0x0000000022B73E90
+[BENCH] 1245 capsule_runqueue_ok:ramfs
+[SMP] cpu=1 runs user pid 2
+[RAMFS] capsule spawned
+[USER-FIRST] pid=0x0000000000000002 rip=0x0000000022B73E90
+[BENCH] 1247 capsule_spawn_start:keyring
+[BENCH] 1250 capsule_attest_ok:keyring
+[ZK-ATTEST] ok keyring vendor
+[BENCH] 1252 capsule_preflight_ok:keyring
+[SPAWN] name=keyring pid=0x0000000000000003 caps=0x0000000010000038 entry=0x00000000298B7270
+[BENCH] 1257 capsule_runqueue_ok:keyring
+[USER-FIRST] pid=0x0000000000000003 rip=0x00000000298B7270
+[KEYRING] capsule spawned
+[BENCH] 1259 capsule_spawn_start:entropy_pool
+[BENCH] 1260 capsule_attest_ok:entropy_pool
+[ZK-ATTEST] ok entropy_pool vendor
+[BENCH] 1263 capsule_preflight_ok:entropy_pool
+[SPAWN] name=entropy_pool pid=0x0000000000000004 caps=0x0000000000000018 entry=0x000000000E9C20C0
+[BENCH] 1267 capsule_runqueue_ok:entropy_pool
+[USER-FIRST] pid=0x0000000000000004 rip=0x000000000E9C20C0
+[ENTROPY] capsule spawned
+[BENCH] 1268 capsule_spawn_start:crypto_pool
+[BENCH] 1271 capsule_attest_ok:crypto_pool
+[ZK-ATTEST] ok crypto_pool vendor
+[BENCH] 1273 capsule_preflight_ok:crypto_pool
+[SPAWN] name=crypto_pool pid=0x0000000000000005 caps=0x0000000000000018 entry=0x0000000008231F80
+[BENCH] 1277 capsule_runqueue_ok:crypto_pool
+[USER-FIRST] pid=0x0000000000000005 rip=0x0000000008231F80
+[CRYPTO] capsule spawned
+[BENCH] 1279 capsule_spawn_start:policy
+[BENCH] 1281 capsule_attest_ok:policy
+[ZK-ATTEST] ok policy vendor
+[BENCH] 1283 capsule_preflight_ok:policy
+[SPAWN] name=policy pid=0x0000000000000006 caps=0x0000040000000159 entry=0x00000000228205A0
+[BENCH] 1293 capsule_runqueue_ok:policy
+[USER-FIRST] pid=0x0000000000000006 rip=0x00000000228205A0
+[POLICY] capsule spawned
+[BENCH] 1295 capsule_spawn_start:input_router
+[BENCH] 1297 capsule_attest_ok:input_router
+[ZK-ATTEST] ok input_router vendor
+[BENCH] 1300 capsule_preflight_ok:input_router
+[SPAWN] name=input_router pid=0x0000000000000007 caps=0x0000001000000018 entry=0x000000002928C560
+[BENCH] 1304 capsule_runqueue_ok:input_router
+[USER-FIRST] pid=0x0000000000000007 rip=0x000000002928C560
+[INPUT-ROUTER] capsule spawned
+[BENCH] 1306 capsule_spawn_start:compositor
+[BENCH] 1308 capsule_attest_ok:compositor
+[ZK-ATTEST] ok compositor vendor
+[BENCH] 1311 capsule_preflight_ok:compositor
+[SPAWN] name=compositor pid=0x0000000000000008 caps=0x0000000000007918 entry=0x0000000018A4EEE0
+[SMP] cpu=2 runs user pid 6
+[BENCH] 1331 capsule_runqueue_ok:compositor
+[USER-FIRST] pid=0x0000000000000008 rip=0x0000000018A4EEE0
+[COMPOSITOR] capsule spawned
+[BENCH] 1334 capsule_spawn_start:app.boot_splash
+[BENCH] 1336 capsule_attest_ok:app.boot_splash
+[ZK-ATTEST] ok app.boot_splash vendor
+[BENCH] 1340 capsule_preflight_ok:app.boot_splash
+[SPAWN] name=app.boot_splash pid=0x0000000000000009 caps=0x0000000000001118 entry=0x000000003681C610
+[BENCH] 1363 capsule_runqueue_ok:app.boot_splash
+[USER-FIRST] pid=0x0000000000000009 rip=0x000000003681C610
+[BOOT-SPLASH] capsule spawned
+[HW] 8086:29c0 06/00 needs no driver
+[HW] 1af4:1050 03/00 driven by driver_virtio_gpu
+[HW] 1b36:000d 0c/03 driven by driver_xhci
+[HW] 1af4:1044 00/ff driven by driver_virtio_rng
+[HW] 8086:2668 04/03 driven by driver_hda
+[HW] 1af4:1042 01/00 driven by driver_virtio_blk
+[HW] 8086:2918 06/01 needs no driver
+[HW] 8086:2922 01/06 driven by driver_ahci
+[HW] 8086:2930 0c/05 driven by driver_smbus
+[HW] acpi PNP0303 driven by driver_ps2_input
+[HW] acpi PNP0304 driven by driver_ps2_input
+[HW] acpi PNP0C08 driven by acpi
+[HW] firmware 0000:0001 unknown
+[HW] 10 driven, 0 known and held, 2 need none, 1 unknown
+[BENCH] 1374 capsule_spawn_start:driver.virtio_rng
+[BENCH] 1376 capsule_attest_ok:driver.virtio_rng
+[ZK-ATTEST] ok driver.virtio_rng vendor
+[BENCH] 1379 capsule_preflight_ok:driver.virtio_rng
+[SPAWN] name=driver.virtio_rng pid=0x000000000000000A caps=0x00000000001B8118 entry=0x0000000019BC7450
+[BENCH] 1382 capsule_runqueue_ok:driver.virtio_rng
+[USER-FIRST] pid=0x000000000000000A rip=0x0000000019BC7450
+[DRIVER-VIRTIO-RNG] capsule spawned
+[BENCH] 1384 capsule_spawn_start:driver.virtio_blk0
+[BENCH] 1386 capsule_attest_ok:driver.virtio_blk0
+[ZK-ATTEST] ok driver.virtio_blk0 vendor
+[SMP] cpu=4 runs user pid 8
+[BENCH] 1389 capsule_preflight_ok:driver.virtio_blk0
+[VT-D] confined to its capsule's domain
+[BROKER] device 0x0000000000000003 not reset at claim: no FLR
+[SPAWN] name=driver.virtio_blk0 pid=0x000000000000000B caps=0x00000000001F8119 entry=0x0000000025E8B100
+[BENCH] 1393 capsule_runqueue_ok:driver.virtio_blk0
+[DRIVER-VIRTIO-BLK] capsule spawned
+[USER-FIRST] pid=0x000000000000000B rip=0x0000000025E8B100
+[BENCH] 1395 capsule_spawn_start:driver.virtio_gpu0
+[DMA] grant uncached pages=2
+[BENCH] 1398 capsule_attest_ok:driver.virtio_gpu0
+[BLK] step find
+[ZK-ATTEST] ok driver.virtio_gpu0 vendor
+[BLK] step claim
+[VT-D] confined to its capsule's domain
+[BENCH] 1401 capsule_preflight_ok:driver.virtio_gpu0
+[BROKER] device 0x0000000000000005 not reset at claim: no FLR
+[SPAWN] driver.virtio_gpu0 install enter
+[BLK] step transport
+[SPAWN] name=driver.virtio_gpu0 pid=0x000000000000000C caps=0x00000000000B9118 entry=0x000000002F293A20
+[BLK] step modern-regs[BLK] step irq-bind
+[BENCH] 1406 capsule_runqueue_ok:driver.virtio_gpu0
+[DISPLAY] gfx lookup: driver.virtio_gpu0
+[USER-FIRST] pid=0x000000000000000C rip=0x000000002F293A20
+[SPAWN] driver.virtio_gpu0 runqueue ok
+[DRIVER-VIRTIO-GPU] capsule spawned
+[DRIVER-BGA] no controller present, not spawned
+[DRIVER-VIRTIO-NET] no controller present, not spawned
+[BENCH] 1419 capsule_spawn_start:power
+[VT-D] confined to its capsule's domain
+[BLK] step negotiate
+[BENCH] 1421 capsule_attest_ok:power
+[BLK] step dma
+[ZK-ATTEST] ok power vendor
+[DMA] grant uncached pages=3
+[BROKER] claimed device 0x0000000000000001 bus master off until its driver turns it on
+[BENCH] 1425 capsule_preflight_ok:power
+[SPAWN] name=power pid=0x000000000000000D caps=0x0000080000000018 entry=0x0000000038B89FE0
+[BLK] step bring-up
+[BENCH] 1430 capsule_runqueue_ok:power
+[GPU-EDID] EDID read: its modes offered
+[POWER] capsule spawned
+[GPU-3D] virgl not offered (2d scanout only)
+[SMP] cpu=3 runs user pid 13
+[USER-FIRST] pid=0x000000000000000D rip=0x0000000038B89FE0
+[BLK] step ready
+[BENCH] 1433 capsule_spawn_start:acpi
+[BENCH] 1439 capsule_attest_ok:acpi
+[ZK-ATTEST] ok acpi vendor
+[BENCH] 1443 capsule_preflight_ok:acpi
+[SPAWN] name=acpi pid=0x000000000000000E caps=0x00000A0000058118 entry=0x0000000002F72670
+[USER-FIRST] pid=0x000000000000000E rip=0x0000000002F72670
+[BENCH] 1452 capsule_runqueue_ok:acpi
+[ACPI] capsule spawned
+[ACPI] build: power only
+[ACPI] Hot plug is off in this release: a device added or removed while the machine runs is not looked at until the next start
+[ACPI] Runtime wake is off in this release: drivers cannot put a device to sleep while the machine runs and have it woken when it is needed
+[SMBIOS] 2.8 QEMU Standard PC (Q35 + ICH9, 2009), BIOS edk2-stable202408-prebuilt.qemu.org (08/13/2024), Other, structures 10
+[ACPI] table FACP instance=0 len=244 handed
+[ACPI] table FACP instance=0 len=244 handed
+[ACPI] measured FACP instance=0 len=244 blake3=0x000000006F36AABE
+[ACPI] measured DSDT instance=0 len=9689 blake3=0x0000000041E48E0D
+[ACPI] measured TPM2 instance=0 len=76 blake3=0x000000006E16B66B
+[ACPI] measured APIC instance=0 len=176 blake3=0x000000007F280061
+[ACPI] measured MCFG instance=0 len=60 blake3=0x00000000DAD128F6
+[ACPI] measured DMAR instance=0 len=144 blake3=0x00000000CB12B6FD
+[ACPI] measured WAET instance=0 len=40 blake3=0x0000000026610C10
+[ACPI] measured HPET instance=0 len=56 blake3=0x0000000045ED6B20
+[ACPI] measured BGRT instance=0 len=56 blake3=0x00000000DE82AA1A
+[SMP] cpu=0 runs user pid 12
+[ACPI] table DSDT instance=0 len=9689 handed
+[ACPI] table DSDT instance=0 len=9689 handed
+[ACPI] tables: DSDT and 0 SSDTs
+[ACPI] region memory base=0x000000007F9C5000 len=0x0000000000000040 granted
+[ACPI] posture regions granted=1 refused=0 hw_errors fatal=0 recoverable=0 corrected=0 soft_off=scan
+[ACPI] namespace: 318 objects
+[ACPI] The firmware's device code (AML) is loaded: 318 objects
+[BENCH] 1482 surface_register_first
+[DISPLAY] mode 1920x1080
+[DISPLAY] on driver.virtio_gpu0 1920x1080, canvas 1920x1080 at scale 1.00
+[MUNMAP] pid=0x0000000000000008 name=compositor size=0x0000000000001000 va=0x00000000808EB000 total_pid=0x0000000000110000 total_system=0x0000000001718000
+[USER-FIRST] pid=0x000000000000000F rip=0x0000000018A7026C
+[ACPI] region io base=0x0000000000000600 len=0x0000000000000004 granted
+[ACPI] posture regions granted=2 refused=0 hw_errors fatal=0 recoverable=0 corrected=0 soft_off=scan
+[ACPI] region io base=0x0000000000000604 len=0x0000000000000002 granted
+[ACPI] posture regions granted=3 refused=0 hw_errors fatal=0 recoverable=0 corrected=0 soft_off=scan
+[ACPI] region io base=0x0000000000000620 len=0x0000000000000010 granted
+[ACPI] posture regions granted=4 refused=0 hw_errors fatal=0 recoverable=0 corrected=0 soft_off=scan
+[ACPI] region io base=0x00000000000000B2 len=0x0000000000000001 granted
+[ACPI] posture regions granted=5 refused=0 hw_errors fatal=0 recoverable=0 corrected=0 soft_off=scan
+[DISPLAY] serving: first turn at 780 ms took 11 ms
+[DISPLAY] first request op 0x001f from pid 7 at 791 ms
+[ACPI] already in ACPI mode
+[ACPI] The firmware had already handed its power events to NØNOS (ACPI mode)
+[ACPI] no embedded controller
+[ACPI] No embedded controller: the firmware lists none
+[ACPI] region pci seg.bus.dev.fn=0x0000000000001F00 len=0x0000000000000001 granted
+[ACPI] posture regions granted=6 refused=0 hw_errors fatal=0 recoverable=0 corrected=0 soft_off=scan
+[ACPI] region memory base=0x00000000FED00000 len=0x0000000000000400 refused: HPET
+[ACPI] posture regions granted=6 refused=1 hw_errors fatal=0 recoverable=0 corrected=0 soft_off=scan
+[ACPI] region memory base=0x00000000FED00000 len=0x0000000000001000 refused: HPET
+[ACPI] posture regions granted=6 refused=2 hw_errors fatal=0 recoverable=0 corrected=0 soft_off=scan
+[SMP] cpu=6 runs user pid 7
+[ACPI] region space 0x0 at 0xFED00000 refused: memory: a window granted under the kernel's region rule
+[ACPI] region io base=0x0000000000000CD8 len=0x000000000000000C granted
+[ACPI] posture regions granted=7 refused=2 hw_errors fatal=0 recoverable=0 corrected=0 soft_off=scan
+[ACPI] _INI ran 0, failed 0; absent 1; _STA failed 1
+[ACPI] posture regions granted=7 refused=3 hw_errors fatal=0 recoverable=0 corrected=0 soft_off=scan
+[ACPI] posture regions granted=7 refused=4 hw_errors fatal=0 recoverable=0 corrected=0 soft_off=scan
+[ACPI] dev \_SB_.PCI0 sta=0xF hid=PNP0A08 uid=0
+[ACPI] dev \_SB_.PCI0.PRES sta=0xF hid=PNP0A06
+[ACPI] dev \_SB_.PCI0.GPE0 sta=0xB hid=PNP0A06
+[ACPI] dev \_SB_.PCI0.PHPR sta=0xB hid=PNP0A06
+[ACPI] dev \_SB_.PCI0.FWCF sta=0xB hid=QEMU0002
+[ACPI] dev \_SB_.PCI0.S00_ sta=0xF adr=0x0
+[ACPI] dev \_SB_.PCI0.S08_ sta=0xF adr=0x10000
+[ACPI] dev \_SB_.PCI0.S10_ sta=0xF adr=0x20000
+[ACPI] dev \_SB_.PCI0.S18_ sta=0xF adr=0x30000
+[ACPI] dev \_SB_.PCI0.S20_ sta=0xF adr=0x40000
+[ACPI] dev \_SB_.PCI0.S28_ sta=0xF adr=0x50000
+[ACPI] dev \_SB_.PCI0.SF8_ sta=0xF adr=0x1F0000
+[SPLASH] up 1920x1080 at 825 ms
+[BENCH] 1544 display_flush_first
+[DISPLAY] present 1: 1 rects, box 1920x1080 at 0,0, serial 786433, lit 62 of 64 sampled, taken
+[DISPLAY] first frame let through at 839 ms
+[ACPI] dev \_SB_.PCI0.SF8_.KBD_ sta=0xF hid=PNP0303
+[ACPI] dev \_SB_.PCI0.SF8_.MOU_ sta=0xF hid=PNP0F13
+[ACPI] dev \_SB_.PCI0.SF8_.LPT1 sta=0xF hid=PNP0400 uid=1
+[ACPI] dev \_SB_.PCI0.SF8_.COM1 sta=0xF hid=PNP0501 uid=1
+[ACPI] dev \_SB_.PCI0.SF8_.RTC_ sta=0xF hid=PNP0B00
+[ACPI] dev \_SB_.PCI0.SFA_ sta=0xF adr=0x1F0002
+[ACPI] dev \_SB_.PCI0.SFB_ sta=0xF adr=0x1F0003
+[ACPI] dev \_SB_.DRAC sta=0xF hid=PNP0C01
+[ACPI] dev \_SB_.LNKA sta=0xB hid=PNP0C0F uid=0
+[ACPI] dev \_SB_.LNKB sta=0xB hid=PNP0C0F uid=1
+[ACPI] dev \_SB_.LNKC sta=0xB hid=PNP0C0F uid=2
+[ACPI] dev \_SB_.LNKD sta=0xB hid=PNP0C0F uid=3
+[ACPI] dev \_SB_.LNKE sta=0xB hid=PNP0C0F uid=4
+[ACPI] dev \_SB_.LNKF sta=0xB hid=PNP0C0F uid=5
+[ACPI] dev \_SB_.LNKG sta=0xB hid=PNP0C0F uid=6
+[ACPI] dev \_SB_.LNKH sta=0xB hid=PNP0C0F uid=7
+[ACPI] dev \_SB_.GSIA sta=0xF hid=PNP0C0F uid=16
+[ACPI] dev \_SB_.GSIB sta=0xF hid=PNP0C0F uid=17
+[ACPI] dev \_SB_.GSIC sta=0xF hid=PNP0C0F uid=18
+[ACPI] dev \_SB_.GSID sta=0xF hid=PNP0C0F uid=19
+[ACPI] dev \_SB_.GSIE sta=0xF hid=PNP0C0F uid=20
+[ACPI] dev \_SB_.GSIF sta=0xF hid=PNP0C0F uid=21
+[ACPI] dev \_SB_.GSIG sta=0xF hid=PNP0C0F uid=22
+[ACPI] dev \_SB_.GSIH sta=0xF hid=PNP0C0F uid=23
+[ACPI] dev \_SB_.HPET sta=0x0 hid=PNP0103 uid=0
+[ACPI] dev \_SB_.CPUS sta=0xF hid=ACPI0010
+[ACPI] dev \_SB_.TPM_ sta=0xF hid=MSFT0101 uid=1
+[ACPI] inventory: 39 devices, 1 objects failed
+[ACPI] 39 devices found in the firmware's device list; 1 entries could not be read
+[ACPI] prt \_SB_.PCI0 slot=0 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=0 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=0 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=0 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=1 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=1 pin=1 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=1 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=1 pin=3 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=2 pin=0 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=2 pin=1 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=2 pin=2 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=2 pin=3 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=3 pin=0 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=3 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=3 pin=2 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=3 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=4 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=4 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=4 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=4 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=5 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=5 pin=1 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=5 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=5 pin=3 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=6 pin=0 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=6 pin=1 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=6 pin=2 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=6 pin=3 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=7 pin=0 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=7 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=7 pin=2 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=7 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=8 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=8 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=8 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=8 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=9 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=9 pin=1 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=9 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=9 pin=3 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=10 pin=0 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=10 pin=1 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=10 pin=2 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=10 pin=3 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=11 pin=0 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=11 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=11 pin=2 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=11 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=12 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=12 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=12 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=12 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=13 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=13 pin=1 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=13 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=13 pin=3 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=14 pin=0 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=14 pin=1 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=14 pin=2 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=14 pin=3 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=15 pin=0 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=15 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=15 pin=2 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=15 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=16 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=16 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=16 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=16 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=17 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=17 pin=1 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=17 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=17 pin=3 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=18 pin=0 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=18 pin=1 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=18 pin=2 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=18 pin=3 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=19 pin=0 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=19 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=19 pin=2 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=19 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=20 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=20 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=20 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=20 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=21 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=21 pin=1 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=21 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=21 pin=3 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=22 pin=0 gsi=11
+[DISPLAY] present 2: 1 rects, box 1920x16 at 0,672, serial 786433, lit 64 of 64 sampled, taken
+[ACPI] prt \_SB_.PCI0 slot=22 pin=1 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=22 pin=2 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=22 pin=3 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=23 pin=0 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=23 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=23 pin=2 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=23 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=24 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=24 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=24 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=24 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=25 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=25 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=25 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=25 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=26 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=26 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=26 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=26 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=27 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=27 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=27 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=27 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=28 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=28 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=28 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=28 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=29 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=29 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=29 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=29 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=30 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=30 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=30 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=30 pin=3 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=31 pin=0 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=31 pin=1 gsi=10
+[ACPI] prt \_SB_.PCI0 slot=31 pin=2 gsi=11
+[ACPI] prt \_SB_.PCI0 slot=31 pin=3 gsi=11
+[ACPI] legacy keyboard \_SB_.PCI0.SF8_.KBD_ io 0x60+1 io 0x64+1 irq 1
+[ACPI] legacy mouse \_SB_.PCI0.SF8_.MOU_ irq 12
+[ACPI] legacy uart \_SB_.PCI0.SF8_.COM1 io 0x3F8+8 irq 4
+[ACPI] legacy rtc \_SB_.PCI0.SF8_.RTC_ io 0x70+8 irq 8
+[ACPI] 8042: declared in the namespace
+[ACPI] pci host \_SB_.PCI0: buses 0x0-0xFF; boot configuration unsaid
+[ACPI] first publish pass done
+[ACPI] first publish pass in after 230 ms
+[ACPI] first publish pass done
+[DRIVER-VMBUS] no Hyper-V SynIC, not spawned
+[ACPI] GPEs armed 2, wake 0, both _L and _E 0, _PRW failed 0
+[DRIVER-VMWARE-SVGA] no controller present, not spawned
+[ACPI] sleep: S3 yes, S0 idle offered no (FADT flag no, LPIT 0 states, no LPS0 device), entered never
+[BENCH] 1687 capsule_spawn_start:driver.ahci0
+[ACPI] power battery=no charge=unknown ac=unknown
+[ACPI] buttons power=0 sleep=0 lid=0
+[BENCH] 1691 capsule_attest_ok:driver.ahci0
+[ACPI] hotkeys wmi=0 intel_hid=0 intel_buttons=0
+[ZK-ATTEST] ok driver.ahci0 vendor
+[ACPI] Laptop hotkeys: 0 firmware event sources (WMI), 0 Intel hotkey devices and 0 Intel button devices found
+[BENCH] 1695 capsule_preflight_ok:driver.ahci0
+[SPAWN] name=driver.ahci0 pid=0x0000000000000010 caps=0x00000000000F8118 entry=0x00000000299804A0
+[BENCH] 1701 capsule_runqueue_ok:driver.ahci0
+[USER-FIRST] pid=0x0000000000000010 rip=0x00000000299804A0
+[DRIVER-AHCI] capsule spawned
+[DRIVER-NVME] no controller present, not spawned
+[BENCH] 1704 capsule_spawn_start:driver.xhci0
+[BENCH] 1706 capsule_attest_ok:driver.xhci0
+[ZK-ATTEST] ok driver.xhci0 vendor
+[ahci] controller 0x80862922 class 0x00010601 ABAR 4096 bytes
+[VT-D] confined to its capsule's domain
+[BROKER] device 0x0000000000000007 not reset at claim: no FLR
+[BENCH] 1712 capsule_preflight_ok:driver.xhci0
+[ahci] CAP 0xc0141f05 CAP2 0x00000000 VS 0x00010000 PI 0x0000003f walked 0x0000003f ABAR mapped 4096
+[ahci] cfg 90h 0x00000040 94h 0x00000000
+[SPAWN] name=driver.xhci0 pid=0x0000000000000011 caps=0x00000000000F8118 entry=0x000000003A048B90
+[BENCH] 1722 capsule_runqueue_ok:driver.xhci0
+[USER-FIRST] pid=0x0000000000000011 rip=0x000000003A048B90
+[DRIVER-XHCI] capsule spawned
+[DRIVER-EHCI] no controller present, not spawned
+[DRIVER-OHCI] no controller present, not spawned
+[VT-D] confined to its capsule's domain
+[DRIVER-UHCI] no controller present, not spawned
+[BROKER] device 0x0000000000000002 not reset at claim: no FLR
+[DRIVER-IWLWIFI] no controller present, not spawned
+[DRIVER-RTL8821CE] no controller present, not spawned
+[DRIVER-RTL8822CE] no controller present, not spawned
+[driver_xhci] legacy handoff ok
+[DRIVER-MT7921] no controller present, not spawned
+[SMP] cpu=7 runs user pid 8
+[DRIVER-RTL8852BE] no controller present, not spawned
+[driver_xhci] reset ok
+[DRIVER-I2C-PCI] no controller present, not spawned
+[driver_xhci] cnr cleared
+[DRIVER-I2C-HID] no I2C host to ask, not spawned
+[driver_xhci] scratchpads ok
+[BENCH] 1736 capsule_spawn_start:driver.smbus0
+[driver_xhci] dcbaa ok
+[driver_xhci] cmd ring ok
+[driver_xhci] evt ring ok
+[BENCH] 1738 capsule_attest_ok:driver.smbus0
+[driver_xhci] running
+[ZK-ATTEST] ok driver.smbus0 vendor
+[driver_xhci] noop ok
+[driver_xhci] endpoint driver.xhci0 ready
+[ahci] port 0: disk, 3494089 sectors, QEMU HARDDISK SSTS 0x00000113 TFD 0x00000050 SERR 0x00000000 SIG 0x00000101 CMD 0x0000c017
+[BENCH] 1745 capsule_preflight_ok:driver.smbus0
+[SPAWN] name=driver.smbus0 pid=0x0000000000000012 caps=0x0000000000118118 entry=0x000000003840B330
+[BENCH] 1749 capsule_runqueue_ok:driver.smbus0
+[USER-FIRST] pid=0x0000000000000012 rip=0x000000003840B330
+[DRIVER-SMBUS] capsule spawned
+[BENCH] 1752 capsule_spawn_start:driver.ps2_kbd0
+[VT-D] confined to its capsule's domain
+[BROKER] device 0x0000000000000008 not reset at claim: no FLR
+[BENCH] 1754 capsule_attest_ok:driver.ps2_kbd0
+driver.smbus: spd 0x50 byte 2 0x00
+[ZK-ATTEST] ok driver.ps2_kbd0 vendor
+driver.smbus: spd 0x51 byte 2 0x00
+driver.smbus: spd 0x52 byte 2 0x00
+driver.smbus: spd 0x53 byte 2 0x00
+[BENCH] 1759 capsule_preflight_ok:driver.ps2_kbd0
+[SPAWN] name=driver.ps2_kbd0 pid=0x0000000000000013 caps=0x0000000000358118 entry=0x000000002EFACB30
+driver.smbus: spd 0x54 byte 2 0x00
+[BENCH] 1763 capsule_runqueue_ok:driver.ps2_kbd0
+[USER-FIRST] pid=0x0000000000000013 rip=0x000000002EFACB30
+[DRIVER-PS2-INPUT] capsule spawned
+[DRIVER-VIRTIO-INPUT] no controller present, not spawned
+[DRIVER-VMMDEV] no controller present, not spawned
+[BENCH] 1768 capsule_spawn_start:driver.vmmouse0
+[BENCH] 1770 capsule_attest_ok:driver.vmmouse0
+[ZK-ATTEST] ok driver.vmmouse0 vendor
+[SMP] cpu=5 runs user pid 16
+[DISPLAY] present 3: 1 rects, box 1920x16 at 0,672, serial 786433, lit 64 of 64 sampled, taken
+driver.smbus: spd 0x55 byte 2 0x00
+driver.smbus: spd 0x56 byte 2 0x00
+[BENCH] 1775 capsule_preflight_ok:driver.vmmouse0
+driver.smbus: spd 0x57 byte 2 0x00
+driver.smbus: i801 0x8086:0x2930 up, spd answered at 0x8 of 8 addresses
+[SPAWN] name=driver.vmmouse0 pid=0x0000000000000014 caps=0x0000000000300118 entry=0x000000000522B6A0
+[BENCH] 1782 capsule_runqueue_ok:driver.vmmouse0
+[USER-FIRST] pid=0x0000000000000014 rip=0x000000000522B6A0
+[DRIVER-VMMOUSE] capsule spawned
+[driver_ps2] aux port: pointer up, wheel
+driver.vmmouse: up, backdoor version 6, absolute pointer on
+[driver_ps2] bring-up: bytes from the other port dropped: 0
+[DRIVER-E1000] no controller present, not spawned
+[driver_ps2] endpoint driver.ps2_kbd0 ready
+[DRIVER-E1000E] no controller present, not spawned
+[DRIVER-IGB] no controller present, not spawned
+[DRIVER-IXGBE] no controller present, not spawned
+[DRIVER-IGC] no controller present, not spawned
+[DRIVER-RTL8139] no controller present, not spawned
+[DRIVER-RTL8169] no controller present, not spawned
+[DRIVER-PCNET] no controller present, not spawned
+[DRIVER-VMXNET3] no controller present, not spawned
+[DRIVER-TULIP] no controller present, not spawned
+[BENCH] 1798 capsule_spawn_start:driver.usb_hub0
+[BENCH] 1799 capsule_attest_ok:driver.usb_hub0
+[ZK-ATTEST] ok driver.usb_hub0 vendor
+[BENCH] 1804 capsule_preflight_ok:driver.usb_hub0
+[SPAWN] name=driver.usb_hub0 pid=0x0000000000000015 caps=0x0000000000000118 entry=0x0000000012A58C40
+[BENCH] 1819 capsule_runqueue_ok:driver.usb_hub0
+[USER-FIRST] pid=0x0000000000000015 rip=0x0000000012A58C40
+[DRIVER-USB-HUB] capsule spawned
+[BENCH] 1821 capsule_spawn_start:driver.usb_hid0
+[BENCH] 1823 capsule_attest_ok:driver.usb_hid0
+[ZK-ATTEST] ok driver.usb_hid0 vendor
+[BENCH] 1826 capsule_preflight_ok:driver.usb_hid0
+[SPAWN] name=driver.usb_hid0 pid=0x0000000000000016 caps=0x0000000000200118 entry=0x0000000021891790
+[BENCH] 1829 capsule_runqueue_ok:driver.usb_hid0
+[USER-FIRST] pid=0x0000000000000016 rip=0x0000000021891790
+[DRIVER-USB-HID] capsule spawned
+[BENCH] 1832 capsule_spawn_start:driver.usb_msc0
+[BENCH] 1833 capsule_attest_ok:driver.usb_msc0
+[ZK-ATTEST] ok driver.usb_msc0 vendor
+[BENCH] 1836 capsule_preflight_ok:driver.usb_msc0
+[SPAWN] name=driver.usb_msc0 pid=0x0000000000000017 caps=0x0000000000000019 entry=0x0000000017D63060
+[BENCH] 1840 capsule_runqueue_ok:driver.usb_msc0
+[USER-FIRST] pid=0x0000000000000017 rip=0x0000000017D63060
+[DRIVER-USB-MSC] capsule spawned
+[BENCH] 1842 capsule_spawn_start:driver.bt_usb0
+[BENCH] 1851 capsule_attest_ok:driver.bt_usb0
+[ZK-ATTEST] ok driver.bt_usb0 vendor
+[BENCH] 1854 capsule_preflight_ok:driver.bt_usb0
+[SPAWN] name=driver.bt_usb0 pid=0x0000000000000018 caps=0x0000000010208138 entry=0x0000000014CD6520
+[BENCH] 1864 capsule_runqueue_ok:driver.bt_usb0
+[USER-FIRST] pid=0x0000000000000018 rip=0x0000000014CD6520
+[DRIVER-BT-USB] capsule spawned
+[BENCH] 1866 capsule_spawn_start:driver.cdc_ecm0
+bt-usb: bonds last for this boot only (Decision 27)
+bt-usb: bonds kept in the keyring
+[BENCH] 1868 capsule_attest_ok:driver.cdc_ecm0
+[DIAG] ipc.drain kernel.entropy=0x0000000000000004
+[ZK-ATTEST] ok driver.cdc_ecm0 vendor
+bt-usb: started, looking for a controller
+[BENCH] 1873 capsule_preflight_ok:driver.cdc_ecm0
+[SPAWN] name=driver.cdc_ecm0 pid=0x0000000000000019 caps=0x0000000000000118 entry=0x0000000032DE6660
+[BENCH] 1877 capsule_runqueue_ok:driver.cdc_ecm0
+[USER-FIRST] pid=0x0000000000000019 rip=0x0000000032DE6660
+[DRIVER-CDC-ECM] capsule spawned
+[BENCH] 1879 capsule_spawn_start:driver.cdc_ncm0
+[BENCH] 1881 capsule_attest_ok:driver.cdc_ncm0
+[usbnet cdc-ecm] started, looking for a device
+[ZK-ATTEST] ok driver.cdc_ncm0 vendor
+[DIAG] ipc.drain kernel.entropy=0x0000000000000004
+[BENCH] 1884 capsule_preflight_ok:driver.cdc_ncm0
+[SPAWN] name=driver.cdc_ncm0 pid=0x000000000000001A caps=0x0000000000000118 entry=0x0000000022745B50
+[BENCH] 1887 capsule_runqueue_ok:driver.cdc_ncm0
+[DRIVER-CDC-NCM] capsule spawned
+[USER-FIRST] pid=0x000000000000001A rip=0x0000000022745B50
+[BENCH] 1889 capsule_spawn_start:driver.rndis0
+[usbnet cdc-ncm] started, looking for a device
+[BENCH] 1892 capsule_attest_ok:driver.rndis0
+[ZK-ATTEST] ok driver.rndis0 vendor
+[DIAG] ipc.drain kernel.entropy=0x0000000000000004
+[BENCH] 1895 capsule_preflight_ok:driver.rndis0
+[SPAWN] name=driver.rndis0 pid=0x000000000000001B caps=0x0000000000000118 entry=0x00000000093D49E0
+[BENCH] 1899 capsule_runqueue_ok:driver.rndis0
+[USER-FIRST] pid=0x000000000000001B rip=0x00000000093D49E0
+[DRIVER-RNDIS] capsule spawned
+[BENCH] 1901 capsule_spawn_start:driver.hda0
+[usbnet rndis] started, looking for a device
+[DIAG] ipc.drain kernel.entropy=0x0000000000000004
+[BENCH] 1904 capsule_attest_ok:driver.hda0
+[ZK-ATTEST] ok driver.hda0 vendor
+[BENCH] 1907 capsule_preflight_ok:driver.hda0
+[SPAWN] name=driver.hda0 pid=0x000000000000001C caps=0x00000000000F8118 entry=0x000000003E368040
+[BENCH] 1911 capsule_runqueue_ok:driver.hda0
+[USER-FIRST] pid=0x000000000000001C rip=0x000000003E368040
+[DRIVER-HDA] capsule spawned
+[DRIVER-SDHCI] no controller present, not spawned
+[DRIVER-UFS] no controller present, not spawned
+[DRIVER-PIIX-IDE] no controller present, not spawned
+[DRIVER-VIRTIO-SCSI] no controller present, not spawned
+[DRIVER-PVSCSI] no controller present, not spawned
+[DRIVER-BUSLOGIC] no controller present, not spawned
+[VT-D] confined to its capsule's domain
+[DRIVER-MPT] no controller present, not spawned
+[BROKER] device 0x0000000000000004 not reset at claim: no FLR
+[DRIVER-AC97] no controller present, not spawned
+[BENCH] 1921 capsule_spawn_start:driver.usb_audio0
+[HDA] irq msi
+[HDA] controller 8086:2668
+[BENCH] 1923 capsule_attest_ok:driver.usb_audio0
+[ZK-ATTEST] ok driver.usb_audio0 vendor
+[BENCH] 1929 capsule_preflight_ok:driver.usb_audio0
+[HDA] codecs mask=0001
+[SPAWN] name=driver.usb_audio0 pid=0x000000000000001D caps=0x0000000000000118 entry=0x000000002D7B9E20
+[HDA] path cad=0 pin=03 dac=02 hops=2
+[BENCH] 1933 capsule_runqueue_ok:driver.usb_audio0
+[USER-FIRST] pid=0x000000000000001D rip=0x000000002D7B9E20
+[DRIVER-USB-AUDIO] capsule spawned
+[BENCH] 1939 capsule_spawn_start:audio.server
+[usbnet usb-audio] started, looking for a device
+[HDA] ready: outputs muted, no stream until a player opens one
+[BENCH] 1941 capsule_attest_ok:audio.server
+[ZK-ATTEST] ok audio.server vendor
+[BENCH] 1944 capsule_preflight_ok:audio.server
+[SPAWN] name=audio.server pid=0x000000000000001E caps=0x0000000000000118 entry=0x00000000271B7A00
+[BENCH] 1947 capsule_runqueue_ok:audio.server
+[USER-FIRST] pid=0x000000000000001E rip=0x00000000271B7A00
+[AUDIO] capsule spawned
+[BENCH] 1952 capsule_spawn_start:vfs_pool
+[AUDIO] up
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[AUDIO] output driver.hda0
+[BENCH] 1955 capsule_attest_ok:vfs_pool
+[ahci] port 1: no disk SSTS 0x00000000 TFD 0x00000050 SERR 0x00000000 SIG 0xffff0101 CMD 0x00000006
+[ZK-ATTEST] ok vfs_pool vendor
+[BENCH] 1960 capsule_preflight_ok:vfs_pool
+[ahci] port 2: no disk SSTS 0x00000113 TFD 0x00000170 SERR 0x00000000 SIG 0xeb140101 CMD 0x00000006
+[SPAWN] name=vfs_pool pid=0x000000000000001F caps=0x0001000004000118 entry=0x000000002E0B2350
+[BENCH] 1964 capsule_runqueue_ok:vfs_pool
+[USER-FIRST] pid=0x000000000000001F rip=0x000000002E0B2350
+[VFS] capsule spawned
+[BENCH] 1968 capsule_spawn_start:net.core
+[BENCH] 1970 capsule_attest_ok:net.core
+[DIAG] ipc.drain kernel.entropy=0x0000000000000004
+[VFS] serving, store status 00
+[ZK-ATTEST] ok net.core vendor
+[BENCH] 1974 capsule_preflight_ok:net.core
+[SPAWN] name=net.core pid=0x0000000000000020 caps=0x000000000000057D entry=0x000000001E0054C0
+[BENCH] 1977 capsule_runqueue_ok:net.core
+[USER-FIRST] pid=0x0000000000000020 rip=0x000000001E0054C0
+[NET-CORE] capsule spawned
+[BENCH] 1979 capsule_spawn_start:net.ntp.client
+[NET-CORE] registered net.tcp net.udp net.dhcp.client net.dns net.ip
+[BENCH] 1981 capsule_attest_ok:net.ntp.client
+[NET-CORE] no Wi-Fi card has started; saved Wi-Fi networks are joined once one does
+[ZK-ATTEST] ok net.ntp.client vendor
+[BENCH] 1986 capsule_preflight_ok:net.ntp.client
+[SPAWN] name=net.ntp.client pid=0x0000000000000021 caps=0x000000000040011C entry=0x0000000004F74770
+[BENCH] 1997 capsule_runqueue_ok:net.ntp.client
+[USER-FIRST] pid=0x0000000000000021 rip=0x0000000004F74770
+[NET-NTP] capsule spawned
+[BENCH] 1999 capsule_spawn_start:net.nym
+[BENCH] 2001 capsule_attest_ok:net.nym
+[ZK-ATTEST] ok net.nym vendor
+[NTP] time sync skipped: the default network could not be read, so it is taken as the Nym mixnet, which is anonymous; a time server would see this machine, so the RTC time is kept
+[BENCH] 2006 capsule_preflight_ok:net.nym
+[SPAWN] name=net.nym pid=0x0000000000000022 caps=0x000000000000013C entry=0x000000001C807320
+[BENCH] 2013 capsule_runqueue_ok:net.nym
+[USER-FIRST] pid=0x0000000000000022 rip=0x000000001C807320
+[NET-NYM] capsule spawned
+[BENCH] 2016 capsule_spawn_start:net.anon
+[BENCH] 2018 capsule_attest_ok:net.anon
+[ZK-ATTEST] ok net.anon vendor
+[BENCH] 2021 capsule_preflight_ok:net.anon
+[SPAWN] name=net.anon pid=0x0000000000000023 caps=0x000000000000013C entry=0x0000000004F28100
+[BENCH] 2035 capsule_runqueue_ok:net.anon
+[USER-FIRST] pid=0x0000000000000023 rip=0x0000000004F28100
+[NET-ANON] capsule spawned
+[BENCH] 2036 capsule_spawn_start:net.sockets
+[BENCH] 2038 capsule_attest_ok:net.sockets
+[ZK-ATTEST] ok net.sockets vendor
+[ANON] starting
+[ANON] net.tcp found, serving
+[BENCH] 2041 capsule_preflight_ok:net.sockets
+[SPAWN] name=net.sockets pid=0x0000000000000024 caps=0x000000000000011C entry=0x0000000006CB9C60
+[BENCH] 2055 capsule_runqueue_ok:net.sockets
+[USER-FIRST] pid=0x0000000000000024 rip=0x0000000006CB9C60
+[NET-SOCKETS] capsule spawned
+[BENCH] 2057 capsule_spawn_start:net.socks5
+[BENCH] 2059 capsule_attest_ok:net.socks5
+[ZK-ATTEST] ok net.socks5 vendor
+[BENCH] 2062 capsule_preflight_ok:net.socks5
+[SPAWN] name=net.socks5 pid=0x0000000000000025 caps=0x000000000000011C entry=0x000000002E8CD740
+[BENCH] 2067 capsule_runqueue_ok:net.socks5
+[USER-FIRST] pid=0x0000000000000025 rip=0x000000002E8CD740
+[SOCKS5] capsule spawned
+[BENCH] 2069 capsule_spawn_start:nsh.attest
+[BENCH] 2071 capsule_attest_ok:nsh.attest
+[ZK-ATTEST] ok nsh.attest vendor
+[BENCH] 2074 capsule_preflight_ok:nsh.attest
+[SPAWN] name=nsh.attest pid=0x0000000000000026 caps=0x0008000080000179 entry=0x000000001983F690
+[BENCH] 2080 capsule_runqueue_ok:nsh.attest
+[USER-FIRST] pid=0x0000000000000026 rip=0x000000001983F690
+[NSH-ATTEST] capsule spawned
+[BENCH] 2082 capsule_spawn_start:nsh.front
+[BENCH] 2091 capsule_attest_ok:nsh.front
+[ZK-ATTEST] ok nsh.front vendor
+[NSH-ATTEST] the store did not answer for the host keys; asked again later
+[BENCH] 2099 capsule_preflight_ok:nsh.front
+[SPAWN] name=nsh.front pid=0x0000000000000027 caps=0x000000000000011D entry=0x00000000132D4CE0
+[BENCH] 2107 capsule_runqueue_ok:nsh.front
+[USER-FIRST] pid=0x0000000000000027 rip=0x00000000132D4CE0
+[NSH-FRONT] capsule spawned
+[BENCH] 2109 capsule_spawn_start:nonos.prove.fetch
+[BENCH] 2111 capsule_attest_ok:nonos.prove.fetch
+[ZK-ATTEST] ok nonos.prove.fetch vendor
+[BENCH] 2114 capsule_preflight_ok:nonos.prove.fetch
+[SPAWN] name=nonos.prove.fetch pid=0x0000000000000028 caps=0x000000000000013D entry=0x00000000247A4FD0
+[BENCH] 2119 capsule_runqueue_ok:nonos.prove.fetch
+[USER-FIRST] pid=0x0000000000000028 rip=0x00000000247A4FD0
+[PROVE-FETCH] capsule spawned
+[BENCH] 2121 capsule_spawn_start:app.setup_wizard
+[BENCH] 2125 capsule_attest_ok:app.setup_wizard
+[ZK-ATTEST] ok app.setup_wizard vendor
+[BENCH] 2134 capsule_preflight_ok:app.setup_wizard
+[SPAWN] name=app.setup_wizard pid=0x0000000000000029 caps=0x0000000018001979 entry=0x000000001BC38780
+[BENCH] 2143 capsule_runqueue_ok:app.setup_wizard
+[USER-FIRST] pid=0x0000000000000029 rip=0x000000001BC38780
+[SETUP-WIZARD] capsule spawned
+[BENCH] 2145 capsule_spawn_start:nonos.shield
+[SETUP] the store is still loading; waiting for it before asking
+[BENCH] 2164 capsule_attest_ok:nonos.shield
+[ZK-ATTEST] ok nonos.shield vendor
+[ahci] port 3: no disk SSTS 0x00000000 TFD 0x00000050 SERR 0x00000000 SIG 0xffff0101 CMD 0x00000006
+[BENCH] 2167 capsule_preflight_ok:nonos.shield
+[SPAWN] name=nonos.shield pid=0x000000000000002A caps=0x000000000000017D entry=0x0000000018782960
+[BENCH] 2226 capsule_runqueue_ok:nonos.shield
+[USER-FIRST] pid=0x000000000000002A rip=0x0000000018782960
+[SHIELD] capsule spawned
+[INIT] Capsules spawned
+[ATTEST-DOC] begin 18779
+[ATTEST-DOC] 4e4f4e4f53415454000000066e6f6e6f7320646576206174746573743a20626f6f742065766964656e63652e1687e8e54f282ab9c34597ed5def0bea237b72b3
+[ATTEST-DOC] 5810ab16e81a1ff6aece534d597781ded710b60e243137f3b2d2f178ffcade8bb121db2d68fb9042319b95f800000029010101000000000000000008001dc5c7
+[ANON] state Starting
+[ATTEST-DOC] 2501e65fd8166213e3d9be55b0ed30680f0d95ae2dd2b04038ac5afa5e01cc01d1717953786147c82f90779ca5043aa3f0932fae49156af1cf4e35de2e49023d
+[ATTEST-DOC] 458cfe55cc03ea1f443f1562beec8df51c75e14a9fcf9a7234a13f198e796904f4ce13ee6360b72907bc0c8c439c645c39f58a44fd089d1abe504ade97ae4f20
+[ATTEST-DOC] 07b5710bf57d25623e4019027da116821fa99f5c81e9e38b87671cc574f9281439081bc2f69564fcc4e3ed51d9da939a213a34775589d92e4dbab0546d84a52b
+[ATTEST-DOC] 28e209cc5ff1e24e2fc5b82488873ba4ffa93528614308dc54086fea9ba702cc6370a10ecb3fb9f6a6a014ba566753fdef68b0bcfd78438720884c6bcc52092a
+[ATTEST-DOC] 04a60803000046ae000000000300000000000000000000000000000000000000000000002d00000053706563204944204576656e743033000000000000020002
+[ATTEST-DOC] 04000000040014000b0020000c0030000d004000000000000008000000040000000400313c3c173594474afefa245278eb9ef1f57fd4d90b006bac431513477a
+[ATTEST-DOC] 2adf6b10af98ee5854a7c79dff9ec876a16ff0c8da7d0b32260c00807bd5583518b68d352a8da214d5db209328e7efebea17b4155f66d921f7cf724014a4b48e
+[ATTEST-DOC] 028f807d1707f9f9cbe6fe0d00234ce9ceeabcaa08736aee4997137892e9cc52f51c40469a7a402f5c843fa8bd4f607797d049445ecb57f74e67de95d6246b44
+[ATTEST-DOC] eaefe6e3b87db7a6a9e95ae97b48000000650064006b0032002d0073007400610062006c0065003200300032003400300038002d007000720065006200750069
+[ATTEST-DOC] 006c0074002e00710065006d0075002e006f00720067000000000000000800008004000000040017712e068ecab66b5351192994281e1c4b3007bf0b00e24615
+[ATTEST-DOC] 27fbdfc44116cff25b04d669ab7cf0c04f504e49f897f5bf28114410200c007f886a9888db9496c45b56bc70713577bc4bba326ef279d8192a14c82c0fdfa14d
+[ATTEST-DOC] 33072211e102eeb6f0f1c172c9d5190d00416d82bd78747002faaf253492c61de253691313b0cef4ba27523ed1d4638094032cab2854a71fc9223e1de8dd3d95
+[ATTEST-DOC] 74612c27329a0bff3fd5603620943d96bd10000000000082000000000000000e00000000000000000008000080040000000400c4fff7a4fc90b437e0fdf20643
+[ATTEST-DOC] 32fcfd81c1c9940b000e07ff6cf32623286547c794ef3d644e76d5c03d183be29ac47b9d1233bb69460c0038007e7f5a93d9da2f0bb0e9c4895c5964084319a1
+[ATTEST-DOC] 676705df9bf242ce69d5b539433fe06eb1764cfd165dc6a721f2800d009ac050188c700d5b45d99318ea27709012bad0450ec0403bc929290a544bd13f41d45f
+[ATTEST-DOC] dfa0790a53915d8e7776f2f9f82fb657854337f0adfc579707840d0d691000000000009000000000000000e8000000000007000000010000800400000004002f
+[ATTEST-DOC] 20112a3f55398b208e0c42681389b4cb5b18230b00ce9ce386b52e099f3019e512a0d6062d6b560efe4ff3e5661c7525e2f9c263df0c009dc3a1f80bcec91539
+[ATTEST-DOC] 1dcda5ffbb15e7419f77eab462bbf72b42166fb70d50325e37b36f93537a863769bcf9bedae6fb0d0005e7b660ec585cf0f1d6573147f71dd4d648cc553c61d5
+[ATTEST-DOC] fa15d0db26f335cbe4e5b109c8a0dbb039727c2d423c1bf45b2d450108a608e20c6b705eac64dac0a23400000061dfe48bca93d211aa0d00e098032b8c0a0000
+[ATTEST-DOC] 0000000000000000000000000053006500630075007200650042006f006f00740007000000010000800400000004009b1387306ebb7ff8e795e7be77563666bb
+[ATTEST-DOC] f4516e0b00dea7b80ab53a3daaa24d5cc46c64e1fa9ffd03739f90aadbd8c0867c4a5b48900c006f2e3cbc14f9def86980f5f66fd85e99d63e69a73014ed8a56
+[ATTEST-DOC] 33ce56eca5b64b692108c56110e22acadcef58c3250f1b0d00a102c0fdb43102c5546fb04758a70acc5f5e798597d62bd2376cdeab37dddfb3b0ca67febc8c4e
+[ATTEST-DOC] 6069800449baebf9e0bbe7f063a7304a45652392f8c8bc7d172400000061dfe48bca93d211aa0d00e098032b8c0200000000000000000000000000000050004b
+[ATTEST-DOC] 0007000000010000800400000004009afa86c507419b8570c62167cb9486d9fc8097580b00e670e121fcebd473b8bc41bb801301fc1d9afa33904f06f7149b74
+[ATTEST-DOC] f12c47a68f0c00d607c0efb41c0d757d69bca0615c3a9ac0b1db06c557d992e906c6b7dee40e0e031640c7bfd7bcd35844ef9edeadc6f90d0090bd5dac05d431
+[ATTEST-DOC] 71be2f1a705d7fc1937a566aab71031baab64ae6106160a148a8110d3326f5e22854a1823ad2131dea3556026601f8dd7628b37152ae97a68e2600000061dfe4
+[ATTEST-DOC] 8bca93d211aa0d00e098032b8c030000000000000000000000000000004b0045004b0007000000010000800400000004005bf8faa078d40ffbd03317c93398b0
+[ATTEST-DOC] 1229a0e1e00b00baf89a3ccace52750c5f0128351e0422a41597a1adfd50822aa363b9d124ea7c0c0008a74f8963b337acb6c93682f934496373679dd26af108
+[ATTEST-DOC] 9cb4eaf0c30cf260a12e814856385ab8843e56a9acea19e1270d0012152f5b5970582242a7ef7087f2a728b87eb9e58db8ca48b0921951a574e29e60887bf45b
+[ATTEST-DOC] c00c15f6b96016a835b541bb80122a0409d37dbe6143c56207ed5a24000000cbb219d73a3d9645a3bcdad00e67656f0200000000000000000000000000000064
+[ATTEST-DOC] 0062000700000001000080040000000400734424c9fe8fc71716c42096f4b74c88733b175e0b009f75b6823bff6af1024a4e2036719cdd548d3cbc2bf1de8e7e
+[ATTEST-DOC] f4d0ed01f94bf90c0018cc6e01f0c6ea99aa23f8a280423e94ad81d96d0aeb5180504fc0f7a40cb3619dd39bd6a95ec1680a86ed6ab0f9828d0d00621bc3ee7b
+[ATTEST-DOC] 43730d1a34c7e9508b537204a1ce1fe5910dd77b5aada7e7a5f335de760b18cdd41dbf96c2588fa4652e35e2c1ca619646cae4f8aad51c953e77bd26000000cb
+[ATTEST-DOC] b219d73a3d9645a3bcdad00e67656f0300000000000000000000000000000064006200780007000000040000000400000004009069ca78e7450a285173431b3e
+[ATTEST-DOC] 52c5c25299e4730b00df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b811190c00394341b7182cd227c5c6b07ef8000cdfd86136c429
+[ATTEST-DOC] 2b8e576573ad7ed9ae41019f5818b4b971c9effc60e1ad9f1289f00d00ec2d57691d9b2d40182ac565032054b7d784ba96b18bcb5be0bb4e70e3fb041eff582c
+[ATTEST-DOC] 8af66ee50256539f2181d7f9e53627c0189da7e75a4d5ef10ea93b20b30400000000000000010000000a0000000400000004006f12de13f2aa0b8f8138711dbb
+[ATTEST-DOC] a6ec1c056e95360b007a7b35ac5e4bc6f5f57f349df6ee26e3903e29d80f74b01ed1c36f9f8ef43ffb0c0021905824341726c26fd177720fa09db995906b02b9
+[ATTEST-DOC] a2d7146f82336d0ae9112c88e7e904d3c8ace4764583cc23715e760d0061260ffea486296d624f52d74636d9ed4330ed090825410a2c33f5a35a68e3afa88076
+[ATTEST-DOC] 4b3890bc8a490c5f6c38ef37da91be88925e9d83daddda624904de22f909000000414350492044415441010000000a0000000400000004003a16fb26d02eb141
+[ATTEST-DOC] 4519aa3f81bfae6c2d6227710b0006e270188fa8103d3d435e429230bba2c20e8f70090106aeba20995abb667f360c008a39775770535e53c83c0587c56b8ccb
+[ATTEST-DOC] 70a0254b66943a560d57fce4fcbdea72535c39dd940a4c16e2c20ac5c97c27b40d00b3fd803f31b06440a319956033b9bc15493000a153870183591b757fd9d8
+[ATTEST-DOC] 71bbab7258c6d5c895d7c4d5eea372459992335fb193cb68d5b6d9de9bb9947103f109000000414350492044415441010000000a0000000400000004001adc95
+[ATTEST-DOC] bebe9eea8c112d40cd04ab7a8d75c4f9610b00de2f256064a0af797747c2b97505dc0b9f3df0de4f489eac731c23ae9ca9cc310c0069fca46943118a952e4f16
+[ATTEST-DOC] 5e122a47f2b7b5336fa8fa1674a26437d183a7e947f15a4a0afabece6d6b28e3c84f60fac20d0073e4153936dab198397b74ee9efc26093dda721eaab2f8d927
+[ATTEST-DOC] 86891153b45b04265a161b169c988edb0db2c53124607b6eaaa816559c5ce54f3dbc9fa6a7a4b209000000414350492044415441010000000a00000004000000
+[ATTEST-DOC] 04002213248b6d0498e24a18c786a66724baba7b91350b00acdf18f64cd094bd478c9853c4aa9029960a94d816be4a1ae20fe0594efb943e0c004c1df98ce091
+[ATTEST-DOC] 2138dd61fb78f81c8e0d88f928f7d45e3b326f53d771944bc7d406914248db42356ed3a729f57b6cbff00d00efbf830390555f0b016741aa0179aa3cf5568977
+[ATTEST-DOC] 31fbc6f6f6c74b5188c17b6e61a0f463cd0886e569ca2cc740512ea0163cf4fb552a8f4bef70afaddd4aa3410900000041435049204441544101000000020000
+[ATTEST-DOC] 8004000000040049d37f371d9f609c36746b7a1296f7c51dc5b0150b00245bbd9d484dcf27c714e2690cd6544973de5d54aa9cd82eab23d6046a65faa80c00a9
+[ATTEST-DOC] 7633e993e95c2de304db091d22663b38d19cbf67d7c161c36b9b94bf7cf834400b2bdc2b68b29b9452bb5b79a5f0430d003b52a9930369cba4bc9bf61bb4335b
+[ATTEST-DOC] 36dcb4e47e10a1682b3989a01fa1f3fe1910d0ad9921fe41f7e8709808d59d63c94786518ec106f872b6f8c4d62efd158c3a00000061dfe48bca93d211aa0d00
+[ATTEST-DOC] e098032b8c0900000000000000080000000000000042006f006f0074004f0072006400650072000000010002000300010000000200008004000000040022a4f6
+[ATTEST-DOC] ee9af6dba01d3528deb64b74b582fc182b0b003197be1e300fa1600d1884c3a4bd4a90a15405bfb546cf2e6cf6095f8c362a930c0023ada07f5261f12f34a0bd
+[ATTEST-DOC] 8e46760962d6b4d576a416f1fea1c64bc656b1d28eacf7047ae6e967c58fd2a98bfa74c2980d00f9835b0e5b71f28305803af6a6c9df5b55406f0bb03bb13e6a
+[ATTEST-DOC] f731e13113c1fcde8c8c2404de71459197a774fbca7296f26da039b8da7aaf27579198dd999cb06e00000061dfe48bca93d211aa0d00e098032b8c0800000000
+[ATTEST-DOC] 0000003e0000000000000042006f006f0074003000300030003000090100002c0055006900410070007000000004071400c9bdb87cebf8344faaea3ee4af6516
+[ATTEST-DOC] a10406140021aa2c4614760345836e8ab6f46623317fff0400010000000200008004000000040009a3d0f826eeb65f49beefab417a260c5890dd460b00701b9a
+[ATTEST-DOC] ba08d919f7e20216c0a46936796a904867c4afb6f30e6e4ae0287040190c003766a9ceccade3f5d26c04aecb67f76afba1096fceb99284031fbcb450f67e622b
+[ahci] port 4: no disk SSTS 0x00000000 TFD 0x00000050 SERR 0x00000000 SIG 0xffff0101 CMD 0x00000006
+[ATTEST-DOC] d14ac6fc2767a377e2c3dfeb6396760d00e733676b182b8ead57842201337a0160647dcf45bdc5c7bdb3e8e2f68eba1e6992784990cbcba8493b9196323a4f74
+[ATTEST-DOC] 1c1f4a3a0a7851bf149f928b9ef09863947e00000061dfe48bca93d211aa0d00e098032b8c08000000000000004e0000000000000042006f006f007400300030
+[ATTEST-DOC] 0030003100010000001600550045004600490020004d006900730063002000440065007600690063006500000002010c00d041030a000000000101060000057f
+[ATTEST-DOC] ff04004eac0881119f594d850ee21a522c59b201000000020000800400000004002c1fa0c07b83d5f528d04251ce7548e1be0383860b007d43f8316be25778fc
+[ATTEST-DOC] 1cfa35769a15003d8db992065df9f8bb3ac043ff4fafe20c009d3b55240699db3cf6d149dc5d8aca5a6d59f2be0debc6d0acd50fa180a74cdc3a0ba187b58b1e
+[ATTEST-DOC] dbc4895fef97febfce0d0055604ab210cad112e39b9043ad725d8b46958ccd9100ba1f94ee893a24968d6fa7e7b9d6bdb9331807ac104037f132ce9f1627030d
+[ATTEST-DOC] 795fb79f295ab63a6dca9e9e00000061dfe48bca93d211aa0d00e098032b8c08000000000000006e0000000000000042006f006f007400300030003000320001
+[ATTEST-DOC] 000000200055004500460049002000510045004d005500200048004100520044004400490053004b00200051004d00300030003000300031002000000002010c
+[ATTEST-DOC] 00d041030a0000000001010600021f03120a000000ffff00007fff04004eac0881119f594d850ee21a522c59b20100000002000080040000000400df5d6605cb
+[ATTEST-DOC] 8f4366d745a8464cfb26c1efdc305c0b004d387b02d63b2f4cd7f667feb0a387fe47a10a3e26bf3533ddd001c605f3dec50c00f0fb2cdcc47bf204b41a858f68
+[ATTEST-DOC] 78b5809c3a9bf6acbd5c4a130f666937a710070c5cf959d3b59c8007b6e63018097d9a0d009d91c16bd75c79b33221e46d4fa55c09715b9936f769f83783231a
+[ATTEST-DOC] 9b49bd00d0d06df047e600d56c5a01442f8272e96e90be3211ef5e904de08d03edf00969a18800000061dfe48bca93d211aa0d00e098032b8c08000000000000
+[ATTEST-DOC] 00580000000000000042006f006f0074003000300030003300010000002c00450046004900200049006e007400650072006e0061006c0020005300680065006c
+[ATTEST-DOC] 006c00000004071400c9bdb87cebf8344faaea3ee4af6516a10406140083a5047c3e9e1c4fad65e05268d0b4d17fff04000400000007000080040000000400cd
+[ATTEST-DOC] 0fdb4531a6ec41be2753ba042637d6e5f7f2560b003d6772b4f84ed47595d72a2c4c5ffd15f5bb72c7507fe26f2aaee2c69d5633ba0c0077a0dab2312b4e1e57
+[ATTEST-DOC] a84d865a21e5b2ee8d677a21012ada819d0a98988078d3d740f6346bfe0abaa938ca20439a8d710d0003020279c5ea3676d6630c82a9931343225e8eab81529b
+[ATTEST-DOC] 65c786aeb6a445d3852a34dd193178f938b6b47345a72d4b647df309c971f7c02f0ede296a136a10862800000043616c6c696e6720454649204170706c696361
+[ATTEST-DOC] 74696f6e2066726f6d20426f6f74204f7074696f6e00000000040000000400000004009069ca78e7450a285173431b3e52c5c25299e4730b00df3f619804a92f
+[ATTEST-DOC] db4057192dc43dd748ea778adc52bc498ce80524c014b811190c00394341b7182cd227c5c6b07ef8000cdfd86136c4292b8e576573ad7ed9ae41019f5818b4b9
+[ATTEST-DOC] 71c9effc60e1ad9f1289f00d00ec2d57691d9b2d40182ac565032054b7d784ba96b18bcb5be0bb4e70e3fb041eff582c8af66ee50256539f2181d7f9e53627c0
+[ATTEST-DOC] 189da7e75a4d5ef10ea93b20b3040000000000000001000000040000000400000004009069ca78e7450a285173431b3e52c5c25299e4730b00df3f619804a92f
+[NYM] directory: fetching
+[ATTEST-DOC] db4057192dc43dd748ea778adc52bc498ce80524c014b811190c00394341b7182cd227c5c6b07ef8000cdfd86136c4292b8e576573ad7ed9ae41019f5818b4b9
+[NYM] directory refused: there is no network lease yet, so the directory was not asked
+[ATTEST-DOC] 71c9effc60e1ad9f1289f00d00ec2d57691d9b2d40182ac565032054b7d784ba96b18bcb5be0bb4e70e3fb041eff582c8af66ee50256539f2181d7f9e53627c0
+[NYM] directory sync failed, code 25
+[ATTEST-DOC] 189da7e75a4d5ef10ea93b20b3040000000000000002000000040000000400000004009069ca78e7450a285173431b3e52c5c25299e4730b00df3f619804a92f
+[ATTEST-DOC] db4057192dc43dd748ea778adc52bc498ce80524c014b811190c00394341b7182cd227c5c6b07ef8000cdfd86136c4292b8e576573ad7ed9ae41019f5818b4b9
+[ATTEST-DOC] 71c9effc60e1ad9f1289f00d00ec2d57691d9b2d40182ac565032054b7d784ba96b18bcb5be0bb4e70e3fb041eff582c8af66ee50256539f2181d7f9e53627c0
+[ATTEST-DOC] 189da7e75a4d5ef10ea93b20b3040000000000000003000000040000000400000004009069ca78e7450a285173431b3e52c5c25299e4730b00df3f619804a92f
+[ATTEST-DOC] db4057192dc43dd748ea778adc52bc498ce80524c014b811190c00394341b7182cd227c5c6b07ef8000cdfd86136c4292b8e576573ad7ed9ae41019f5818b4b9
+[ATTEST-DOC] 71c9effc60e1ad9f1289f00d00ec2d57691d9b2d40182ac565032054b7d784ba96b18bcb5be0bb4e70e3fb041eff582c8af66ee50256539f2181d7f9e53627c0
+[ATTEST-DOC] 189da7e75a4d5ef10ea93b20b3040000000000000004000000040000000400000004009069ca78e7450a285173431b3e52c5c25299e4730b00df3f619804a92f
+[ATTEST-DOC] db4057192dc43dd748ea778adc52bc498ce80524c014b811190c00394341b7182cd227c5c6b07ef8000cdfd86136c4292b8e576573ad7ed9ae41019f5818b4b9
+[ATTEST-DOC] 71c9effc60e1ad9f1289f00d00ec2d57691d9b2d40182ac565032054b7d784ba96b18bcb5be0bb4e70e3fb041eff582c8af66ee50256539f2181d7f9e53627c0
+[ATTEST-DOC] 189da7e75a4d5ef10ea93b20b3040000000000000005000000040000000400000004009069ca78e7450a285173431b3e52c5c25299e4730b00df3f619804a92f
+[ATTEST-DOC] db4057192dc43dd748ea778adc52bc498ce80524c014b811190c00394341b7182cd227c5c6b07ef8000cdfd86136c4292b8e576573ad7ed9ae41019f5818b4b9
+[ATTEST-DOC] 71c9effc60e1ad9f1289f00d00ec2d57691d9b2d40182ac565032054b7d784ba96b18bcb5be0bb4e70e3fb041eff582c8af66ee50256539f2181d7f9e53627c0
+[ATTEST-DOC] 189da7e75a4d5ef10ea93b20b3040000000000000006000000040000000400000004009069ca78e7450a285173431b3e52c5c25299e4730b00df3f619804a92f
+[ATTEST-DOC] db4057192dc43dd748ea778adc52bc498ce80524c014b811190c00394341b7182cd227c5c6b07ef8000cdfd86136c4292b8e576573ad7ed9ae41019f5818b4b9
+[ATTEST-DOC] 71c9effc60e1ad9f1289f00d00ec2d57691d9b2d40182ac565032054b7d784ba96b18bcb5be0bb4e70e3fb041eff582c8af66ee50256539f2181d7f9e53627c0
+[ATTEST-DOC] 189da7e75a4d5ef10ea93b20b304000000000000000400000007000080040000000400b6ae9742d3936a4291cfed8df775bc4657e368c00b007044f06303e54f
+[ATTEST-DOC] a96c3fcd1a0f11047c03d209074470b1fd60460c9f007e28a60c0031fddb567dadf4b80770255fa9fde526a6d33dfae40693baf1cb3f8840458e27b60fec8557
+[ATTEST-DOC] 75ec516e6585260d7722810d00624979ac584b48161fe6a8f18199351e5acff55ba24b258180bb697c3529a04690130bf3a7adad79fca784dd1d4cae7777a13e
+[ATTEST-DOC] b482f99d5cd193625672927c942f00000052657475726e696e672066726f6d20454649204170706c69636174696f6e2066726f6d20426f6f74204f7074696f6e
+[ATTEST-DOC] 0400000007000080040000000400cd0fdb4531a6ec41be2753ba042637d6e5f7f2560b003d6772b4f84ed47595d72a2c4c5ffd15f5bb72c7507fe26f2aaee2c6
+[ATTEST-DOC] 9d5633ba0c0077a0dab2312b4e1e57a84d865a21e5b2ee8d677a21012ada819d0a98988078d3d740f6346bfe0abaa938ca20439a8d710d0003020279c5ea3676
+[ATTEST-DOC] d6630c82a9931343225e8eab81529b65c786aeb6a445d3852a34dd193178f938b6b47345a72d4b647df309c971f7c02f0ede296a136a10862800000043616c6c
+[ATTEST-DOC] 696e6720454649204170706c69636174696f6e2066726f6d20426f6f74204f7074696f6e05000000060000800400000004004f5a7bbdd1a1e5e797dc8baeb8f3
+[ATTEST-DOC] 181a4ccc58b20b004a7d25adb043f98a9b2c9d9723d6a30e5a7e0c49f095bb05378c755f0dc7a4d00c0019e756cb0d783c8f6e1a5b2866d51b2a8376dae0b98d
+[ATTEST-DOC] 5e9ff639444158da71c937027d568fc08bc9aeaff5be9d0179e00d004791fbaaf695b667f868f798005feea139284542d0cd7c65c2b2f92a0fb0becff543cc31
+[ATTEST-DOC] 320213a7d4e2f36da8472d7c7031d5cf6a6f9311e18501006b4b4486640100004546492050415254000001005c0000009661cf5d000000000100000000000000
+[ATTEST-DOC] c8503500000000002200000000000000a750350000000000bb1e83fce623b7509752293c0461975802000000000000008000000080000000b71ecfe902000000
+[ATTEST-DOC] 0000000028732ac11ff8d211ba4b00a0c93ec93beab47a96c1ccaa5795c66c7ba12611170000040000000000ded70e000000000000000000000000004e004f00
+[ATTEST-DOC] 4e004f0053002d004500530050000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+[ATTEST-DOC] 00000000a162f8d2efc92744b765b5abdb9e900213d9b4c89bce338583361225c87872ae00d80e00000000000f3a22000000000000000000000000004e004f00
+[ATTEST-DOC] 4e004f0053002d0054004f004f004c00530000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+[ATTEST-DOC] 000000000400000003000080040000000400bea93d7037d87960d91514702a8b9dbd2d994e430b00324417d3a8aca9db117239b019ef62e378831241571ee507
+[ATTEST-DOC] 128fad132d9e63790c001e99c725ab2375ee2263d945032f0e11743301cd0771e8f3a21b1559845aae1170b370106e59f54c2f76b0f9d1793ab40d00090baa12
+[ATTEST-DOC] c2192dc841051dee6797d47da5ad48942d9ec9d9e1ef4af6437823a7ccc6a104d8e485d551b4a1fbd2dc36b12c3ce8629d3d1bac0acf63de3268b9399a000000
+[ATTEST-DOC] 1890f87c0000000000b8e9000000000000000040010000007a0000000000000002010c00d041030a0000000001010600021f03120a000000ffff000004012a00
+[ATTEST-DOC] 010000000000040000000000dfd70a0000000000eab47a96c1ccaa5795c66c7ba12611170202040430005c004500460049005c0042004f004f0054005c004200
+[ATTEST-DOC] 4f004f0054005800360034002e0045004600490000007fff0400080000000100000004000000040027b4116d61363dfff1dc0e550bb96bcf554265960b003eb2
+[ATTEST-DOC] 7e76894fc9bc59d42689b83459eb063bea41bfefedfb34378e999a29d27a0c007467d247feb1d6bd3e8198d596a8de013f11289d0c65fd431f5368de027d3dd5
+[ATTEST-DOC] 2477a0632964f25fad0245f2d06671df0d009f42af3476ebc32576519e7f4972712d794965b1b45b697626e2720254121dcdada43a76ef174a921d6d5311f7cc
+[ATTEST-DOC] 801a207bc68275b9b47df0bd77df09f0c018200000009a1028e1d47ee894f73f117cb0b458d2013eddc44a8c01c3af5bb9e75d47eed109000000010000000400
+[ATTEST-DOC] 00000400a0962140f096201d43c034d6df757d58e6f5ddba0b007954b36cbbbdf8b7ef6a84572475becebaa9a965a4e43c947b607d47c81574d80c0026db4c6b
+[ATTEST-DOC] 6113514055705db341917d34e631600a9a8acbe4a83923a21132ff502279b072318e15d38a59338672a22f050d00f2ffcca6629746b04116c8655de17d7a404c
+[ATTEST-DOC] 832d4fcf0d78c154fa19c2020b9c43ebb39175ca5ee71281c61d1077b802ef58b0e08e2df6d227dd1be2e59ce845200000006f22236ccd0a32ae2793b8770fd7
+[ATTEST-DOC] cff52e47200a57a5bf243afdcac0eade7fb00c00000001000000040000000400db482fde0d043f408db7e9de63ab8d8aa992eba50b00a763fecde3c6ee162e5b
+[ATTEST-DOC] 2c81c944286647084eb511b8a33c900b83e71421f11c0c00171d79fc25422dc5e478eb62d73af7cd856aa647bf4bc8e502f2fff293358cd186b852b25f565888
+[ATTEST-DOC] 3817d6ce900bd6b10d000e6cf1f369fbcecae4f6bcb59f72e9cb1d74c06ed54e3f5f23710429c3e410c331d9a563b64165d13de8d8ab4c341459ae97908281d3
+[ATTEST-DOC] a3a001cda0605828680720000000cbc6fa3e0e11ace9dd5634e34ede9f527470ab33d6d46066311a6747e18222260e000000014e4f4e040000000400db079032
+[ATTEST-DOC] b378bfc4dd09c7660362accf8aebde6e0b00b586750d78296f1b3d253e4bf17c6065273bd7c6368914eee3b25fa92d41727a0c00057a98c537d9037e04562508
+[ATTEST-DOC] 2edfa82c2e25c993b3208456acd127306831d8144ccfcd364d46a5e450a7ef6b17cbe3250d00e43c5a9a35097972452642a9316e9b019ce17f57bca0256247e2
+[ATTEST-DOC] 33b410a5de6a1988f347baf3319272e277386d344fa10f3c7660acc0fc8254d332fc82cc9f7e41000000821bedaf4f9fdf1535edc0ef722022c49f13514c6885
+[ATTEST-DOC] 78f4269769a8f424f0fe012581aeb2fa02bdd7c1cc9f69c7688ac97e396d4dcd8aef0d7f8f55024d822c010e000000014e4f4e040000000400610136070cdea3
+[ATTEST-DOC] 83527e937eda3e7cac592c084a0b003a925d4e2180fbc8b2d74522e9e2c99762df5dd6cfe28ff8d63a453e0869dabf0c0023f43b6c1af4cf9d0f76ba94a1d942
+[ATTEST-DOC] 0e82739754c1b03ba0c438cc4b825aa07cb022f811f0b2bba3dbb1911d2277337e0d00e1f61ac95221a760f71ff38a41631cdb4cd69f6331943020fbd084db66
+[ATTEST-DOC] ff29ef709300fe02027c21790694f9e261e2dff9b05fdedceae3ade2301aa3dae4bf9d410000001406c0cb2127cbff6c0b61d45c947c2895b9e64a311ea85d9c
+[ATTEST-DOC] 25aa7864c9ffec222d55eb9f489e3fcf4402312341da8687273c71d0f57385e0727cb3d75b4185010e000000014e4f4e04000000040077cf0eba83cc4514f72b
+[ATTEST-DOC] 0eff9b5767d8dd289dce0b00709d83d4d9766e4abec7f04097f881e878c24bba59458911f432f66b9e1689fc0c00f26008e69a933023f7d4f5d049131221738f
+[ATTEST-DOC] 34d493c590555836ae12374ddba15159581d9370b774f22f840e3053b4350d00d3c01b4c52817803c26a0452e8ffcb1c5182d18257a8edf0b015a220d12fcfe0
+[ATTEST-DOC] a5bbc2814a4386329f41767eb2f4b0998203de26883b09b43de6da82e58b4cbb4100000066ef6c8f95e5bbcc2b5c5671766c1a75f90079dd3c5cf622eb2deeb1
+[ATTEST-DOC] 3067c3abff92b6cd844ac7a1fc77171b1dc64bf96d8c8874548424ed72a5063f0d77afed010e000000014e4f4e0400000004006f5f394d9577f1a788bca95f14
+[ATTEST-DOC] 0b30581deb0b010b00bc2712243b24f681733cc40be810355d90c6fd3218d119b11dbdf9c682ca7d170c0008767d8b8e985455ef614ac163f5365495025ea5b6
+[ATTEST-DOC] 4c18de84c5b4184e9e05d06628ec9dbe7701be507c398783fd294d0d0062bed46ac5e7e79d32ee5662de1cbd097e31c6ee3008f9b8e4742cc050f855b0830228
+[ATTEST-DOC] f15f2f908b1e954ed89a4d1127244fb63096ff69681e79b65aca1d575841000000db788d17050615e854548a9797879220dbcc8f4b8e75ceb0314ba29dec51ea
+[ATTEST-DOC] 07174dc6f0f2a4e67fad24affd5ecf411aada1d1bb4c43b5dbd4038b99b89a75cb010e000000014e4f4e040000000400e08ad1f41e1b0f415743ce92d91e815a
+[ATTEST-DOC] 4835fd070b00f4dd9ab9638db29c9791190b40779e79278d5a0d32b4a5b5da3cc1272b638ef20c006b42365534c497ae72ee664831a79f51e953e2ba3a3c4ffc
+[ATTEST-DOC] b9a4c10e4e33e19140735682d78ecae1e914e5b9bf5b5b070d00a1721c3d19b04acc48a49851279d12bd9fbebc20720142f0d18d2a6913ebb3777717bbcadeff
+[ATTEST-DOC] e3d368934281dd6a595d1b86a2dfe1abded7f0c58b01ebdc6c534100000077e94db1fa4a51682e8e75202bc1d5b44051f34173f2de4f999511c7ee7e198a3b95
+[ATTEST-DOC] 91adb0843aea8286126f13376685bef9c7effe6d41581ffe2a3bf7dc0a3c010e000000014e4f4e040000000400428fa576332eb87f6e6201c805b485bfd4ec20
+[ahci] port 5: no disk SSTS 0x00000000 TFD 0x00000050 SERR 0x00000000 SIG 0xffff0101 CMD 0x00000006
+[ATTEST-DOC] 630b004a91d7595223f33929ce512ddf637beacdb743b4145139d83fc9a5c8369bf8f60c00aa9937f5ee45c15cd4371ffe33c3b59089446b0a6816aa1d467460
+[ahci] serving port 0 (the system disk): QEMU HARDDISK
+[ATTEST-DOC] b1a0bd94135f92f4abf389c6555a0b7625a8e3a8630d000e2d1425834144233c276d1201884ffe8c6ac454e3bfbb4e70b266dda062cb467f8d79931b71a57f67
+[ATTEST-DOC] 7dc44c8741db45ee299eed024a6c86e17673daf30f1171410000007a27dd787d61178584fa0491f58de39d680511b651dc4d6d9881f23dd41f6a9b275d1e5b60
+[ATTEST-DOC] d613267d3211fe710f3079c297c6846b8933bdbd8c0f44eec54878010e000000014e4f4e04000000040068d297f7e3399b443f39fbe71a45bb4aafa6d5370b00
+[ATTEST-DOC] fe0016f821acabbfba0d14efa377584708e136591870a69f323bf3b9c6b45a9c0c002e74133792a7d4fb760185df456516fcaf2d282c53d8f3b313509c644281
+[ATTEST-DOC] c8039a734b7a9ba9c0700c3fc5f44fb3b73a0d0041b307d32a4008f133b2d66d3902cc510f0a16c8f827bc8e5aeb0a201d500f1734391060395b9ff20ea4a155
+[ATTEST-DOC] 7cd9a7a8c3870bb559c37058dd29c6f23bec79e7410000007f8c92f90d2c0b488e66dfd5739a78a150128458344bcae48ada5fdc99c70b7817b42466b4604cfa
+[ATTEST-DOC] 5acdfbdd3550e09d42c608e7dce4ac0830400d89a3f087d8010e000000014e4f4e0400000004006c5f9c3201dcdb1f64d336e09a074563c8b8e1490b00349b9a
+[ATTEST-DOC] 0c7c89644d2be6110d03856cc7bf31483c106f7987d234efbb3ef7d2220c00dff786a0e36654002f61ce78ecf9de46dd20cb979fbe90721cb81697640938fa83
+[ATTEST-DOC] fd54134baa11b9e1af75c3fba4e4c10d0054fa275f4aa44e8c3650eec85ded0193bd9b81bfe57d3e38f4c15d7885fc57e5a417a6b5c4abfd4ffe598559cc5697
+[ATTEST-DOC] 3808fdacce306cd35356a03c9d3ecc115641000000d606e945ab5cea8c51f35443a4747143d08f7e66237f022f5977f03c7c62db7ab615eaa2d340df873361f5
+[ATTEST-DOC] da6d9c400d71ff463b5e2db0da8979e31b0c5b1b75010e000000014e4f4e040000000400eb90a9eb7b85e268ac3c1155bbb1a2d81d25587e0b00ee56f1078bcf
+[ATTEST-DOC] c193ef50826c97e67b13b52068205a16e7c46510cde7566539dd0c00df51e4587f48bd505f7a2be7cbde4b514c509c604b7c773107349e8bce78521f028d99f8
+[ATTEST-DOC] 97704db571ccc623ba8fc25e0d006ebbbe24f410e2f72c32a59a543fe18969fa386e36f3f474e01017647c10394f5cde20c3ddad53348d58aaf373a4df44d513
+[ATTEST-DOC] 81c5f0ad67229522d1bd41fe9d4541000000e2e333591ffa6adca15aad0617acf7997f1dc45b967598e2c8a45a743ab920cc1b703a63c736a777060cd27592d8
+[ATTEST-DOC] eeaf7620d69bd9c0eda4c278984ecdf389a4010e000000014e4f4e0400000004007f50b37c78e4b28afd19b5b2e6c9d08921eafe300b000c7aa1774fd07a2eb5
+[ATTEST-DOC] 48b633c4d7e134984ac2ad80028ed5e07c642b8b0f961c0c0033c3b8b040c67cad4422968fb0a5cd98015785eb130e903c2028aa5acce774c077e299b73b1fc0
+[ATTEST-DOC] 9a8c5a8995800cd1ea0d0068411fd4d89401f03ccc48454f62b09c11799362c09fb59c9e77257d7d257e1c72149cbac4042b873dbdd1100bb82a8fa226bee791
+[ATTEST-DOC] 2ca3f83bdd47ee0d139c2141000000600eed36c39431e68faaeaea4dd4cbbf1a32b0a845738882feaee9dc406a539312a153cce4dd4f7773897b8b58f9fad320
+[ATTEST-DOC] 7a610cd3c5f3d1a6bcebe4a5b3313c010e000000014e4f4e040000000400a4fa54d970ecb4839a27e5d9c0317d7691a70ef00b00e4769964375487320af9b563
+[ATTEST-DOC] 51c67d597519d47413a04df0dbef66bd65d71ad50c00c8647e58816bbb9425fc7f70f0e0d26a80692998fe333eadd22305d767a5cb29f1da61db5ad5a2784dcf
+[ATTEST-DOC] 658294f979fd0d00ef28e6f0290f212e8566e58961dc7f322923d7ba1a221b412ba4a54fa15c373d16bdf7426071f0c9b21cb9fc15cfd4bb11891e05b1bc911e
+[ATTEST-DOC] 0a266e23fcd0007c41000000012ddb350cd25da9819f385907f88928c11a4ce61d6312617b6ba91653133ff835b13e8b84939f8fb8dfd8e97823d5f337907a4c
+[ATTEST-DOC] fd3d18d8c9559f953f016261010e000000014e4f4e040000000400cde18bf89e7a37d222c2fa2699b2e01cb70997c00b007742f82ddf065f77eb5d8870a3736e
+[ATTEST-DOC] 81e500021844b887e4644d49d0ffb6ace60c00e98006d4a05aa10f693b330d9d0c9c2ca2d62570bffc88ad488dfb660737420b1b9c3a1b78ad83cab37eaf6057
+[ATTEST-DOC] 78c3c90d000efd824fced918ab76256d6684eb7db9ce22b555e66d09cfebef92c5f40ab7b0b7c5cbb47df83937b6500c74df296093fa1aca111d26fe13e21209
+[ATTEST-DOC] d27791894a41000000fbb759448ec29932153ea6b6dae162c0db98aab5ea5c2754ec7c812d106a5254d323627769bc52cacb197be5387e7335d85b6db37dbe73
+[ATTEST-DOC] 1fba9405a9f9e32689010e000000014e4f4e040000000400aabafa8cea4bb61799af9dec488311bc1984a7970b00f4045f0bca5eb323c70d212586672876b7ac
+[ATTEST-DOC] 6789a696457298acd9e5abd144cb0c00ebfa5bd5fed07c1347224c93c34e843cdd3287f701aaf89ea85531f58e837ac943bad3c079596e5b6baa2b6c2760eb91
+[ATTEST-DOC] 0d00b811ea439077a4b1477803a89eb5c354d9301df0f7e62bf8147158d3e9a6321ba20847c6643d5caf63ab5c51c9bd5cb45a52afc29b8c6e4af6ec859d2c30
+[ATTEST-DOC] 4ff84100000089f241cae3b14433979e75a85ef7bb4f6659f389ffeea08303b13e20254ef3125f9f7a348807b6aeee91429ee7877cae7e2dc4637c8da45dc6b1
+[ATTEST-DOC] 2add7ed75247010e000000014e4f4e0400000004005961351abefa8cc255f679ca0f402e809adff00b0b00170e3dd11e8e7d127fc0dab4351d87df58eb37535a
+[ATTEST-DOC] 021bd770eea323296db0ef0c00ecfab774bf8c3277057c3a76313e1c727b6f72175fd5d408a930e8d60bbf8f615c0911ef5754d8c6f36351f2d763c4fc0d00a9
+[ATTEST-DOC] 1847ed47d39a90b90212b5f9a06b3f3dffe2b6ab78b3f5c580218da233d047c1c75bea5c50ed08a0d735fcf37e5f8d788c51d826bc3a55b66c402c651d345341
+[ATTEST-DOC] 000000f7dc6722453f748ac79d8ce72753d334af7aa3e21e5a31c384a15f9ff55b7486e15388afec7fca651827f42249e1c6eed157b4de25b66cc32ec13f6004
+[ATTEST-DOC] 3143a6010e000000014e4f4e040000000400b1779e4519fd35f68068acb9b5fbaacc6f21d3e70b0006ca35dafdadacb767d0ececa16442a94b346de29e6d6310
+[ATTEST-DOC] 2c191fde4bbbdf830c004c542d3db4739da716040f130537ee2a1def4cfeb8f75d5865efb080aaed12baf805d7accb297a62a558201d820defb70d0010f07404
+[ATTEST-DOC] e0831e1c38be7ea8cd679ee0a74e58f948f5cc3bdf8b60081775fa70b0500fc072c8f37addd699b58a2ffaf101ab8f5ebe4f969b8326d3d4df32181941000000
+[ATTEST-DOC] 4feab68010a32b70ce2713c4d98d9542ce2bd3825bc33b8e1a540ce9f1ed94da73f2711c37de1adda999ea9d11031b61115a8599c9a1e238d03abc4116a40072
+[ATTEST-DOC] 010e000000014e4f4e040000000400e017eb3a0b78619bd7f337b95f71a9218a2820420b00bafcae708d8f40e05c0cf6c6686e93d099c145430c39ce191bcd8f
+[ATTEST-DOC] 7c4ce3d1b50c00660c802a297d00e73f1e338ce00e77600ba3bf4ee371febd154f0542e5627ce6378df0ac55e00b2ff682c9dfd852bd580d00a67696049b7a24
+[ATTEST-DOC] a7cf24a41feec6f673da6f61783c6adb7302cf34bd0d53381a7d0f62a4365d6fcdd3b1ffcc22d4cc68865e3907a952e275d6134a1ece9896b24100000011df49
+[ATTEST-DOC] c7a6584fd93b6334da798780f8953caecd0bd49a0461af2980712563466fd0722422205a6d246db1c8aaba25f813f10335486de09d260e0ca99fa6f117010e00
+[ATTEST-DOC] 0000014e4f4e040000000400a946462efb72f95befed47b234fb63dd45df756f0b00aab69f58f5d598b07df6dcdd7a87d6fbb519178adccbafddab1dd84e275d
+[ATTEST-DOC] a2510c00b341579f5cf1d1a5bab163b0a0f785ba99db098db744b8ffd0dd6a7d9dc9891406e3dcf22cb2568887e68aea4465148b0d00031d5f9996821c479340
+[ATTEST-DOC] 99e2888102678440efe514a963f790bcc158a8a8e50c003715376f72f6e2236ead74eaecb2f6db61edae5342368ccfee179a846f5b6a4100000053f39c4151e7
+[ATTEST-DOC] 45fb77f810988119b69c8f3fbe9c9909713e8f7a25857fc5254340054b84f70528a9fab5c4bcae335b617727a9979ddb375847b269179e82aabd010e00000001
+[ATTEST-DOC] 4e4f4e040000000400adca5358ab359d6c310d5aedd2754f36d25762060b0016079e4c4bb2901e4430d042c57582abfa966bbc866599218297a590c11a2b250c
+[ATTEST-DOC] 002d7ad6a00b16546da47a1ab09b58161b9b3b33cc1daae06511f043711ccfa349d92685391064def3eff31be5c1befb7f0d006c0738b25084d2687cc014e5ef
+[ATTEST-DOC] 71d96949c09a8ea7a5fcdaa10f06854bf38a54c0d51850f30691803a08a6fda1c1251956fb3480320a420bbe8e73a89c651b2a41000000c506b3557a004e72b9
+[ATTEST-DOC] c66ed68e371c9139e156209d3f6b9dc8a7b5b910ea9efb9b7aa4dccd7346ff2eab3d4960b3b7485221a89e6c0c247751c28998a3a45633010e000000014e4f4e
+[ATTEST-DOC] 04000000040080f9fca51495ace43d6058888ce251a8da1dcb510b001b86ec1de71e80c1b3e08f0643074978d4133cab008e290481fefa5b3009e95f0c00dbcf
+[ATTEST-DOC] fa1643cbfb39c5ea60b7f5f5016f0cada8dcf8229f7da266a855c204debbd5abf7c4e47114c6d0db0108ce3e62f90d0072c7351884e9e1801356da4cc1c67c3f
+[ATTEST-DOC] b8394af7ba28f33225f6240006233ef19c340939ae9d72152f2420003da3d9dcd13a014a67a6e3bd9150cf626628a29a41000000bc93f7ac35e2e86c81d3d564
+[ATTEST-DOC] 4e8a17b43d46a8280871bdc5741148bc54b3a9014931791caccb9c0fe745810f2ad9118eba0ea045f3e9c2d0c3cf37cb89f5b6e8010e000000014e4f4e040000
+[ATTEST-DOC] 000400b5d341b0826d4c23b18fd1809d2ee33ca921f72a0b00002f62cf34197e55dac28719613638a114950f67ea257db157779e43f11cea330c00fe6db5d6d2
+[ATTEST-DOC] a53f0452502ad10d1338f52e00dd12ff22383de60745bb6312f15d22a8ad58b31f417a95274d9ca9783a7f0d00c43d28af2d24af078447b24a810a44fc54c7cc
+[ATTEST-DOC] b365eb3409ab6cf646ea552057a96b0624c87fe60c1273047829fcae10f00c45d589a8cec4e49ac17aca9c85714100000059046ae7f98b27c6ffaa7fcf5efbba
+[ATTEST-DOC] ccf61636f1a1d46e81381a839e8069fbd5499873a54eb9d3586a8aa009b3c13c9aedf2a89122cf078ba4aa8042f4ecf378010e000000014e4f4e040000000400
+[ATTEST-DOC] 49e8b75ec7f0aab955d480301cea36a939db87020b00652071fa56fb32f24e6c09c32a49fc6dc00c1ac29e4cb8db4f24c7066d2b8a5e0c00ae4590a7b3da2715
+[ATTEST-DOC] ab763a4458606f292c2a02e4211f0c5c750729e06913b9fc5052bcf8f99b74cf301313557985ad690d00636238498a6940b322f8977815a6879f3e845d3fed9a
+[ATTEST-DOC] e4d639252112e23d3c9d5e292e85e74e2b27a979cde6fa703ab43766e8e0f6ffacd968b394ea5094e0b641000000e094f974317888156cf44877635552902085
+[ATTEST-DOC] 896c93950076eaa7df45e0f265485093235e6193a7da7dcc57a1c08057b0c3dd82955fe61d3d5e8915d80e893ebb010e000000014e4f4e040000000400a0b526
+[ATTEST-DOC] 1469f57e49e360490c8f6a64eb96f345e20b005c4385edbf7e2f5d729fcd35095b111b195c3f7e067a19e948b193dab2259bcf0c00fdde1a97aad8febc197f0e
+[ATTEST-DOC] 171144d294aa04f3b72d177883ed3b8246f6e9c98cc0a0f9ef7b8f175064edaf47eb433b320d00a548f1325878a4e6816e362bb7f839244ba47cf56cb1237626
+[ATTEST-DOC] 25e8ac9d007542d2f769b2737c47ab81c94d649bdb012d202d425908246bb827ed8b480e365ba141000000d1c826f7f5e8d91af3ff800494412f2783313151cb
+[ATTEST-DOC] 517d2863b367e1f1fbd2e543885c66a0256ee874cb6f5f3fea03875802d7778c5658339c711ec34d642e35010e000000014e4f4e040000000400a480dd1d193f
+[ATTEST-DOC] c2170a1a7d63829b23c8f299837d0b006b28332000e9f108d017e1b9dafaff6300abae3b1f276dbc639fa27910600f030c004871f61af5e0ad2b5ae6f72a5751
+[ATTEST-DOC] 8f081126a50a39a5140a80d7f4291b7c642bea2009c83f845637ad2994ea190d583c0d004d5aad4fd143a4f545d6b84a0c5d0b4a0dd0394a8c7ce0cabf987c34
+[ATTEST-DOC] 3544be56e57c3a533907578f0355955e6b7038f8b41782ddb8e1d69cd86b6a00abc97f7d41000000c1b2fd952d553e01c08144fe0eac8db9c52909362adaadc8
+[ATTEST-DOC] df359f9e72eaf11b2be3fd0f84de314dff05820a4f9b7c6b911211c39c25967a720c8e814243a3bd010e000000014e4f4e0400000004005d5fc01aa3c7a5122d
+[ATTEST-DOC] cc50421fb95f570433d5cb0b00206264a2fb5502410875f0578a4d90d3b0dea54314611299e1b59739a75b5dd30c0063ea01b117fd30fedc1dfd9cc53091e0d8
+[ATTEST-DOC] 79657a0a7b88f1a68ba449ce8116840e33230947e9285d0b6237ecb224d8df0d00f1126467caffc3c016a1cf3ca6d7e2abe34141fcafcb91af632d9aeac792e1
+[ATTEST-DOC] 4d3a9bce20ab14ea2e3be26b8fcda8a60233e5e64f2fc93220d8442ad83cce89784100000077ef1e894e2145928023f3d395f6922e3d64d21edb2f37e4bb9dad
+[ATTEST-DOC] 1f622f6ee2a32c08410e73671a4af982692d158ee6d00851548984c3961b4511fd25caa6fc010e000000014e4f4e040000000400a0c01398a2196cdb09f54ebb
+[ATTEST-DOC] 0aa2c76b60108e790b0070d7ca4baf3ea2950522f6ef3e52a4d1d2e3e59fbebb97f7ac3060d8e96091560c00eb96c14b87327a63eaecc2462a07352a83221b36
+[ATTEST-DOC] e27aaf9113c83d0d83e3784933fbb9ca1e0728ebb29c392bc75530d90d00f30fc1af34ca1baff749b5b43b9658fcbec5de5f12ba1cc3c1487dde0916042b7210
+[ATTEST-DOC] a13cde0f191ce1bcb1689f2616b43d1c7cd09024b58d4a6ca3715dd555954100000008fa7204bece2e4d15a624eb6ec88ff8aed408df590fd5c8c195cdda9d32
+[ATTEST-DOC] d37f629aa2af1e56570af400a1ea18c797170bdbd682c194d9b3882b3efb5592289d010e000000014e4f4e04000000040094c47eda7e0e0e73874b4b7ce069ed
+[ATTEST-DOC] 90ab1f8eb70b002d4591db1f8e1551f90046bfdbd589b8b595bad8952c5b0fcaef635ce25d186f0c00e739f33cb340b4bb330291eb83c5c2c5b390566bae70c8
+[ATTEST-DOC] 1e526350b2bd692e91df9b85a188a0ec178c7b37cea23a76c30d00522ca78208f334b97633c86e7ce5715b3fc79e3e47d527f2f15daf14ffe8935010b91b171f
+[ATTEST-DOC] 4c2ecffad10c7345c0224031e21b37600f7f00265bf93a701f908a41000000c15abdede658b56e7d67fdd2e72bdd858e96bf07acbed81d000afe5cf8af813ece
+[ATTEST-DOC] affe6733f39dc1b077674b321d52192d46ded2ec9655e797c462bbdb020acf010e000000014e4f4e040000000400895dd601b4427a4db194b6751d01cbc9c833
+[ATTEST-DOC] 89ea0b0048d14d9a207ace68d03ebfe93a1c33d245b2933a396868a1671514317d46de230c00fb54b865ef37572b3589869ef92b78c9172fc53f41aaed18cbd5
+[ATTEST-DOC] b88dacdf02a2f171a6fcfca89934ec5ffc71d5a19f0b0d00dacf7d60affa74a6781180ed8af0dee28e9847e92d1a60f14babc26d75c8c8924411e70afcc002f5
+[ATTEST-DOC] 144135723a9e964bd4e145ec5ffd81a1f3f03d4f30b86fa5410000009e1a224b373bfaf0ebd40f6a107d60934edd59f2062c7eb3a70b8b3255bd504edfa3ae52
+[ATTEST-DOC] a2a382abe11bc133b9e15ce8a11e556d42d5a09bdae1dda3b4c76edb010e000000014e4f4e040000000400844245c403f460a85e2e6f030f863cdc56ba39760b
+[ATTEST-DOC] 0007e88e4614b007fa7ff97e48c38d0566e0b4950125915434738792e980dd0b760c00c6e2d8cd2e61ce4c4534e9783e14ca69a2e750d27130acf22b50257358
+[ATTEST-DOC] 355c8b82043a0d4a4c7ed329bacc7ee5748a310d00abfc6c04b96c95f9c81f90a67761f79359f91b4ade2e2550470e6006092cf647764f7a83922022b9b99c74
+[ATTEST-DOC] 44f6cce6c53ab00e65368e658548374a210886b13841000000ea92735afae6fb060076cc5fa5b958510f00af6861b1d369644ad20c41381f35644c6772c75c97
+[ATTEST-DOC] 1af9c6198411ef7ac40f01616508e20529206b1c0bb9e5b5b3010e000000014e4f4e0400000004004cfd2e5a2e1b994fcf2501a2f049c680b5ca56db0b0015be
+[ATTEST-DOC] 18f5754619aaafb0282d6793c265c8c9eb9b5802b39bd51a301f15f6b7970c003e8c08f642a7aef5e127455dc670d4866a85d35972d5e231ca26e44a04d20190
+[ATTEST-DOC] 67c8158e9c8d92290c0653604d8951ba0d00dd153e4037595312314e79f62ed063e814b810829227374048e18fe2976c9ea50a4497c22a338763e2167e6bc737
+[ATTEST-DOC] 9044883c1aac027ce39cedadb9c1282b73e04100000094e5c9b11675a83779f27a8c31727f02405a9e997daafad5a49e4fd6dc91fb00dd4c49227dcd0b495e35
+[ATTEST-DOC] c018b884025ab5b7f2178f6f17c1c98f617eba902a87010e000000014e4f4e04000000040008bc657e45369e77cfd61244e3bed68fbb8502540b00b3189f2199
+[ATTEST-DOC] 69eb4d27ea7e0a5e2c9139f55c8c16f857881e2e5fe2d12b5ae0620c00e4c04fc31efa2e5b277d18037ac9670fb039d4d6ba5047a18d523df26d68374bd71b69
+[ATTEST-DOC] 5c798519b61cd7ae66c1b8b7970d00b14a462c87cf83b4a14bfc9f347a42f9e29f71dc2c3d3163794ebd7651e02a26b8bb78c66fa8c414adc4020549fdc5b362
+[ATTEST-DOC] 0eb8848c254fad95b1cf6b545e9a0141000000aaa9b4d156ba827f86aac23be1de62fa521da161310141965fc556318d8d46d788145fb3efcfba927af9cd6f4c
+[ATTEST-DOC] 7a539114c7cc44e13933537f8b2dfe4d25c584010e000000014e4f4e040000000400dc1c22cf6dc7ac1b1a6ac8f4dcaf41884b92634d0b009ddd502f15bec2df
+[ATTEST-DOC] b2fe91672a07e74740f3faa905932177141d0091553525f70c00483c6c116ae3f71ed50a798e090d69a37e803620f705e66c631509fb80be50de13fd0136b992
+[ATTEST-DOC] 7ffc734cb669b5a959820d00cb84969e3685d0ef71d8443dd6a28926caa7b5a22f4648fe03dd5391c3914149508cd521ee2d7fce166a7fb58523cd9ab8d55f85
+[ATTEST-DOC] c5dbf6ea4f76791d64cf685d41000000f93dcec8de72aad3acf7a919a8c34aea6e44b83e584bad9a4b220497a2fa76d593d1b5b740147a6c50caa15271c08610
+[ATTEST-DOC] f0471d1178ab964febdf9a30974763e4010e000000014e4f4e0400000004001b2706d7f2214e2758fa7937fdb30e4c57903c480b0005959462e47ac8645e4246
+[ATTEST-DOC] 526fe8c035c88a130f0641a386c0f2c937d4be6acd0c00956344ff7a86df0d74d90fd8b89f97314617e636023c2337567c6016f05fb7e6ec1506f3df302d7e17
+[ATTEST-DOC] d8ebe755170c560d00ab20620bf4cf42a48ad38cc6c129aeb9ff3276dc9918def0a5ea55aacf4b6ae05de37c7e517c7aae8df79537af82c2b1043faa6c950983
+[ATTEST-DOC] bb13b4ececc6d05b2241000000fed94edd2dcf41a67f3da9137d1eb79a02303eab057889391038a26738eb7b7c8c380fdf75022ed81e44d2b0ba3901fd25eee5
+[ATTEST-DOC] d1476a2ea8ca4e584e380c82d1010e000000014e4f4e0400000004002f8fdae82b9842cfe5e6eee6f0c817a84bdbb0ab0b0058757a476a86e1ad47153db2fa5f
+[ATTEST-DOC] 23df86ea943ccb1bfd444d9b79f35abe86370c001d1b275c35c7c7eddd6c6647cd3de94da68ff410267d9cb0532157a577f66d43b7f530855498cac15d86dca4
+[ATTEST-DOC] d7c9e8ce0d00a1ab2a79103f80e79e97308b516b17911858b50eef17805832bb0d58a096c5e3112089bd120b11723faaf7366e85f6a0270a97bc5049e15fa873
+[ATTEST-DOC] 4c2fa803550f41000000f16c684f6ba6d7df792ded92e2efc94c28d8ffff55ee62b312f711e8d4f678d91ccfb487060dec4e822930fd0cdc6edeec152703db3a
+[ATTEST-DOC] 113580cb225f1afc4d1e010e000000014e4f4e040000000400e1a0db72c4b8fdc90351f8b409ae820491fcfe840b005921d17e5cf1e11cbf1c77a1f5be65f43f
+[ATTEST-DOC] b81dcd56e0a221200d901dae99a5630c002ec37631ad0bb87453b7ef392f2abbb9d63748a64151e209391d4c9bcbc6c2ffa4375de3c58f2cff064b423b6e1ef7
+[ATTEST-DOC] 170d00424dab209ca2d86dadbdbbbb75146b0aab8e6ea0dbbea0e34e90e12378998e2dc974888c74b94e78b8706555fda5c5f567f6f8804432be6828d18b4cdc
+[ATTEST-DOC] 019b4d41000000f11d8a637c13e9132989ccd60a0ebf24f0bb83272eb7f7388a5fa9cb0b7361e07d9cc076ad8aefd6fb2c91a85f94c5fd064cbaeb42cb0d752d
+[ATTEST-DOC] 4af26b118af371010e000000014e4f4e040000000400e369b8c3d4c92b56659375e7c57b7ae4612e1fa70b00774d9a1a923dbf99acffe39d558138c8781a1afa
+[ATTEST-DOC] 2d99cbcf6f913a35227819d10c0085fd7260a3652ac89f259c4ac0ece14b146a352e97c2de3781f90d6e61ddba4d4464796de3ee363293ac61aaadcc0d110d00
+[ATTEST-DOC] 6e9d059b448a694eca6b0638e5d33de9bc8818770b3dfaec34ef1b194b30900ed3e0aaa8b4e56b522b1e19577f58ea25de6f5b9109bcc7b9c28c3ee8252c76b2
+[ATTEST-DOC] 41000000006ec6d936bda07a9a98316c7e0a43d3d6aafc2ee9d855eeac53dfb771fe440951cf9840b14fc4520db6ac025b7fa67999a019094d351e7c1f9326a4
+[ATTEST-DOC] 82d258e8010e000000014e4f4e040000000400890742dbba740a09ca57e44f80f8219aa5b9ddeb0b00d89796610d0bb89b5610bf86643f8f7e1902c43689e256
+[ATTEST-DOC] 5ac6118a8d5b0a41f30c00b385088434e00fd0b74bbc777298208ca827a43038c2d445b2c82b57a8bd0c29d7d88fb79b923ad011cdd9070603a7ba0d006e05af
+[ATTEST-DOC] e51ca512f2a61df0f979736fcae3812b709bb4a26e2dd5789f285870bc433483b14d22cc85eb11350fc40a463e38b50003c24ef55da2f8d4a5835b8d3f410000
+[ATTEST-DOC] 00ddcbedf8b33095951f5d4ad4f0c401d8235e8260295d43ced4365b6c443a5a9cb54624bcf6ff414cab6890fcf69fafb4905218cca520d389541dbb1bc3df4b
+[ATTEST-DOC] 5f010e000000014e4f4e040000000400227848ed3111aa70fc820332f55553d7fbb8411a0b0015f83f8855b088e5633cdcb6f57b94657dedc1ef4bb98b217c3c
+[ATTEST-DOC] 4a2816883e4f0c0002a3bf49fa53c5a38087be85ba8fbe342a8e9068dcbd4c0c927bad6b59bf0c7b6c8bf6232906f60c8493b4d0766c187d0d00062d3a12d645
+[ATTEST-DOC] cf6186a5b7926184b34a6b1252ce0fca34aba711bfa35a696e91226c410d711382b9763b7629aa8449237ca3a5656414c88807695b27bb623552410000006344
+[ATTEST-DOC] 8f797aba7a4c4e515cb46fefcb8815c9da8f79207855d5a35423960f9fc7cceffa593bffb394b3347b32900faaa92550e1cbec4a4bcf9dce32771244b70e010e
+[ATTEST-DOC] 000000014e4f4e040000000400738d37d63dde1227290bc7f498715b46e81be01f0b00b849796bcc95dda2fb13053f1d9c8a61e80152315f103ffab1d4cf7694
+[ATTEST-DOC] 54a22b0c00dd8467452fbe58cf2e6b0bc6519af82f1283f1b4e8aad2ed3c1e7cc0459ac64ec8f4b674333b87da4e96b52ce5eb7ba40d00d83b0cd7e4004af5aa
+[ATTEST-DOC] 81a2d28781f86a0f47e2b9cf13a4c39bb74eb1751ef1acc743a67ad3e02fb2bb49990b9edf079f69f9f378f5b59d3442dda98dfca84a804100000004c58decc0
+[ATTEST-DOC] 420d65fb56f8b9d16b973fab5b62910601abd8510034880034c582e196719a2a275d3df016eacda4256939bcc4841707ea468c5e8c2fc6d0aa4eec010e000000
+[ATTEST-DOC] 014e4f4e0400000004004c37225b7437562b8082d61705cd394010f00c740b0029e9c1f6c749b88b4b8b296a689958073536f37aa443e5153f917c0be7a0a7af
+[ATTEST-DOC] 0c0070e484c62c97797b084d7bd5a9e1405263b89a31033430e96a1584a12c4be7a085f93ec2c4a893107389c7d057fc36a60d0044d287cdecb3cf2448705832
+[ATTEST-DOC] 86ddf0c73fbb051abcf3d6e92d55c6a7beffc1027adc05b70c7043911ef30b5efe94c87c3768a3fac8d381b9246c6c7838c9576841000000a77651426230a213
+[ATTEST-DOC] e9382e90139d7e3d7f87b98f6b11f2e4432ed1e543356ff3909d420f1fe7c573739fc577e383212a4c10844ddd1acbdab9dde82ac6b1abe6010e000000014e4f
+[ATTEST-DOC] 4e04000000040049e1206a091d9b0a890b578484aa3a114600b8380b005ecea95f6f6fea6a24c2dec5248b1a9bc36b9a1071eb03078ec85bc52a68389a0c00c0
+[ATTEST-DOC] 5d0bd61105e40fe5246c7203385aa5dc9e7bf0f3de5997c220b593118897eacfe9bfd970c9209b40f3855ba4afb4270d003ebf34b0781c38059b2a071191a87d
+[ATTEST-DOC] 17b1d247e570c9ad0f21d37eb02cf54e33b03f0ee399d9effc978327d336d777bed391113a5bcb9ab566e79a8e9e50ebfd410000007e4264e7b73163ce51537f
+[ATTEST-DOC] 8d20f76fa8f519f6e391f48ae9f98e660a66a94dd3e9b88d627caa0052fe4f2be425e2cb7aa56befc5c4eacf9ef4f2f8a9ba772e2c0100000091ff5443478018
+[ATTEST-DOC] 0022000bf0a09a0c6d67290a9bd23baf286a2ef32d34c5c1fcf2ca25a4b24ea76dcf05ac0020af6c9c1f79f23b38a0eef2f802ad2d67fa9d7acf547c1c88c7cf
+[ATTEST-DOC] d341383561260000000000002bf9000000010000000101201910230016363600000001000b039743000020a4c6ad39932ef41d26d8a44f532a9199ebc347434d
+[ATTEST-DOC] fbc2c373b9dcf8abbbd2fc000000480018000b0020c5ea341cd0a06a1cd194b879bb065dd8c7242362d3b8ad4e3c1110c77dee43e0002094cf70a2e3eb45427b
+[ATTEST-DOC] 2485bacf39bb6437db0abcab85a30e583b462986260b50000000409c1f688f7cc926869a87f5178440d305a2e04be0f1f1c0a380b0e78014a02a9e70808d8f26
+[ATTEST-DOC] 829360fab704abbaf4b58d8d28dd88ac8008b32676c382db68560d
+[ATTEST-DOC] end
+[BENCH] 2912 capsule_spawn_start:proof_io
+[BENCH] 2914 capsule_attest_ok:proof_io
+[ZK-ATTEST] ok proof_io vendor
+[BENCH] 2917 capsule_preflight_ok:proof_io
+[SPAWN] name=proof_io pid=0x000000000000002B caps=0x0000000000000118 entry=0x000000000117B360
+[BENCH] 2940 capsule_runqueue_ok:proof_io
+[USER-FIRST] pid=0x000000000000002B rip=0x000000000117B360
+[CENSUS] taken 721 ms after init's spawns
+[SYSCALL-PROOF] PASS time-loop invalid-number invalid-pointer invalid-size retired-enosys job-refused
+[CENSUS] battery absent expected=0 up=0 why=firmware declares none
+[END] proof_io pid 0x2b: exit 0
+[DEVICES] No battery: the firmware lists none
+[CENSUS] ac absent expected=0 up=0 why=firmware declares none
+[DEVICES] No power adapter: the firmware lists none
+[CENSUS] lid absent expected=0 up=0 why=firmware declares none
+[DEVICES] No lid: the firmware lists none
+[CENSUS] thermal absent expected=0 up=0 why=firmware declares none
+[DEVICES] No thermal zones: the firmware lists none
+[CENSUS] keyboard up expected=1 up=1
+[CENSUS] pointer up expected=1 up=1
+[CENSUS] display up expected=1 up=1
+[CENSUS] storage up expected=2 up=2
+[CENSUS] network absent expected=0 up=0 why=no network device
+[CENSUS] usb up expected=1 up=1
+[CENSUS] audio up expected=1 up=1
+[CENSUS] cpu up expected=8 up=8
+[CENSUS] summary up=6 absent=5 held=0 missing=0 verdict=green
+[DEVICES] Every device the census expected came up
+[STORE] the loader's copy of the store: 116850688 bytes
+[PKG] vfy ok /capsules/std_proof.elf
+[PKG] vfy ok /capsules/std_proof.nonos_id_cert.bin
+[PKG] vfy ok /capsules/std_proof.manifest.bin
+[PKG] vfy ok /capsules/std_proof.zk_trailer.bin
+[VFSD] setup and settings records staged
+[PKG] vfy ok /capsules/gui_demo.elf
+[PKG] vfy ok /capsules/gui_demo.nonos_id_cert.bin
+[PKG] vfy ok /capsules/gui_demo.manifest.bin
+[PKG] vfy ok /capsules/gui_demo.zk_trailer.bin
+[PKG] vfy ok /capsules/game_2048.elf
+[PKG] vfy ok /capsules/game_2048.nonos_id_cert.bin
+[PKG] vfy ok /capsules/game_2048.manifest.bin
+[PKG] vfy ok /capsules/game_2048.zk_trailer.bin
+[PKG] vfy ok /capsules/egui_proof.elf
+[PKG] vfy ok /capsules/egui_proof.nonos_id_cert.bin
+[PKG] vfy ok /capsules/egui_proof.manifest.bin
+[PKG] vfy ok /capsules/egui_proof.zk_trailer.bin
+[PKG] vfy ok /usr/lib/python314.zip
+[PKG] vfy ok /usr/lib/python3.14/os.py
+[PKG] vfy ok /usr/lib/python3.14/lib-dynload/README
+[PKG] vfy ok /usr/lib/python3.14/build-details.json
+[PKG] vfy ok /usr/lib/python3.14/nopkg/pip/__init__.py
+[PKG] vfy ok /usr/lib/python3.14/nopkg/pip/__main__.py
+[PKG] vfy ok /usr/lib/python3.14/site-packages/pip.pth
+[PKG] vfy ok /usr/pip.conf
+[PKG] vfy ok /Movies/test-pattern.avi
+[PKG] vfy ok /home/nonos/music/a440.wav
+[PKG] vfy ok /home/nonos/music/c-major-scale.wav
+[POLICY] restore: done after 6 passes, none late
+[PKG] vfy ok /linux/usr/bin/python3
+[PKG] vfy ok /linux/usr/bin/python3.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/python3.manifest.bin
+[PKG] vfy ok /linux/usr/bin/python3.zk_trailer.bin
+[PKG] vfy ok /linux/usr/bin/lua
+[PKG] vfy ok /linux/usr/bin/lua.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/lua.manifest.bin
+[PKG] vfy ok /linux/usr/bin/lua.zk_trailer.bin
+[PKG] vfy ok /linux/usr/bin/zstd
+[PKG] vfy ok /linux/usr/bin/zstd.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/zstd.manifest.bin
+[PKG] vfy ok /linux/usr/bin/zstd.zk_trailer.bin
+[PKG] vfy ok /linux/usr/bin/john
+[PKG] vfy ok /linux/usr/bin/john.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/john.manifest.bin
+[PKG] vfy ok /linux/usr/bin/john.zk_trailer.bin
+[PKG] vfy ok /linux/usr/bin/sqlite3
+[PKG] vfy ok /linux/usr/bin/sqlite3.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/sqlite3.manifest.bin
+[PKG] vfy ok /linux/usr/bin/sqlite3.zk_trailer.bin
+[PKG] vfy ok /linux/usr/bin/qjs
+[PKG] vfy ok /linux/usr/bin/qjs.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/qjs.manifest.bin
+[PKG] vfy ok /linux/usr/bin/qjs.zk_trailer.bin
+[PKG] vfy ok /linux/usr/bin/jq
+[PKG] vfy ok /linux/usr/bin/jq.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/jq.manifest.bin
+[PKG] vfy ok /linux/usr/bin/jq.zk_trailer.bin
+[PKG] vfy ok /linux/usr/bin/tclsh
+[PKG] vfy ok /linux/usr/bin/tclsh.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/tclsh.manifest.bin
+[PKG] vfy ok /linux/usr/bin/tclsh.zk_trailer.bin
+[PKG] vfy ok /linux/usr/bin/mruby
+[PKG] vfy ok /linux/usr/bin/mruby.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/mruby.manifest.bin
+[PKG] vfy ok /linux/usr/bin/mruby.zk_trailer.bin
+[PKG] vfy ok /linux/usr/bin/rg
+[PKG] vfy ok /linux/usr/bin/rg.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/rg.manifest.bin
+[PKG] vfy ok /linux/usr/bin/rg.zk_trailer.bin
+[PKG] vfy ok /linux/usr/bin/fd
+[PKG] vfy ok /linux/usr/bin/fd.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/fd.manifest.bin
+[PKG] vfy ok /linux/usr/bin/fd.zk_trailer.bin
+[PKG] vfy ok /linux/usr/bin/gojq
+[PKG] vfy ok /linux/usr/bin/gojq.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/gojq.manifest.bin
+[PKG] vfy ok /linux/usr/bin/gojq.zk_trailer.bin
+[PKG] vfy ok /linux/usr/bin/perl
+[PKG] vfy ok /linux/usr/bin/perl.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/perl.manifest.bin
+[PKG] vfy ok /linux/usr/bin/perl.zk_trailer.bin
+[PKG] vfy ok /linux/usr/lib/perl5/strict.pm
+[PKG] vfy ok /linux/usr/lib/perl5/warnings.pm
+[PKG] vfy ok /linux/usr/lib/perl5/warnings/register.pm
+[PKG] vfy ok /linux/usr/lib/perl5/feature.pm
+[PKG] vfy ok /linux/usr/lib/perl5/utf8.pm
+[PKG] vfy ok /linux/usr/lib/perl5/vars.pm
+[PKG] vfy ok /linux/usr/lib/perl5/constant.pm
+[PKG] vfy ok /linux/usr/lib/perl5/lib.pm
+[PKG] vfy ok /linux/usr/lib/perl5/integer.pm
+[PKG] vfy ok /linux/usr/lib/perl5/bytes.pm
+[PKG] vfy ok /linux/usr/lib/perl5/overload.pm
+[PKG] vfy ok /linux/usr/lib/perl5/overloading.pm
+[PKG] vfy ok /linux/usr/lib/perl5/parent.pm
+[PKG] vfy ok /linux/usr/lib/perl5/base.pm
+[PKG] vfy ok /linux/usr/lib/perl5/fields.pm
+[PKG] vfy ok /linux/usr/lib/perl5/subs.pm
+[PKG] vfy ok /linux/usr/lib/perl5/builtin.pm
+[PKG] vfy ok /linux/usr/lib/perl5/experimental.pm
+[PKG] vfy ok /linux/usr/lib/perl5/version.pm
+[PKG] vfy ok /linux/usr/lib/perl5/version/regex.pm
+[PKG] vfy ok /linux/usr/lib/perl5/attributes.pm
+[PKG] vfy ok /linux/usr/lib/perl5/mro.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Carp.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Carp/Heavy.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Exporter.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Exporter/Heavy.pm
+[PKG] vfy ok /linux/usr/lib/perl5/XSLoader.pm
+[PKG] vfy ok /linux/usr/lib/perl5/DynaLoader.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Config.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Errno.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Scalar/Util.pm
+[PKG] vfy ok /linux/usr/lib/perl5/List/Util.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Sub/Util.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Hash/Util.pm
+[PKG] vfy ok /linux/usr/lib/perl5/POSIX.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Fcntl.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Symbol.pm
+[PKG] vfy ok /linux/usr/lib/perl5/SelectSaver.pm
+[PKG] vfy ok /linux/usr/lib/perl5/English.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Env.pm
+[PKG] vfy ok /linux/usr/lib/perl5/IO.pm
+[PKG] vfy ok /linux/usr/lib/perl5/IO/Handle.pm
+[PKG] vfy ok /linux/usr/lib/perl5/IO/File.pm
+[PKG] vfy ok /linux/usr/lib/perl5/IO/Seekable.pm
+[PKG] vfy ok /linux/usr/lib/perl5/IO/Select.pm
+[PKG] vfy ok /linux/usr/lib/perl5/IO/Socket.pm
+[PKG] vfy ok /linux/usr/lib/perl5/IO/Socket/INET.pm
+[PKG] vfy ok /linux/usr/lib/perl5/IO/Socket/UNIX.pm
+[PKG] vfy ok /linux/usr/lib/perl5/IO/Socket/IP.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Socket.pm
+[PKG] vfy ok /linux/usr/lib/perl5/File/Basename.pm
+[PKG] vfy ok /linux/usr/lib/perl5/File/Spec.pm
+[PKG] vfy ok /linux/usr/lib/perl5/File/Spec/Unix.pm
+[PKG] vfy ok /linux/usr/lib/perl5/File/Path.pm
+[PKG] vfy ok /linux/usr/lib/perl5/File/Temp.pm
+[PKG] vfy ok /linux/usr/lib/perl5/File/Find.pm
+[PKG] vfy ok /linux/usr/lib/perl5/File/Copy.pm
+[PKG] vfy ok /linux/usr/lib/perl5/File/stat.pm
+[PKG] vfy ok /linux/usr/lib/perl5/File/Glob.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Cwd.pm
+[PKG] vfy ok /linux/usr/lib/perl5/FindBin.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Getopt/Long.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Getopt/Std.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Data/Dumper.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Storable.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Text/Tabs.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Text/ParseWords.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Text/Abbrev.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Time/Local.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Time/HiRes.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Time/Piece.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Time/Seconds.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Time/localtime.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Time/tm.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Class/Struct.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Digest/MD5.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Digest/SHA.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Digest/base.pm
+[PKG] vfy ok /linux/usr/lib/perl5/MIME/Base64.pm
+[PKG] vfy ok /linux/usr/lib/perl5/MIME/QuotedPrint.pm
+[PKG] vfy ok /linux/usr/lib/perl5/JSON/PP.pm
+[PKG] vfy ok /linux/usr/lib/perl5/JSON/PP/Boolean.pm
+[PKG] vfy ok /linux/usr/lib/perl5/HTTP/Tiny.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Term/ANSIColor.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Tie/Hash.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Tie/Array.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Tie/Scalar.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Tie/Handle.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Tie/StdHandle.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Benchmark.pm
+[PKG] vfy ok /linux/usr/lib/perl5/PerlIO.pm
+[PKG] vfy ok /linux/usr/lib/perl5/PerlIO/encoding.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Encode.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Encode/Alias.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Encode/Config.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Encode/Encoding.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Encode/MIME/Name.pm
+[PKG] vfy ok /linux/usr/lib/perl5/Config_heavy.pl
+[PKG] vfy ok /linux/usr/lib/perl5/Config_git.pl
+[PKG] vfy ok /linux/usr/bin/nano
+[PKG] vfy ok /linux/usr/bin/nano.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/nano.manifest.bin
+[PKG] vfy ok /linux/usr/bin/nano.zk_trailer.bin
+[PKG] vfy ok /linux/usr/bin/make
+[PKG] vfy ok /linux/usr/bin/make.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/make.manifest.bin
+[PKG] vfy ok /linux/usr/bin/make.zk_trailer.bin
+[PKG] vfy ok /linux/usr/bin/openssl
+[PKG] vfy ok /linux/usr/bin/openssl.nonos_id_cert.bin
+[PKG] vfy ok /linux/usr/bin/openssl.manifest.bin
+[PKG] vfy ok /linux/usr/bin/openssl.zk_trailer.bin
+[PKG] vfy ok /linux/bin/qwenchat
+[PKG] vfy ok /linux/bin/qwenchat.nonos_id_cert.bin
+[PKG] vfy ok /linux/bin/qwenchat.manifest.bin
+[PKG] vfy ok /linux/bin/qwenchat.zk_trailer.bin
+[PKG] vfy ok /linux/bin/qwenchat-x86_64_v2
+[PKG] vfy ok /linux/bin/qwenchat-x86_64_v2.nonos_id_cert.bin
+[PKG] vfy ok /linux/bin/qwenchat-x86_64_v2.manifest.bin
+[PKG] vfy ok /linux/bin/qwenchat-x86_64_v2.zk_trailer.bin
+[SCHED] timed wait of pid 1 ran 17 ms past its deadline: woken 17 ms late on cpu 6, then 0 ms to run on cpu 2; no steal record
+[PKG] vfy ok /linux/bin/qwenchat-x86_64
+[PKG] vfy ok /linux/bin/qwenchat-x86_64.nonos_id_cert.bin
+[PKG] vfy ok /linux/bin/qwenchat-x86_64.manifest.bin
+[PKG] vfy ok /linux/bin/qwenchat-x86_64.zk_trailer.bin
+[PKG] vfy ok /linux/usr/lib/python312.zip
+[PKG] vfy ok /linux/usr/lib/python3.12/lib-dynload/README
+[PKG] vfy ok /linux/etc/ssl/cert.pem
+[PKG] vfy ok /linux/usr/share/john/john.conf
+[PKG] vfy ok /linux/usr/share/john/password.lst
+[PKG] vfy ok /linux/usr/lib/tcl8.6/init.tcl
+[PKG] vfy ok /linux/usr/lib/tcl8.6/tclIndex
+[PKG] vfy ok /linux/usr/lib/tcl8.6/auto.tcl
+[PKG] vfy ok /linux/usr/lib/tcl8.6/package.tcl
+[PKG] vfy ok /linux/usr/lib/tcl8.6/tm.tcl
+[PKG] vfy ok /linux/usr/lib/tcl8.6/history.tcl
+[PKG] vfy ok /linux/usr/lib/tcl8.6/parray.tcl
+[PKG] vfy ok /linux/usr/lib/tcl8.6/word.tcl
+[PKG] vfy ok /linux/usr/lib/tcl8.6/clock.tcl
+[PKG] vfy ok /linux/usr/lib/tcl8.6/msgcat/msgcat.tcl
+[PKG] vfy ok /linux/usr/lib/tcl8.6/msgcat/pkgIndex.tcl
+[PKG] vfy ok /linux/usr/share/fonts/dejavu/DejaVuSans.ttf
+[PKG] vfy ok /linux/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf
+[PKG] vfy ok /linux/usr/share/fonts/dejavu/DejaVuSansMono.ttf
+[PKG] vfy ok /linux/usr/share/fonts/dejavu/DejaVuSerif.ttf
+[PKG] vfy ok /linux/usr/share/fonts/dejavu/LICENSE
+[PKG] vfy ok /linux/usr/share/licenses/python/SOURCE
+[PKG] vfy ok /linux/usr/share/licenses/python/LICENSE
+[PKG] vfy ok /linux/usr/share/licenses/bzip2/SOURCE
+[PKG] vfy ok /linux/usr/share/licenses/bzip2/LICENSE
+[PKG] vfy ok /linux/usr/share/licenses/xz/SOURCE
+[PKG] vfy ok /linux/usr/share/licenses/xz/COPYING
+[PKG] vfy ok /linux/usr/share/licenses/xz/COPYING.0BSD
+[PKG] vfy ok /linux/usr/share/licenses/util-linux/SOURCE
+[PKG] vfy ok /linux/usr/share/licenses/util-linux/COPYING.BSD-3-Clause
+[PKG] vfy ok /linux/usr/share/licenses/readline/SOURCE
+[PKG] vfy ok /linux/usr/share/licenses/readline/COPYING
+[PKG] vfy ok /linux/usr/share/licenses/john/SOURCE
+[PKG] vfy ok /linux/usr/share/licenses/john/LICENSE
+[PKG] vfy ok /linux/usr/share/licenses/make/SOURCE
+[PKG] vfy ok /linux/usr/share/licenses/make/COPYING
+[PKG] vfy ok /linux/usr/share/licenses/nano/SOURCE
+[PKG] vfy ok /linux/usr/share/licenses/nano/COPYING
+[PKG] vfy ok /linux/usr/share/licenses/perl/SOURCE
+[PKG] vfy ok /linux/usr/share/licenses/perl/Artistic
+[PKG] vfy ok /linux/usr/share/licenses/perl/Copying
+[PKG] vfy ok /linux/usr/share/licenses/tcl/SOURCE
+[PKG] vfy ok /linux/usr/share/licenses/tcl/license.terms
+[PKG] vfy ok /linux/usr/share/licenses/dejavu-fonts/SOURCE
+[PKG] vfy ok /linux/usr/share/licenses/dejavu-fonts/LICENSE
+[PKG] vfy ok /linux/etc/passwd
+[PKG] vfy ok /linux/usr/share/nonos/tour/README
+[PKG] vfy ok /linux/usr/share/nonos/tour/mandelbrot.py
+[PKG] vfy ok /linux/usr/share/nonos/keymap.xkb
+[PKG] vfy ok /linux/etc/nonos-links
+[PKG] vfy ok /capsules/shield_vectors.nonos_id_cert.bin
+[PKG] vfy ok /capsules/shield_vectors.manifest.bin
+[PKG] vfy ok /capsules/shield_vectors.zk_trailer.bin
+[PKG] vfy ok /capsules/attack.elf
+[PKG] vfy ok /capsules/attack.nonos_id_cert.bin
+[PKG] vfy ok /capsules/attack.manifest.bin
+[PKG] vfy ok /capsules/attack.zk_trailer.bin
+[PKG] vfy ok /capsules/echo.elf
+[PKG] vfy ok /capsules/echo.nonos_id_cert.bin
+[PKG] vfy ok /capsules/echo.manifest.bin
+[PKG] vfy ok /capsules/echo.zk_trailer.bin
+[PKG] vfy ok /bin/sh.elf
+[PKG] vfy ok /bin/sh.nonos_id_cert.bin
+[PKG] vfy ok /bin/sh.manifest.bin
+[PKG] vfy ok /bin/sh.zk_trailer.bin
+[PKG] vfy ok /usr/share/zoneinfo/tzdata.zi
+[PKG] vfy ok /usr/share/zoneinfo/leap-seconds.list
+[PKG] vfy ok /usr/share/zoneinfo/tzdata
+[VFSD] store read at boot: 96450 KiB in 3219 requests, 648 ms reading, 148842 KiB/s; a request 25 us in the kernel and driver (longest 6409 us, 2 over 0.5 ms), 175 us in vfs
+[VFSD] packages staged
+[SETUP] the store has loaded
+[SETUP] screen 1 of 14: keyboard
+[SETUP] keyboard held
+[SCHED] timed wait of pid 1 ran 17 ms past its deadline: woken 17 ms late on cpu 0, then 0 ms to run on cpu 5; no steal record
+[BENCH] 3834 input_post_first
+[BENCH] 3835 input_drain_first
+[ANON] authority certs 0 9
+[ANON] the chosen route is not Tor: the directory waits until it is
+bt-usb: no controller yet; looking less often, up to once a minute
+[SPLASH] stepped aside at 3172 ms: the keyboard was handed on
+[MUNMAP] pid=0x0000000000000009 name=app.boot_splash size=0x00000000007E9000 va=0x0000000080100000 total_pid=0x0000000000100000 total_system=0x000000000B3DE000
+[END] app.boot_splash pid 0x9: exit 0
+[MUNMAP] pid=0x0000000000000029 name=app.setup_wizard size=0x00000000007E9000 va=0x00000000810D2000 total_pid=0x00000000018BB000 total_system=0x000000000AAF5000
+[SETUP] screen 2 of 14: time zone
+[SETUP] screen 3 of 14: name
+[NYM] directory: fetching
+[NYM] directory refused: there is no network lease yet, so the directory was not asked
+[NYM] directory sync failed, code 25
+[SETUP] screen 4 of 14: host
+[SETUP] screen 5 of 14: lock
+[NYM] directory: fetching
+[NYM] directory refused: there is no network lease yet, so the directory was not asked
+[NYM] directory sync failed, code 25
+[NSH-ATTEST] host keys made on this machine, sealed to the TPM; this boot keeps nothing yet, so they are kept once it does, key id eb3bb2b1bb6784a3baaea056d9acec68076d3c73cbd54c0d335ea1ea1162fa9c
+[SETUP] lock: type the passphrase again
+[SETUP] screen 6 of 14: mode
+[NYM] directory: fetching
+[NYM] directory refused: there is no network lease yet, so the directory was not asked
+[NYM] directory sync failed, code 25
+[SETUP] screen 7 of 14: network
+[SETUP] screen 8 of 14: route
+[SETUP] screen 9 of 14: privacy
+[SETUP] screen 10 of 14: appearance
+[MUNMAP] pid=0x0000000000000029 name=app.setup_wizard size=0x00000000007E9000 va=0x00000000810D2000 total_pid=0x0000000001AB6000 total_system=0x000000000ACF0000
+[MUNMAP] pid=0x0000000000000029 name=app.setup_wizard size=0x00000000007E9000 va=0x00000000810D2000 total_pid=0x0000000001DB1000 total_system=0x000000000AFEB000
+[SETUP] screen 11 of 14: qwen
+[SETUP] screen 12 of 14: apps
+[SETUP] screen 13 of 14: local software
+[SETUP] screen 14 of 14: review
+[MUNMAP] pid=0x0000000000000003 name=keyring size=0x0000000002000000 va=0x0000000084022000 total_pid=0x0000000006020000 total_system=0x0000000010F0B000
+[MUNMAP] pid=0x0000000000000003 name=keyring size=0x0000000001000000 va=0x0000000086022000 total_pid=0x0000000005020000 total_system=0x000000000FF0B000
+[MUNMAP] pid=0x0000000000000003 name=keyring size=0x0000000000100000 va=0x0000000080022000 total_pid=0x0000000004F20000 total_system=0x000000000FE0B000
+[MUNMAP] pid=0x0000000000000003 name=keyring size=0x0000000000100000 va=0x0000000080122000 total_pid=0x0000000004E20000 total_system=0x000000000FD0B000
+[MUNMAP] pid=0x0000000000000003 name=keyring size=0x0000000000100000 va=0x0000000080222000 total_pid=0x0000000004D20000 total_system=0x000000000FC0B000
+[MUNMAP] pid=0x0000000000000003 name=keyring size=0x0000000000100000 va=0x0000000080322000 total_pid=0x0000000004C20000 total_system=0x000000000FB0B000
+[MUNMAP] pid=0x0000000000000003 name=keyring size=0x0000000000100000 va=0x0000000080422000 total_pid=0x0000000004B20000 total_system=0x000000000FA0B000
+[MUNMAP] pid=0x0000000000000003 name=keyring size=0x0000000000100000 va=0x0000000080522000 total_pid=0x0000000004A20000 total_system=0x000000000F90B000
+[DEV-ROOT] local root enrolled; installed software may run
+[SETUP] answers held in memory for the installer; nothing is kept
+[END] app.setup_wizard pid 0x29: exit 0
+[BENCH] 15271 capsule_spawn_start:wm
+[BENCH] 15272 capsule_attest_ok:wm
+[ZK-ATTEST] ok wm vendor
+[BENCH] 15275 capsule_preflight_ok:wm
+[SPAWN] name=wm pid=0x000000000000002C caps=0x0000000000000018 entry=0x00000000059EFE80
+[BENCH] 15282 capsule_runqueue_ok:wm
+[USER-FIRST] pid=0x000000000000002C rip=0x00000000059EFE80
+[WM] capsule spawned
+[BENCH] 15284 capsule_spawn_start:wallpaper_catalog
+[BENCH] 15286 capsule_attest_ok:wallpaper_catalog
+[ZK-ATTEST] ok wallpaper_catalog vendor
+[BENCH] 15293 capsule_preflight_ok:wallpaper_catalog
+[SPAWN] name=wallpaper_catalog pid=0x000000000000002D caps=0x0000000000000059 entry=0x00000000197DCCA0
+[BENCH] 15297 capsule_runqueue_ok:wallpaper_catalog
+[USER-FIRST] pid=0x000000000000002D rip=0x00000000197DCCA0
+[WALLPAPER-CATALOG] capsule spawned
+[BENCH] 15299 capsule_spawn_start:wallpaper
+[BENCH] 15301 capsule_attest_ok:wallpaper
+[ZK-ATTEST] ok wallpaper vendor
+[BENCH] 15309 capsule_preflight_ok:wallpaper
+[SPAWN] name=wallpaper pid=0x000000000000002E caps=0x0000000000001918 entry=0x00000000208F53E0
+[BENCH] 15316 capsule_runqueue_ok:wallpaper
+[USER-FIRST] pid=0x000000000000002E rip=0x00000000208F53E0
+[WALLPAPER] capsule spawned
+[BENCH] 15318 capsule_spawn_start:desktop_shell
+[BENCH] 15328 capsule_attest_ok:desktop_shell
+[ZK-ATTEST] ok desktop_shell vendor
+[BENCH] 15331 capsule_preflight_ok:desktop_shell
+[MUNMAP] pid=0x000000000000002E name=wallpaper size=0x0000000000001000 va=0x00000000808E9000 total_pid=0x00000000008F9000 total_system=0x000000000AD53000
+[USER-FIRST] pid=0x0000000000000030 rip=0x0000000020904E1C
+[SPAWN] name=desktop_shell pid=0x000000000000002F caps=0x000000001100115D entry=0x00000000215A6670
+[BENCH] 15364 capsule_runqueue_ok:desktop_shell
+[USER-FIRST] pid=0x000000000000002F rip=0x00000000215A6670
+[DESKTOP-SHELL] capsule spawned
+[BENCH] 15366 capsule_spawn_start:image_codec
+[BENCH] 15368 capsule_attest_ok:image_codec
+[ZK-ATTEST] ok image_codec vendor
+[BENCH] 15375 capsule_preflight_ok:image_codec
+[SPAWN] name=image_codec pid=0x0000000000000031 caps=0x0000000000003018 entry=0x000000002CD72AE0
+[BENCH] 15379 capsule_runqueue_ok:image_codec
+[USER-FIRST] pid=0x0000000000000031 rip=0x000000002CD72AE0
+[IMAGE-CODEC] capsule spawned
+[BENCH] 14655 shell_start
+[BENCH] 15382 capsule_spawn_start:app.image_viewer
+[BENCH] 14656 shell_peers
+[BENCH] 14663 shell_peers_healthy
+[BENCH] 15393 capsule_attest_ok:app.image_viewer
+[ZK-ATTEST] ok app.image_viewer vendor
+[BENCH] 15396 capsule_preflight_ok:app.image_viewer
+[SPAWN] name=app.image_viewer pid=0x0000000000000032 caps=0x0000000000003959 entry=0x000000002F296070
+[BENCH] 14680 shell_displays
+[BENCH] 15407 capsule_runqueue_ok:app.image_viewer
+[USER-FIRST] pid=0x0000000000000032 rip=0x000000002F296070
+[IMAGE-VIEWER] capsule spawned
+[BENCH] 15410 capsule_spawn_start:app.video_player
+[BENCH] 15419 capsule_attest_ok:app.video_player
+[ZK-ATTEST] ok app.video_player vendor
+[BENCH] 15422 capsule_preflight_ok:app.video_player
+[SPAWN] name=app.video_player pid=0x0000000000000033 caps=0x0000000000003959 entry=0x000000000BF3A400
+[BENCH] 15436 capsule_runqueue_ok:app.video_player
+[USER-FIRST] pid=0x0000000000000033 rip=0x000000000BF3A400
+[VIDEO-PLAYER] capsule spawned
+[BENCH] 15441 capsule_spawn_start:clipboard
+[BENCH] 15446 capsule_attest_ok:clipboard
+[ZK-ATTEST] ok clipboard vendor
+[BENCH] 15452 capsule_preflight_ok:clipboard
+[MUNMAP] pid=0x000000000000002E name=wallpaper size=0x0000000000001000 va=0x00000000810E4000 total_pid=0x00000000010F3000 total_system=0x000000000C91F000
+[SPAWN] clipboard install enter
+[USER-FIRST] pid=0x0000000000000034 rip=0x0000000020904E1C
+[SPAWN] name=clipboard pid=0x0000000000000035 caps=0x0000000000000018 entry=0x00000000208703B0
+[BENCH] 15463 capsule_runqueue_ok:clipboard
+[USER-FIRST] pid=0x0000000000000035 rip=0x00000000208703B0
+[SPAWN] clipboard runqueue ok
+[CLIPBOARD] capsule spawned
+[BENCH] 15468 capsule_spawn_start:engine.tide
+[BENCH] 15471 capsule_attest_ok:engine.tide
+[ZK-ATTEST] ok engine.tide vendor
+[BENCH] 14748 shell_backings
+[BENCH] 14752 shell_painted
+[BENCH] 15479 capsule_preflight_ok:engine.tide
+[SPAWN] name=engine.tide pid=0x0000000000000036 caps=0x0002000404001158 entry=0x00000000165998E0
+[BENCH] 15484 capsule_runqueue_ok:engine.tide
+[USER-FIRST] pid=0x0000000000000036 rip=0x00000000165998E0
+[TIDE] capsule spawned
+[BENCH] 15492 capsule_spawn_start:user_files
+[BLOCK] the loader's copy of 2 boot disk ranges
+[BENCH] 15494 capsule_attest_ok:user_files
+[DATA] live boot: this session's volume is in memory, up to 4322 MiB, gone at power off
+[ZK-ATTEST] ok user_files vendor
+[BENCH] 15499 capsule_preflight_ok:user_files
+[DRIVE] role 1 on virtio-blk (driver.virtio_blk0): 1622056 sectors, read-only, header verified
+[SPAWN] name=user_files pid=0x0000000000000037 caps=0x0000010000000018 entry=0x0000000019420930
+[TIDE] class 8g: skipped, coder-7b is not on this disk: qwen2.5-coder-7b-q4_k_m-00001-of-00002.gguf is no volume file, no plan import of its size and on no models drive
+[BENCH] 15504 capsule_runqueue_ok:user_files
+[TIDE] class 4g: skipped, coder-1.5b is not on this disk: qwen2.5-coder-1.5b-instruct-q4_k_m.gguf is no volume file, no plan import of its size and on no models drive
+[USER-FILES] capsule spawned
+[TIDE] class: none carried whole by this disk; every model rides the tide
+[BENCH] 14785 shell_registered
+[BENCH] 15511 capsule_spawn_start:attest
+[TIDE] tier 8g: heap 5491 MiB of 5983 MiB free, not backed
+[USER-FIRST] pid=0x0000000000000037 rip=0x0000000019420930
+[BENCH] 15515 capsule_attest_ok:attest
+[ZK-ATTEST] ok attest vendor
+[MUNMAP] pid=0x0000000000000036 name=engine.tide size=0x0000000000001000 va=0x0000000080100000 total_pid=0x0000000000110000 total_system=0x000000000DB01000
+[BENCH] 15519 capsule_preflight_ok:attest
+[SPAWN] name=attest pid=0x0000000000000039 caps=0x0000000080000019 entry=0x000000003DEA5020
+[USER-FIRST] pid=0x0000000000000038 rip=0x000000001663AA24
+[BENCH] 15524 capsule_runqueue_ok:attest
+[MUNMAP] pid=0x0000000000000036 name=engine.tide size=0x0000000000001000 va=0x0000000080111000 total_pid=0x0000000000120000 total_system=0x000000000DC11000
+[ATTEST] capsule spawned
+[USER-FIRST] pid=0x000000000000003A rip=0x000000001663AA24
+[BENCH] 15529 capsule_spawn_start:installer
+[USER-FIRST] pid=0x0000000000000039 rip=0x000000003DEA5020
+[MUNMAP] pid=0x0000000000000036 name=engine.tide size=0x0000000000001000 va=0x0000000080122000 total_pid=0x0000000000130000 total_system=0x000000000DC21000
+[BENCH] 15532 capsule_attest_ok:installer
+[MUNMAP] pid=0x0000000000000036 name=engine.tide size=0x0000000000001000 va=0x0000000080133000 total_pid=0x0000000000140000 total_system=0x000000000DD31000
+[ZK-ATTEST] ok installer vendor
+[USER-FIRST] pid=0x000000000000003C rip=0x000000001663AA24
+[USER-FIRST] pid=0x000000000000003B rip=0x000000001663AA24
+[BENCH] 15543 capsule_preflight_ok:installer
+[MUNMAP] pid=0x0000000000000036 name=engine.tide size=0x0000000000001000 va=0x0000000080144000 total_pid=0x0000000000150000 total_system=0x000000000DD41000
+[SPAWN] name=installer pid=0x000000000000003D caps=0x0000000000800059 entry=0x0000000029FF20A0
+[USER-FIRST] pid=0x000000000000003E rip=0x000000001663AA24
+[BENCH] 15550 capsule_runqueue_ok:installer
+[MUNMAP] pid=0x0000000000000036 name=engine.tide size=0x0000000000001000 va=0x0000000080155000 total_pid=0x0000000000160000 total_system=0x000000000DD51000
+[INSTALLER] capsule spawned
+[USER-FIRST] pid=0x000000000000003F rip=0x000000001663AA24
+[BENCH] 15554 capsule_spawn_start:payment
+[MUNMAP] pid=0x0000000000000036 name=engine.tide size=0x0000000000001000 va=0x0000000080166000 total_pid=0x0000000000170000 total_system=0x000000000DD61000
+[BENCH] 15558 capsule_attest_ok:payment
+[USER-FIRST] pid=0x0000000000000040 rip=0x000000001663AA24
+[ZK-ATTEST] ok payment vendor
+[TIDE] workers 7
+[BENCH] 14805 shell_committed
+[WALLPAPER] wallpaper 4 shown
+[USER-FIRST] pid=0x000000000000003D rip=0x0000000029FF20A0
+[BENCH] 14835 shell_windows
+[BENCH] 15563 capsule_preflight_ok:payment
+[BENCH] 14837 shell_subscribed
+[TIDE-GATE] class: none on this machine
+[TIDE-R4] r1-llama-70b: opening, its 42520396448 bytes read and checked whole first
+[SPAWN] name=payment pid=0x0000000000000041 caps=0x0000000010000079 entry=0x0000000019AA9070
+[BENCH] 15568 capsule_runqueue_ok:payment
+[USER-FIRST] pid=0x0000000000000041 rip=0x0000000019AA9070
+[PAYMENT] capsule spawned
+[BENCH] 15570 capsule_spawn_start:nox_settle
+[SHELL] lock: the shell started with a lock to keep
+[BENCH] 15578 capsule_attest_ok:nox_settle
+[ZK-ATTEST] ok nox_settle vendor
+[BENCH] 15581 capsule_preflight_ok:nox_settle
+[SHELL] lock screen up
+[SPAWN] name=nox_settle pid=0x0000000000000042 caps=0x000000000000013C entry=0x0000000020E84E70
+[BENCH] 15590 capsule_runqueue_ok:nox_settle
+[NOX-SETTLE] capsule spawned
+[BENCH] 15591 capsule_spawn_start:login
+[BENCH] 15593 capsule_attest_ok:login
+[ZK-ATTEST] ok login vendor
+[BENCH] 15597 capsule_preflight_ok:login
+[SPAWN] login install enter
+[TIDE] direct reads: no import of the file's size on this disk; reading through the volume
+[SPAWN] name=login pid=0x0000000000000043 caps=0x0000000010001018 entry=0x0000000005859E10
+[KLOG WARN] [DATA] import refused: none of the plan's 1 files is 42520396448 bytes, sha256 952ff479c48ac3ece81fb6d9a5a03bfeac215e6caac780fbe91ff8cb0e05bcf3
+[BENCH] 15602 capsule_runqueue_ok:login
+[TIDE-R4] r1-llama-70b is not on this disk
+[SHELL] lock screen drawn, the keys asked for
+[SPAWN] login runqueue ok
+[TIDE-R4] done
+[LOGIN] capsule spawned
+[SHELL] release roots: no kept list on the disk, none handed over
+[BENCH] 15616 capsule_spawn_start:toolkit
+[TIDE-GATE] larger than memory: failed at open: errno -2
+[BENCH] 15619 capsule_attest_ok:toolkit
+[ZK-ATTEST] ok toolkit vendor
+[BENCH] 14890 shell_serving
+[BENCH] 15623 capsule_preflight_ok:toolkit
+[SPAWN] toolkit install enter
+[BAR] Network: not connected; open Settings, Network to see why. No battery
+[SPAWN] name=toolkit pid=0x0000000000000044 caps=0x0000000000000019 entry=0x000000001A4D7910
+[BENCH] 15631 capsule_runqueue_ok:toolkit
+[SPAWN] toolkit runqueue ok
+[TOOLKIT] capsule spawned
+[BENCH] 15632 capsule_spawn_start:market.index
+[BENCH] 15635 capsule_attest_ok:market.index
+[ZK-ATTEST] ok market.index vendor
+[BENCH] 15639 capsule_preflight_ok:market.index
+[SPAWN] name=market.index pid=0x0000000000000045 caps=0x0000000000000059 entry=0x00000000345BA2B0
+[BENCH] 15644 capsule_runqueue_ok:market.index
+[MARKET] capsule spawned
+[BENCH] 15645 capsule_spawn_start:app.about
+[BENCH] 15652 capsule_attest_ok:app.about
+[TIDE] direct reads: no import of the file's size on this disk; reading through the volume
+[ZK-ATTEST] ok app.about vendor
+[KLOG WARN] [DATA] import refused: none of the plan's 1 files is 491400064 bytes, sha256 1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32
+[BENCH] 15657 capsule_preflight_ok:app.about
+[TIDE-GATE] coder-0.5b: failed at open: errno -2
+[TIDE] direct reads: no import of the file's size on this disk; reading through the volume
+[KLOG WARN] [DATA] import refused: none of the plan's 1 files is 18556685824 bytes, sha256 0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5
+[TIDE-FIT] qwen3-30b-a3b: failed at open: errno -2
+[TIDE-FIT] done
+[SPAWN] name=app.about pid=0x0000000000000046 caps=0x0000000080001919 entry=0x0000000013418250
+[BENCH] 15669 capsule_runqueue_ok:app.about
+[APP-ABOUT] capsule spawned
+[BENCH] 15670 capsule_spawn_start:app.store
+[BENCH] 15679 capsule_attest_ok:app.store
+[ZK-ATTEST] ok app.store vendor
+[BENCH] 15682 capsule_preflight_ok:app.store
+[SPAWN] name=app.store pid=0x0000000000000047 caps=0x0000000040001919 entry=0x0000000025C05C50
+[BENCH] 15700 capsule_runqueue_ok:app.store
+[APP-STORE] capsule spawned
+[BENCH] 15701 capsule_spawn_start:app.calculator
+[BENCH] 15713 capsule_attest_ok:app.calculator
+[ZK-ATTEST] ok app.calculator vendor
+[BENCH] 15716 capsule_preflight_ok:app.calculator
+[SPAWN] name=app.calculator pid=0x0000000000000048 caps=0x0000000000001919 entry=0x000000000AE81770
+[BENCH] 15731 capsule_runqueue_ok:app.calculator
+[APP-CALCULATOR] capsule spawned
+[BENCH] 15733 capsule_spawn_start:app.city
+[BENCH] 15742 capsule_attest_ok:app.city
+[ZK-ATTEST] ok app.city vendor
+[BENCH] 15746 capsule_preflight_ok:app.city
+[SPAWN] name=app.city pid=0x0000000000000049 caps=0x000000008000195D entry=0x0000000024F4EC10
+[BENCH] 15754 capsule_runqueue_ok:app.city
+[APP-CITY] capsule spawned
+[BENCH] 15758 capsule_spawn_start:app.browser
+[BENCH] 15770 capsule_attest_ok:app.browser
+[ZK-ATTEST] ok app.browser vendor
+[BENCH] 15773 capsule_preflight_ok:app.browser
+[SPAWN] name=app.browser pid=0x000000000000004A caps=0x000000000000197D entry=0x000000003EEDA410
+[BENCH] 15798 capsule_runqueue_ok:app.browser
+[APP-BROWSER] capsule spawned
+[BENCH] 15799 capsule_spawn_start:app.nonos_wallet
+[BENCH] 15806 capsule_attest_ok:app.nonos_wallet
+[ZK-ATTEST] ok app.nonos_wallet vendor
+[BENCH] 15810 capsule_preflight_ok:app.nonos_wallet
+[SPAWN] name=app.nonos_wallet pid=0x000000000000004B caps=0x000000001000197D entry=0x000000003934CF70
+[BENCH] 15837 capsule_runqueue_ok:app.nonos_wallet
+[APP-NONOS-WALLET] capsule spawned
+[BENCH] 15838 capsule_spawn_start:app.terminal
+[BENCH] 15848 capsule_attest_ok:app.terminal
+[ZK-ATTEST] ok app.terminal vendor
+[BENCH] 15851 capsule_preflight_ok:app.terminal
+[SPAWN] name=app.terminal pid=0x000000000000004C caps=0x00001002D100197D entry=0x00000000402CD4D0
+[BENCH] 15864 capsule_runqueue_ok:app.terminal
+[APP-TERMINAL] capsule spawned
+[BENCH] 15865 capsule_spawn_start:app.file_manager
+[BENCH] 15873 capsule_attest_ok:app.file_manager
+[ZK-ATTEST] ok app.file_manager vendor
+[BENCH] 15876 capsule_preflight_ok:app.file_manager
+[SPAWN] name=app.file_manager pid=0x000000000000004D caps=0x0000000000001959 entry=0x000000000304C7D0
+[BENCH] 15886 capsule_runqueue_ok:app.file_manager
+[APP-FILE-MANAGER] capsule spawned
+[BENCH] 15888 capsule_spawn_start:app.audio_player
+[BENCH] 15899 capsule_attest_ok:app.audio_player
+[ZK-ATTEST] ok app.audio_player vendor
+[BENCH] 15902 capsule_preflight_ok:app.audio_player
+[SPAWN] name=app.audio_player pid=0x000000000000004E caps=0x000000000000197D entry=0x0000000011001170
+[BENCH] 15914 capsule_runqueue_ok:app.audio_player
+[APP-AUDIO-PLAYER] capsule spawned
+[BENCH] 15915 capsule_spawn_start:app.linux
+[BENCH] 15921 capsule_attest_ok:app.linux
+[ZK-ATTEST] ok app.linux vendor
+[BENCH] 15925 capsule_preflight_ok:app.linux
+[SPAWN] name=app.linux pid=0x000000000000004F caps=0x0000000104001979 entry=0x000000003F53B7D0
+[CAP-DENY] install: pid=79 loses LocalSign
+[BENCH] 15936 capsule_runqueue_ok:app.linux
+[APP-LINUX] capsule spawned
+[BENCH] 15939 capsule_spawn_start:app.text_editor
+[LINUX] personality up
+[LINUX] store settled after 0 ms
+[LINUX] personality ready, nothing asked to run
+[END] app.linux pid 0x4f: exit 0
+[BENCH] 15947 capsule_attest_ok:app.text_editor
+[ZK-ATTEST] ok app.text_editor vendor
+[BENCH] 15963 capsule_preflight_ok:app.text_editor
+[SPAWN] name=app.text_editor pid=0x0000000000000050 caps=0x0000000000001959 entry=0x000000003B8BCC40
+[BENCH] 15976 capsule_runqueue_ok:app.text_editor
+[APP-TEXT-EDITOR] capsule spawned
+[BENCH] 15977 capsule_spawn_start:app.settings
+[BENCH] 15987 capsule_attest_ok:app.settings
+[ZK-ATTEST] ok app.settings vendor
+[BENCH] 15991 capsule_preflight_ok:app.settings
+[SPAWN] name=app.settings pid=0x0000000000000051 caps=0x000000000000997D entry=0x0000000010968150
+[BENCH] 16004 capsule_runqueue_ok:app.settings
+[APP-SETTINGS] capsule spawned
+[BENCH] 16005 capsule_spawn_start:app.process_manager
+[BENCH] 16016 capsule_attest_ok:app.process_manager
+[ZK-ATTEST] ok app.process_manager vendor
+[BENCH] 16019 capsule_preflight_ok:app.process_manager
+[SPAWN] name=app.process_manager pid=0x0000000000000052 caps=0x0000000002001919 entry=0x000000001DF9D5B0
+[BENCH] 16031 capsule_runqueue_ok:app.process_manager
+[APP-PROCESS-MANAGER] capsule spawned
+[NYM] directory: fetching
+[NYM] directory refused: there is no network lease yet, so the directory was not asked
+[NYM] directory sync failed, code 25
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[SHELL] live session: offering the installer
+[SHELL] lock screen: unlocked
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[TOAST] Note: opening a new window.[APP] Terminal: asked to open
+[CAP-DENY] pid=44 syscall=MkDebug(1195525197)
+[TOAST] Note: Terminal opened. 1 more.[WIN-OPEN] Terminal opened: pid 76 window 1413829197 at 957,65
+[APP] Terminal: window open at 956x1008
+[WORLD] street fitted to 185x93
+[SHELL] answered op 0x0014 at 18281 ms, 3626 ms after the shell began
+[WORLD] apps open 1
+[WORLD] mixnet up, no gateway yet
+[WORLD] 185x93: 1 frames in 5 s, shade 1 ms, paint 0 ms a frame
+[APP] Terminal: first frame at 956x1008
+[SHELL] answered op 0x0008 at 18311 ms, 3656 ms after the shell began
+[SCHED] timed wait of pid 1 ran 14 ms past its deadline: woken 14 ms late on cpu 1, then 0 ms to run on cpu 0; no steal record
+[SHELL] answered op 0x0008 at 18350 ms, 3695 ms after the shell began
+[SHELL] answered op 0x0008 at 18372 ms, 3717 ms after the shell began
+[SCHED] timed wait of pid 1 ran 11 ms past its deadline: woken 11 ms late on cpu 0, then 0 ms to run on cpu 4; no steal record
+[WORLD] lit windows 1, context switches 1236 /s
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[WORLD] lit windows 2, context switches 1248 /s
+[SCHED] timed wait of pid 1 ran 25 ms past its deadline: woken 0 ms late on cpu 5, then 25 ms to run on cpu 6; no steal record
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[WORLD] lit windows 3, context switches 1337 /s
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[APP] Terminal: window raised
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[WORLD] 185x93: 114 frames in 5 s, shade 0 ms, paint 0 ms a frame
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[VFS] refused persist: amnesic boot (pid 76); its next refusals this boot are counted, not each said
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[NYM] directory: fetching
+[NYM] directory refused: there is no network lease yet, so the directory was not asked
+[NYM] directory sync failed, code 25
+[SCHED] timed wait of pid 1 ran 14 ms past its deadline: woken 14 ms late on cpu 1, then 0 ms to run on cpu 0; no steal record
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[WORLD] stepping into the console
+[SCHED] timed wait of pid 1 ran 18 ms past its deadline: woken 18 ms late on cpu 7, then 0 ms to run on cpu 6; no steal record
+[WORLD] stepped: the shell in front
+[SCHED] timed wait of pid 1 ran 47 ms past its deadline: woken 0 ms late on cpu 4, then 47 ms to run on cpu 5; no steal record
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[SCHED] timed wait of pid 1 ran 13 ms past its deadline: woken 13 ms late on cpu 2, then 0 ms to run on cpu 0; no steal record
+[SCHED] timed wait of pid 1 ran 12 ms past its deadline: woken 12 ms late on cpu 1, then 0 ms to run on cpu 1; no steal record
+[SCHED] timed wait of pid 1 ran 12 ms past its deadline: woken 12 ms late on cpu 3, then 0 ms to run on cpu 0; no steal record
+[LOG] [NONOS] Handoff OK
+[LOG] [FB] handoff ptr=0x80000000 stride=0x1400 fmt=0x3
+[LOG] [driver_xhci] legacy handoff ok
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[SCHED] timed wait of pid 1 ran 14 ms past its deadline: woken 14 ms late on cpu 3, then 0 ms to run on cpu 6; no steal record
+[DIAG] ipc.drain proc.30=0x000000000000001C
+[NTP] time sync skipped: the chosen network is the Nym mixnet, which is anonymous; a time server would see this machine, so the RTC time is kept

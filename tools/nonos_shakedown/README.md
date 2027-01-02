@@ -30,6 +30,12 @@ which nothing passed is no success
 ([`tools/nonos_shakedown/record.py:20`](record.py#L20 "passed")). A record
 is never written over another.
 
+## Recorded runs
+
+| Run | Checkout | Result |
+|---|---|---|
+| [2027-01-02](results/2027-01-02/README.md) | `05351bd1fd` | 5 passed, 0 failed, 0 skipped |
+
 ## Adding a test
 
 Put the script in `steps/`, open it with a comment that says what it shows,
