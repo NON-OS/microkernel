@@ -4,6 +4,7 @@
 mod adopt_m5_tests;
 mod adopt_tests;
 mod area_tests;
+mod disks_tests;
 mod files_tests;
 mod firmware_made;
 mod first_record_tests;

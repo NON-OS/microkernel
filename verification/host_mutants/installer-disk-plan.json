@@ -1,0 +1,114 @@
+[
+ {
+  "name": "data-area-smaller",
+  "file": "tools/nonos-install-mac/src/area.rs",
+  "old": "Area::Data => 128 << 30",
+  "new": "Area::Data => 64 << 30",
+  "crate": "tools/nonos-install-mac",
+  "test": "disks_tests"
+ },
+ {
+  "name": "store-area-smaller",
+  "file": "tools/nonos-install-mac/src/area.rs",
+  "old": "Area::Store => 1 << 30",
+  "new": "Area::Store => 1 << 20",
+  "crate": "tools/nonos-install-mac",
+  "test": "disks_tests"
+ },
+ {
+  "name": "plan-area-smaller",
+  "file": "tools/nonos-install-mac/src/area.rs",
+  "old": "Area::Plan => 8 << 20",
+  "new": "Area::Plan => 1 << 20",
+  "crate": "tools/nonos-install-mac",
+  "test": "disks_tests"
+ },
+ {
+  "name": "no-gap-before-an-area",
+  "file": "tools/nonos-install-mac/src/disks.rs",
+  "old": "a.size() + ALIGN",
+  "new": "a.size()",
+  "crate": "tools/nonos-install-mac",
+  "test": "disks_tests"
+ },
+ {
+  "name": "store-that-is-all-free-refused",
+  "file": "tools/nonos-install-mac/src/disks.rs",
+  "old": "free > store.size",
+  "new": "free >= store.size",
+  "crate": "tools/nonos-install-mac",
+  "test": "disks_tests"
+ },
+ {
+  "name": "more-free-than-the-store",
+  "file": "tools/nonos-install-mac/src/disks.rs",
+  "old": "free > store.size",
+  "new": "false",
+  "crate": "tools/nonos-install-mac",
+  "test": "disks_tests"
+ },
+ {
+  "name": "store-size-off-the-boundary",
+  "file": "tools/nonos-install-mac/src/disks.rs",
+  "old": "checked_sub(take)? & !(ALIGN - 1)",
+  "new": "checked_sub(take)?",
+  "crate": "tools/nonos-install-mac",
+  "test": "disks_tests"
+ },
+ {
+  "name": "floor-itself-refused",
+  "file": "tools/nonos-install-mac/src/disks.rs",
+  "old": "left >= floor",
+  "new": "left > floor",
+  "crate": "tools/nonos-install-mac",
+  "test": "disks_tests"
+ },
+ {
+  "name": "store-of-nothing",
+  "file": "tools/nonos-install-mac/src/disks.rs",
+  "old": "&& size > 0",
+  "new": "&& size < u64::MAX",
+  "crate": "tools/nonos-install-mac",
+  "test": "disks_tests"
+ },
+ {
+  "name": "floor-not-held",
+  "file": "tools/nonos-install-mac/src/disks.rs",
+  "old": "left >= floor && size",
+  "new": "left >= floor || size",
+  "crate": "tools/nonos-install-mac",
+  "test": "disks_tests"
+ },
+ {
+  "name": "unfinished-backup-counts",
+  "file": "tools/nonos-install-mac/src/disks.rs",
+  "old": "\".inprogress\") {\n        return false;",
+  "new": "\".inprogress\") {\n        return true;",
+  "crate": "tools/nonos-install-mac",
+  "test": "disks_tests"
+ },
+ {
+  "name": "backup-of-tomorrow-counts",
+  "file": "tools/nonos-install-mac/src/disks.rs",
+  "old": "(0..=1).contains",
+  "new": "(-1..=1).contains",
+  "crate": "tools/nonos-install-mac",
+  "test": "disks_tests"
+ },
+ {
+  "name": "backup-of-two-days-counts",
+  "file": "tools/nonos-install-mac/src/disks.rs",
+  "old": "(0..=1).contains",
+  "new": "(0..=2).contains",
+  "crate": "tools/nonos-install-mac",
+  "test": "disks_tests"
+ },
+ {
+  "name": "backup-with-no-date-counts",
+  "file": "tools/nonos-install-mac/src/disks.rs",
+  "old": "num(2)) else { return false }",
+  "new": "num(2)) else { return true }",
+  "crate": "tools/nonos-install-mac",
+  "test": "disks_tests"
+ }
+]
