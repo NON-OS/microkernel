@@ -45,8 +45,12 @@ pub mod dchid_heard;
 pub mod dchid_pad;
 #[path = "../../../../src/arch/aarch64/apple/dchid_pump.rs"]
 pub mod dchid_pump;
+#[path = "../../../../src/arch/aarch64/apple/dchid_pump_clock.rs"]
+mod dchid_pump_clock;
 #[path = "../../../../src/arch/aarch64/apple/dchid_pump_route.rs"]
 mod dchid_pump_route;
+#[path = "../../../../src/arch/aarch64/apple/dchid_pump_take.rs"]
+mod dchid_pump_take;
 #[path = "../../../../src/arch/aarch64/apple/dchid_start.rs"]
 pub mod dchid_start;
 #[path = "../../../../src/arch/aarch64/apple/dchid_start_cmd.rs"]

@@ -254,7 +254,7 @@
  },
  {
   "name": "mtp-why-a-packet-taken-is-not-counted",
-  "file": "src/arch/aarch64/apple/dchid_pump.rs",
+  "file": "src/arch/aarch64/apple/dchid_pump_take.rs",
   "old": "self.taken = self.taken.saturating_add(1);",
   "new": "",
   "crate": "userland/apple_proofs",

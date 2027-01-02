@@ -53,5 +53,60 @@
   "args": [
    "--offline"
   ]
+ },
+ {
+  "name": "mtp-late-judged-before-the-fifo",
+  "file": "src/arch/aarch64/apple/dchid_pump.rs",
+  "old": "more || self.have != had",
+  "new": "false",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_late_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-late-only-a-whole-packet-counts",
+  "file": "src/arch/aarch64/apple/dchid_pump.rs",
+  "old": "more || self.have != had",
+  "new": "more",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_late_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-late-without-an-end",
+  "file": "src/arch/aarch64/apple/dchid_pump_clock.rs",
+  "old": "!came || now.saturating_sub(late) >= COMMAND_NS",
+  "new": "!came",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_late_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-late-ends-while-it-comes",
+  "file": "src/arch/aarch64/apple/dchid_pump_clock.rs",
+  "old": "!came || now.saturating_sub(late) >= COMMAND_NS",
+  "new": "!came || now.saturating_sub(self.from) >= 2 * COMMAND_NS",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_late_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-late-kept-for-the-next",
+  "file": "src/arch/aarch64/apple/dchid_pump_clock.rs",
+  "old": "*self = Clock { from: now, late: None };",
+  "new": "self.from = now;",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_late_tests",
+  "args": [
+   "--offline"
+  ]
  }
 ]

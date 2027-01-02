@@ -22,15 +22,16 @@
 //! (dchid_frame.rs): a reply closes the command it answers, an event goes
 //! to the start, a report to the caller. A packet refused is counted and
 //! dropped. A command has COMMAND_NS, the second of Linux, to go into the
-//! FIFO whole and as long from there to be answered, or it fails.
+//! FIFO whole and as long from there to be answered, or it fails, which is
+//! judged once the FIFO was read (dchid_pump_clock.rs).
 //! Pure over the channel registers and the clock of the caller.
 
 extern crate alloc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use super::dchid_frame::{rest_len, HDR_LEN};
-use super::dchid_pump_route::route;
+use super::dchid_frame::HDR_LEN;
+use super::dchid_pump_clock::Clock;
 use super::dchid_start::{Action, Start, StartError};
 use super::dockchannel::{Channel, ChannelRegs};
 
@@ -39,14 +40,14 @@ pub const PACKET_MAX: usize = HDR_LEN + 0xfffc + 4;
 pub const COMMAND_NS: u64 = 1_000_000_000;
 
 pub struct Pump {
-    rx: Vec<u8>,
-    have: usize,
+    pub(super) rx: Vec<u8>,
+    pub(super) have: usize,
     /// Bytes the packet being read needs in all; HDR_LEN until its header.
-    want: usize,
+    pub(super) want: usize,
     tx: [u8; 128],
     tx_len: usize,
     tx_sent: usize,
-    sent_at: u64,
+    clock: Clock,
     /// Packets refused: a header out of form or a wrong sum.
     pub refused: u32,
     /// Packets taken whole.
@@ -64,7 +65,7 @@ impl Default for Pump {
             tx: [0; 128],
             tx_len: 0,
             tx_sent: 0,
-            sent_at: 0,
+            clock: Clock::default(),
             refused: 0,
             taken: 0,
             stuck: false,
@@ -88,50 +89,38 @@ impl Pump {
         report: impl FnMut(u8, u8, &[u8]),
         action: impl FnMut(Action),
     ) -> Result<bool, StartError> {
+        self.give(ch, start, now)?;
+        let had = self.have;
+        let more = self.take(ch, start, report, action)?;
         // Also one the FIFO has not taken whole: it may never take the rest.
-        if start.waiting() && now.saturating_sub(self.sent_at) >= COMMAND_NS {
+        if start.waiting() && self.clock.over(now, more || self.have != had) {
             start.timed_out();
             self.stuck = self.tx_sent < self.tx_len;
+            self.give(ch, start, now)?;
         }
+        Ok(more)
+    }
+
+    /// What the FIFO takes now of the command being sent, or of the next.
+    fn give<R: ChannelRegs>(
+        &mut self,
+        ch: &Channel<R>,
+        start: &mut Start,
+        now: u64,
+    ) -> Result<(), StartError> {
         if self.tx_sent == self.tx_len {
             start.enable_again()?;
             if let Some(n) = start.next_command(&mut self.tx) {
-                (self.tx_len, self.tx_sent, self.sent_at) = (n, 0, now);
+                (self.tx_len, self.tx_sent) = (n, 0);
+                self.clock.start(now);
             }
         }
         let part = self.tx_sent < self.tx_len;
         self.tx_sent += ch.send(&self.tx[self.tx_sent..self.tx_len]);
         if part && self.tx_sent == self.tx_len {
-            self.sent_at = now;
+            self.clock.start(now);
         }
         self.stuck &= self.tx_sent < self.tx_len;
-        while self.have < self.want {
-            let got = ch.recv(&mut self.rx[self.have..self.want]);
-            if got == 0 {
-                return Ok(false);
-            }
-            self.have += got;
-            if self.have == HDR_LEN && self.want == HDR_LEN {
-                let hdr: [u8; HDR_LEN] = self.rx[..HDR_LEN].try_into().unwrap_or([0; HDR_LEN]);
-                match rest_len(&hdr) {
-                    Ok(rest) => self.want = HDR_LEN + rest,
-                    // The step ends here: a FIFO that reads as all ones
-                    // would hand out such headers for ever.
-                    Err(_) => {
-                        self.refused = self.refused.saturating_add(1);
-                        self.have = 0;
-                        return Ok(true);
-                    }
-                }
-            }
-        }
-        let n = self.have;
-        (self.have, self.want) = (0, HDR_LEN);
-        if route(&self.rx[..n], start, report, action)? {
-            self.taken = self.taken.saturating_add(1);
-            return Ok(true);
-        }
-        self.refused = self.refused.saturating_add(1);
-        Ok(true)
+        Ok(())
     }
 }

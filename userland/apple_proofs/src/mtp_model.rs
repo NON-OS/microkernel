@@ -51,6 +51,12 @@ impl Mtp {
     }
 
     fn packet(&mut self, ret: u8, channel: u8, seq: u8, iface: u8, flags: u8, data: &[u8]) {
+        self.put(ret, channel, seq, iface, flags, data);
+        self.step();
+    }
+
+    /// A packet in the FIFO, not looked at yet.
+    fn put(&mut self, ret: u8, channel: u8, seq: u8, iface: u8, flags: u8, data: &[u8]) {
         let len = (data.len() as u16).to_le_bytes();
         let mut body = vec![flags, 0, len[0], len[1], ret, 0, 0, 0];
         body.extend_from_slice(data);
@@ -62,7 +68,6 @@ impl Mtp {
         let sum = words.fold(0u32, u32::wrapping_add);
         p.extend((!sum).to_le_bytes());
         self.fifo.inbound.borrow_mut().extend(p);
-        self.step();
     }
 
     /// Steps until nothing waits; none may fail.
@@ -97,6 +102,22 @@ impl Mtp {
     /// Answer the command that is out; false when none is.
     pub fn answer(&mut self) -> bool {
         self.answer_with(0)
+    }
+
+    /// Answer the command that is out, behind `before`, with the next look only
+    /// `ns` later; the last `left` bytes come after that look.
+    pub fn answer_late(&mut self, before: &[&[u8]], ns: u64, left: usize) {
+        self.step();
+        let out = std::mem::take(&mut *self.fifo.out.borrow_mut());
+        let first = out[16];
+        before.iter().for_each(|d| self.put(0, CHANNEL_REPORT, 0, 0, 0, d));
+        self.put(0, CHANNEL_CMD, out[4], out[5], COMM_FLAGS, &[first]);
+        let there = self.fifo.inbound.borrow().len() - left;
+        let rest = self.fifo.inbound.borrow_mut().split_off(there);
+        self.now += ns;
+        self.step();
+        self.fifo.inbound.borrow_mut().extend(rest);
+        self.step();
     }
 
     /// The same, with `retcode`.
