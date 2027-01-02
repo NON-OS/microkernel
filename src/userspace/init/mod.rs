@@ -27,6 +27,8 @@ use instance_spawn::set_drain_priority as set_init_priority;
 mod spawn_plan;
 mod spawn_report;
 mod supervisor;
+#[cfg(feature = "nonos-capsule-driver-apple-hid")]
+pub(crate) use supervisor::gave_up;
 #[cfg(feature = "nonos-tool-selftest")]
 mod tool_runs;
 #[cfg(feature = "nonos-tool-selftest")]

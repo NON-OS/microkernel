@@ -55,6 +55,36 @@ pub(crate) fn watch(
     let Some(&name) = NAMES.iter().find(|n| **n == name) else {
         return;
     };
+    add(prefix, name, spawn_fn, state_fn);
+}
+
+/// Watch a driver that never ends on purpose, `name`, with at most
+/// `restarts` in a row. Any other driver ends when its device is absent, so
+/// none is in the list of watch_rule.rs.
+#[cfg(feature = "nonos-capsule-driver-apple-hid")]
+pub(crate) fn watch_driver(
+    prefix: &'static str,
+    name: &'static str,
+    restarts: u32,
+    spawn_fn: fn() -> Result<(), SpawnError>,
+    state_fn: fn() -> &'static CapsuleState,
+) {
+    state_fn().set_max_restarts(restarts);
+    add(prefix, name, spawn_fn, state_fn);
+}
+
+/// Whether the one of `state_fn` has used every restart and stays ended.
+#[cfg(feature = "nonos-capsule-driver-apple-hid")]
+pub(crate) fn gave_up(state_fn: fn() -> &'static CapsuleState) -> bool {
+    WATCHED.lock().iter().any(|w| w.gave_up && w.state_fn as usize == state_fn as usize)
+}
+
+fn add(
+    prefix: &'static str,
+    name: &'static str,
+    spawn_fn: fn() -> Result<(), SpawnError>,
+    state_fn: fn() -> &'static CapsuleState,
+) {
     let mut list = WATCHED.lock();
     if list.iter().any(|w| w.state_fn as usize == state_fn as usize) {
         return;

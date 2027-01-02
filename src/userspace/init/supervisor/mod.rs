@@ -28,3 +28,5 @@ mod watch_rule;
 
 pub(crate) use loop_impl::init_loop;
 pub(crate) use watch::watch;
+#[cfg(feature = "nonos-capsule-driver-apple-hid")]
+pub(crate) use watch::{gave_up, watch_driver};

@@ -20,5 +20,60 @@
   "args": [
    "--offline"
   ]
+ },
+ {
+  "name": "apple-hid-restarts-many",
+  "file": "src/userspace/init/spawn_plan/drivers_input.rs",
+  "old": "APPLE_HID_RESTARTS: u32 = 3;",
+  "new": "APPLE_HID_RESTARTS: u32 = 8;",
+  "crate": "userland/kernel_proofs",
+  "test": "supervisor_driver",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-hid-limit-not-set",
+  "file": "src/userspace/init/supervisor/watch.rs",
+  "old": "    state_fn().set_max_restarts(restarts);\n",
+  "new": "",
+  "crate": "userland/kernel_proofs",
+  "test": "supervisor_driver",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-hid-end-not-said",
+  "file": "src/arch/apple_keyboard.rs",
+  "old": ".or_else(ended)",
+  "new": "",
+  "crate": "userland/kernel_proofs",
+  "test": "supervisor_driver",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-hid-any-ended-service",
+  "file": "src/userspace/init/supervisor/watch.rs",
+  "old": "w.gave_up && w.state_fn as usize == state_fn as usize",
+  "new": "w.gave_up",
+  "crate": "userland/kernel_proofs",
+  "test": "supervisor_driver",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-hid-end-has-the-code-of-mtp",
+  "file": "src/arch/aarch64/apple/mtp_state_words.rs",
+  "old": "(K36)",
+  "new": "(K30)",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_state_tests",
+  "args": [
+   "--offline"
+  ]
  }
 ]

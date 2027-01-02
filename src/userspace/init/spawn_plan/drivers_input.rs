@@ -37,8 +37,13 @@ fn spawn_ps2_input() {
 #[cfg(not(feature = "nonos-capsule-driver-ps2-input"))]
 fn spawn_ps2_input() {}
 
+/// Restarts of the Apple keyboard driver in a row before it stays ended.
+#[cfg(feature = "nonos-capsule-driver-apple-hid")]
+const APPLE_HID_RESTARTS: u32 = 3;
+
 /// Started where the device tree describes MTP, up or not: the driver waits
-/// for its relay.
+/// for its relay. Started again when it ends: the kernel holds MTP, its DART
+/// and its buffers, so a new driver only reads the relay where it stands.
 #[cfg(feature = "nonos-capsule-driver-apple-hid")]
 fn spawn_apple_hid() {
     use crate::hardware::apple_hid_capsule as c;
@@ -47,7 +52,12 @@ fn spawn_apple_hid() {
         return;
     }
     let s = c::spawn_driver_apple_hid_capsule;
-    super::boot::capsule("DRIVER-APPLE-HID", "driver_apple_hid", s, c::shared_state);
+    let (prefix, name) = ("DRIVER-APPLE-HID", "driver_apple_hid");
+    super::boot::capsule(prefix, name, s, c::shared_state);
+    if c::shared_state().generation() != 0 {
+        let n = APPLE_HID_RESTARTS;
+        super::super::supervisor::watch_driver(prefix, name, n, s, c::shared_state);
+    }
 }
 
 #[cfg(not(feature = "nonos-capsule-driver-apple-hid"))]

@@ -35,7 +35,7 @@ frees its tables. A run whose unmap failed is never freed
 ([`coproc_memory.rs:131`](../../src/arch/aarch64/apple/coproc_memory.rs#L131 "kept")). The keyboard is then off until the next restart.
 
 The boot census shows this: its keyboard row is up once MTP enabled the keyboard,
-until then missing with one sentence and a code for the step ([`words`](../../src/arch/aarch64/apple/mtp_state_words.rs#L26 "words")).
+until then missing with one sentence and a code for the step ([`words`](../../src/arch/aarch64/apple/mtp_state_words.rs#L30 "words")).
 K0 to K5, K7 and K8 name what is waited for, K20 to K26 what stopped the start, K27 to K29 what
 a silent MTP had said, K30 to K33 how one that talked failed. K34 and K35 tell that the
 first stage left MTP out, unread or without its DART

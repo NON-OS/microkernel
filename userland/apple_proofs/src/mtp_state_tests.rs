@@ -9,7 +9,7 @@ use crate::apple::coproc_memory::CoprocMemory;
 use crate::apple::dchid_start::{Iface, Phase as Of};
 use crate::apple::mtp_bring_up::{BringUp, BringUpError, Came};
 use crate::apple::mtp_state::{Off, Reached};
-use crate::apple::mtp_state_words::{words, WORDS_MAX};
+use crate::apple::mtp_state_words::{words, DRIVER_ENDED, WORDS_MAX};
 use crate::apple::rtkit_session::SessionError;
 use crate::asc_mailbox_tests::Model;
 use crate::coproc_memory_tests::{Frames, Space, WINDOW};
@@ -108,4 +108,12 @@ fn a_crash_and_a_buffer_it_could_not_have_are_told_apart() {
     assert_eq!(off(SessionError::BadBuffer(1)), Off::Buffer);
     assert_eq!(off(SessionError::Stalled), Off::Refused);
     assert_eq!(Off::from(BringUpError::Timeout), Off::Timeout);
+}
+
+#[test]
+fn an_ended_driver_has_a_code_of_its_own_and_fits() {
+    assert!(DRIVER_ENDED.len() <= WORDS_MAX && DRIVER_ENDED.starts_with("built-in: "));
+    let steps = STEPS.iter().flat_map(|&r| [words(r, None), words(r, Some(Off::Timeout))]);
+    let ends = ENDS.iter().map(|&o| words(Reached::Running, Some(o)));
+    assert!(steps.chain(ends).flatten().all(|s| code(s) != code(DRIVER_ENDED)));
 }

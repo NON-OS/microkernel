@@ -26,6 +26,7 @@ mod service;
 mod state;
 mod windows;
 
+pub use super::mtp_state_words::DRIVER_ENDED;
 pub use described::{describe, describe_left_out, described, left_out};
 pub use run::RELAY;
 pub use service::step;

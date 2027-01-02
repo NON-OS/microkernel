@@ -1,7 +1,7 @@
 # When the built-in keyboard does not come up
 
 On an Apple Mac the keyboard row of the boot census is up, or missing with one
-sentence and a K code ([`mtp_state_words.rs:26`](../../src/arch/aarch64/apple/mtp_state_words.rs#L26 "words")). It is in the boot log as a `[CENSUS]`
+sentence and a K code ([`mtp_state_words.rs:30`](../../src/arch/aarch64/apple/mtp_state_words.rs#L30 "words")). It is in the boot log as a `[CENSUS]`
 line ([`run.rs:82`](../../src/hardware/boot_census/run.rs#L82 "say")) and in About, under System, Devices. Without a keyboard and a trackpad
 neither can be opened: note the code while the log is on the screen. The USB-C
 ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard helps.
@@ -27,6 +27,7 @@ ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard he
 | K33 | a command to MTP could not be queued | restart, then report |
 | K34 | the first stage could not read MTP in the tree of iBoot | report the macOS version |
 | K35 | the first stage kept no DART for MTP | report the `DARTs` lines of the stage |
+| K36 | MTP is up; the driver that reads it ended, and 3 restarts did not help | restart, then report the `DRIVER-APPLE-HID` lines |
 
 From K20 on the driver has given up until the next restart. A report needs the
 code, the lines named and the version of NONOS. The codes hold nothing of what

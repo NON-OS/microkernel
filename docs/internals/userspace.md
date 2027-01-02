@@ -41,7 +41,7 @@ flowchart LR
 
 `init_loop` ticks once every 1,000 ms: it polls the lifecycle registry, runs the watch, spawns late capsules and steps the boot census. Between ticks it serves window-instance spawns, installs and prove jobs, raising its own priority from `Low` to `Normal` only while such work is queued ([`src/userspace/init/supervisor/loop_impl.rs:25-62`](../../src/userspace/init/supervisor/loop_impl.rs#L25-L62 "init_loop")).
 
-Only names in `WATCHED` are restarted: 32 services, from `ramfs` and `vfs` through the network stack to `shield` and `acpi`. Drivers, apps, setup, the installer and the Linux personality are left out on purpose, as each ends by design ([`src/userspace/init/supervisor/watch_rule.rs:17-28`](../../src/userspace/init/supervisor/watch_rule.rs#L17-L28 "WATCHED")). The decision is a pure function:
+Only names in `WATCHED` are restarted: 32 services, from `ramfs` and `vfs` through the network stack to `shield` and `acpi`. Drivers, apps, setup, the installer and the Linux personality are left out on purpose, as each ends by design ([`src/userspace/init/supervisor/watch_rule.rs:17-28`](../../src/userspace/init/supervisor/watch_rule.rs#L17-L28 "WATCHED")). One driver is watched apart from the list, that of the built-in keyboard of an Apple Mac, which never ends on purpose: at most 3 restarts in a row, then its census row says K36 (`watch_driver`, [`src/userspace/init/supervisor/watch.rs:65`](../../src/userspace/init/supervisor/watch.rs#L65 "watch_driver")). The decision is a pure function:
 
 [`src/userspace/init/supervisor/watch_rule.rs:87-99`](../../src/userspace/init/supervisor/watch_rule.rs#L87-L99 "next")
 ```rust
@@ -60,7 +60,7 @@ pub(crate) fn next(alive: bool, started: bool, due: bool, spent: bool, dead_for:
 }
 ```
 
-`due` is `CapsuleState::should_respawn` (8 restarts, 2,000 ms debounce by default, see [services](services.md#lifecycle)), and `SETTLE_MS` is 1,000 ms ([`src/userspace/init/supervisor/watch_rule.rs:71`](../../src/userspace/init/supervisor/watch_rule.rs#L71 "SETTLE_MS")). `watch::tick` clones the `WATCHED` list and drops its lock before it restarts anything, so a spawn never runs under it ([`src/userspace/init/supervisor/watch.rs:58-60`](../../src/userspace/init/supervisor/watch.rs#L58-L60 "clone")).
+`due` is `CapsuleState::should_respawn` (8 restarts, 2,000 ms debounce by default, see [services](services.md#lifecycle)), and `SETTLE_MS` is 1,000 ms ([`src/userspace/init/supervisor/watch_rule.rs:74`](../../src/userspace/init/supervisor/watch_rule.rs#L74 "SETTLE_MS")). `watch::tick` clones the `WATCHED` list and drops its lock before it restarts anything, so a spawn never runs under it ([`src/userspace/init/supervisor/watch.rs:58-60`](../../src/userspace/init/supervisor/watch.rs#L58-L60 "clone")).
 
 ## Interfaces
 
@@ -68,7 +68,7 @@ pub(crate) fn next(alive: bool, started: bool, due: bool, spent: bool, dead_for:
 |---|---|---|
 | `run_init` | [`src/userspace/init/entry.rs:21`](../../src/userspace/init/entry.rs#L21 "run_init") | The fixed-order bring-up, then the loop; re-exported at [`src/userspace/mod.rs:86`](../../src/userspace/mod.rs#L86 "run_init"). |
 | `spawn_ramfs` ... `spawn_market` | [`src/userspace/init/spawn_plan/orchestrator.rs:17`](../../src/userspace/init/spawn_plan/orchestrator.rs#L17 "spawn_ramfs") | The stages; `spawn_apps` is in `app_orchestrator.rs`. |
-| `watch` / `tick` | [`src/userspace/init/supervisor/watch.rs:42`](../../src/userspace/init/supervisor/watch.rs#L42 "watch") / [`:58`](../../src/userspace/init/supervisor/watch.rs#L58 "tick") | Watch a core service; restart or give up. |
+| `watch` / `tick` | [`src/userspace/init/supervisor/watch.rs:46`](../../src/userspace/init/supervisor/watch.rs#L46 "watch") / [`:103`](../../src/userspace/init/supervisor/watch.rs#L103 "tick") | Watch a core service; restart or give up. |
 | `restart` | [`src/userspace/init/capsule_boot/run.rs:71`](../../src/userspace/init/capsule_boot/run.rs#L71 "restart") | Spawn a watched service again. |
 | `request` | [`src/userspace/init/instance_spawn/request.rs:39`](../../src/userspace/init/instance_spawn/request.rs#L39 "request") | Queue a runtime app spawn for init to serve. |
 

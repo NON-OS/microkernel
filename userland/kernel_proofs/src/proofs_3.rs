@@ -56,6 +56,7 @@ mod registry_fold_tests;
 mod registry_set_tests;
 #[path = "service_policy_tests.rs"]
 mod service_policy_tests;
+mod supervisor_driver_tests;
 #[path = "supervisor_tests.rs"]
 mod supervisor_tests;
 #[path = "surface_unmap/mod.rs"]

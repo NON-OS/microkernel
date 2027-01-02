@@ -22,6 +22,10 @@ use super::mtp_state::{Off, Reached};
 /// The longest sentence: what About shows of a census reason.
 pub const WORDS_MAX: usize = 87;
 
+/// MTP is up and the process that reads its keys ended once too often.
+pub const DRIVER_ENDED: &str =
+    "built-in: its driver ended too often, off until the next restart (K36)";
+
 /// None once the keyboard is enabled.
 pub fn words(reached: Reached, off: Option<Off>) -> Option<&'static str> {
     let Some(off) = off else { return waiting(reached) };
