@@ -5,8 +5,8 @@ before the code. They come from the device tree of macOS 26.7.3 (25G342)
 and from what its USB driver does, read on the reference machine on
 2027-01-01; the tunable values come from the running macOS 26.6 (25G72).
 No driver uses them yet, and none of it has been tried on an M5 by NØNOS.
-A point marked *inferred* is a conclusion: no register is written from one
-before it is confirmed.
+A point marked *inferred* is a conclusion, and no register is written from
+one. Earlier chips, and how a wrong order kills a port: [usb-sources.md](usb-sources.md).
 
 ## Windows
 
@@ -122,4 +122,4 @@ port.
 - Who sets up the USB 2 repeater: macOS attaches no driver here to the
   kind in `usb-repeater`, so most likely the port controller firmware. If
   the PHY clock runs and no device is seen, it is the first suspect.
-- The registers of the power domains, which the power manager node gives.
+- Where the clock counter is: E here, [another window on the M4](usb-sources.md#conflicts-that-are-open).

@@ -87,6 +87,8 @@ The M5 rows of 0.9.4, with the status words of [m5.md](../release/0.9.4/m5.md) (
 | [power-domains.md](power-domains.md) | The power domains behind a device: read from the Apple tree and printed, none switched |
 | [firmware.md](firmware.md) | Firmware read from the macOS of the user at install, its manifest, and the check at boot |
 | [input.md](input.md) | The keyboard and trackpad: MTP and the DockChannel that carries HID |
+| [usb-ports.md](usb-ports.md) | The USB-C ports: windows, the order macOS starts them in, and the port controllers |
+| [usb-sources.md](usb-sources.md) | What public sources say of the same ports on M1 to M4, chip by chip, and where the M5 differs |
 | [sme.md](sme.md) | SME for tasks: per-task state, lazy opening, switches, TPIDR2_EL0, signals, exec and power-down |
 | [m5-decode.md](m5-decode.md) | Tide prompt and decode rates on the M5 under macOS, SME class included, beside llama.cpp CPU and Metal builds |
 
