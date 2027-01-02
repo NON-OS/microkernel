@@ -353,10 +353,28 @@ fn an_engine_that_holds_fewer_sessions_is_said_with_its_figure() {
     assert_eq!(g.code, 0);
 }
 
+/// The plans the 1.5B model gives for "add two numbers": a test without
+/// unittest, then a file the interpreter has a module for.
 #[test]
-fn a_planner_that_gives_no_plan_twice_ends_the_goal_before_it_starts() {
+fn a_planner_told_two_faults_one_at_a_time_still_gives_a_plan() {
+    let bare = PLAN_ONE.replace("import unittest\n", "").replace("unittest.TestCase", "object");
+    let maths = PLAN_ONE.replace("calc", "math");
     let model = Model {
-        plans: [Ok("nothing".into()), Ok("still nothing".into())].into(),
+        plans: [Ok(bare), Ok(maths), Ok(PLAN_ONE.into())].into(),
+        files: files(&[("calc.py", &[RIGHT])]),
+        ..Model::default()
+    };
+    let g = run("plans", model, Some("yes"));
+    assert!(g.out.contains("the plan was refused: test_calc.py has no unittest test"), "{}", g.out);
+    assert!(g.out.contains("the plan was refused: Python has a module named math"), "{}", g.out);
+    assert!(g.model.asked[2].contains("give the file another name"));
+    assert_eq!(g.code, 0, "{}", g.out);
+}
+
+#[test]
+fn a_planner_that_never_gives_a_plan_ends_the_goal_before_it_starts() {
+    let model = Model {
+        plans: [Ok("nothing".into()), Ok("still nothing".into()), Ok("no".into())].into(),
         ..Model::default()
     };
     let g = run("noplan", model, Some("yes"));

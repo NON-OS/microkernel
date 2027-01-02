@@ -102,5 +102,13 @@
   "new": "crate::py_names::taken(stem)",
   "crate": "userland/agent_run",
   "test": "a_name_of_python_is_free_in_another_language"
+ },
+ {
+  "name": "a-goal-given-two-plans",
+  "file": "userland/agent_run/src/plan.rs",
+  "old": "pub const PLANS_MAX: usize = 3;",
+  "new": "pub const PLANS_MAX: usize = 2;",
+  "crate": "userland/tool_agent",
+  "test": "a_planner_told_two_faults_one_at_a_time_still_gives_a_plan"
  }
 ]

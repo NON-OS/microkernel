@@ -17,8 +17,9 @@
 //! The planner: the goal of the person in, one or two tasks out, each a target
 //! file and the sealed test that proves it, written by the model and shown
 //! to the person before any code is asked for. A plan the run cannot hold
-//! to is refused by name, never mended: the planner is asked once more with
-//! the reason, and a second refusal ends the run before it starts.
+//! to is refused by name, never mended: the planner is asked again with the
+//! reason, and a refusal of the last of its plans ends the run before it
+//! starts.
 //!
 //! A task may use the file of the task before it (`TASK main.rs USES
 //! calc.rs`): a program and the library it calls. Its run waits until that
@@ -34,6 +35,10 @@ use crate::sealed::{normal, Sealed};
 
 /// The most tasks one goal is split into.
 pub const TASKS_MAX: usize = 2;
+
+/// The plans one goal is given. Each refusal names one reason, and a small
+/// model mends one at a time.
+pub const PLANS_MAX: usize = 3;
 
 /// One task of a plan: the file the coder writes and its sealed test, and
 /// the file of an earlier task it uses, when it uses one.

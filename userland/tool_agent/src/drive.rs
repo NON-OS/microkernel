@@ -100,8 +100,8 @@ pub fn is_yes(line: &str) -> bool {
     matches!(line.trim().to_ascii_lowercase().as_str(), "y" | "yes")
 }
 
-/// The tasks of `goal`, the planner asked again once with the reason a plan
-/// was refused; or why there are none.
+/// The tasks of `goal`, the planner asked up to `plan::PLANS_MAX` times, each
+/// time with the reason the last plan was refused; or why there are none.
 pub fn plan_of<W: Write>(
     goal: &str,
     coder: &mut dyn Coder,
@@ -118,7 +118,7 @@ pub fn plan_in<W: Write>(
     out: &mut Printer<W>,
 ) -> Result<Vec<Task>, String> {
     let mut refused: Option<String> = None;
-    for _ in 0..2 {
+    for _ in 0..plan::PLANS_MAX {
         out.line(Role::Planner.name(), &format!("plans the goal: {goal}"));
         let ask = plan::ask_in(lang, goal, refused.as_deref());
         let answer = coder
