@@ -42,21 +42,23 @@ pub(super) fn verify_kernel_self_attestation(
         }
         return;
     }
-    if result.native_path && !cfg!(feature = "dev-attest") {
-        log_error("kernel_verify", "native kernel membership requires a release proof");
-        return;
-    }
-    if !result.native_path && !trailer.starts_with(&nonos_attest_path::MAGIC_V4) {
-        log_error("kernel_verify", "kernel membership trailer format is not recognized");
+    let v4 = trailer.starts_with(&nonos_attest_path::MAGIC_V4);
+    if !KernelProof::checks(result.native_path, v4, cfg!(feature = "dev-attest")) {
+        let why = if result.native_path {
+            "native kernel membership requires a release proof"
+        } else {
+            "kernel membership trailer format is not recognized"
+        };
+        log_error("kernel_verify", why);
         return;
     }
     if super::self_attest::verify_kernel_self_attestation(parsed.kernel_bytes, trailer) {
-        let (proof, verdict) = if result.native_path {
-            (KernelProof::PathOnly, "development kernel: native path verified, no STARK proof")
+        result.proof = KernelProof::verified(result.native_path);
+        let verdict = if result.native_path {
+            "development kernel: native path verified, no STARK proof"
         } else {
-            (KernelProof::Stark, "kernel self-attestation path and STARK verified")
+            "kernel self-attestation path and STARK verified"
         };
-        result.proof = proof;
         log_info("kernel_verify", verdict);
     } else {
         log_error("kernel_verify", "kernel self-attestation FAILED");

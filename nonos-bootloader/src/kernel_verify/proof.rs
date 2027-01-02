@@ -41,6 +41,25 @@ impl KernelProof {
         }
     }
 
+    /// Whether a trailer is checked at all: a native path (v5) only by a
+    /// development loader, a STARK trailer (v4) by every loader.
+    pub const fn checks(native: bool, v4: bool, dev: bool) -> bool {
+        if native {
+            dev
+        } else {
+            v4
+        }
+    }
+
+    /// What a checked trailer that verified is taken as.
+    pub const fn verified(native: bool) -> Self {
+        if native {
+            Self::PathOnly
+        } else {
+            Self::Stark
+        }
+    }
+
     /// In `zk.proof` of the hand-off, as the kernel reads it
     /// (src/boot/handoff/types/proof_said.rs).
     pub const fn handed(self) -> u8 {

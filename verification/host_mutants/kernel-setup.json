@@ -728,6 +728,22 @@
   "test": "setup_tests::raise"
  },
  {
+  "name": "release-loader-checks-a-native-path",
+  "file": "nonos-bootloader/src/kernel_verify/proof.rs",
+  "old": "        if native {\n            dev\n",
+  "new": "        if native {\n            true\n",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "kernel_verify::trailer_tests"
+ },
+ {
+  "name": "unknown-kernel-trailer-checked",
+  "file": "nonos-bootloader/src/kernel_verify/proof.rs",
+  "old": "        } else {\n            v4\n",
+  "new": "        } else {\n            true\n",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "kernel_verify::trailer_tests"
+ },
+ {
   "name": "refusal-sends-back-to-the-menu-entry",
   "file": "nonos-bootloader/src/display/boot/refusal/advice.rs",
   "old": "r if raised && r == FIRMWARE => SAVED_POLICY",

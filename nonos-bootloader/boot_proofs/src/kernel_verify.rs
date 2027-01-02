@@ -20,3 +20,7 @@
 mod proof;
 
 pub use proof::KernelProof;
+
+#[cfg(test)]
+#[path = "kernel_trailer_tests.rs"]
+mod trailer_tests;
