@@ -59,7 +59,7 @@ class Machine:
 
     def read(self, case):
         reads = {1: [CREATED], 3: [CREATED], 4: [rs.DEPOSIT], 6: [rs.DEPOSIT],
-                 11: [rs.DEPOSIT]}
+                 10: [rs.DEPOSIT], 15: [rs.SECOND_SETTLE]}
         self.heard.reads.extend(reads.get(case, []))
 
     def leave(self, case, w):
@@ -79,7 +79,7 @@ class Steps(unittest.TestCase):
     def test_every_case_has_steps_or_a_reason(self):
         for c in cases.CASES:
             step = rs.STEPS[c["case"]]
-            self.assertTrue(step.get("steps") and step.get("proof") or step.get("cannot")
+            self.assertTrue(step.get("steps") and step.get("proof")
                             or step.get("not_here"), c["case"])
         self.assertEqual(set(rs.STEPS), {c["case"] for c in cases.CASES})
 
@@ -145,9 +145,12 @@ class Waits(unittest.TestCase):
         self.assertTrue(row.reviewed(w, 0, 3, slept.append))
 
     def test_each_hold_of_a_pool_call_waits_for_its_review(self):
-        for name in ("deposit into the pool", "withdraw"):
+        for name in ("deposit into the pool", "withdraw", "the second wallet receives it",
+                     "private send to a second wallet, from the settle account"):
             steps = rs.STEPS[name]["steps"]
-            holds = [i for i, s in enumerate(steps) if s.startswith("hold:")]
+            # A removal is held with its button focused, and reviews nothing.
+            holds = [i for i, s in enumerate(steps)
+                     if s.startswith("hold:") and steps[i - 2] != "key:left"]
             self.assertTrue(holds, name)
             for i in holds:
                 before = steps[:i]
@@ -309,11 +312,11 @@ class Walking(unittest.TestCase):
         self.assertEqual(v["deposit into the pool"], "FAIL")
         self.assertIn("0 deposits from", said["deposit into the pool"])
         self.assertEqual(v["withdraw"], "FAIL")
-        self.assertIn("0 settles from the settle account", said["withdraw"])
+        self.assertIn(f"0 settles from {rs.SETTLE}", said["withdraw"])
         for name in ("private send to a second wallet, from the settle account",
                      "the second wallet receives it"):
             self.assertEqual(v[name], "FAIL")
-            self.assertIn("its own backup", said[name])
+            self.assertIn("0 settles from", said[name])
         self.assertEqual(v["two nodes that disagree"], "NOT RUN")
         self.assertTrue(relay.up and relay.delay == 0.0, "the node put back after each case")
         self.assertIn("evm_setAutomine", calls)
@@ -444,12 +447,49 @@ class Pool(unittest.TestCase):
 
     def test_a_withdrawal_passes_only_when_the_third_account_holds_its_amount_more(self):
         settle = (rs.SETTLE, 101, (self.POOL, 0, rs.SETTLE_CALL + "00", True, 1))
-        w, patched = self.walk_with([settle], {"0x64": 0, "latest": 10**15})
+        w, patched = self.walk_with([settle], {"0x64": 7, "latest": 3 * 10**15 + 7})
         with patched:
             self.assertEqual(rs.proof_withdraw(w, (0, 0), 100, "")[0], "PASS")
         w, patched = self.walk_with([settle], {"0x64": 0, "latest": 0})
         with patched:
             self.assertEqual(rs.proof_withdraw(w, (0, 0), 100, "")[0], "FAIL")
+
+    def test_all_of_the_deposit_leaves_the_pool_before_its_wallet_is_removed(self):
+        self.assertEqual(rs.PAID_IN, rs.SENT_ON + rs.TAKEN_OUT)
+        names = [c["case"] for c in cases.CASES]
+        second = names.index("the second wallet receives it")
+        for name in ("private send to a second wallet, from the settle account", "withdraw",
+                     "stuck payment and its replacement"):
+            self.assertLess(names.index(name), second, name)
+
+    def test_a_private_send_is_one_settle_that_ran(self):
+        settle = (rs.SETTLE, 101, (self.POOL, 0, rs.SETTLE_CALL + "00", True, 1))
+        reverted = (rs.SETTLE, 101, (self.POOL, 0, rs.SETTLE_CALL + "00", False, 1))
+        for sent, verdict in (([settle], "PASS"), ([], "FAIL"), ([reverted], "FAIL"),
+                              ([settle, settle], "FAIL")):
+            w, patched = self.walk_with(sent)
+            with patched:
+                self.assertEqual(rs.proof_private_send(w, (0, 0), 100, "")[0], verdict, sent)
+
+    def test_the_second_wallet_is_judged_by_what_it_takes_out_itself(self):
+        def judged(account=rs.SECOND_SETTLE, got=2 * 10**15, reads=(), marks=2):
+            settle = (account, 101, (self.POOL, 0, rs.SETTLE_CALL + "00", True, 0))
+            w, patched = self.walk_with([settle], {"0x64": 0, "latest": got})
+            w.heard.reads[:] = list(reads)
+            w.marks = [(len(reads), 0, 0)] * marks
+            with patched:
+                return rs.proof_second(w, (0, 0), 100, "")[0]
+        self.assertEqual(judged(), "PASS")
+        self.assertEqual(judged(account=rs.SETTLE), "FAIL", "the first wallet paid it")
+        self.assertEqual(judged(got=10**15), "FAIL", "another amount")
+        self.assertEqual(judged(reads=[rs.SECOND_SETTLE]), "FAIL", "opened before the first was removed")
+        self.assertEqual(judged(marks=1), "FAIL", "never got past the removal")
+
+    def test_the_wallet_of_the_words_is_removed_by_its_words(self):
+        steps = rs.STEPS["the second wallet receives it"]["steps"]
+        typed = [s for s in steps if s.startswith("type:")]
+        self.assertEqual(typed[:2], [f"type:{rs.WORDS}", f"type:{rs.SECOND_WORDS}"])
+        self.assertEqual(len([s for s in steps if s.startswith("hold:")]), 3)
 
     def test_a_fork_without_the_pool_or_with_short_holders_is_red_before_any_machine(self):
         def fork_with(code, nox, usdc):
@@ -459,14 +499,14 @@ class Pool(unittest.TestCase):
                 held = nox if params[0]["to"] == row.image.NOX else usdc
                 return hex(held)
             return mock.patch.object(row.image, "rpc", rpc)
-        enough = (2 * row.FUND_NOX, 2 * row.FUND_USDC)
+        enough = (3 * row.FUND_NOX, 3 * row.FUND_USDC)
         with fork_with("0x6080", *enough):
             self.assertIsNone(row.ready())
         with fork_with("0x", *enough):
             self.assertIn("no code at the pool", row.ready())
-        with fork_with("0x6080", 2 * row.FUND_NOX - 1, 2 * row.FUND_USDC):
+        with fork_with("0x6080", 3 * row.FUND_NOX - 1, 3 * row.FUND_USDC):
             self.assertIn("NOX holder", row.ready())
-        with fork_with("0x6080", 2 * row.FUND_NOX, 0):
+        with fork_with("0x6080", 3 * row.FUND_NOX, 0):
             self.assertIn("USDC holder", row.ready())
 
     def test_a_fund_payment_that_does_not_run_is_said_as_the_forks(self):

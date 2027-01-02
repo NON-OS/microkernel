@@ -1,0 +1,57 @@
+[
+ {
+  "name": "a-settle-that-reverted-is-taken",
+  "file": "tools/wallet_e2e/row_steps.py",
+  "old": "    if len(calls) != 1 or not calls[0][1]:\n        return f\"{len(calls)} settles from {account}\"",
+  "new": "    if len(calls) != 1:\n        return f\"{len(calls)} settles from {account}\"",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "any-amount-reaches-the-payee",
+  "file": "tools/wallet_e2e/row_steps.py",
+  "old": "    if after - before != milli * 10**15:",
+  "new": "    if after <= before:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "the-second-wallet-opened-too-early",
+  "file": "tools/wallet_e2e/row_steps.py",
+  "old": "    if len(walk.marks) < 2 or SECOND_SETTLE in walk.heard.reads[:walk.marks[1][0]]:",
+  "new": "    if len(walk.marks) < 2:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "the-first-wallet-takes-it-out",
+  "file": "tools/wallet_e2e/row_steps.py",
+  "old": "    why = settled(walk, SECOND_SETTLE, block, FOURTH, SENT_ON)",
+  "new": "    why = settled(walk, SETTLE, block, FOURTH, SENT_ON)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "a-note-left-behind",
+  "file": "tools/wallet_e2e/row_steps.py",
+  "old": "PAID_IN, SENT_ON, TAKEN_OUT = 5, 2, 3",
+  "new": "PAID_IN, SENT_ON, TAKEN_OUT = 5, 2, 2",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ }
+]

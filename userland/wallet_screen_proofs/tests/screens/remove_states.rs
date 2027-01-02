@@ -53,7 +53,7 @@ const WORDS: &str = "abandon abandon abandon abandon abandon abandon abandon aba
     abandon abandon about";
 
 /// Nothing under way, and everything read.
-fn settled() -> State {
+pub fn settled() -> State {
     let mut s = routed(opened(VIEW_REMOVE));
     s.acct.words = WORDS_HELD;
     s.broadcast.sent.list.clear();

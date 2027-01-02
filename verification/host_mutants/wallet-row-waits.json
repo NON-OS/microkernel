@@ -68,8 +68,8 @@
  {
   "name": "withdrawal-held-before-its-review",
   "file": "tools/wallet_e2e/row_steps.py",
-  "old": "\"then:job pool prove: done:900\",\n                  *REVIEWED, *held(\"withdraw-held\")",
-  "new": "\"then:job pool prove: done:900\",\n                  *held(\"withdraw-held\")",
+  "old": "\"then:job pool prove: done:900\", *REVIEWED, *held(shot)",
+  "new": "\"then:job pool prove: done:900\", *held(shot)",
   "cmd": [
    "sh",
    "-c",

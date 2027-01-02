@@ -87,12 +87,6 @@ CASES = [
         "image": "the proof made in the shield capsule and the settle signed by account 1",
     },
     {
-        "case": "the second wallet receives it",
-        "tests": [("proofs", "landed_tests"), ("proofs", "shield_pool_view")],
-        "fork": ["shield"],
-        "image": "the second wallet's shield scanning the pool's records",
-    },
-    {
         "case": "withdraw",
         "tests": [("proofs", "withdrawal_refusal"), ("proofs", "shield_pool_spend_check")],
         "fork": ["shield"],
@@ -122,6 +116,12 @@ CASES = [
         "case": "stuck payment and its replacement",
         "tests": [("proofs", "sent_fate"), ("proofs", "sent_nonce")],
         "image": "a payment held in a node's pool and another one taking its nonce",
+    },
+    {
+        "case": "the second wallet receives it",
+        "tests": [("proofs", "landed_tests"), ("proofs", "shield_pool_view")],
+        "fork": ["shield"],
+        "image": "the second wallet's shield scanning the pool's records",
     },
     {
         "case": "fee rise between review and send",

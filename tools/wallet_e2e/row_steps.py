@@ -39,6 +39,7 @@ nonos_hd/tests/lonewolf_accounts.rs pins. Every payment goes to anvil
 development accounts on the fork."""
 
 import re
+from pathlib import Path
 
 import row_node
 
@@ -70,13 +71,19 @@ THIRD = "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
 # pool_spend_check.rs): a deposit pays, an insert, a private send and a
 # withdrawal settle.
 PAY, SETTLE_CALL = "0xea3fd77a", "0x1d521d84"
-# The second wallet of a private send is the second published phrase on
-# this image; the row's remove proves a wallet by its backup password
-# (remove/press.rs), and the one backup on /data is of WORDS.
-SECOND_WALLET = ("the row would restore the second published phrase on this image and remove "
-                 "it again, and its remove proves a wallet by the password of its own backup "
-                 "(remove/press.rs), which only WORDS has on /data: walked by a person with "
-                 "image.py")
+# The second wallet of a private send: the second phrase of the same file, its
+# settle account, and the nox1 address the shield gives its words
+# (capsule_shield ops/pool_address_test.rs). What it holds goes to the
+# fourth anvil development account.
+SECOND_WORDS = ("strong water nest spy ocean charge coast clog kitchen gentle monkey able legend "
+                "glue memory social fame lecture sight liar hood blame banner struggle")
+SECOND_SETTLE = "0x9a03fc454b32d303a89da420369815ca415d03a2"
+SECOND_NOX1 = (Path(__file__).resolve().parents[2]
+               / "userland/wallet_proofs/fixtures/nox1-second-phrase.txt").read_text().strip()
+FOURTH = "0x90f79bf6eb2c4f870365e785982e1f101e93b906"
+# The deposit, in thousandths of an ETH, and where all of it goes: a wallet
+# with a note left in the pool is not removed (remove/unsettled.rs).
+PAID_IN, SENT_ON, TAKEN_OUT = 5, 2, 3
 
 
 def press(n):
@@ -179,8 +186,12 @@ def pay_form(to, amount, asset=0):
 # to ask, the second falls on the first screen, whose form Esc leaves.
 HOLD_REMOVE = ["key:pgdn", "wait:2", "key:tab", "key:left", "key:left", "wait:3",
                "hold:ret:2500", "wait:20"]
-REMOVE = [QUIET, *press(7), "key:pgdn", "wait:2", *last(), *last(1), f"type:{PASSWORD}",
-          "key:ret", "wait:150", *HOLD_REMOVE, *HOLD_REMOVE, "key:esc", "wait:10"]
+TO_REMOVE = [QUIET, *press(7), "key:pgdn", "wait:2", *last()]
+GONE = [*HOLD_REMOVE, *HOLD_REMOVE, "key:esc", "wait:10"]
+REMOVE = [*TO_REMOVE, *last(1), f"type:{PASSWORD}", "key:ret", "wait:150", *GONE]
+# A wallet with no backup on this computer is proved by its words, typed on
+# the same screen.
+REMOVE_BY_WORDS = [*TO_REMOVE, f"type:{WORDS}", "key:ret", "wait:10", *GONE]
 
 
 def read_after(walk, at):
@@ -314,30 +325,73 @@ def pool_calls(walk, account, block, selector):
             if t[0] == pool and t[2].lower().startswith(selector)]
 
 
+def eth(milli):
+    """Thousandths of an ETH as a person types them."""
+    return f"0.{milli:03}"
+
+
+def spend(to, milli, shot):
+    """A form of the pool filled, proved, reviewed and signed, to the reading
+    that follows it."""
+    return [f"type:{to}", "key:tab", *EMPTY, f"type:{eth(milli)}", MARK, "key:ret",
+            "then:job pool prove: done:900", *REVIEWED, *held(shot), *CONFIRMED]
+
+
 def proof_deposit(walk, mark, block, text):
     paid = pool_calls(walk, DEPOSIT, block, PAY)
-    if len(paid) != 1 or paid[0] != (5 * 10**15, True):
+    if len(paid) != 1 or paid[0] != (PAID_IN * 10**15, True):
         return "FAIL", f"{len(paid)} deposits from {DEPOSIT} to the pool, {paid[:1]}"
     inserted = pool_calls(walk, SETTLE, block, SETTLE_CALL)
     if len(inserted) != 1 or not inserted[0][1]:
         return "FAIL", f"the deposit ran, and {len(inserted)} inserts from the settle account"
-    return "PASS", "0.005 ETH paid into the pool from the deposit account, inserted by the settle account"
+    return "PASS", f"{eth(PAID_IN)} ETH paid into the pool from the deposit account, " \
+                   "inserted by the settle account"
+
+
+def settled(walk, account, block, to=None, milli=0):
+    """Why the case is not the one settle of `account` that ran, or that it
+    did not pay `milli` thousandths of an ETH to `to`; None when it is."""
+    calls = pool_calls(walk, account, block, SETTLE_CALL)
+    if len(calls) != 1 or not calls[0][1]:
+        return f"{len(calls)} settles from {account}"
+    if to is None:
+        return None
+    before, after = (int(row_node.rpc(walk.port, "eth_getBalance", to, at) or "0x0", 16)
+                     for at in (hex(block), "latest"))
+    if after - before != milli * 10**15:
+        return f"{to} holds {after - before} wei more, not {milli} * 10**15"
+    return None
+
+
+def proof_private_send(walk, mark, block, text):
+    why = settled(walk, SETTLE, block)
+    if why:
+        return "FAIL", f"{why} for the private send"
+    return "PASS", f"{eth(SENT_ON)} ETH sent inside the pool to the second phrase, " \
+                   "settled by the settle account"
+
+
+def proof_second(walk, mark, block, text):
+    if len(walk.marks) < 2 or SECOND_SETTLE in walk.heard.reads[:walk.marks[1][0]]:
+        return "FAIL", "the second phrase was opened before the first wallet was removed"
+    why = settled(walk, SECOND_SETTLE, block, FOURTH, SENT_ON)
+    if why:
+        return "FAIL", f"{why} for what the second wallet received"
+    return "PASS", f"the second phrase found {eth(SENT_ON)} ETH in the pool and withdrew it to the " \
+                   "fourth account"
 
 
 def proof_withdraw(walk, mark, block, text):
-    settled = pool_calls(walk, SETTLE, block, SETTLE_CALL)
-    if len(settled) != 1 or not settled[0][1]:
-        return "FAIL", f"{len(settled)} settles from the settle account for the withdrawal"
-    before = int(row_node.rpc(walk.port, "eth_getBalance", THIRD, hex(block)) or "0x0", 16)
-    after = int(row_node.rpc(walk.port, "eth_getBalance", THIRD, "latest") or "0x0", 16)
-    if after - before != 10**15:
-        return "FAIL", f"the third account holds {after - before} wei more, not 10**15"
-    return "PASS", "0.001 ETH withdrawn from the pool to the third account, settled by the settle account"
+    why = settled(walk, SETTLE, block, THIRD, TAKEN_OUT)
+    if why:
+        return "FAIL", f"{why} for the withdrawal"
+    return "PASS", f"{eth(TAKEN_OUT)} ETH withdrawn from the pool to the third account, " \
+                   "settled by the settle account"
 
 
 def funded(walk):
     """The accounts a case of `fund` pays into."""
-    return [DEPOSIT, SETTLE]
+    return [DEPOSIT, SETTLE, SECOND_SETTLE]
 
 
 NOT_HERE = "walked by a person with image.py"
@@ -375,18 +429,18 @@ STEPS = {
         "proof": proof_send,
     },
     "deposit into the pool": {
-        "steps": [*PRIVATE, *NOTES, *press(8), *EMPTY, "type:0.005", MARK, "key:ret",
+        "steps": [*PRIVATE, *NOTES, *press(8), *EMPTY, f"type:{eth(PAID_IN)}", MARK, "key:ret",
                   "then:job pool deposit: done:600", *REVIEWED, *held("deposit-held"), *CONFIRMED,
                   MARK, *press(8), "then:job pool prove: done:900", *REVIEWED, *held(),
                   *CONFIRMED],
         "proof": proof_deposit,
     },
-    "private send to a second wallet, from the settle account": {"cannot": SECOND_WALLET},
-    "the second wallet receives it": {"cannot": SECOND_WALLET},
+    "private send to a second wallet, from the settle account": {
+        "steps": ["key:esc", "wait:2", *NOTES, *press(4), *spend(SECOND_NOX1, SENT_ON, "send-held")],
+        "proof": proof_private_send,
+    },
     "withdraw": {
-        "steps": ["key:esc", "wait:2", *NOTES, *press(9), f"type:{THIRD}", "key:tab",
-                  *EMPTY, "type:0.001", MARK, "key:ret", "then:job pool prove: done:900",
-                  *REVIEWED, *held("withdraw-held"), *CONFIRMED],
+        "steps": ["key:esc", "wait:2", *NOTES, *press(9), *spend(THIRD, TAKEN_OUT, "withdraw-held")],
         "proof": proof_withdraw,
     },
     "Activity on both sides after a restart": {
@@ -409,6 +463,12 @@ STEPS = {
         "node": "stall",
         "steps": [*pay_form(PAYEE, "0.001"), "wait:30", *pay_form(PAYEE, "0.001"), "wait:30"],
         "proof": proof_stuck,
+    },
+    "the second wallet receives it": {
+        "steps": ["key:esc", "wait:180", *press(0), *REMOVE_BY_WORDS, MARK, "wait:10", MARK,
+                  *press(1), f"type:{SECOND_WORDS}", "key:ret", "wait:15", *DEV_CHAIN, *NOTES,
+                  *press(9), *spend(FOURTH, SENT_ON, "second-held")],
+        "proof": proof_second,
     },
     "fee rise between review and send": {"not_here": NOT_HERE},
     "the keyring stops answering or restarts": {"not_here": NOT_HERE},

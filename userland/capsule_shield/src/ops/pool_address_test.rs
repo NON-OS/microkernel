@@ -48,6 +48,17 @@ fn the_words_give_one_pool_address_that_parses_back() {
     assert_eq!(field(again.text(), "address"), Some(text));
 }
 
+/// The second phrase the wallet's row on a booted image sends to
+/// (tools/wallet_e2e/row_steps.py), its words pinned by nonos_hd.
+#[test]
+fn the_address_the_row_sends_to_is_the_second_phrases() {
+    let words = "strong water nest spy ocean charge coast clog kitchen gentle monkey able legend \
+                 glue memory social fame lecture sight liar hood blame banner struggle";
+    let v = pool_address(&[words]).expect("an address");
+    let kept = include_str!("../../../wallet_proofs/fixtures/nox1-second-phrase.txt");
+    assert_eq!(field(v.text(), "address"), Some(kept));
+}
+
 #[test]
 fn missing_or_wrong_words_are_refused_without_repeating_them() {
     assert!(pool_address(&[]).is_err());

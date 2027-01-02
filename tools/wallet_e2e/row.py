@@ -23,9 +23,8 @@ first makes the node do what the case needs, takes its keys and waits
 through nonos_drive, keeps a screendump, and is judged by what it left:
 the accounts the wallet read through the relay, the transactions those
 accounts sent and their receipts, the balances, read from the fork, and
-the lines of the serial log. A case that cannot be shown on the
-development image fails with the reason. DIR/results.txt and
-DIR/results.md are written whole after each case.
+the lines of the serial log. DIR/results.txt and DIR/results.md are
+written whole after each case.
 
 Nothing is sent to mainnet and no real key is used: the phrases typed are
 the published test phrases of nonos_hd/tests/lonewolf_accounts.rs, the
@@ -219,8 +218,6 @@ def say_own(step, done):
 def one_case(i, name, step, w, drive):
     """The verdict of one case and why, once its steps are done and the
     node is as it was."""
-    if step.get("cannot"):
-        return "FAIL", step["cannot"]
     if step.get("not_here"):
         return "NOT RUN", step["not_here"]
     undo = None
@@ -392,7 +389,7 @@ def dry_run(a, say=print):
     say(f"install {INSTALL_STEPS.relative_to(ROOT)} on {a.image}")
     for i, case in enumerate(cases.CASES, 1):
         step = row_steps.STEPS.get(case["case"], {})
-        what = step.get("cannot") or step.get("not_here") or f"{len(step.get('steps', []))} steps, node {step.get('node') or 'as is'}"
+        what = step.get("not_here") or f"{len(step.get('steps', []))} steps, node {step.get('node') or 'as is'}"
         say(f"{i:02}      {case['case']}: {what}")
 
 

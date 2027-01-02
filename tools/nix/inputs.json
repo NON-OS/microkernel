@@ -6854,7 +6854,8 @@
    "userland/shield_pool_wallet",
    "userland/shield_wire",
    "userland/wallet_proofs/fixtures/nox1-phone.txt",
-   "userland/wallet_proofs/fixtures/nox1-pinned.txt"
+   "userland/wallet_proofs/fixtures/nox1-pinned.txt",
+   "userland/wallet_proofs/fixtures/nox1-second-phrase.txt"
   ],
   "md": [],
   "signed": []
@@ -8510,7 +8511,8 @@
    "userland/toolkit",
    "userland/upstream-src/tools-2048",
    "userland/wallet_proofs/fixtures/nox1-phone.txt",
-   "userland/wallet_proofs/fixtures/nox1-pinned.txt"
+   "userland/wallet_proofs/fixtures/nox1-pinned.txt",
+   "userland/wallet_proofs/fixtures/nox1-second-phrase.txt"
   ],
   "md": [
    "docs/userland/linux-personality-calls.md",
@@ -8915,6 +8917,7 @@
    "userland/tide_engine/src/engine/memo.rs",
    "userland/tls_proofs/src/fixtures/openssl_tls12_alert.tls",
    "userland/toolkit",
+   "userland/wallet_proofs/fixtures/nox1-second-phrase.txt",
    "userland/wm_proofs/src/window.rs",
    "userland/wm_proofs/src/window_table.rs"
   ],
@@ -9410,7 +9413,8 @@
    "userland/toolkit",
    "userland/upstream-src/tools-2048",
    "userland/wallet_proofs/fixtures/nox1-phone.txt",
-   "userland/wallet_proofs/fixtures/nox1-pinned.txt"
+   "userland/wallet_proofs/fixtures/nox1-pinned.txt",
+   "userland/wallet_proofs/fixtures/nox1-second-phrase.txt"
   ],
   "md": [
    "docs/userland/linux-personality-calls.md",
@@ -12013,6 +12017,7 @@
    "userland/toolkit/src/font/ttf/raster.rs",
    "userland/toolkit/src/font/ttf/store.rs",
    "userland/toolkit/src/font/ttf/target.rs",
+   "userland/wallet_proofs/fixtures/nox1-second-phrase.txt",
    "x86_64-nonos.json"
   ],
   "md": [
@@ -12657,7 +12662,8 @@
    "userland/toolkit",
    "userland/upstream-src/tools-2048",
    "userland/wallet_proofs/fixtures/nox1-phone.txt",
-   "userland/wallet_proofs/fixtures/nox1-pinned.txt"
+   "userland/wallet_proofs/fixtures/nox1-pinned.txt",
+   "userland/wallet_proofs/fixtures/nox1-second-phrase.txt"
   ],
   "md": [
    "docs/userland/linux-personality-calls.md",
@@ -18316,7 +18322,8 @@
    "userland/toolkit",
    "userland/upstream-src/tools-2048",
    "userland/wallet_proofs/fixtures/nox1-phone.txt",
-   "userland/wallet_proofs/fixtures/nox1-pinned.txt"
+   "userland/wallet_proofs/fixtures/nox1-pinned.txt",
+   "userland/wallet_proofs/fixtures/nox1-second-phrase.txt"
   ],
   "md": [
    "docs/userland/linux-personality-calls.md",
@@ -19997,6 +20004,7 @@
    "userland/toolkit",
    "userland/wallet_proofs/fixtures/nox1-phone.txt",
    "userland/wallet_proofs/fixtures/nox1-pinned.txt",
+   "userland/wallet_proofs/fixtures/nox1-second-phrase.txt",
    "userland/wallet_screen_proofs"
   ],
   "md": [],

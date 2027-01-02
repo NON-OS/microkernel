@@ -35,7 +35,7 @@
  {
   "name": "deposit-any-amount",
   "file": "tools/wallet_e2e/row_steps.py",
-  "old": "    if len(paid) != 1 or paid[0] != (5 * 10**15, True):",
+  "old": "    if len(paid) != 1 or paid[0] != (PAID_IN * 10**15, True):",
   "new": "    if len(paid) != 1 or not paid[0][1]:",
   "cmd": [
    "sh",
@@ -57,7 +57,7 @@
  {
   "name": "withdraw-not-paid-out",
   "file": "tools/wallet_e2e/row_steps.py",
-  "old": "    if after - before != 10**15:",
+  "old": "    if after - before != milli * 10**15:",
   "new": "    if False:",
   "cmd": [
    "sh",

@@ -40,6 +40,9 @@ use crate::{send_states, settings_states, side_states};
 const KEYS: &str = include_str!("../../../../tools/wallet_e2e/row_keys.txt");
 /// A thousandth of an ETH or a NOX.
 const MILLI: u128 = 1_000_000_000_000_000;
+/// The accounts the pool pays out to.
+const THIRD: &str = "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc";
+const FOURTH: &str = "0x90f79bf6eb2c4f870365e785982e1f101e93b906";
 /// The keys that leave the wallet for the Terminal and come back.
 const AWAY: [&str; 2] = ["key:ctrl+alt+t", "wait:10"];
 
@@ -307,19 +310,67 @@ fn pool() {
     assert_eq!(w.to("wait:3"), [Some(Place(3))]);
     w.on(notes_states::notes());
     assert_eq!(w.to("wait:3"), [Some(Footer(0))], "what waits is inserted");
-    let mut w = case("withdraw");
+    private_send();
+    spend(&mut case("withdraw"), Go(SHIELD_WITHDRAW), THIRD, "0.003");
+    received_again();
+}
+
+/// From the press that opens one of the pool's forms to its hold.
+fn spend(w: &mut Walk, opens: Press, to: &str, amount: &str) {
     w.on(notes());
     assert_eq!(w.to("wait:3"), [Some(Place(3))]);
     w.on(notes());
     assert_eq!(w.to("wait:3"), [Some(Footer(1))]);
     w.on(notes());
     w.s.shield_ui.amount = "0.005".into();
-    assert_eq!(w.to("wait:3"), [Some(Go(SHIELD_WITHDRAW))]);
-    w.to("type:0.001");
+    assert_eq!(w.to("wait:3"), [Some(opens)]);
+    let typed = w.to("row:mark");
+    assert!(typed.is_empty());
     let ui = &w.s.shield_ui;
-    assert_eq!(ui.to, "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc");
-    assert_eq!((ui.amount.as_str(), ui.screen), ("0.001", SHIELD_WITHDRAW));
+    assert_eq!((ui.to.as_str(), ui.amount.as_str()), (to, amount));
     assert_eq!(w.to("key:ret"), [None]);
+    w.on(private_states::review());
+    assert_eq!(w.to("hold:ret:2500"), [None]);
+}
+
+/// Send of the sidebar on the Private side is the pool's form, and a nox1
+/// address typed whole is the one the form then holds.
+fn private_send() {
+    let second = include_str!("../../../wallet_proofs/fixtures/nox1-second-phrase.txt").trim();
+    let mut w = case("private send to a second wallet, from the settle account");
+    spend(&mut w, Place(2), second, "0.002");
+    assert!(w.steps.any(|s| s == "key:ret"), "and its Notes after");
+}
+
+/// The first wallet removed by its words, which no backup here holds, and the
+/// second opened from its own.
+fn received_again() {
+    let mut w = case("the second wallet receives it");
+    w.on(side_states::public_home());
+    assert_eq!(w.to("wait:3"), [Some(Side(0))]);
+    w.on(settings());
+    assert_eq!(w.to("wait:2"), [Some(Place(5))]);
+    assert_eq!(w.to("wait:3"), [Some(Row(8))]);
+    assert_eq!(w.s.view, VIEW_REMOVE);
+    w.on(remove_states::settled());
+    w.to(
+        "type:vast danger castle sample yellow fog brisk salad leisure dragon orchard ticket all \
+          pause blind plate timber silent annual cycle write dolphin skirt border",
+    );
+    assert!(w.s.remove.typed.starts_with("vast danger") && w.s.remove.typed.ends_with("border"));
+    assert_eq!(w.to("wait:10"), [None], "Enter checks the words typed");
+    for _ in 0..2 {
+        w.on(remove_states::unread());
+        assert_eq!(w.to("hold:ret:2500"), [Some(Footer(0))]);
+    }
+    w.to("row:mark");
+    w.to("row:mark");
+    w.on(side_states::welcome());
+    assert_eq!(w.to("key:ret"), [Some(Footer(2))]);
+    assert_eq!(w.s.view, VIEW_RECOVER);
+    assert_eq!(w.to("wait:15"), [None]);
+    dev_chain(w.on(side_states::private_home()));
+    spend(&mut w, Go(SHIELD_WITHDRAW), FOURTH, "0.002");
 }
 
 fn after_a_restart() {
