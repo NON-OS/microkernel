@@ -51,7 +51,7 @@ fn probe_log(name: &str, verdict: Option<bool>) {
 }
 
 pub(super) fn bind_log(msg: &[u8]) {
-    let _ = nonos_libc::slice::bytes::debug_line(msg.as_ref());
+    let _ = nonos_libc::slice::bytes::debug_line(msg);
 }
 
 // Which NIC the stack bound. With a wired port and a WiFi link both present
