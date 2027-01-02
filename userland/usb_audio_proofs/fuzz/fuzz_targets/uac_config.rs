@@ -18,13 +18,23 @@
 //! through the driver's own reader mounted by usb_audio_proofs: a stream it
 //! picks to play is a UAC1 or UAC2 setting the descriptors name, on an OUT
 //! endpoint, and the packets it plans for one never exceed what the
-//! endpoint takes. A configuration it plays is never named as one with no
-//! stream it can use.
+//! endpoint takes a service interval: a transaction, and at high speed the
+//! transactions bits 12:11 of its size add (USB 2.0 9.6.6). A configuration
+//! it plays is never named as one with no stream it can use.
 
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
 use usb_audio_proofs::uac::{clock, outputs, playback, timing, unplayable};
+
+/// The bytes an endpoint of size field `max_packet` takes a service
+/// interval at port speed `speed`, read here from the USB rule and not from
+/// the driver: bits 10:0 a transaction, and at high speed (3) bits 12:11
+/// the transactions added.
+fn takes(speed: u8, max_packet: u16) -> u32 {
+    let added = if speed == 3 { u32::from(max_packet >> 11 & 3) } else { 0 };
+    u32::from(max_packet & 0x7ff) * (added + 1)
+}
 
 fn named(config: &[u8], interface: u8, alt: u8) -> bool {
     let mut at = 0;
@@ -53,7 +63,7 @@ fuzz_target!(|data: &[u8]| {
         let _ = clock(config, s.terminal);
         if let Some(t) = timing(speed % 6, s.b_interval, s.max_packet, s.channels) {
             assert!(
-                t.packets > 0 && t.packet_bytes <= s.max_packet & 0x7ff,
+                t.packets > 0 && u32::from(t.packet_bytes) <= takes(speed % 6, s.max_packet),
                 "never past the endpoint"
             );
         }
