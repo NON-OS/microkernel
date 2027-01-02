@@ -34,3 +34,11 @@ pub fn register_secondary(index: usize, hw_id: u32) {
     descriptor.set_identity(index as u32, hw_id, 0);
     descriptor.set_state(CpuState::Online);
 }
+
+/// The CPU at `index` takes no part any more, whether it had registered or
+/// not: it is off or parked for good, and nothing waits for its answer.
+pub fn retire_secondary(index: usize) {
+    if let Some(descriptor) = CPU_DESCRIPTORS.get(index) {
+        descriptor.set_state(CpuState::Halted);
+    }
+}

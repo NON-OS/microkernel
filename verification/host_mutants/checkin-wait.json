@@ -22,5 +22,53 @@
   "new": "self.last = now;",
   "test": "checkin_wait",
   "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "checkin-wait-joining-for-ever",
+  "file": "src/arch/aarch64/boot/multicore/start_cpus.rs",
+  "old": "if more.is_over(now) {",
+  "new": "if more.is_over(now) && index == 0 {",
+  "test": "bring_up_tests",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "checkin-wait-joining-no-time",
+  "file": "src/arch/aarch64/boot/multicore/start_cpus.rs",
+  "old": "if more.is_over(now) {",
+  "new": "if true {",
+  "test": "bring_up_tests",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "checkin-wait-given-up-still-registered",
+  "file": "src/arch/aarch64/boot/multicore/start_cpus.rs",
+  "old": "        crate::smp::retire_secondary(index);\n",
+  "new": "",
+  "test": "bring_up_tests",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "checkin-wait-back-still-registered",
+  "file": "src/arch/aarch64/boot/multicore/ap_entry.rs",
+  "old": "        crate::smp::retire_secondary(index);\n",
+  "new": "",
+  "test": "bring_up_tests",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "checkin-wait-given-up-counts-as-up",
+  "file": "src/arch/aarch64/boot/multicore/roll.rs",
+  "old": "place.compare_exchange(JOINING, UP, Ordering::AcqRel, Ordering::Acquire).is_ok()",
+  "new": "{ place.store(UP, Ordering::Release); true }",
+  "test": "roll_tests",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "checkin-wait-gives-up-any",
+  "file": "src/arch/aarch64/boot/multicore/roll.rs",
+  "old": "place.compare_exchange(JOINING, LEFT_OUT, Ordering::AcqRel, Ordering::Acquire).is_ok()",
+  "new": "place.swap(LEFT_OUT, Ordering::AcqRel) != LEFT_OUT",
+  "test": "roll_tests",
+  "crate": "userland/roster_proofs"
  }
 ]

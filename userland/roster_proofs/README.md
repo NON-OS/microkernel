@@ -8,7 +8,7 @@ Host proofs for the dense CPU index on aarch64: the device tree CPU list laid ou
 |---|---|
 | [`arrange_tests.rs`](src/arrange_tests.rs#L15 "the_boot_cpu_comes_first_and_the_rest_keep_tree_order") | the layout on hand-written lists |
 | [`generated_tests.rs`](src/generated_tests.rs#L15 "the_layout_follows_the_rule_and_no_index_aliases") | seeded lists against the rule written out |
-| [`cores.rs`](src/cores.rs#L113 "start"), [`arch/mod.rs`](src/arch/mod.rs#L17 "multicore") | a thread for each core, with its MPIDR_EL1, timer and fast IPI registers, and the kernel files mounted over them: entry, start, roster, tick, `cpu_id`, IPI and FIQ |
+| [`cores.rs`](src/cores.rs#L125 "start"), [`arch/mod.rs`](src/arch/mod.rs#L17 "multicore") | a thread for each core, with its MPIDR_EL1, timer and fast IPI registers, and the kernel files mounted over them: entry, start, roster, tick, `cpu_id`, IPI and FIQ |
 | [`sweep_tests.rs`](src/sweep_tests.rs#L27 "no_aarch64_file_folds_a_cpu_index"), [`users_tests.rs`](src/users_tests.rs#L18 "one_strict_index"), [`hw_id_tests.rs`](src/hw_id_tests.rs#L9 "the_hardware_id_keeps_aff3") | source-text checks over `src/arch/aarch64` and the generic per-CPU tables |
 
 ## What it proves
@@ -21,7 +21,8 @@ Host proofs for the dense CPU index on aarch64: the device tree CPU list laid ou
 | No aarch64 file folds a CPU index into a table (`% MAX_CPUS`, `.min(MAX_CPUS - 1)`); the two table sizes are one | [`sweep_tests.rs:27`](src/sweep_tests.rs#L27 "no_aarch64_file_folds_a_cpu_index"), [`:43`](src/sweep_tests.rs#L43 "the_two_table_sizes_are_one") |
 | One strict index; a secondary is checked, then registered at its index; every generic table takes the dense index; tree-ordered data goes by tree position | [`users_tests.rs:18`](src/users_tests.rs#L18 "one_strict_index"), [`:34`](src/users_tests.rs#L34 "a_secondary_is_checked_then_registered_at_its_index"), [`:54`](src/users_tests.rs#L54 "every_generic_table_takes_the_dense_index_on_aarch64"), [`:68`](src/users_tests.rs#L68 "tree_ordered_data_goes_through_the_tree_position") |
 | All ten cores run with their own per-CPU block, tick and descriptor, and a fast IPI reaches the core it names and no other, from every core to every other, on either boot core | [`bring_up_tests.rs`](src/bring_up_tests.rs#L61 "all_ten_run_with_their_own_block_tick_and_fast_ipi") |
-| A core that is refused, silent, late or without an interrupt controller is named once and left out; the rest run and send it nothing | [`bring_up_tests.rs`](src/bring_up_tests.rs#L103 "a_core_that_does_not_come_up_is_named_and_left_out") |
+| A core that is refused, silent, late or without an interrupt controller is named once and left out; the rest run and send it nothing | [`bring_up_tests.rs`](src/bring_up_tests.rs#L129 "a_core_that_does_not_come_up_is_named_and_left_out") |
+| A core that stops while it checks in is given up, named, and waited for in no shootdown, whether it comes back or not; one that is only slow is kept | [`bring_up_tests.rs`](src/bring_up_tests.rs#L99 "a_core_that_stops_while_it_checks_in_holds_nobody_up"), [`:117`](src/bring_up_tests.rs#L117 "a_core_still_checking_in_when_the_time_is_up_is_waited_for") |
 | The wait for the other cores ends when the time is up, and when the clock has stopped; a clock that moves slowly does not end it | [`checkin_wait_tests.rs`](src/checkin_wait_tests.rs#L10 "the_wait_ends_when_the_time_is_up_and_not_before") |
 | On an M5 the scheduler learns the kind of every core; cores that are all alike, or of another maker, have none | [`core_type_tests.rs`](src/core_type_tests.rs#L15 "the_bits_name_the_type") |
 | A CPU is up or left out, never both, and what it announces is there first | [`roll_tests.rs`](src/roll_tests.rs#L11 "a_cpu_is_up_or_left_out_never_both") |
@@ -33,7 +34,7 @@ Host proofs for the dense CPU index on aarch64: the device tree CPU list laid ou
 cargo test --manifest-path userland/roster_proofs/Cargo.toml
 ```
 
-Run on 2026-12-23: 20 passed, 0 failed.
+Run on 2027-01-02: 28 passed, 0 failed.
 
 ## Limits
 

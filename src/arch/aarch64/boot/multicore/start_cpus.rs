@@ -53,11 +53,16 @@ pub fn start_secondary_cpus(boot_info: &BootInfo) {
 fn wait_for_checkin() {
     let mut wait = CheckinWait::new(current_time_ns());
     for index in 1..roster::len() {
+        // One that is checking in when the time is up has only stores left to
+        // make, and gets the same time once more for them.
+        let mut joining: Option<CheckinWait> = None;
         while !ROLL.is_settled(index) {
-            // Past the time, whoever has not answered is left out. One that is
-            // checking in just now is not, and has only stores left to make.
-            if wait.is_over(current_time_ns()) {
-                leave_out(index, b"it did not check in");
+            let now = current_time_ns();
+            if wait.is_over(now) && !leave_out(index, b"it did not check in") {
+                let more = joining.get_or_insert_with(|| CheckinWait::new(now));
+                if more.is_over(now) {
+                    give_up(index);
+                }
             }
             core::hint::spin_loop();
         }
@@ -70,8 +75,20 @@ fn wait_for_checkin() {
     l.end();
 }
 
-fn leave_out(index: usize, reason: &[u8]) {
-    if ROLL.leave_out(index) {
+fn leave_out(index: usize, reason: &[u8]) -> bool {
+    let left = ROLL.leave_out(index);
+    if left {
         left_out::say(index, roster::affinity_of(index).unwrap_or(0), reason);
+    }
+    left
+}
+
+/// It may have registered itself already, and would be waited for in every
+/// shootdown. Should it come back, it finds itself given up and parks.
+fn give_up(index: usize) {
+    if ROLL.give_up(index) {
+        crate::smp::retire_secondary(index);
+        let affinity = roster::affinity_of(index).unwrap_or(0);
+        left_out::say(index, affinity, b"it stopped while it checked in");
     }
 }

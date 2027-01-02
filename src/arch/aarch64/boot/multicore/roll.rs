@@ -40,7 +40,8 @@ impl<const N: usize> Roll<N> {
     }
 
     /// On the CPU at `index`: run `announce` and count as up. False, with
-    /// nothing run, when it was left out before it got here.
+    /// nothing run, when it was left out before it got here; false too when it
+    /// took so long over `announce` that it was given up.
     #[must_use]
     pub fn check_in(&self, index: usize, announce: impl FnOnce()) -> bool {
         let Some(place) = self.0.get(index) else { return false };
@@ -48,8 +49,7 @@ impl<const N: usize> Roll<N> {
             return false;
         }
         announce();
-        place.store(UP, Ordering::Release);
-        true
+        place.compare_exchange(JOINING, UP, Ordering::AcqRel, Ordering::Acquire).is_ok()
     }
 
     /// Go on without the CPU at `index`. False when it is checking in, is up,
@@ -57,6 +57,14 @@ impl<const N: usize> Roll<N> {
     pub fn leave_out(&self, index: usize) -> bool {
         self.0.get(index).is_some_and(|place| {
             place.compare_exchange(EXPECTED, LEFT_OUT, Ordering::AcqRel, Ordering::Acquire).is_ok()
+        })
+    }
+
+    /// Go on without a CPU that stopped while it was checking in. False when it
+    /// is not checking in.
+    pub fn give_up(&self, index: usize) -> bool {
+        self.0.get(index).is_some_and(|place| {
+            place.compare_exchange(JOINING, LEFT_OUT, Ordering::AcqRel, Ordering::Acquire).is_ok()
         })
     }
 

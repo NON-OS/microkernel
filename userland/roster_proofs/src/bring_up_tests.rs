@@ -95,6 +95,32 @@ fn all_ten_run_with_their_own_block_tick_and_fast_ipi() {
     }
 }
 
+#[test]
+fn a_core_that_stops_while_it_checks_in_holds_nobody_up() {
+    let odd = [(0x2, Answer::Stops), (0x3, Answer::Returns), (0x5, Answer::Never)];
+    let _turn = boot(0x0, &odd);
+    assert_eq!(online_cpu_count(), 7);
+    assert!(SAID.lock().unwrap().contains(&"[SMP] online=7 of 10".into()));
+    let stopped = "it stopped while it checked in";
+    let said = [(2, stopped), (3, stopped), (5, "it did not check in")];
+    let said = said.map(|(n, why)| format!("[SMP] cpu {n} (affinity 0x{n}) is left out: {why}"));
+    assert_eq!(left_out_lines(), said);
+    // The one that comes back finds itself given up; no shootdown waits for either.
+    until("it parks", || of(0x3, |core| core.parked));
+    for (affinity, _) in odd {
+        assert!(is_left_out(roster::index_of(affinity).unwrap()));
+        assert_eq!(of(affinity, |core| (core.registered, core.up)), (None, false));
+    }
+}
+
+#[test]
+fn a_core_still_checking_in_when_the_time_is_up_is_waited_for() {
+    let _turn = boot(0x0, &[(0x4, Answer::Slow), (0x5, Answer::Never)]);
+    assert_eq!(online_cpu_count(), 9);
+    assert_eq!(left_out_lines(), ["[SMP] cpu 5 (affinity 0x5) is left out: it did not check in"]);
+    until("it runs", || of(0x4, |core| core.up && core.registered.is_some()));
+}
+
 fn index(affinity: u64) -> usize {
     M5.iter().position(|&a| a == affinity).unwrap()
 }

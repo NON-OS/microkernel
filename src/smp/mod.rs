@@ -79,7 +79,7 @@ pub use ipi_handler::*;
 pub use long_wait_kernel::LongWait;
 pub use panic_ipi::{others_halted, send_panic_ipi};
 pub use preempt::*;
-pub use register_secondary::register_secondary;
+pub use register_secondary::{register_secondary, retire_secondary};
 pub use responsive::lock_responsive;
 pub use responsive_lock::Responsive;
 pub use serve::{in_serve_units, serve_shootdowns, SERVE_UNIT};

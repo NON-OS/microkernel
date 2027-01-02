@@ -5,11 +5,18 @@
 pub const MAX_CPUS: usize = 16;
 
 pub fn register_secondary(index: usize, hw_id: u32) {
-    crate::cores::own(|core| core.registered = Some((index, hw_id)));
+    let register = || crate::cores::own(|core| core.registered = Some((index, hw_id)));
+    crate::cores::check_in_slowly(index, register);
+}
+
+pub fn retire_secondary(index: usize) {
+    let affinity = crate::arch::aarch64::boot::multicore::roster::affinity_of(index).unwrap();
+    crate::cores::of(affinity, |core| core.registered = None);
 }
 
 /// The idle loop of a core that is up; secondary_proofs mounts the kernel's.
 pub fn run_secondary(_: usize) -> ! {
+    crate::cores::own(|core| core.up = true);
     loop {
         crate::cores::idle_cpu();
     }

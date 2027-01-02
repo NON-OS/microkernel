@@ -12,6 +12,7 @@ use std::time::{Duration, Instant};
 
 use crate::arch::aarch64::apple::fast_ipi::FastIpi;
 use crate::arch::aarch64::apple::fiq_sources::Snapshot;
+use crate::arch::aarch64::boot::multicore::checkin_wait::CHECKIN_NS;
 use crate::arch::aarch64::boot::multicore::{aarch64_ap_entry, is_left_out, online_cpu_count};
 use crate::arch::aarch64::interrupt_controller as controller;
 
@@ -35,6 +36,12 @@ pub enum Answer {
     NoController,
     /// Reaches its entry once the boot CPU has gone on without it.
     Late,
+    /// Registers itself in its check-in and is never seen again.
+    Stops,
+    /// Stops in its check-in, and registers once the boot CPU has gone on.
+    Returns,
+    /// Still in its check-in when the time is up, and done with it soon after.
+    Slow,
 }
 
 #[derive(Default)]
@@ -45,6 +52,8 @@ pub struct Core {
     /// The IPI lines served, in order.
     pub served: Vec<u32>,
     pub parked: bool,
+    pub up: bool,
+    joining: bool,
     pub fast_ipi: bool,
     /// Between two waits, when a fast IPI may be half taken.
     busy: bool,
@@ -70,6 +79,8 @@ static ANSWERS: Mutex<BTreeMap<u64, Answer>> = Mutex::new(BTreeMap::new());
 static LIVE: AtomicU32 = AtomicU32::new(0);
 static STARTED: Mutex<Option<Instant>> = Mutex::new(None);
 static NOW: AtomicU64 = AtomicU64::new(0);
+/// When this machine began.
+static BEGAN: AtomicU64 = AtomicU64::new(0);
 
 /// A machine of these cores, with this thread the first of them.
 pub fn machine(affinities: &[(u64, Answer)]) {
@@ -82,6 +93,7 @@ pub fn machine(affinities: &[(u64, Answer)]) {
     let live = affinities.iter().filter(|(_, answer)| comes(*answer)).count();
     *STARTED.lock().unwrap() = Some(Instant::now());
     LIVE.store(live as u32, Ordering::SeqCst);
+    BEGAN.store(NOW.load(Ordering::SeqCst), Ordering::SeqCst);
     MPIDR.set(affinities[0].0 | MPIDR_RES1);
 }
 
@@ -121,6 +133,7 @@ pub fn start(
         Answer::Refused => return Err(b"PSCI CPU_ON refused it"),
         Answer::Never => return Ok(()),
         Answer::Comes | Answer::Deaf | Answer::NoController | Answer::Late => {}
+        Answer::Stops | Answer::Returns | Answer::Slow => {}
     }
     let machine = MACHINE.load(Ordering::SeqCst);
     std::thread::spawn(move || {
@@ -134,6 +147,31 @@ pub fn start(
     Ok(())
 }
 
+/// The check-in of this core, at `index`, in which `register` is its last
+/// store but one.
+pub fn check_in_slowly(index: usize, register: impl Fn()) {
+    let answer = ANSWERS.lock().unwrap()[&(mpidr() & !MPIDR_RES1)];
+    if answer == Answer::Stops {
+        register();
+    }
+    own(|core| core.joining = true);
+    while match answer {
+        Answer::Stops => true,
+        Answer::Returns => !is_left_out(index),
+        Answer::Slow => !is_late(),
+        _ => false,
+    } {
+        own(|_| ());
+        std::thread::yield_now();
+    }
+    register();
+}
+
+/// Whether the time for every core to check in is up, and one second more.
+fn is_late() -> bool {
+    NOW.load(Ordering::SeqCst) - BEGAN.load(Ordering::SeqCst) >= CHECKIN_NS + 1_000_000_000
+}
+
 /// Time stands still until every core that will come, or give up, has, and has
 /// taken its fast IPI, so a slow host never turns one of them away; then each look at the clock is a second on.
 pub fn current_time_ns() -> u64 {
@@ -141,8 +179,11 @@ pub fn current_time_ns() -> u64 {
     assert!(since.elapsed() < Duration::from_secs(20), "the boot CPU waits for ever");
     let answers = ANSWERS.lock().unwrap().clone();
     let cores = CORES.lock().unwrap();
-    let dropped = cores.iter().all(|(affinity, core)| {
-        answers[affinity] != Answer::NoController || core.parked || core.registered.is_some()
+    let dropped = cores.iter().all(|(affinity, core)| match answers[affinity] {
+        Answer::NoController => core.parked || core.registered.is_some(),
+        Answer::Slow => core.up || core.joining && !is_late(),
+        Answer::Stops | Answer::Returns => core.joining,
+        _ => true,
     });
     let taken = cores.values().all(|core| !core.fast_ipi && !core.busy);
     let all = dropped && taken && online_cpu_count() >= LIVE.load(Ordering::SeqCst);

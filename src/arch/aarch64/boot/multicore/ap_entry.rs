@@ -68,12 +68,14 @@ pub extern "C" fn aarch64_ap_entry() -> ! {
     // `smp::cpu_id()` answers that index, and IPIs find it by this id.
     let hw_id = cpu::cpu_affinity();
     let joined = ROLL.check_in(index, || {
-        crate::smp::topology::record_core_kind(index, hw_id);
         crate::smp::register_secondary(index, hw_id);
     });
     if !joined {
+        crate::smp::retire_secondary(index);
         park();
     }
+    // Says a line, so not inside the check-in, where the boot CPU waits for it.
+    crate::smp::topology::record_core_kind(index, hw_id);
     #[cfg(feature = "nonos-trap-proof-stack-overflow")]
     if index == 1 {
         super::super::trap_proof::overflow_this_stack();

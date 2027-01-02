@@ -40,6 +40,17 @@ fn a_cpu_that_is_checking_in_is_neither_left_out_nor_settled() {
 }
 
 #[test]
+fn a_cpu_given_up_while_it_checks_in_is_not_up() {
+    let roll = Roll::<2>::new();
+    assert!(!roll.give_up(1), "it has not begun");
+    assert!(!roll.check_in(1, || assert!(roll.give_up(1) && !roll.give_up(1))));
+    assert_eq!((roll.is_settled(1), roll.is_left_out(1), roll.up()), (true, true, 0));
+    let roll = Roll::<2>::new();
+    assert!(roll.check_in(1, || {}) && !roll.give_up(1) && !roll.give_up(2));
+    assert_eq!(roll.up(), 1);
+}
+
+#[test]
 fn a_place_past_the_roll_has_no_cpu() {
     let roll = Roll::<2>::new();
     assert!(!roll.check_in(2, || panic!("announced")) && !roll.leave_out(2));
