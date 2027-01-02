@@ -25,6 +25,17 @@ pub const fn invalidation_reaches_every_cpu() -> bool {
     cfg!(target_arch = "aarch64")
 }
 
+/// Forget what this CPU fetched before: an invalidation by another CPU ends
+/// the accesses of this one, not the instructions it has already fetched.
+#[inline]
+pub fn synchronize_fetches() {
+    #[cfg(target_arch = "aarch64")]
+    // SAFETY: ISB refetches the instructions after it and changes nothing else.
+    unsafe {
+        core::arch::asm!("isb", options(nostack, preserves_flags));
+    }
+}
+
 /// Drop the translation of one page on this CPU, and on no other.
 #[inline]
 pub fn invalidate_page_here(va: u64) {

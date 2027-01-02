@@ -15,6 +15,19 @@ pub fn cpus_online() -> usize {
 }
 
 pub mod percpu {
+    use std::sync::atomic::AtomicU32;
+
+    pub struct PerCpuData {
+        pub tlb_flush_pending: AtomicU32,
+    }
+
+    /// The one CPU that answers rounds here.
+    pub static TARGET: PerCpuData = PerCpuData { tlb_flush_pending: AtomicU32::new(0) };
+
+    pub fn try_current() -> Option<&'static PerCpuData> {
+        Some(&TARGET)
+    }
+
     pub const RUNNING: u32 = 7;
 
     pub fn active_asid() -> u32 {

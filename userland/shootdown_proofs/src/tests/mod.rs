@@ -53,6 +53,7 @@ pub(super) fn broken(cfg: &Config) -> &'static str {
 
 pub(super) const STALE: &str = "a cpu holds the old translation after the round returned";
 
+mod answer_tests;
 mod early_count_tests;
 mod early_user_tests;
 mod early_walk_tests;
@@ -60,4 +61,5 @@ mod mutant_tests;
 mod owed_run_tests;
 mod owed_tests;
 mod park_tests;
+mod reach_tests;
 mod round_tests;

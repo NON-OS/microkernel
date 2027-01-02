@@ -17103,6 +17103,7 @@
    "src/memory/paging/manager/pending_flush.rs",
    "src/memory/paging/manager/pending_flush_install.rs",
    "src/memory/paging/manager/shootdown/flush.rs",
+   "src/memory/paging/manager/shootdown/handle.rs",
    "src/memory/paging/manager/tlb_scope.rs",
    "userland/shootdown_proofs"
   ],

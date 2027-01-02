@@ -66,7 +66,17 @@ pub(super) fn serve_for(me: &crate::smp::percpu::PerCpuData) -> bool {
         return false;
     }
     let pages = REQ_PAGES.load(Ordering::Acquire);
-    if pages == 0 {
+    if tlb::reaches_every_cpu() {
+        /*
+         * Nothing to drop: the originator made its invalidation on every cpu,
+         * and waited for it, before it published the request read above
+         * (`flush.rs`, or `pending_flush.rs` under the paging lock). Each
+         * target making it again stopped every cpu once more per page. What
+         * the originator waits for now is this cpu getting here at all: a copy
+         * that translated in software before the change is over.
+         */
+        tlb::synchronize_fetches();
+    } else if pages == 0 {
         tlb::invalidate_all();
     } else {
         let base = VirtAddr::new(REQ_VA.load(Ordering::Acquire));

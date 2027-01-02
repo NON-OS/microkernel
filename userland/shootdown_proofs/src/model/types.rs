@@ -19,6 +19,17 @@ pub enum Flush {
 /// Which CPUs have CR4.PGE set, so keep GLOBAL kernel entries across a CR3
 /// write. The kernel sets it on every CPU; firmware may leave it on the boot
 /// CPU alone, which is how the code ran before it did.
+/// How far the invalidation of the initiator goes.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Reach {
+    /// Its own TLB; each target drops the page before it acknowledges.
+    Own,
+    /// Every TLB, as on aarch64; a target acknowledges and drops nothing.
+    Every,
+    /// The mutant: its own TLB, while the targets count on `Every`.
+    OwnUntold,
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Pge {
     Off,

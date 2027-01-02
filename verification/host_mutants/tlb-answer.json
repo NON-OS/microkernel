@@ -1,0 +1,50 @@
+[
+ {
+  "name": "tlb-acknowledged-before-synchronized",
+  "file": "src/memory/paging/manager/shootdown/handle.rs",
+  "old": "        tlb::synchronize_fetches();\n    } else if",
+  "new": "        REQ_PENDING_ACKS.fetch_sub(1, Ordering::Release);\n        tlb::synchronize_fetches();\n        return true;\n    } else if",
+  "test": "answer_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-not-synchronized",
+  "file": "src/memory/paging/manager/shootdown/handle.rs",
+  "old": "        tlb::synchronize_fetches();\n    } else if",
+  "new": "    } else if",
+  "test": "answer_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-dropped-again-by-each-target",
+  "file": "src/memory/paging/manager/shootdown/handle.rs",
+  "old": "    if tlb::reaches_every_cpu() {",
+  "new": "    if false {",
+  "test": "answer_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-nothing-dropped-where-it-must-be",
+  "file": "src/memory/paging/manager/shootdown/handle.rs",
+  "old": "    if tlb::reaches_every_cpu() {",
+  "new": "    if true {",
+  "test": "answer_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-never-acknowledged",
+  "file": "src/memory/paging/manager/shootdown/handle.rs",
+  "old": "    REQ_PENDING_ACKS.fetch_sub(1, Ordering::Release);\n",
+  "new": "",
+  "test": "answer_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-acknowledged-twice",
+  "file": "src/memory/paging/manager/shootdown/handle.rs",
+  "old": "tlb_flush_pending.swap(0, Ordering::AcqRel)",
+  "new": "tlb_flush_pending.load(Ordering::Acquire)",
+  "test": "answer_tests",
+  "crate": "userland/shootdown_proofs"
+ }
+]

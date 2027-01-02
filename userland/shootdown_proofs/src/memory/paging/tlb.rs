@@ -3,8 +3,10 @@
 //! was then.
 
 use std::cell::{Cell, RefCell};
+use std::sync::atomic::Ordering;
 
 use super::manager::mapping::tables::entry;
+use super::manager::shootdown::request::REQ_PENDING_ACKS;
 use crate::memory::addr::VirtAddr;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -14,6 +16,8 @@ pub enum Did {
     /// `invalidate_page_here`, the same.
     Here(u64, u64),
     All,
+    /// `synchronize_fetches`, with this many acknowledgements still owed.
+    Synced(u32),
     /// A round was asked for: address, pages, address space.
     Round(u64, u32, u32),
 }
@@ -41,4 +45,8 @@ pub fn invalidate_page_here(va: VirtAddr) {
 
 pub fn invalidate_all() {
     did(Did::All);
+}
+
+pub fn synchronize_fetches() {
+    did(Did::Synced(REQ_PENDING_ACKS.load(Ordering::Acquire)));
 }

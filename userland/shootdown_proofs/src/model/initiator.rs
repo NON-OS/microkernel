@@ -4,7 +4,7 @@
 use super::config::Config;
 use super::state::{Ap, Init, State};
 use super::tlb::drop_page;
-use super::types::{Flush, Val};
+use super::types::{Flush, Reach, Val};
 
 pub(super) fn step(s: &State, cfg: &Config, out: &mut Vec<State>) {
     let n = cfg.cpus;
@@ -21,7 +21,8 @@ pub(super) fn step(s: &State, cfg: &Config, out: &mut Vec<State>) {
             }
         }
         Init::Written => {
-            drop_page(&mut t, cfg, 0, full);
+            let last = if cfg.reach == Reach::Every { n } else { 1 };
+            (0..last).for_each(|c| drop_page(&mut t, cfg, c, full));
             t.init = if cfg.write_before_select { Init::LocalFlushed } else { Init::Sending(1) };
         }
         Init::LocalFlushed => t.init = Init::Selecting(1),

@@ -60,3 +60,9 @@ pub fn invalidate_page_here(va: VirtAddr) {
 pub const fn reaches_every_cpu() -> bool {
     crate::arch::paging::invalidation_reaches_every_cpu()
 }
+
+/// What is left to this CPU of an invalidation another CPU made on all.
+#[inline]
+pub fn synchronize_fetches() {
+    crate::arch::paging::synchronize_fetches();
+}

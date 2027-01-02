@@ -63,6 +63,16 @@ aarch64, and on one where it does not:
 
 `verification/host_mutants/tlb-owed.json` has a mutant for each rule.
 
+## What a target does
+
+`src/tests/answer_tests.rs` runs the handler of the kernel
+(`shootdown/handle.rs`). Where one invalidation reaches every CPU the
+initiator has made it before it asks, so a target synchronizes, acknowledges
+and drops nothing; elsewhere it drops the pages first. The model searches the
+first kind of machine too (`Reach::Every`), up to 4 CPUs, and finds the stale
+entry when the invalidation did not go that far (`Reach::OwnUntold`).
+`verification/host_mutants/tlb-answer.json` has a mutant for each rule.
+
 ## Results
 
 Every machine from 2 to 4 CPUs is searched, with every number of APs online
@@ -100,4 +110,4 @@ cargo test --release
 cargo clippy --release --tests -- -D warnings
 ```
 
-40 tests, about 50 seconds on one core, most of it the five-CPU search.
+43 tests, about a minute on one core, most of it the five-CPU search.

@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The rules under test, and the bound on machine size.
 
-use super::types::{Flush, Pge, Step, BRING_UP};
+use super::types::{Flush, Pge, Reach, Step, BRING_UP};
 
 /// The rules under test. `Config::kernel()` is the code; every other value is
 /// a mutant that removes or reorders one rule.
@@ -13,6 +13,7 @@ pub struct Config {
     /// be started, or started and given up on, at any point during it.
     pub online_at_start: usize,
     pub flush: Flush,
+    pub reach: Reach,
     /// `select` targets a CPU whose descriptor reads `Starting` as well as
     /// `Online`. The boot CPU writes `Starting` before it sends INIT, so a
     /// CPU `select` reads as `Offline` has an empty TLB from after the write.
@@ -49,6 +50,7 @@ impl Config {
             cpus,
             online_at_start,
             flush,
+            reach: Reach::Own,
             target_starting: true,
             ack_for_abandoned: true,
             may_ask_park: true,
