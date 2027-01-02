@@ -17,7 +17,7 @@
 //! The words of the command, the coder models in their order, and what the
 //! person sees printed.
 
-use agent_run::{Role, Show};
+use agent_run::{Lang, Role, Show};
 use nonos_agent::models::{bytes, digest, order, TIERS};
 use nonos_agent::print::{Printer, Task};
 use nonos_agent::words::{read, Words, GOAL_MAX, USAGE};
@@ -40,11 +40,15 @@ fn agent_alone_or_asking_for_help_says_how() {
 fn the_words_of_a_goal_are_joined_and_a_model_is_taken_by_its_tier() {
     assert_eq!(
         w(&["add", "two", "numbers"]),
-        Words::Goal { goal: "add two numbers".into(), model: None }
+        Words::Goal { goal: "add two numbers".into(), model: None, lang: Lang::Python }
     );
     assert_eq!(
         w(&["--model", "coder-1.5b", "\"reverse a string\""]),
-        Words::Goal { goal: "reverse a string".into(), model: Some("coder-1.5b") }
+        Words::Goal {
+            goal: "reverse a string".into(),
+            model: Some("coder-1.5b"),
+            lang: Lang::Python
+        }
     );
 }
 
@@ -201,4 +205,22 @@ fn a_person_reads_one_plain_sentence_for_a_missing_model_or_short_memory() {
         let one = s.ends_with('.') && !s[..s.len() - 1].contains(". ") && !s.contains('\n');
         assert!(one, "one sentence: {s}");
     }
+}
+
+#[test]
+fn a_language_is_taken_by_its_name_and_python_is_the_default() {
+    for (word, lang) in
+        [("rust", Lang::Rust), ("c", Lang::C), ("Go", Lang::Go), ("python", Lang::Python)]
+    {
+        assert_eq!(
+            w(&["--lang", word, "add", "two", "numbers"]),
+            Words::Goal { goal: "add two numbers".into(), model: None, lang },
+            "{word}"
+        );
+    }
+    assert!(matches!(w(&["--lang"]), Words::Refused(w) if w.contains("needs a language")));
+    assert!(
+        matches!(w(&["--lang", "cobol", "x"]), Words::Refused(w) if w.contains("no language is named cobol"))
+    );
+    assert!(USAGE.contains("--lang <name>") && USAGE.contains("go is refused"));
 }

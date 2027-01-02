@@ -1,23 +1,23 @@
 [
  {
   "name": "an-objection-not-held-still-blocks",
-  "file": "userland/agent_run/src/run.rs",
-  "old": "            show.line(Role::Run, &format!(\"{because}, so the objection is not held\"));\n            None",
-  "new": "            show.line(Role::Run, &format!(\"{because}, so the objection is not held\"));\n            Some(because)",
+  "file": "userland/agent_run/src/objection.rs",
+  "old": "        show.line(Role::Run, &format!(\"{because}, so the objection is not held\"));\n        None",
+  "new": "        show.line(Role::Run, &format!(\"{because}, so the objection is not held\"));\n        Some(because)",
   "crate": "userland/agent_run",
   "test": "not_held"
  },
  {
   "name": "the-box-contradicting-an-objection-is-ignored",
-  "file": "userland/agent_run/src/run.rs",
-  "old": "                        if v.failed == 0 && v.passed > 0 {\n                            return if",
-  "new": "                        if false {\n                            return if",
+  "file": "userland/agent_run/src/objection.rs",
+  "old": "                    if v.failed == 0 && v.passed > 0 {\n                        return if",
+  "new": "                    if false {\n                        return if",
   "crate": "userland/agent_run",
   "test": "contradicts"
  },
  {
   "name": "a-check-of-another-test-is-taken",
-  "file": "userland/agent_run/src/run.rs",
+  "file": "userland/agent_run/src/objection.rs",
   "old": "if v.sealed_digest != nonos_hash::sha256(test.as_bytes()) {",
   "new": "if false {",
   "crate": "userland/agent_run",
@@ -25,8 +25,8 @@
  },
  {
   "name": "any-line-bears-out-an-objection",
-  "file": "userland/agent_run/src/run.rs",
-  "old": "Some(l) if objection::outside(l) =>",
+  "file": "userland/agent_run/src/objection.rs",
+  "old": "Some(l) if outside_in(lang, l) =>",
   "new": "Some(l) if !l.is_empty() =>",
   "crate": "userland/agent_run",
   "test": "line_objection"
@@ -34,8 +34,8 @@
  {
   "name": "a-name-ending-in-os-reaches-outside",
   "file": "userland/agent_run/src/objection.rs",
-  "old": "code.match_indices(w).any(|(i, _)| !code[..i].ends_with(word))",
-  "new": "code.contains(w) || code[..0].ends_with(word)",
+  "old": "OUTSIDE.iter().any(|w| code.match_indices(w).any(|(i, _)| !code[..i].ends_with(word)))",
+  "new": "OUTSIDE.iter().any(|w| code.contains(w) || code[..0].ends_with(word))",
   "crate": "userland/agent_run",
   "test": "outside_only_by_its_calls"
  },
@@ -58,7 +58,7 @@
  {
   "name": "the-box-of-a-run-checks-nothing",
   "file": "userland/tool_agent/src/boxed.rs",
-  "old": "        self.run_test(files, test.0, test.1)",
+  "old": "        self.run_test(files, test.0, test.1, false)",
   "new": "        Err(BoxEnd { why: \"no check\", started: files.is_empty() && test.0.is_empty(), exit: 0 })",
   "crate": "userland/tool_agent",
   "test": "a_check_runs_its_own_test"

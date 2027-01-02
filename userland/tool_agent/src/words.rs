@@ -15,7 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The words of the command: `agent "<goal>"`, `agent --model <tier> "<goal>"`,
-//! and `agent` alone, which says how.
+//! `agent --lang <language> "<goal>"`, and `agent` alone, which says how.
+
+use agent_run::Lang;
 
 use crate::models::TIERS;
 
@@ -23,6 +25,7 @@ use crate::models::TIERS;
 pub const USAGE: &str = "\
 usage: agent \"<goal>\"
        agent --model <tier> \"<goal>\"
+       agent --lang rust|c \"<goal>\"
 
 The planner writes a test for each part of the goal and shows it.
 Nothing is written before you type yes. Then the coder writes each file, the
@@ -31,6 +34,10 @@ what passed. The files are kept in /home/agent/<run>/; the City draws the run.
 
   --model <tier>   the coder model: coder-32b, coder-14b, coder-7b or
                    coder-1.5b; without it, the largest that opens is used
+  --lang <name>    the language of the files: python (the default), rust or
+                   c, each built and tested in the strict box, rust and c in
+                   the image of their toolchain, which must be installed;
+                   go is refused, as its build does not fit that box
 Ctrl+C stops the run, and the box and the session of the model end with it.
 ";
 
@@ -42,6 +49,7 @@ pub enum Words {
     Goal {
         goal: String,
         model: Option<&'static str>,
+        lang: Lang,
     },
     /// Say how: no goal, or `--help`.
     Usage,
@@ -53,6 +61,7 @@ pub enum Words {
 /// Terminal hands a quoted goal as words; they are joined by a space.
 pub fn read(args: &[String]) -> Words {
     let mut model = None;
+    let mut lang = Lang::Python;
     let mut goal: Vec<&str> = Vec::new();
     let mut it = args.iter();
     while let Some(a) = it.next() {
@@ -72,6 +81,19 @@ pub fn read(args: &[String]) -> Words {
                     }
                 }
             }
+            "--lang" => {
+                let Some(l) = it.next() else {
+                    return Words::Refused(String::from("--lang needs a language, such as rust"));
+                };
+                match Lang::parse(l) {
+                    Some(x) => lang = x,
+                    None => {
+                        return Words::Refused(format!(
+                            "no language is named {l}; the languages are python, rust, c and go"
+                        ))
+                    }
+                }
+            }
             w if w.starts_with("--") => return Words::Refused(format!("agent takes no {w}")),
             w => goal.push(w.trim_matches('"')),
         }
@@ -83,5 +105,5 @@ pub fn read(args: &[String]) -> Words {
     if goal.len() > GOAL_MAX {
         return Words::Refused(format!("the goal is longer than {GOAL_MAX} bytes"));
     }
-    Words::Goal { goal, model }
+    Words::Goal { goal, model, lang }
 }

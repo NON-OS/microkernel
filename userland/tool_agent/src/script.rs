@@ -178,3 +178,118 @@ pub fn said(text: &str) -> String {
 fn hex32(s: &str) -> Option<[u8; 32]> {
     tide_engine::catalogue::hex32(s)
 }
+
+/// How a test of a language other than Python is built and counted in the
+/// box, by the shell every image of the box has (BusyBox `sh`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Build {
+    /// The command that builds `./t` from the files, with `{test}` and
+    /// `{files}` in it.
+    pub command: &'static str,
+    /// What a line of a passing case and of a failing case starts with or
+    /// matches, as `grep -c` patterns.
+    pub pass: &'static str,
+    pub fail: &'static str,
+}
+
+/// How `lang` builds and counts: None for Python, which has its own
+/// driver, and for Go, whose box the run does not start.
+pub fn build_of(lang: agent_run::Lang) -> Option<Build> {
+    match lang {
+        agent_run::Lang::Rust => Some(Build {
+            command: "rustc --edition 2021 --test -C opt-level=0 -C debuginfo=0 \
+                      -C strip=symbols -C linker=gcc -o t {test}",
+            pass: r"^test .* \.\.\. ok$",
+            fail: r"^test .* \.\.\. FAILED$",
+        }),
+        agent_run::Lang::C => Some(Build {
+            command: "gcc -O0 -std=c11 -o t {test} {files}",
+            pass: "^ok ",
+            fail: "^not ok ",
+        }),
+        agent_run::Lang::Python | agent_run::Lang::Go => None,
+    }
+}
+
+/// `s` in single quotes for the shell.
+fn quoted(s: &str) -> String {
+    format!("'{}'", s.replace('\'', "'\\''"))
+}
+
+/// The shell lines that write `text` to `path` byte for byte: its whole
+/// lines through a here-document whose end word the text cannot hold, and
+/// a last line with no newline after it by printf.
+fn write_file(path: &str, text: &str, word: &str) -> String {
+    let (whole, last) = match text.rfind('\n') {
+        Some(i) => (&text[..=i], &text[i + 1..]),
+        None => ("", text),
+    };
+    let mut end = format!("AGENT_EOF_{word}");
+    while whole.lines().any(|l| l == end) {
+        end.push('_');
+    }
+    let mut out = format!("cat > {} <<'{end}'\n{whole}{end}\n", quoted(path));
+    if !last.is_empty() {
+        out.push_str(&format!("printf '%s' {} >> {}\n", quoted(last), quoted(path)));
+    }
+    out
+}
+
+/// The shell script that lays the files and the test in /tmp/agent,
+/// builds the test with `build`, runs it, reprints what both printed with
+/// `| ` before each line, and prints one verdict line as `driver` does. A
+/// build that fails counts as a failed test when `build_fails` is set (the
+/// sealed test) and as no test at all when not (the check of an objection,
+/// which then names nothing the file does).
+pub fn driver_sh(
+    build: Build,
+    files: &[(String, Vec<u8>)],
+    test_path: &str,
+    test_text: &str,
+    word: &str,
+    build_fails: bool,
+) -> String {
+    driver_sh_in(DIR, build, files, (test_path, test_text), word, build_fails)
+}
+
+/// `driver_sh`, laying the files in `dir`.
+pub fn driver_sh_in(
+    dir: &str,
+    build: Build,
+    files: &[(String, Vec<u8>)],
+    test: (&str, &str),
+    word: &str,
+    build_fails: bool,
+) -> String {
+    let (test_path, test_text) = test;
+    let mut laid = String::new();
+    let mut names = Vec::new();
+    for (path, bytes) in files {
+        laid.push_str(&write_file(path, &String::from_utf8_lossy(bytes), word));
+        // A file the test includes is built with it, not beside it.
+        if path.ends_with(".c") && !test_text.contains(&format!("#include \"{path}\"")) {
+            names.push(quoted(path));
+        }
+    }
+    laid.push_str(&write_file(test_path, test_text, word));
+    let command =
+        build.command.replace("{test}", &quoted(test_path)).replace("{files}", &names.join(" "));
+    let failed_build = if build_fails { 1 } else { 0 };
+    format!(
+        "D={dir}\nrm -rf \"$D\"\nmkdir -p \"$D\" && cd \"$D\" || exit 111\n{laid}\
+         out=$({command} 2>&1)\nb=$?\n\
+         printf '%s\\n' \"$out\" | while IFS= read -r l; do printf '| %s\\n' \"$l\"; done\n\
+         if [ $b -ne 0 ]; then\n  passed=0\n  failed={failed_build}\n  r=$b\nelse\n\
+         \x20 ./t > run.out 2>&1\n  r=$?\n\
+         \x20 while IFS= read -r l; do printf '| %s\\n' \"$l\"; done < run.out\n\
+         \x20 passed=$(grep -c {pass} run.out)\n  failed=$(grep -c {fail} run.out)\n\
+         \x20 if [ $r -ne 0 ] && [ $failed -eq 0 ]; then failed=1; fi\n\
+         \x20 if [ $r -eq 0 ] && [ $passed -eq 0 ]; then failed=1; fi\nfi\n\
+         digest=$(sha256sum {test} | cut -d ' ' -f 1)\n\
+         echo \"{TAG} {word} passed=$passed failed=$failed sealed=$digest exit=$r\"\n",
+        dir = quoted(dir),
+        pass = quoted(build.pass),
+        fail = quoted(build.fail),
+        test = quoted(test_path),
+    )
+}

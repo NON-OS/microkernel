@@ -30,6 +30,7 @@
 extern crate alloc;
 
 pub mod diff;
+pub mod lang;
 pub mod log;
 pub mod objection;
 pub mod plan;
@@ -47,6 +48,7 @@ mod tide_wire;
 pub use tide_wire::errno_line;
 pub mod watch;
 
+pub use lang::Lang;
 pub use ports::{Answer, BoxEnd, Engine, Folder, TestBox, Verdict};
 pub use run::{Ended, Objection, Run, Step};
 pub use sealed::Sealed;

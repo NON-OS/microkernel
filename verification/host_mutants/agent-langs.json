@@ -1,0 +1,98 @@
+[
+ {
+  "name": "go-is-planned-as-any-language",
+  "file": "userland/tool_agent/src/drive.rs",
+  "old": "    if let Some(why) = refused(lang) {\n        out.line",
+  "new": "    if let Some(why) = refused(lang).filter(|_| false) {\n        out.line",
+  "crate": "userland/tool_agent",
+  "test": "go_is_refused"
+ },
+ {
+  "name": "a-sealed-test-that-does-not-build-passes",
+  "file": "userland/tool_agent/src/script.rs",
+  "old": "let failed_build = if build_fails { 1 } else { 0 };",
+  "new": "let failed_build = if build_fails { 0 } else { 0 };",
+  "crate": "userland/tool_agent",
+  "test": "a_rust_file_that_does_not_build"
+ },
+ {
+  "name": "a-c-check-links-the-file-twice",
+  "file": "userland/tool_agent/src/script.rs",
+  "old": "if path.ends_with(\".c\") && !test_text.contains(&format!(\"#include \\\"{path}\\\"\")) {",
+  "new": "if path.ends_with(\".c\") && !test_text.is_empty() {",
+  "crate": "userland/tool_agent",
+  "test": "a_c_objection"
+ },
+ {
+  "name": "every-box-is-the-python-box",
+  "file": "userland/tool_agent/src/boxed.rs",
+  "old": "let mut child = self.starter.start_in(lang).map_err(",
+  "new": "let mut child = self.starter.start().map_err(",
+  "crate": "userland/tool_agent",
+  "test": "a_box_of_a_language"
+ },
+ {
+  "name": "rust-has-the-time-of-python",
+  "file": "userland/tool_agent/src/boxed.rs",
+  "old": "Lang::Rust => Limits { wall_ms: 600_000, ..LIMITS },",
+  "new": "Lang::Rust => LIMITS,",
+  "crate": "userland/tool_agent",
+  "test": "a_box_of_a_language"
+ },
+ {
+  "name": "a-missing-image-is-not-named",
+  "file": "userland/tool_agent/src/boxed.rs",
+  "old": "why: if String::from_utf8_lossy(&output).contains(NOT_IN_IMAGE) {",
+  "new": "why: if String::from_utf8_lossy(&output).is_empty() {",
+  "crate": "userland/tool_agent",
+  "test": "a_box_in_an_image_not_installed"
+ },
+ {
+  "name": "the-language-word-is-ignored",
+  "file": "userland/tool_agent/src/words.rs",
+  "old": "Some(x) => lang = x,",
+  "new": "Some(_) => {}",
+  "crate": "userland/tool_agent",
+  "test": "a_language_is_taken"
+ },
+ {
+  "name": "step-three-is-not-said",
+  "file": "userland/tool_agent/src/drive.rs",
+  "old": "    step(out, 3, \"each test runs before any code, and must fail\");\n",
+  "new": "",
+  "crate": "userland/tool_agent",
+  "test": "a_rust_goal_builds"
+ },
+ {
+  "name": "a-rust-test-need-not-bring-in-its-module",
+  "file": "userland/agent_run/src/lang.rs",
+  "old": "                if !module {",
+  "new": "                if module && !module {",
+  "crate": "userland/agent_run",
+  "test": "a_rust_test_must_bring"
+ },
+ {
+  "name": "a-c-test-may-include-the-file",
+  "file": "userland/agent_run/src/lang.rs",
+  "old": "if text.contains(&format!(\"\\\"{stem}.c\\\"\")) {",
+  "new": "if text.contains(&format!(\"\\\"{stem}.c\\\"\")) && text.is_empty() {",
+  "crate": "userland/agent_run",
+  "test": "a_c_test_has_a_main"
+ },
+ {
+  "name": "a-string-with-quotes-is-written-in-c",
+  "file": "userland/agent_run/src/objection.rs",
+  "old": "let plain = !body.contains(['\"', '\\'', '\\\\', '\\n']);",
+  "new": "let plain = !body.contains('\\n');",
+  "crate": "userland/agent_run",
+  "test": "an_objection_is_written_in_the_language"
+ },
+ {
+  "name": "a-failed-rust-case-is-not-named",
+  "file": "userland/agent_run/src/lang.rs",
+  "old": ".filter_map(|l| l.strip_prefix(\"test \")?.strip_suffix(\" ... FAILED\"))",
+  "new": ".filter_map(|l| l.strip_prefix(\"test \")?.strip_suffix(\" ... ok\"))",
+  "crate": "userland/tool_agent",
+  "test": "a_rust_goal_builds"
+ }
+]

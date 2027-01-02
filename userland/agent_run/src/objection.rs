@@ -32,6 +32,11 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
+use crate::lang::Lang;
+use crate::log::Log;
+use crate::ports::TestBox;
+use crate::show::{Role, Show};
+
 /// What an objection offers as its proof.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Proof {
@@ -282,4 +287,211 @@ pub fn failure(said: &str) -> &str {
 /// A call as a person reads it.
 pub fn shown(name: &str, args: &[String]) -> String {
     format!("{name}({})", args.join(", "))
+}
+
+/// The literals an objection may name in `lang`, in words for the reviewer.
+pub fn literals(lang: Lang) -> &'static str {
+    match lang {
+        Lang::Python => "numbers, strings, True, False, None, lists and tuples",
+        Lang::Rust | Lang::C | Lang::Go => "numbers, strings in double quotes, true and false",
+    }
+}
+
+/// A literal as `lang` writes it, when it is a number, a string or a truth
+/// value; None for a list, a tuple, None, or a string `lang` cannot hold.
+fn scalar(s: &str, lang: Lang) -> Option<String> {
+    let s = s.trim();
+    let b = s.as_bytes();
+    match *b.first()? {
+        b'-' | b'.' | b'0'..=b'9' => (number(b, 0)? == b.len()).then(|| s.to_string()),
+        q @ (b'\'' | b'"') => {
+            let body = s.get(1..s.len().checked_sub(1)?)?;
+            let closed = s.len() >= 2 && b[b.len() - 1] == q;
+            let plain = !body.contains(['"', '\'', '\\', '\n']);
+            (closed && plain).then(|| format!("\"{body}\""))
+        }
+        _ => match (s, lang) {
+            ("True" | "true", Lang::C) => Some(String::from("1")),
+            ("False" | "false", Lang::C) => Some(String::from("0")),
+            ("True" | "true", _) => Some(String::from("true")),
+            ("False" | "false", _) => Some(String::from("false")),
+            _ => None,
+        },
+    }
+}
+
+/// The test file, path and text, that holds `name(args)` of `target` to
+/// `expect` in `lang`; None when the call cannot be written there (a list,
+/// None, or Go, whose box the run does not start).
+pub fn check_of(
+    lang: Lang,
+    target: &str,
+    name: &str,
+    args: &[String],
+    expect: &str,
+) -> Option<(String, String)> {
+    let stem = lang.stem(target)?;
+    let path = |ext: &str| {
+        let p = check_path(&format!("{stem}.py"));
+        format!("{}.{ext}", p.trim_end_matches(".py"))
+    };
+    match lang {
+        Lang::Python => Some((check_path(target), check_test(target, name, args, expect))),
+        Lang::Rust => {
+            let args: Option<Vec<String>> = args.iter().map(|a| scalar(a, lang)).collect();
+            let (args, want) = (args?.join(", "), scalar(expect, lang)?);
+            let text = format!(
+                "#[path = \"{stem}.rs\"]\nmod {stem};\n\n#[test]\nfn the_objection() {{\n    \
+                 assert_eq!({stem}::{name}({args}), {want});\n}}\n"
+            );
+            Some((path("rs"), text))
+        }
+        Lang::C => {
+            let args: Option<Vec<String>> = args.iter().map(|a| scalar(a, lang)).collect();
+            let (args, want) = (args?.join(", "), scalar(expect, lang)?);
+            let holds = if want.starts_with('"') {
+                format!("strcmp({name}({args}), {want}) == 0")
+            } else {
+                format!("{name}({args}) == {want}")
+            };
+            let text = format!(
+                "#include <stdio.h>\n#include <string.h>\n#include \"{stem}.c\"\n\n\
+                 int main(void)\n{{\n    int ok = ({holds});\n    \
+                 printf(ok ? \"ok objection\\n\" : \"not ok objection\\n\");\n    \
+                 return ok ? 0 : 1;\n}}\n"
+            );
+            Some((path("c"), text))
+        }
+        Lang::Go => None,
+    }
+}
+
+/// Words and calls by which a line of Rust or C reads or writes outside
+/// the work of its file.
+pub const OUTSIDE_RUST: [&str; 9] = [
+    "std::fs",
+    "std::net",
+    "std::process",
+    "std::env",
+    "File::",
+    "Command::",
+    "TcpStream",
+    "UdpSocket",
+    "unsafe",
+];
+pub const OUTSIDE_C: [&str; 14] = [
+    "fopen", "open(", "system(", "popen", "socket(", "getenv", "execv", "execl", "fork(",
+    "remove(", "unlink(", "rename(", "freopen", "syscall(",
+];
+
+/// `outside`, for a line of `lang`.
+pub fn outside_in(lang: Lang, line: &str) -> bool {
+    let words: &[&str] = match lang {
+        Lang::Python => return outside(line),
+        Lang::Rust | Lang::Go => &OUTSIDE_RUST,
+        Lang::C => &OUTSIDE_C,
+    };
+    let code = line.split("//").next().unwrap_or("");
+    let word = |c: char| c.is_ascii_alphanumeric() || c == '_';
+    words.iter().any(|w| code.match_indices(w).any(|(i, _)| !code[..i].ends_with(word)))
+}
+
+/// What the reviewer said of a file: the reason of its REJECT and the
+/// whole answer, where the proof is.
+#[derive(Debug, Clone, Copy)]
+pub struct Said<'a> {
+    pub why: &'a str,
+    pub answer: &'a str,
+}
+
+/// Whether an objection of the reviewer to `text`, the file `target` of
+/// `lang`, stands: the reason it stands on, with its proof, or None when it
+/// is not held, said on `show`. A check the box runs is kept in `log` at
+/// its time, when there is a log.
+pub fn hold(
+    lang: Lang,
+    target: &str,
+    said: Said<'_>,
+    text: &str,
+    tbox: &mut dyn TestBox,
+    show: &mut dyn Show,
+    mut log: Option<(&mut Log, u64)>,
+) -> Option<String> {
+    let Said { why, answer } = said;
+    let not_held = |show: &mut dyn Show, because: String| {
+        show.line(Role::Run, &format!("{because}, so the objection is not held"));
+        None
+    };
+    match proof(answer) {
+        None => not_held(
+            show,
+            String::from("the reviewer named no input and no line to check its objection by"),
+        ),
+        Some(Proof::Line(n)) => match text.lines().nth(n - 1) {
+            Some(l) if outside_in(lang, l) => Some(format!("{why} (line {n}: {})", l.trim())),
+            Some(l) => not_held(
+                show,
+                format!("line {n} ({}) reads and writes nothing outside the file", l.trim()),
+            ),
+            None => not_held(show, format!("the file has no line {n}")),
+        },
+        Some(Proof::Call { name, args, expect }) => {
+            let call = shown(&name, &args);
+            let Some((path, test)) = check_of(lang, target, &name, &args, &expect) else {
+                let lang = lang.name();
+                return not_held(show, format!("the run cannot write the call {call} in {lang}"));
+            };
+            show.line(
+                Role::Tester,
+                &format!("runs {call} in the box; the reviewer expects {expect}"),
+            );
+            let files = alloc::vec![(target.to_string(), text.as_bytes().to_vec())];
+            match tbox.check(&files, (&path, &test)) {
+                Ok(v) => {
+                    if let Some((l, t)) = log.as_mut() {
+                        l.checked(*t, &v, &path);
+                    }
+                    let title = format!("{call}: {} passed, {} failed", v.passed, v.failed);
+                    show.block(Role::Tester, &title, &v.said);
+                    if v.sealed_digest != nonos_hash::sha256(test.as_bytes()) {
+                        show.line(Role::Run, "the box ran another check; the objection stands");
+                        return Some(why.to_string());
+                    }
+                    if v.failed == 0 && v.passed == 0 {
+                        return not_held(
+                            show,
+                            format!("the call {call} does not build against the file"),
+                        );
+                    }
+                    if v.failed == 0 && v.passed > 0 {
+                        return if v.said.contains("skipped") {
+                            not_held(show, format!("the file makes no call {call}"))
+                        } else {
+                            not_held(
+                                show,
+                                format!(
+                                    "the box ran {call} and got {expect}, as the reviewer expects"
+                                ),
+                            )
+                        };
+                    }
+                    let box_said = failure(&v.said);
+                    Some(format!("{why} ({call} should give {expect}; the box said: {box_said})"))
+                }
+                Err(end) if !end.started => {
+                    show.line(
+                        Role::Run,
+                        &format!("the objection could not be checked ({}); it stands", end.why),
+                    );
+                    Some(why.to_string())
+                }
+                Err(end) => {
+                    if let Some((l, t)) = log.as_mut() {
+                        l.box_ended(*t, &end);
+                    }
+                    Some(format!("{why} ({call} did not finish in the box: {})", end.why))
+                }
+            }
+        }
+    }
 }

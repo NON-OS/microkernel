@@ -22,7 +22,7 @@
 
 use agent_run::tide::Clock;
 use agent_run::watch::{watch, Child, Limits};
-use agent_run::{BoxEnd, Sealed, TestBox, Verdict};
+use agent_run::{BoxEnd, Lang, Sealed, TestBox, Verdict};
 
 use crate::script;
 
@@ -42,6 +42,20 @@ pub const FEED_TRIES: u32 = 200;
 /// The limits of one run of the sealed test.
 pub const LIMITS: Limits = Limits { wall_ms: 120_000, output_bytes: 256 * 1024, slice_ms: 200 };
 
+/// The limits of a run in `lang`: a Rust test is built by rustc first, which
+/// took 9 s on the host where a C build took 0.2 s, so it has five times
+/// the time.
+pub fn limits(lang: Lang) -> Limits {
+    match lang {
+        Lang::Rust => Limits { wall_ms: 600_000, ..LIMITS },
+        Lang::Python | Lang::C | Lang::Go => LIMITS,
+    }
+}
+
+/// What the box prints when the image of the toolchain is not installed
+/// (capsule_linux terminal_launch/within.rs).
+pub const NOT_IN_IMAGE: &str = "[LINUX] not started in its image";
+
 /// A box started, as its parent reaches it.
 pub trait Boxed: Child {
     /// Queues `bytes` on the input of the box; an empty write closes it.
@@ -52,6 +66,27 @@ pub trait Boxed: Child {
 /// Starts a box running `python3 -`.
 pub trait Starter {
     fn start(&mut self) -> Result<Box<dyn Boxed>, i64>;
+
+    /// Starts the box of `lang`: the python3 of the strict box for Python,
+    /// the shell of the image of its toolchain in the same strict box for
+    /// the others. One that cannot says ENOENT.
+    fn start_in(&mut self, lang: Lang) -> Result<Box<dyn Boxed>, i64> {
+        match lang {
+            Lang::Python => self.start(),
+            _ => Err(ENOENT),
+        }
+    }
+}
+
+/// Why the box of `lang` did not start, in words.
+pub fn not_started_in(lang: Lang, errno: i64) -> &'static str {
+    match (lang, errno) {
+        (Lang::Rust, ENOENT) => {
+            "this image has no Linux box, or the agent starts no Rust box in it"
+        }
+        (Lang::C, ENOENT) => "this image has no Linux box, or the agent starts no C box in it",
+        _ => not_started(errno),
+    }
 }
 
 /// Why a box did not start, in words.
@@ -75,6 +110,7 @@ pub struct SealedBox<'a> {
     pub sealed: Sealed,
     pub word: String,
     pub limits: Limits,
+    pub lang: Lang,
     tries: u32,
 }
 
@@ -85,7 +121,22 @@ impl<'a> SealedBox<'a> {
         sealed: Sealed,
         word: &str,
     ) -> Self {
-        SealedBox { starter, clock, sealed, word: word.into(), limits: LIMITS, tries: 0 }
+        SealedBox {
+            starter,
+            clock,
+            sealed,
+            word: word.into(),
+            limits: LIMITS,
+            lang: Lang::Python,
+            tries: 0,
+        }
+    }
+
+    /// The box, for a run in `lang`, with its limits.
+    pub fn in_lang(mut self, lang: Lang) -> Self {
+        self.lang = lang;
+        self.limits = limits(lang);
+        self
     }
 
     /// The word of the verdict of the next try.
@@ -97,7 +148,7 @@ impl<'a> SealedBox<'a> {
 impl TestBox for SealedBox<'_> {
     fn run(&mut self, files: &[(String, Vec<u8>)]) -> Result<Verdict, BoxEnd> {
         let (path, text) = (self.sealed.path.clone(), self.sealed.text.clone());
-        self.run_test(files, &path, &text)
+        self.run_test(files, &path, &text, true)
     }
 
     /// The check of an objection of the reviewer: its test run as the
@@ -107,7 +158,7 @@ impl TestBox for SealedBox<'_> {
         files: &[(String, Vec<u8>)],
         test: (&str, &str),
     ) -> Result<Verdict, BoxEnd> {
-        self.run_test(files, test.0, test.1)
+        self.run_test(files, test.0, test.1, false)
     }
 }
 
@@ -117,13 +168,18 @@ impl SealedBox<'_> {
         files: &[(String, Vec<u8>)],
         test_path: &str,
         test_text: &str,
+        sealed: bool,
     ) -> Result<Verdict, BoxEnd> {
         let word = self.next_word();
         self.tries += 1;
-        let text = script::driver(files, test_path, test_text, &word);
+        let text = match script::build_of(self.lang) {
+            Some(build) => script::driver_sh(build, files, test_path, test_text, &word, sealed),
+            None => script::driver(files, test_path, test_text, &word),
+        };
         let start = self.clock.now_ms();
-        let mut child = self.starter.start().map_err(|e| BoxEnd {
-            why: not_started(e),
+        let lang = self.lang;
+        let mut child = self.starter.start_in(lang).map_err(|e| BoxEnd {
+            why: not_started_in(lang, e),
             started: false,
             exit: e as i32,
         })?;
@@ -133,7 +189,17 @@ impl SealedBox<'_> {
         output.append(&mut ended.output);
         let duration_ms = self.clock.now_ms().saturating_sub(start).min(u64::from(u32::MAX)) as u32;
         let v = script::verdict(&output, &word).map_err(|why| BoxEnd {
-            why: if ended.exit == 0 { why } else { "the box ended before its verdict" },
+            why: if String::from_utf8_lossy(&output).contains(NOT_IN_IMAGE) {
+                match self.lang {
+                    Lang::Rust => "the rust image is not installed: install it from the stick",
+                    Lang::C => "the gcc image is not installed: install it from the stick",
+                    _ => "the box did not start in its image",
+                }
+            } else if ended.exit == 0 {
+                why
+            } else {
+                "the box ended before its verdict"
+            },
             started: true,
             exit: ended.exit,
         })?;

@@ -49,7 +49,14 @@ each retry with its reason, and the file shipped), and `tide.rs` hands the
 words over as each poll brings them, a character split between polls held
 until its end. A run asks the coder with `coder_ask` and takes the answer
 with `answered`, so several runs can share one engine; `step_shown` does
-both. `tests/roles.rs` holds these with stand-ins.
+both. `lang.rs` is the language of a run, Python by default or Rust, C or
+Go (`Run::in_lang`): how its files and sealed tests are named, what a sealed
+test must hold to prove its task (a Rust test brings in its module with
+`#[path]` and `mod`, a C test has a main that prints `ok` and `not ok` for
+its cases), how the planner, the coder and the reviewer are told, and what
+failed in a run of its test, said by case. An objection is checked in the
+language of the file, as a test of that language, or not held when its
+call cannot be written there. both. `tests/roles.rs` holds these with stand-ins. `tests/objection.rs` and `tests/lang.rs` hold the objections and the languages.
 
 A box that ends before the sealed test does (killed at its time limit, or
 dead) costs the try, not the run: the log keeps a box record with its exit,

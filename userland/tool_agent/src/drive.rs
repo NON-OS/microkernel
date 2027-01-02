@@ -29,7 +29,7 @@ use std::io::Write;
 use agent_run::plan::{self, Task};
 use agent_run::run::{Ended, Run};
 use agent_run::tide::{Clock, Together};
-use agent_run::{Engine, Folder, Role, Sealed, Show, TestBox};
+use agent_run::{Engine, Folder, Lang, Role, Sealed, Show, TestBox};
 use nonos_eventlog::LogHeader;
 
 use crate::print::{Printer, Task as Shown};
@@ -95,6 +95,24 @@ pub struct Done {
 /// The status when the planner gave no plan, and when a task did not ship.
 pub const NO_PLAN: i32 = 3;
 pub const NOT_SHIPPED: i32 = 1;
+/// The status when the language asked for does not fit the box.
+pub const NO_FIT: i32 = 6;
+
+/// Why the run does not start in `lang`, in words, when it does not; None
+/// when it does. Go is refused on any machine: a test build of Go measured
+/// 62 MiB of build cache and 270 MiB of memory on the host, and the strict
+/// box the agent may start writes 16 MiB in /tmp; a wider box is a right
+/// the agent does not hold.
+pub fn refused(lang: Lang) -> Option<&'static str> {
+    match lang {
+        Lang::Go => Some(
+            "Go does not fit the box the agent may start: a Go test build needs about 62 MiB \
+             of build cache and 270 MiB of memory, and the strict box holds 16 MiB in /tmp, on \
+             a 4 GB machine as on an 8 GB one. A wider box is a right the agent does not hold.",
+        ),
+        Lang::Python | Lang::Rust | Lang::C => None,
+    }
+}
 
 /// Whether the line the person typed is a yes.
 pub fn is_yes(line: &str) -> bool {
@@ -108,15 +126,25 @@ pub fn plan_of<W: Write>(
     coder: &mut dyn Coder,
     out: &mut Printer<W>,
 ) -> Result<Vec<Task>, String> {
+    plan_in(Lang::Python, goal, coder, out)
+}
+
+/// `plan_of`, for work in `lang`.
+pub fn plan_in<W: Write>(
+    lang: Lang,
+    goal: &str,
+    coder: &mut dyn Coder,
+    out: &mut Printer<W>,
+) -> Result<Vec<Task>, String> {
     let mut refused: Option<String> = None;
     for _ in 0..2 {
         out.line(Role::Planner.name(), &format!("plans the goal: {goal}"));
-        let ask = plan::ask(goal, refused.as_deref());
+        let ask = plan::ask_in(lang, goal, refused.as_deref());
         let answer = coder
             .engine()
             .ask_shown(&ask, PLAN_NEW, &mut |p| out.words(Role::Planner.name(), p))
             .map_err(|why| format!("the model did not answer the planner: {why}"))?;
-        match plan::tasks(&answer) {
+        match plan::tasks_in(lang, &answer) {
             Ok(tasks) => return Ok(tasks),
             Err(why) => {
                 out.line(Role::Planner.name(), &format!("the plan was refused: {why}"));
@@ -135,9 +163,37 @@ pub fn goal<W: Write>(
     ports: Ports<'_>,
     out: &mut Printer<W>,
 ) -> Done {
+    goal_in(Lang::Python, goal, coder, person, ports, out)
+}
+
+/// The whole goal, in `lang`.
+pub fn goal_in<W: Write>(
+    lang: Lang,
+    goal: &str,
+    coder: &mut dyn Coder,
+    person: &mut dyn Person,
+    ports: Ports<'_>,
+    out: &mut Printer<W>,
+) -> Done {
     let Ports { folder, boxes, logs, clock } = ports;
+    if let Some(why) = refused(lang) {
+        out.line(Role::Run.name(), &format!("not started: {why}"));
+        out.end();
+        return Done { ended: vec![], code: NO_FIT };
+    }
     let begun = clock.now_ms();
-    let tasks = match plan_of(goal, coder, out) {
+    if lang != Lang::Python {
+        let image = lang.image().unwrap_or("");
+        out.line(
+            Role::Run.name(),
+            &format!(
+                "the files are {}; each test is built in the {image} image of the box",
+                lang.name()
+            ),
+        );
+    }
+    step(out, 1, "the planner writes a sealed test for each file");
+    let tasks = match plan_in(lang, goal, coder, out) {
         Ok(t) => t,
         Err(why) => {
             out.line(Role::Run.name(), &format!("not started: {why}"));
@@ -156,9 +212,10 @@ pub fn goal<W: Write>(
         Shown { to: out, task: tag(i) }.block(Role::Planner, &title, &t.sealed.text);
         let header = logs.header(i + 1);
         let run = Run::new(goal, &t.target, t.sealed.clone(), TRIES, header, clock.now_ms());
-        runs.push(run.with_review());
+        runs.push(run.in_lang(lang).with_review());
     }
     let targets: Vec<&str> = tasks.iter().map(|t| t.target.as_str()).collect();
+    step(out, 2, "you read the tests and say yes or no");
     out.line(
         Role::Run.name(),
         &format!(
@@ -176,13 +233,23 @@ pub fn goal<W: Write>(
         return finish(&runs, out, clock.now_ms().saturating_sub(begun));
     }
     // Each sealed test fails first, before any code, or it proves nothing.
+    step(out, 3, "each test runs before any code, and must fail");
     for (i, r) in runs.iter_mut().enumerate() {
         let sealed = r.sealed.clone();
         let mut tbox = boxes.test_box(i + 1, &sealed);
         r.red_first(tbox.as_mut(), &mut Shown { to: out, task: tag(i) }, clock.now_ms());
         logs.keep(i + 1, r.log.w.bytes());
     }
+    let mut stepped = false;
     loop {
+        if !stepped && runs.iter().any(|r| r.ended().is_none()) {
+            step(
+                out,
+                4,
+                "the coder writes, the tester builds and runs the test, the reviewer reads",
+            );
+            stepped = true;
+        }
         let mut asks: Vec<(usize, String)> = Vec::new();
         for (i, r) in runs.iter_mut().enumerate() {
             if let Some(a) = r.coder_ask(&mut Shown { to: out, task: tag(i) }) {
@@ -229,6 +296,13 @@ pub fn goal<W: Write>(
         }
     }
     finish(&runs, out, clock.now_ms().saturating_sub(begun))
+}
+
+/// The steps of a goal, as the person is told each one starts.
+pub const STEPS: usize = 4;
+
+fn step<W: Write>(out: &mut Printer<W>, n: usize, what: &str) {
+    out.line(Role::Run.name(), &format!("step {n} of {STEPS}: {what}"));
 }
 
 /// The line that asks the person to decide over the reviewer.

@@ -25,9 +25,9 @@ use std::rc::Rc;
 
 use agent_run::tide::Clock;
 use agent_run::watch::Child;
-use agent_run::{Sealed, TestBox};
+use agent_run::{Lang, Sealed, TestBox};
 use nonos_agent::boxed::{
-    Boxed, SealedBox, Starter, EACCES, EBUSY, EEXIST, ENOENT, EPERM, FEED_BYTES,
+    limits, Boxed, SealedBox, Starter, EACCES, EBUSY, EEXIST, ENOENT, EPERM, FEED_BYTES, LIMITS,
 };
 use nonos_agent::script::TAG;
 
@@ -47,6 +47,7 @@ struct Seen {
     fed: Vec<Vec<u8>>,
     killed: bool,
     started: u32,
+    langs: Vec<Lang>,
 }
 
 struct FakeBox {
@@ -122,6 +123,10 @@ struct Start {
 }
 
 impl Starter for Start {
+    fn start_in(&mut self, lang: Lang) -> Result<Box<dyn Boxed>, i64> {
+        self.seen.borrow_mut().langs.push(lang);
+        self.start()
+    }
     fn start(&mut self) -> Result<Box<dyn Boxed>, i64> {
         if let Some(e) = self.refuse {
             return Err(e);
@@ -277,4 +282,56 @@ fn a_check_runs_its_own_test_in_a_box_of_its_own() {
     assert!(script.contains(&format!("{TAG} run3-1 ")), "the word of the check");
     assert_eq!(b.next_word(), "run3-2");
     assert_eq!(seen.borrow().started, 1);
+}
+
+/// A box of Rust starts as the box of Rust, with the shell script that
+/// builds with rustc and the longer time a build takes.
+#[test]
+fn a_box_of_a_language_starts_its_own_box_with_its_script_and_time() {
+    let mut s = start(Then::Verdict { passed: 2, failed: 0, exit: 0 });
+    let seen = s.seen.clone();
+    let mut clock = Tick(0);
+    let mut b = SealedBox::new(&mut s, &mut clock, sealed(), "r").in_lang(Lang::Rust);
+    assert_eq!(b.limits, limits(Lang::Rust));
+    assert!(b.limits.wall_ms > LIMITS.wall_ms);
+    assert_eq!(b.run(&files(10)).unwrap().passed, 2);
+    assert_eq!(seen.borrow().langs, vec![Lang::Rust]);
+    let script = String::from_utf8(seen.borrow().fed.concat()).unwrap();
+    assert!(
+        script.contains("rustc --edition 2021 --test") && script.contains("sha256sum"),
+        "{script}"
+    );
+    assert!(!script.contains("subprocess.run"), "no python in the box of Rust");
+    let mut s = start(Then::Verdict { passed: 1, failed: 0, exit: 0 });
+    let seen = s.seen.clone();
+    let mut b = SealedBox::new(&mut s, &mut clock, sealed(), "p");
+    b.run(&files(10)).unwrap();
+    assert_eq!(seen.borrow().langs, vec![Lang::Python], "python by default");
+}
+
+/// A Rust box whose image is not installed says which, in words.
+#[test]
+fn a_box_in_an_image_not_installed_says_which() {
+    struct NoImage;
+    impl Starter for NoImage {
+        fn start(&mut self) -> Result<Box<dyn Boxed>, i64> {
+            self.start_in(Lang::Rust)
+        }
+        fn start_in(&mut self, _: Lang) -> Result<Box<dyn Boxed>, i64> {
+            let seen: Rc<RefCell<Seen>> = Rc::default();
+            Ok(Box::new(FakeBox {
+                seen,
+                then: Then::Silent(1),
+                busy: 0,
+                closed: false,
+                out: b"[LINUX] not started in its image\n".to_vec(),
+                sealed: [0; 32],
+            }))
+        }
+    }
+    let mut clock = Tick(0);
+    let mut n = NoImage;
+    let mut b = SealedBox::new(&mut n, &mut clock, sealed(), "n").in_lang(Lang::Rust);
+    let end = b.run(&files(1)).unwrap_err();
+    assert_eq!(end.why, "the rust image is not installed: install it from the stick");
 }

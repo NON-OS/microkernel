@@ -35,7 +35,7 @@ use std::time::Instant;
 
 use agent_run::tide::{Clock, OnEngine, Tide, Wire};
 use agent_run::watch::Child;
-use agent_run::{Folder, Sealed, TestBox};
+use agent_run::{Folder, Lang, Sealed, TestBox};
 use nonos_agent::boxed::{Boxed, SealedBox, Starter};
 use nonos_agent::drive::{self, Boxes, Logs, Person, Ports};
 use nonos_agent::print::Printer;
@@ -54,6 +54,10 @@ const SIGKILL: u64 = 9;
 /// The box and what it runs: `linux --box strict python3 -`.
 const BOX_TOOL: &[u8] = b"tool.linux.box";
 const BOX_WORDS: &[u8] = b"--box\0strict\0python3\0-";
+/// The same strict box, in the image of a toolchain, running the shell the
+/// box has in every image (BusyBox `sh`) on the script handed to its input.
+const BOX_WORDS_RUST: &[u8] = b"--box\0strict\0--in\0rust\0sh\0-s";
+const BOX_WORDS_C: &[u8] = b"--box\0strict\0--in\0gcc\0sh\0-s";
 const CITY_DIR: &str = "/home/.city";
 const AGENT_DIR: &str = "/home/agent";
 
@@ -132,7 +136,16 @@ impl Boxed for Proc {
 struct LinuxBox;
 impl Starter for LinuxBox {
     fn start(&mut self) -> Result<Box<dyn Boxed>, i64> {
-        match mk_tool_run(BOX_TOOL, BOX_WORDS) {
+        self.start_in(Lang::Python)
+    }
+    fn start_in(&mut self, lang: Lang) -> Result<Box<dyn Boxed>, i64> {
+        let words = match lang {
+            Lang::Python => BOX_WORDS,
+            Lang::Rust => BOX_WORDS_RUST,
+            Lang::C => BOX_WORDS_C,
+            Lang::Go => return Err(nonos_agent::boxed::ENOENT),
+        };
+        match mk_tool_run(BOX_TOOL, words) {
             pid if pid > 0 && pid <= i64::from(u32::MAX) => Ok(Box::new(Proc(pid as u32))),
             e => Err(e.min(-1)),
         }
@@ -144,12 +157,16 @@ struct Run {
     clock: Mono,
     word: String,
     tries: u32,
+    lang: Lang,
 }
 impl Boxes for Run {
     fn test_box(&mut self, task: usize, sealed: &Sealed) -> Box<dyn TestBox + '_> {
         self.tries += 1;
         let word = format!("{}t{task}n{}", self.word, self.tries);
-        Box::new(SealedBox::new(&mut self.starter, &mut self.clock, sealed.clone(), &word))
+        let lang = self.lang;
+        Box::new(
+            SealedBox::new(&mut self.starter, &mut self.clock, sealed.clone(), &word).in_lang(lang),
+        )
     }
 }
 
@@ -219,7 +236,7 @@ fn wall_ms() -> u64 {
 }
 
 pub fn run(args: &[String]) -> i32 {
-    let (goal, model) = match words::read(args) {
+    let (goal, model, lang) = match words::read(args) {
         words::Words::Usage => {
             print!("{}", words::USAGE);
             return 0;
@@ -229,8 +246,12 @@ pub fn run(args: &[String]) -> i32 {
             println!("agent alone says how.");
             return 2;
         }
-        words::Words::Goal { goal, model } => (goal, model),
+        words::Words::Goal { goal, model, lang } => (goal, model, lang),
     };
+    if let Some(why) = drive::refused(lang) {
+        println!("run: not started: {why}");
+        return drive::NO_FIT;
+    }
     let start_ms = wall_ms();
     let mut seed = goal.as_bytes().to_vec();
     seed.extend_from_slice(&start_ms.to_le_bytes());
@@ -274,12 +295,12 @@ pub fn run(args: &[String]) -> i32 {
     }
     out.line("run", &format!("the files of this run go in {}", dir.display()));
     let mut folder = Dir(dir.clone());
-    let mut boxes = Run { starter: LinuxBox, clock: Mono(Instant::now()), word, tries: 0 };
+    let mut boxes = Run { starter: LinuxBox, clock: Mono(Instant::now()), word, tries: 0, lang };
     let mut city = City { seed, start_ms, ids: Vec::new(), said: false };
     let mut clock = Mono(Instant::now());
     let ports =
         Ports { folder: &mut folder, boxes: &mut boxes, logs: &mut city, clock: &mut clock };
-    let done = drive::goal(&goal, &mut coder, &mut Typed, ports, &mut out);
+    let done = drive::goal_in(lang, &goal, &mut coder, &mut Typed, ports, &mut out);
     coder.close_model();
     for id in &city.ids {
         out.line("run", &format!("the City reads this run from {}", City::path(id)));

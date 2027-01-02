@@ -276,6 +276,7 @@ fn the_test_goes_red_then_green_and_the_file_ships_after_the_yes() {
         "tester: runs test_calc.py in the box",
         "tester: test_calc.py: 0 passed, 1 failed",
         "AssertionError",
+        "tester: what failed: the cases test_add",
         "run: retry, 3 left",
         "coder: writes calc.py (try 2)",
         "-    return a - b",

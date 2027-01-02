@@ -42,8 +42,8 @@
  {
   "name": "sealed-test-text-back-in-the-review",
   "file": "userland/agent_run/src/review.rs",
-  "old": "        path = sealed.path,\n    )",
-  "new": "        path = sealed.path,\n    ) + &sealed.text",
+  "old": "        literals = crate::objection::literals(lang),\n    )",
+  "new": "        literals = crate::objection::literals(lang),\n    ) + &sealed.text",
   "crate": "userland/agent_run",
   "test": "the_reviewer_reads_the_file_alone"
  },

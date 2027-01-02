@@ -24,6 +24,7 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
+use crate::lang::Lang;
 use crate::reply::inside;
 use crate::sealed::{normal, Sealed};
 
@@ -40,17 +41,38 @@ pub struct Task {
 /// What the planner is asked; `refused` is the reason the last plan was not
 /// taken, when there was one.
 pub fn ask(goal: &str, refused: Option<&str>) -> String {
+    ask_in(Lang::Python, goal, refused)
+}
+
+/// `ask`, for work in `lang`.
+pub fn ask_in(lang: Lang, goal: &str, refused: Option<&str>) -> String {
     let again = match refused {
         Some(why) => format!("\nYour last plan was refused: {why}. Write the whole plan again.\n"),
         None => String::new(),
     };
+    let (name, fence) = (lang.name(), lang.fence());
+    let (target, test) = (lang.target("<module>"), lang.test("<module>"));
     format!(
-        "You plan Python 3 work with no packages outside the standard library.\n         Goal: {goal}\n         Split the goal into one task, or two when it has two separate parts. For each task          write a test with the unittest module that fails until the task is done and passes          once it is. Each test imports the module of its task by name and checks what the goal          asks, with real values.\n         Answer with, for each task:\n         TASK <module>.py\n         FILE: test_<module>.py\n         and then the whole test in one ```python block. Write nothing else.\n{again}"
+        "You plan {name} work with the standard library alone.\n\
+         Goal: {goal}\n\
+         Split the goal into one task, or two when it has two separate parts. For each task \
+         write a test that fails until the task is done and passes once it is: {harness}. \
+         It checks what the goal asks, with real values.\n\
+         Answer with, for each task:\n\
+         TASK {target}\n\
+         FILE: {test}\n\
+         and then the whole test in one ```{fence} block. Write nothing else.\n{again}",
+        harness = lang.harness("<module>"),
     )
 }
 
 /// The tasks of `answer`, or why the plan cannot be taken.
 pub fn tasks(answer: &str) -> Result<Vec<Task>, String> {
+    tasks_in(Lang::Python, answer)
+}
+
+/// `tasks`, for work in `lang`.
+pub fn tasks_in(lang: Lang, answer: &str) -> Result<Vec<Task>, String> {
     let mut out: Vec<Task> = Vec::new();
     let mut rest = answer;
     while let Some(at) = find_task(rest) {
@@ -58,10 +80,10 @@ pub fn tasks(answer: &str) -> Result<Vec<Task>, String> {
         let target = normal(rest[at + 4..line_end].trim());
         let after = &rest[line_end..];
         let (path, text, used) = block(after).ok_or_else(|| {
-            format!("the task {target} has no test in a ```python block after it")
+            format!("the task {target} has no test in a ```{} block after it", lang.fence())
         })?;
         rest = &after[used..];
-        let task = check(&target, &path, &text)?;
+        let task = check(lang, &target, &path, &text)?;
         if out.iter().any(|t| t.target == task.target || t.sealed.is(&task.sealed.path)) {
             return Err(format!("{} is named by more than one task", task.target));
         }
@@ -77,24 +99,23 @@ pub fn tasks(answer: &str) -> Result<Vec<Task>, String> {
 }
 
 /// The test of a task, held to what a run can prove with it.
-fn check(target: &str, path: &str, text: &str) -> Result<Task, String> {
+fn check(lang: Lang, target: &str, path: &str, text: &str) -> Result<Task, String> {
     let path = normal(path);
-    let stem = target.strip_suffix(".py").unwrap_or("");
+    let stem = lang.stem(target).unwrap_or("");
     if !inside(target) || target.contains('/') || stem.is_empty() || !ident(stem) {
-        return Err(format!("{target} is not a Python module name in the folder of the run"));
+        return Err(format!(
+            "{target} is not a {} module name in the folder of the run",
+            lang.name()
+        ));
     }
-    if stem.starts_with("test_") {
+    if stem.starts_with("test_") || stem.ends_with("_test") {
         return Err(format!("the task file {target} is named as a test"));
     }
-    if path != format!("test_{stem}.py") {
-        return Err(format!("the test of {target} is {path}, not test_{stem}.py"));
+    let want = lang.test(stem);
+    if path != want {
+        return Err(format!("the test of {target} is {path}, not {want}"));
     }
-    if !imports(text, stem) {
-        return Err(format!("{path} does not import {stem}, so it cannot prove it"));
-    }
-    if !text.contains("unittest") || !text.contains("def test") {
-        return Err(format!("{path} has no unittest test in it"));
-    }
+    lang.proves(text, stem, &path)?;
     Ok(Task { target: target.to_string(), sealed: Sealed::new(&path, text) })
 }
 
@@ -126,14 +147,4 @@ fn ident(s: &str) -> bool {
     let mut c = s.chars();
     c.next().is_some_and(|f| f.is_ascii_alphabetic() || f == '_')
         && c.all(|x| x.is_ascii_alphanumeric() || x == '_')
-}
-
-/// Whether `text` imports module `stem` in a line of its own.
-fn imports(text: &str, stem: &str) -> bool {
-    text.lines().map(str::trim).any(|l| {
-        l == format!("import {stem}")
-            || l.starts_with(&format!("import {stem} "))
-            || l.starts_with(&format!("import {stem},"))
-            || l.starts_with(&format!("from {stem} import "))
-    })
 }
