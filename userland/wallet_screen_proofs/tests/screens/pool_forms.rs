@@ -18,8 +18,10 @@
 //! presses: a deposit of the public balance, a withdrawal to a fresh 0x
 //! account, and a withdrawal the shield refused as more than is held.
 
+use wallet_screen_proofs::wallet::act::Purpose;
 use wallet_screen_proofs::wallet::screen::hits::Press;
 use wallet_screen_proofs::wallet::screen::side::review_private;
+use wallet_screen_proofs::wallet::send::sent::{Act, Fate};
 use wallet_screen_proofs::wallet::shield::pool_call::contract;
 use wallet_screen_proofs::wallet::shield::pool_plan::CallHead;
 use wallet_screen_proofs::wallet::state::shield_ui::{
@@ -28,6 +30,7 @@ use wallet_screen_proofs::wallet::state::shield_ui::{
 use wallet_screen_proofs::wallet::state::side::Side;
 use wallet_screen_proofs::wallet::state::{State, VIEW_SHIELD};
 
+use crate::activity_states::sent;
 use crate::side_keys::{column, presses};
 use crate::side_states::private_home;
 
@@ -107,4 +110,39 @@ pub fn form_presses() {
     s.shield_ui.to.clear();
     assert!(presses(&s).contains(&Press::Footer(0)), "empty pays this account");
     assert!(presses(&too_much()).contains(&Press::Dismiss), "the refusal is put away");
+}
+
+/// A deposit the node took and put in a block, its twelve blocks not there
+/// yet.
+pub fn on_way() -> State {
+    let mut s = deposit();
+    let row = sent(4, 30, Act::Deposit, (0, 5), Fate::InBlock { block: 26_627_904, ok: true });
+    s.shield_ui.flow.calls = vec![CallHead { to: [0x70; 20], wei: 0, len: 4 }];
+    (s.broadcast.hash, s.broadcast.purpose) = (row.hash, Purpose::Shield);
+    (s.broadcast.ready, s.broadcast.receipt_ready) = (true, false);
+    s.broadcast.sent.list.push(row);
+    s
+}
+
+/// The form says what the network said of its call, until it is done.
+pub fn on_way_says() {
+    use wallet_screen_proofs::wallet::screen::side::on_way::on_way as said;
+    let mut s = on_way();
+    let (head, words) = said(&s).expect("a deposit is on its way");
+    assert_eq!(head, "Sent, being confirmed");
+    assert!(words.starts_with("In block 26,627,904. It is done once 12 blocks hold it"), "{words}");
+    s.broadcast.sent.list.last_mut().expect("its row").fate = Fate::InBlock { block: 9, ok: false };
+    assert_eq!(said(&s).expect("still followed").0, "Reverted");
+    s.broadcast.sent.list.last_mut().expect("its row").fate = Fate::Waiting;
+    assert_eq!(said(&s).expect("no block yet").0, "Sent");
+    s.broadcast.unknown = true;
+    assert_eq!(said(&s).expect("not answered").0, "Sent, not answered");
+    s.broadcast.purpose = Purpose::Pay;
+    assert!(said(&s).is_none(), "a payment is followed on its own screen");
+    let mut done = on_way();
+    done.broadcast.receipt_ready = true;
+    assert!(said(&done).is_none(), "it is done");
+    let mut none = on_way();
+    none.shield_ui.flow.calls.clear();
+    assert!(said(&none).is_none(), "no call of this form");
 }

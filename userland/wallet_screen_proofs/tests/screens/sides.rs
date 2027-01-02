@@ -78,6 +78,7 @@ fn screens() -> Vec<(&'static str, State)> {
         ("side_20_notes_inserting", crate::notes_states::inserting()),
         ("side_21_deposit", crate::pool_forms::deposit()),
         ("side_22_withdraw", crate::pool_forms::withdraw()),
+        ("side_26_deposit_on_way", crate::pool_forms::on_way()),
         ("side_25_review_deposit_nox", crate::pool_forms::nox_call(0)),
         ("side_23_activity_empty", crate::activity_states::empty()),
         ("side_24_activity", crate::activity_states::filled()),
@@ -184,6 +185,7 @@ fn rules() {
     crate::notes_states::landed_words();
     crate::claim_states::claim_rules();
     crate::private_states::review_rows();
+    crate::pool_forms::on_way_says();
     crate::finish_states::finish_presses();
     crate::backup_states::backup_presses();
     crate::backup_states::backup_flow();

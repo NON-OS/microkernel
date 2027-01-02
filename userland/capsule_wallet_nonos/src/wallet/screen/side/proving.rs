@@ -26,7 +26,7 @@ use shield_wire::{OP_POOL_CLAIM, OP_POOL_DEPOSIT, OP_POOL_OWED, OP_POOL_SPEND, O
 
 use crate::wallet::look::ink::{OFF, SOFT, TEXT};
 use crate::wallet::look::kind::Kind;
-use crate::wallet::look::pen::{line, plain, px, text};
+use crate::wallet::look::pen::{line, plain, px, text, wrapped};
 use crate::wallet::look::shapes::fill;
 use crate::wallet::state::State;
 
@@ -54,10 +54,14 @@ fn doing(op: u16) -> &'static str {
     }
 }
 
-/// The job under way from `y`, `w` wide; the y under it, or `y`.
+/// The job under way from `y`, `w` wide, or the call on its way; the y under
+/// it, or `y`.
 pub fn proving(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32) -> u32 {
     if state.shield_ui.waiting.is_none() {
-        return y;
+        let Some((head, said)) = super::on_way::on_way(state) else { return y };
+        plain(fb, x, y, Kind::Label, head);
+        let y = y + line(Kind::Label) + px(8);
+        return y + wrapped(fb, x, y, w, Kind::Body, &said, SOFT) + px(24);
     }
     let job = &state.shield_ui.job;
     let op = state.shield_ui.waiting.map_or(0, |w| w.op);

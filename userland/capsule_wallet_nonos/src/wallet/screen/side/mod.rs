@@ -41,6 +41,7 @@ mod notes_kept;
 pub mod notes_rows;
 pub mod notice;
 mod notices;
+pub mod on_way;
 pub mod pinned;
 mod pool_words;
 mod proving;
