@@ -101,9 +101,8 @@ tmpfs standing for the `/tmp` of the box: 3.5 MiB at the peak for a test
 of the packages prebuilt, 7.6 MiB for one that compiles `math/big` besides,
 and 106 to 119 MiB of memory, on a 4 GB machine as on an 8 GB one. A go
 image without the cache ends the box before any build, and the run says
-the go image carries no prebuilt standard library; the pinned go image
-does not carry it yet, so a Go goal ends there until the image is built
-again with it: the go recipe builds it with `--go-std`, by the go of the
+the go image carries no prebuilt standard library. The pinned go image
+carries it: the go recipe builds it with `--go-std`, by the go of the
 image in the tree of its own package
 ([`tools/nonos_linux_pack/image_go_std.py:105`](../../tools/nonos_linux_pack/image_go_std.py#L105 "lay")), and
 refuses an image whose cache comes out under 16 MiB. The rows agent-rust,

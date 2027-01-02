@@ -16,7 +16,7 @@
 # A go image that carries no prebuilt standard library at
 # /usr/lib/go/nonos-std ends each box before any build, and the run
 # says the go image carries no prebuilt standard library: the row
-# fails on it until the go image built by go_std.sh is pinned.
+# fails on it.
 until:[SETUP-WIZARD] capsule spawned:1800
 then:[SETUP] keyboard held:1800
 key:ret
