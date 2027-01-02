@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The link, looked at on the frame service's clock (Nic::tick). While it
+//! The link, looked at on the frame service's clock (Nic::look). While it
 //! is down the PHY is read once every DOWN_EVERY requests, so a cable is
 //! found within seconds. While it is up the status endpoint is read once
 //! every LOOK_EVERY, and the PHY when a report says down, on one look in
@@ -41,19 +41,18 @@ pub fn armed(max_packet: u16) -> usize {
     (max_packet as usize).clamp(1, STATUS_LEN)
 }
 
-pub(super) fn watch<B: Bus>(ax: &mut Ax<B>) -> Result<(), i32> {
+pub(super) fn watch<B: Bus>(ax: &mut Ax<B>) -> Option<Result<(), i32>> {
     ax.looks = ax.looks.wrapping_add(1);
     let every = if ax.link { LOOK_EVERY } else { DOWN_EVERY };
     if !ax.looks.is_multiple_of(every) {
-        return Ok(());
+        return None;
     }
     let hint = report(ax);
     let sure = (ax.looks / LOOK_EVERY).is_multiple_of(SURE_EVERY);
     if ax.link && ax.status.is_some() && !sure && hint != Some(false) {
-        return Ok(());
+        return None;
     }
-    let phy = phy_in(&mut ax.bus, PHY_STATUS)?;
-    follow(ax, phy)
+    Some(phy_in(&mut ax.bus, PHY_STATUS).and_then(|phy| follow(ax, phy)))
 }
 
 fn report<B: Bus>(ax: &mut Ax<B>) -> Option<bool> {

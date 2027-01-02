@@ -46,7 +46,7 @@ impl<B: Bus + Pause> Nic for Rtl<B> {
         recv(self, out)
     }
 
-    fn tick(&mut self) -> Result<(), i32> {
+    fn look(&mut self) -> Option<Result<(), i32>> {
         watch(self)
     }
 }

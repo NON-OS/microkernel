@@ -2,7 +2,7 @@
  {
   "name": "usb-nic-never-lost",
   "file": "userland/nonos_usbnet/src/run/serve.rs",
-  "old": "stats.failing >= LOST_AFTER",
+  "old": "stats.unanswered() >= LOST_AFTER",
   "new": "false",
   "test": "tests::unplug",
   "args": [],
@@ -23,6 +23,51 @@
   "old": "self.station.or_else(draw)",
   "new": "draw()",
   "test": "tests::unplug",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "usb-nic-failed-looks-add-up",
+  "file": "userland/nonos_usbnet/src/nnet/stats.rs",
+  "old": "self.looks.saturating_add(1) } else { 0 }",
+  "new": "self.looks.saturating_add(1) } else { self.looks }",
+  "test": "tests::idle",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "usb-nic-failed-sends-cleared-by-a-look",
+  "file": "userland/nonos_usbnet/src/nnet/stats.rs",
+  "old": "        self.looks = if",
+  "new": "        self.transfers *= r.is_err() as u32;\n        self.looks = if",
+  "test": "stats_gone_tests",
+  "args": [],
+  "crate": "userland/usbnet_proofs"
+ },
+ {
+  "name": "usb-nic-failed-looks-not-counted",
+  "file": "userland/nonos_usbnet/src/nnet/stats.rs",
+  "old": "self.transfers.saturating_add(self.looks)",
+  "new": "self.transfers",
+  "test": "tests::idle",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "usb-nic-failures-kept-for-the-next",
+  "file": "userland/nonos_usbnet/src/nnet/stats.rs",
+  "old": "        self.losses = self.losses.saturating_add(1);\n        self.moved();",
+  "new": "        self.losses = self.losses.saturating_add(1);",
+  "test": "stats_gone_tests",
+  "args": [],
+  "crate": "userland/usbnet_proofs"
+ },
+ {
+  "name": "usb-nic-not-looking-taken-as-an-answer",
+  "file": "userland/nonos_usbnet/src/run/serve.rs",
+  "old": "|b| b.nic.look()",
+  "new": "|b| Some(b.nic.tick())",
+  "test": "tests::idle",
   "args": [],
   "crate": "userland/usbnet_e2e_proofs"
  },

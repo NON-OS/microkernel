@@ -78,7 +78,7 @@ impl Nic for Net {
         Ok(Some(n))
     }
 
-    fn tick(&mut self) -> Result<(), i32> {
-        self.link.service().map_err(errno)
+    fn look(&mut self) -> Option<Result<(), i32>> {
+        Some(self.link.service().map_err(errno))
     }
 }

@@ -93,6 +93,8 @@ mod scan_tests;
 #[cfg(test)]
 mod station_tests;
 #[cfg(test)]
+mod stats_gone_tests;
+#[cfg(test)]
 mod stats_tests;
 #[cfg(test)]
 mod total_sweep_tests;

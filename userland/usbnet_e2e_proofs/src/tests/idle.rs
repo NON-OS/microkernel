@@ -10,11 +10,13 @@ each_adapter!(@ rtl8153
     its_link_follows_the_cable
     torn_out_it_is_given_back_and_found_again
     one_that_cannot_say_its_link_is_kept
+    one_that_misses_a_request_now_and_then_is_kept
 );
 each_adapter!(@ ax88179
     its_link_follows_the_cable
     torn_out_it_is_given_back_and_found_again
     one_that_cannot_say_its_link_is_kept
+    one_that_misses_a_request_now_and_then_is_kept
 );
 
 /// Ask for the link once a second until it reads `up`.
@@ -63,6 +65,31 @@ fn one_that_cannot_say_its_link_is_kept(name: &str) {
     for _ in 0..300 {
         nonos_libc::advance(1_000);
         link_up(w.port);
+    }
+    assert!(w.cable.look().seen.disabled.is_empty(), "given back while in its port");
+}
+
+/// Ten looks go unanswered, half a minute and more apart.
+fn one_that_misses_a_request_now_and_then_is_kept(name: &str) {
+    let w = World::new(name);
+    w.cable.carrier(true);
+    w.cable.plug();
+    assert!(reads(&w, true), "never bound");
+    w.cable.carrier(false);
+    assert!(reads(&w, false));
+    for _ in 0..10 {
+        (w.cable.look().dumb, w.cable.look().deaf) = (true, 1);
+        let missed = (0..30).any(|_| {
+            nonos_libc::advance(1_000);
+            link_up(w.port);
+            w.cable.look().deaf == 0
+        });
+        assert!(missed, "the adapter was never asked");
+        w.cable.look().dumb = false;
+        for _ in 0..30 {
+            nonos_libc::advance(1_000);
+            link_up(w.port);
+        }
     }
     assert!(w.cable.look().seen.disabled.is_empty(), "given back while in its port");
 }

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The link as the device reports it, looked at on the frame service's
-//! clock (Nic::tick): the notification endpoint read once every LOOK_EVERY
+//! clock (Nic::look): the notification endpoint read once every LOOK_EVERY
 //! requests, NETWORK_CONNECTION kept, anything malformed counted.
 
 use nonos_usbnet::Bus;

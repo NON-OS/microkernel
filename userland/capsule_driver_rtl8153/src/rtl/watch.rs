@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The link, read from the chip's link word on the frame service's clock
-//! (Nic::tick) one request in LOOK_EVERY, as Linux v6.12 reads the same
+//! (Nic::look) one request in LOOK_EVERY, as Linux v6.12 reads the same
 //! word on the chip's link interrupt. Up turns receive and transmit on
 //! (link_up.rs) and only then reads up; down reads down at once, then
 //! gates receive and resets the MAC (link_down.rs).
@@ -34,12 +34,9 @@ use super::state::Rtl;
 /// for the link once a second.
 pub const LOOK_EVERY: u32 = 16;
 
-pub(super) fn watch<B: Bus + Pause>(r: &mut Rtl<B>) -> Result<(), i32> {
+pub(super) fn watch<B: Bus + Pause>(r: &mut Rtl<B>) -> Option<Result<(), i32>> {
     r.looks = r.looks.wrapping_add(1);
-    if !r.looks.is_multiple_of(LOOK_EVERY) {
-        return Ok(());
-    }
-    look(r)
+    r.looks.is_multiple_of(LOOK_EVERY).then(|| look(r))
 }
 
 /// Read the link word and follow it.

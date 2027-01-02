@@ -33,8 +33,8 @@ use nonos_mac::resend::Kept;
 
 /// How long a receive waits before the next pass while no device is bound.
 const SEARCH_POLL_MS: u64 = 1_000;
-/// Failures in a row, transfers and the driver's own looks alike, before
-/// the device is taken as gone.
+/// Failures before the device is taken as gone: transfers since a frame last
+/// moved, and the driver's own looks since one was answered.
 pub const LOST_AFTER: u32 = 8;
 
 /// `service` is the name the capsule is spawned under, `driver.<x>0`.
@@ -49,15 +49,15 @@ pub fn run<N: Nic>(tag: &'static [u8], service: &str, bind: BindFn<N>) -> ! {
         let wait = if bound.is_some() { 0 } else { SEARCH_POLL_MS };
         let nic = bound.as_mut().map(|b| &mut b.nic);
         serve_one(&mut rx, &mut tx, wait, me, nic, (&mut stats, &mut kept));
-        if let Some(b) = bound.as_mut() {
-            stats.ticked(b.nic.tick());
+        if let Some(looked) = bound.as_mut().and_then(|b| b.nic.look()) {
+            stats.ticked(looked);
         }
-        if stats.failing >= LOST_AFTER {
+        if stats.unanswered() >= LOST_AFTER {
             if let Some(b) = bound.take() {
                 say(tag, &[b"device stopped answering, given back"]);
                 disable_slot(b.xhci, b.slot);
                 scanner.lost(b.xhci, b.port);
-                (stats.losses, stats.failing) = (stats.losses.saturating_add(1), 0);
+                stats.lost();
                 kept = Kept::new(); // its kept frame goes with the device
             }
         }

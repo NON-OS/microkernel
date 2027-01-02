@@ -33,10 +33,15 @@ pub trait Nic {
     fn recv(&mut self, out: &mut [u8]) -> Result<Option<usize>, i32>;
     /// Work a driver does on its own clock, such as reading a link it has
     /// no notification for; run after each request is answered, so no
-    /// answer waits on it. Most drivers have none. A failure counts toward
-    /// the device being taken as gone, as a failed transfer does.
+    /// answer waits on it. Most drivers have none. `None` when the device
+    /// was not asked, or has said nothing. Looks that fail in a row count
+    /// toward it being taken as gone, and one it answers ends their row.
+    fn look(&mut self) -> Option<Result<(), i32>> {
+        None
+    }
+    /// The look, for a caller that needs only its failures.
     fn tick(&mut self) -> Result<(), i32> {
-        Ok(())
+        self.look().unwrap_or(Ok(()))
     }
 }
 
