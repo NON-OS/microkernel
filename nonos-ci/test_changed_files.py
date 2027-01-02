@@ -25,15 +25,17 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "nonos-ci"))
+for folder in ("nonos-ci", "scripts", "tools/doc_cite", "tools/extraction", "tools/proofs", "."):
+    sys.path.insert(0, str(ROOT / folder))
 
+import lint_changed  # noqa: E402
 from moved_tree import moved  # noqa: E402
 
 PAIRS = {"docs/old.md": "docs/new.md", "src/old.rs": "src/new.rs", "a/Cargo.toml": "b/Cargo.toml"}
 LISTS = re.compile(r"git diff [^)\n]*--name-only[^)\n]*")
 
 
-class Shell(unittest.TestCase):
+class Lists(unittest.TestCase):
     def setUp(self):
         d = tempfile.TemporaryDirectory()
         self.addCleanup(d.cleanup)
@@ -57,6 +59,9 @@ class Shell(unittest.TestCase):
 
     def test_the_page_check_sees_a_moved_page(self):
         self.holds("nonos-ci/check-docs.sh")
+
+    def test_the_strict_lint_sees_a_moved_source(self):
+        self.assertEqual(lint_changed.changed(self.root, "main"), sorted(PAIRS.values()))
 
 
 if __name__ == "__main__":

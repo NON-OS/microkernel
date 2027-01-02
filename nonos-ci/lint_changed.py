@@ -121,6 +121,12 @@ def arm_installed():
     return ARM in out.split()
 
 
+def changed(root, merge):
+    """The files added or changed since `merge`, a moved one by its new path."""
+    return subprocess.run(["git", "diff", "--no-renames", "--name-only", "--diff-filter=AM", f"{merge}..HEAD"],
+                          cwd=root, capture_output=True, text=True, check=True).stdout.split()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("--base", required=True)
@@ -128,14 +134,12 @@ def main(argv=None):
     a = ap.parse_args(argv)
     merge = subprocess.run(["git", "merge-base", a.base, "HEAD"], cwd=ROOT, capture_output=True,
                            text=True, check=True).stdout.strip()
-    changed = subprocess.run(["git", "diff", "--name-only", "--diff-filter=AM", f"{merge}..HEAD"], cwd=ROOT,
-                             capture_output=True, text=True, check=True).stdout.split()
     arm = arm_installed()
     if not arm:
         print(f"lint_changed: no {ARM} standard library here (rustup target add {ARM}): host only")
     lanes = json.loads((ROOT / LANES).read_text())
     checks_text = (ROOT / CHECKS).read_text()
-    runs = commands(ROOT, crates(ROOT, changed, lanes), checks_text, arm)
+    runs = commands(ROOT, crates(ROOT, changed(ROOT, merge), lanes), checks_text, arm)
     keyed = nix_list(checks_text, "needsReleaseKeys")
     failed = []
     with tempfile.TemporaryDirectory() as folder:
