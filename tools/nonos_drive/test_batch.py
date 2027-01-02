@@ -451,7 +451,7 @@ class RealSteps(unittest.TestCase):
         with open(Path(out) / "ev", "w") as ev:
             recs = run_rows(FakeQmp(), parse("[a]\nexpect:never:0\n[b]\nwait:0\n"), out, self.serial,
                             self.step.run, ev, keep=keep)
-        self.assertEqual([r["files"] for r in recs], [["failed.png", "stuck.txt"], []])
+        self.assertEqual([r["files"] for r in recs], [["failed-above.png", "failed.png", "stuck.txt"], []])
 
     def test_an_until_waits_for_its_line_printed_after_it_began(self):
         with open(self.serial, "a") as f:

@@ -19,6 +19,8 @@ every CPU's registers and the code each one is running say where it stopped.
 A boot that hangs once in twenty leaves this behind instead of only a serial
 log that ends."""
 
+import time
+
 FILE = "stuck.txt"
 
 
@@ -52,9 +54,14 @@ def dump(q, out, name=FILE):
 
 def keep(q, out):
     """What a row that failed leaves in `out`: the screen as it was then,
+    the page of a terminal above it, where a long trace says what it is of,
     and the CPUs unless its step wrote them already."""
     try:
         q.shot(str(out / "failed.png"))
+        q.key("pgup")
+        time.sleep(1)
+        q.shot(str(out / "failed-above.png"))
+        q.key("pgdn")
     except (OSError, ConnectionError, EOFError, KeyError, ValueError) as e:
         print(f"  failed.png: the monitor did not answer ({e})", flush=True)
         return
