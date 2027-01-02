@@ -15,6 +15,7 @@ the SimpleX rig, which a runner does over the network."""
 
 import json
 import os
+import re
 import shutil
 import signal
 import struct
@@ -30,6 +31,7 @@ import tomllib
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 WORKFLOW = ROOT / ".github/workflows/ci-test-rows.yml"
+ROW_STEPS = ROOT / "tools/wallet_e2e/row_steps.py"
 sys.path.insert(0, str(HERE.parent))
 
 from nonos_kernel_replay import fixture  # noqa: E402
@@ -130,8 +132,8 @@ sys.exit(1)
 
 
 ANVIL = r'''#!/usr/bin/env python3
-# anvil on --port: chain 31337, code at every address, every holder rich,
-# every transaction run, no logs, and nothing else.
+# anvil on --port: chain 31337, code at every address but the payees of the
+# pool, every holder rich, every transaction run, no logs, and nothing else.
 # Each answer ends its connection at once, so no closed one holds the port
 # from the next run of the test.
 import json, os, socket, struct, sys
@@ -145,7 +147,10 @@ said = {"eth_chainId": "0x7a69", "eth_getCode": "0x6000", "eth_blockNumber": "0x
 class Node(BaseHTTPRequestHandler):
     def do_POST(self):
         ask = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
-        body = json.dumps({"jsonrpc": "2.0", "id": ask.get("id"), "result": said.get(ask["method"], "0x0")}).encode()
+        result = said.get(ask["method"], "0x0")
+        if ask["method"] == "eth_getCode" and ask["params"][0] in PAYEES:
+            result = "0x"
+        body = json.dumps({"jsonrpc": "2.0", "id": ask.get("id"), "result": result}).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
@@ -156,7 +161,8 @@ class Node(BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
 HTTPServer(("localhost", int(a[a.index("--port") + 1])), Node).serve_forever()
-'''
+'''.replace("PAYEES", repr(re.findall(r'^(?:THIRD|FOURTH) = "(0x[0-9a-f]{40})"', ROW_STEPS.read_text(), re.M)))
+
 
 def runnable(text):
     """`text` with its interpreter named by the path this machine has it at:

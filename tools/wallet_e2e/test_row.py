@@ -90,7 +90,7 @@ class Steps(unittest.TestCase):
             every += step.get("steps", [])
         for s in every:
             if s in (rs.MARK, rs.RESTART, rs.READ, rs.QUIET, rs.STILL, rs.LOOKED, rs.OWN, rs.REVIEWED[0],
-                     rs.CONFIRMED[0]):
+                     rs.CONFIRMED[0], rs.SETTLED[0]):
                 continue
             kind, _, arg = s.partition(":")
             self.assertIn(kind, KINDS, s)
@@ -160,6 +160,22 @@ class Waits(unittest.TestCase):
             self.assertEqual(asked.count("evm_mine"), row.DEEP)
             self.assertFalse(row.buried(w, 2, slept.append), "the same one is not buried twice")
         self.assertEqual(asked.count("evm_mine"), row.DEEP)
+
+    def test_every_payment_before_is_made_final_once_the_node_holds_none(self):
+        w, slept, asked, pool = row.Walk(row_node.Heard()), [], [], ["0x1", "0x0"]
+
+        def rpc(method, *params, port):
+            asked.append(method)
+            return {"pending": pool.pop(0), "queued": "0x0"} if method == "txpool_status" else None
+        with mock.patch.object(row.image, "rpc", rpc):
+            self.assertFalse(row.deep(w, 1, slept.append), "a payment still waits for its block")
+            self.assertNotIn("evm_mine", asked)
+            self.assertTrue(row.deep(w, 9, slept.append), "no payment of this case is asked for")
+        self.assertEqual(asked.count("evm_mine"), row.DEEP)
+
+    def test_the_first_wallet_is_removed_once_its_payments_are_final(self):
+        steps = rs.STEPS["the second wallet receives it"]["steps"]
+        self.assertLess(steps.index("row:deep:300"), steps.index(f"type:{rs.WORDS}"))
 
     def test_the_blocks_mined_are_those_the_wallet_counts(self):
         rule = (row.ROOT / "userland/capsule_wallet_nonos/src/wallet/send/sent.rs").read_text()
@@ -305,9 +321,11 @@ class Waits(unittest.TestCase):
             sent.extend(steps)
             return True, "[shield 1 ms] job pool sync: starting\n"
         w = row.Walk(row_node.Heard())
-        for own in ("row:quiet:300", "row:read:300", "row:review:300", "row:buried:300"):
+        for own in ("row:quiet:300", "row:read:300", "row:review:300", "row:buried:300",
+                    "row:deep:300"):
             sent.clear()
             with mock.patch.object(row.time, "sleep", lambda s: None), \
+                    mock.patch.object(row.image, "rpc", lambda *a, port: {"pending": "0x1"}), \
                     mock.patch.object(row_node, "head", lambda port: 0):
                 row.one_case(1, "one", {"steps": [own]}, w, drive)
             self.assertEqual(sent.count("key:shift"), 2, own)
@@ -552,10 +570,10 @@ class Pool(unittest.TestCase):
         self.assertEqual(len([s for s in steps if s.startswith("hold:")]), 3)
 
     def test_a_fork_without_the_pool_or_with_short_holders_is_red_before_any_machine(self):
-        def fork_with(code, nox, usdc):
+        def fork_with(code, nox, usdc, payee="0x"):
             def rpc(method, *params, port=None):
                 if method == "eth_getCode":
-                    return code
+                    return payee if params[0] in (rs.THIRD, rs.FOURTH) else code
                 held = nox if params[0]["to"] == row.image.NOX else usdc
                 return hex(held)
             return mock.patch.object(row.image, "rpc", rpc)
@@ -568,6 +586,8 @@ class Pool(unittest.TestCase):
             self.assertIn("NOX holder", row.ready())
         with fork_with("0x6080", 3 * row.FUND_NOX, 0):
             self.assertIn("USDC holder", row.ready())
+        with fork_with("0x6080", *enough, payee="0xef0100" + "8a" * 20):
+            self.assertIn("has code", row.ready())
 
     def test_a_fund_payment_that_does_not_run_is_said_as_the_forks(self):
         def rpc(method, *params, port=None):

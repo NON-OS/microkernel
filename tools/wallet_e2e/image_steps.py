@@ -53,8 +53,8 @@ STEPS = {
         "expect": "a note of 0.002 ETH",
     },
     "withdraw": {
-        "do": "Withdraw 0.003 ETH to the third development account.",
-        "expect": "Withdrawal confirmed; the third account holds 0.003 ETH more",
+        "do": "Withdraw 0.003 ETH to an account with no code.",
+        "expect": "Withdrawal confirmed; the account paid holds 0.003 ETH more",
     },
     "Activity on both sides after a restart": {
         "do": "Restart the image and open Activity on each side.",

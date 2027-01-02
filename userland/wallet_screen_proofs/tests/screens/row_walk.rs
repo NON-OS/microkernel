@@ -41,8 +41,8 @@ const KEYS: &str = include_str!("../../../../tools/wallet_e2e/row_keys.txt");
 /// A thousandth of an ETH or a NOX.
 const MILLI: u128 = 1_000_000_000_000_000;
 /// The accounts the pool pays out to.
-const THIRD: &str = "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc";
-const FOURTH: &str = "0x90f79bf6eb2c4f870365e785982e1f101e93b906";
+const THIRD: &str = "0xd285e1e76bb592ec8141b631d73e8613ef24aa35";
+const FOURTH: &str = "0x1da694522d3bc6e2567e5f720065c7d3c5c7659d";
 /// The keys that leave the wallet for the Terminal and come back.
 const AWAY: [&str; 2] = ["key:ctrl+alt+t", "wait:10"];
 

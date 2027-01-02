@@ -32,14 +32,15 @@ the words since the last mark,
 wallet since the last mark: a call of the pool is reviewed on fresh reads
 of the node once its job is done, and a hold before the review is up signs
 nothing. `row:buried:S` waits until the node mined what the wallet sent
-last, then mines the blocks the wallet counts a payment done by.
+last, then mines the blocks the wallet counts a payment done by;
+`row:deep:S` does so for the payments of every case before.
 The keys are played on the wallet's own screens by wallet_screen_proofs
 (tests/screens/row_walk.rs) from row_keys.txt, which
 `python3 tools/wallet_e2e/row_steps.py` prints.
 
 The phrases typed are the published test phrases whose accounts
-nonos_hd/tests/lonewolf_accounts.rs pins. Every payment goes to anvil
-development accounts on the fork."""
+nonos_hd/tests/lonewolf_accounts.rs pins. Every payment is made on the
+fork alone."""
 
 import re
 from pathlib import Path
@@ -52,7 +53,7 @@ WORDS = ("vast danger castle sample yellow fog brisk salad leisure dragon orchar
          "pause blind plate timber silent annual cycle write dolphin skirt border")
 DEPOSIT = "0x59815b1198992f74d6c6de738ad8694315c6e04d"
 SETTLE = "0xbb58d8cf1e30bc49b3dad0666dfd206f0effd46e"
-# The second anvil development account, which every payment goes to.
+# The second anvil development account, which every public payment goes to.
 PAYEE = "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
 PASSWORD = "walletrow123"
 LOCK = "walletlock1"
@@ -66,25 +67,30 @@ OWN = "row:again:900"
 # which the wallet reads in and checks before the review is up
 # (act/review_gate.rs): it is given the time a payment's review is.
 REVIEWED = ["row:review:300", "wait:30"]
+# A wallet with a payment not yet final is not removed (remove/unsettled.rs),
+# and the look at each goes by turns every 12 s (app_refresh_due.rs).
+SETTLED = ["row:deep:300", "wait:180"]
 RESTART = "row:restart"
 CLIP = re.compile(r"\[ROW-CLIP\] (\S+) (\d+)")
 TRANSFER = "a9059cbb"
-# The third anvil development account, which a withdrawal pays.
-THIRD = "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc"
+# The account a withdrawal pays. The pool pays ETH with 2300 gas
+# (nox/vyper/src/shield_payout.vy), so this one has no code: the development
+# accounts of anvil carry a delegation on mainnet, which that gas does not run.
+THIRD = "0xd285e1e76bb592ec8141b631d73e8613ef24aa35"
 # The calls of the depth 26 pool (capsule_wallet_nonos shield/pool_check.rs,
 # pool_spend_check.rs): a deposit pays, an insert, a private send and a
 # withdrawal settle.
 PAY, SETTLE_CALL = "0xea3fd77a", "0x1d521d84"
 # The second wallet of a private send: the second phrase of the same file, its
 # settle account, and the nox1 address the shield gives its words
-# (capsule_shield ops/pool_address_test.rs). What it holds goes to the
-# fourth anvil development account.
+# (capsule_shield ops/pool_address_test.rs). What it holds goes to
+# another account with no code.
 SECOND_WORDS = ("strong water nest spy ocean charge coast clog kitchen gentle monkey able legend "
                 "glue memory social fame lecture sight liar hood blame banner struggle")
 SECOND_SETTLE = "0x9a03fc454b32d303a89da420369815ca415d03a2"
 SECOND_NOX1 = (Path(__file__).resolve().parents[2]
                / "userland/wallet_proofs/fixtures/nox1-second-phrase.txt").read_text().strip()
-FOURTH = "0x90f79bf6eb2c4f870365e785982e1f101e93b906"
+FOURTH = "0x1da694522d3bc6e2567e5f720065c7d3c5c7659d"
 # The deposit, in thousandths of an ETH, and where all of it goes: a wallet
 # with a note left in the pool is not removed (remove/unsettled.rs).
 PAID_IN, SENT_ON, TAKEN_OUT = 5, 2, 3
@@ -384,15 +390,15 @@ def proof_second(walk, mark, block, text):
     why = settled(walk, SECOND_SETTLE, block, FOURTH, SENT_ON)
     if why:
         return "FAIL", f"{why} for what the second wallet received"
-    return "PASS", f"the second phrase found {eth(SENT_ON)} ETH in the pool and withdrew it to the " \
-                   "fourth account"
+    return "PASS", f"the second phrase found {eth(SENT_ON)} ETH in the pool and withdrew it to an " \
+                   "account with no code"
 
 
 def proof_withdraw(walk, mark, block, text):
     why = settled(walk, SETTLE, block, THIRD, TAKEN_OUT)
     if why:
         return "FAIL", f"{why} for the withdrawal"
-    return "PASS", f"{eth(TAKEN_OUT)} ETH withdrawn from the pool to the third account, " \
+    return "PASS", f"{eth(TAKEN_OUT)} ETH withdrawn from the pool to an account with no code, " \
                    "settled by the settle account"
 
 
@@ -472,7 +478,7 @@ STEPS = {
         "proof": proof_stuck,
     },
     "the second wallet receives it": {
-        "steps": ["key:esc", "wait:180", *press(0), *REMOVE_BY_WORDS, MARK, "wait:10", MARK,
+        "steps": ["key:esc", *press(0), *SETTLED, *REMOVE_BY_WORDS, MARK, "wait:10", MARK,
                   *press(1), f"type:{SECOND_WORDS}", "key:ret", "wait:15", *DEV_CHAIN, *NOTES,
                   *press(9), *spend(FOURTH, SENT_ON, "second-held")],
         "proof": proof_second,

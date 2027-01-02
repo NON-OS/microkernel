@@ -161,6 +161,12 @@ def reviewed(w, since, wait_s, rest=None):
     return False
 
 
+def all_mined(w):
+    """Whether the node holds nothing unmined and owes the wallet no answer."""
+    waiting = image.rpc("txpool_status", port=w.port)
+    return bool(waiting) and int(waiting["pending"], 16) == 0 and not w.heard.waits()
+
+
 def buried(w, wait_s, rest=None):
     """Whether the wallet sent a transaction past the last one buried and the
     node mined it, within `wait_s`; then DEEP further blocks are mined. A
@@ -168,11 +174,25 @@ def buried(w, wait_s, rest=None):
     done once that many blocks hold it, as mainnet adds them by itself."""
     for _ in range(wait_s):
         sent = w.heard.mark()[1]
-        waiting = image.rpc("txpool_status", port=w.port) if sent > w.buried else None
-        if waiting and int(waiting["pending"], 16) == 0 and not w.heard.waits():
+        if sent > w.buried and all_mined(w):
             w.buried = sent
-            for _ in range(DEEP):
-                image.rpc("evm_mine", port=w.port)
+            deeper(w.port)
+            return True
+        (rest or time.sleep)(1)
+    return False
+
+
+def deeper(port):
+    for _ in range(DEEP):
+        image.rpc("evm_mine", port=port)
+
+
+def deep(w, wait_s, rest=None):
+    """Whether the node holds nothing unmined within `wait_s`; then DEEP
+    further blocks are mined, so every payment of the cases before is done."""
+    for _ in range(wait_s):
+        if all_mined(w):
+            deeper(w.port)
             return True
         (rest or time.sleep)(1)
     return False
@@ -246,6 +266,10 @@ def ready(port=BACK):
         if held < want * units:
             return f"{name} holder {holder} holds {held} units at fork block {fork.FORK_BLOCK}, " \
                    f"less than the {want * units} the fund case pays"
+    for payee in (row_steps.THIRD, row_steps.FOURTH):
+        if image.rpc("eth_getCode", payee, "latest", port=port) != "0x":
+            return f"the payee {payee} has code at fork block {fork.FORK_BLOCK}, " \
+                   "which the gas of a payout need not run"
     return None
 
 
@@ -291,6 +315,8 @@ def one_case(i, name, step, w, drive):
                     done = reviewed(w, at[2], wait_s, rest)
                 elif kind == "buried":
                     done = buried(w, wait_s, rest)
+                elif kind == "deep":
+                    done = deep(w, wait_s, rest)
                 else:
                     done = was_read(w, at[0], wait_s, rest)
                 say_own(own, done)

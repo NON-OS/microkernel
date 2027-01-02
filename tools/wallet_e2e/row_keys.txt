@@ -742,7 +742,7 @@ key:tab
 key:tab
 key:ret
 wait:3
-type:0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc
+type:0xd285e1e76bb592ec8141b631d73e8613ef24aa35
 key:tab
 key:backspace
 key:backspace
@@ -1079,10 +1079,11 @@ wait:20
 wait:30
 # the second wallet receives it
 key:esc
-wait:180
 key:tab
 key:ret
 wait:3
+row:deep:300
+wait:180
 row:quiet:900
 key:tab
 key:tab
@@ -1204,7 +1205,7 @@ key:tab
 key:tab
 key:ret
 wait:3
-type:0x90f79bf6eb2c4f870365e785982e1f101e93b906
+type:0x1da694522d3bc6e2567e5f720065c7d3c5c7659d
 key:tab
 key:backspace
 key:backspace

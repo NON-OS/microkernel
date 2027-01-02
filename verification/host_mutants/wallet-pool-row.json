@@ -90,8 +90,8 @@
  {
   "name": "bury-before-it-is-mined",
   "file": "tools/wallet_e2e/row.py",
-  "old": "int(waiting[\"pending\"], 16) == 0 and not",
-  "new": "not",
+  "old": "if sent > w.buried and all_mined(w):",
+  "new": "if sent > w.buried:",
   "cmd": [
    "sh",
    "-c",
@@ -101,8 +101,8 @@
  {
   "name": "bury-what-was-not-sent",
   "file": "tools/wallet_e2e/row.py",
-  "old": "if sent > w.buried else None",
-  "new": "if sent >= w.buried else None",
+  "old": "if sent > w.buried and",
+  "new": "if sent >= w.buried and",
   "cmd": [
    "sh",
    "-c",
@@ -125,6 +125,39 @@
   "file": "tools/wallet_e2e/row.py",
   "old": "DEEP = 12\n",
   "new": "DEEP = 1\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "final-while-one-waits",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "        if all_mined(w):\n",
+  "new": "        if True:\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "a-payee-with-code",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "        if image.rpc(\"eth_getCode\", payee, \"latest\", port=port) != \"0x\":",
+  "new": "        if image.rpc(\"eth_getCode\", payee, \"latest\", port=port) is None:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "removed-with-a-payment-not-final",
+  "file": "tools/wallet_e2e/row_steps.py",
+  "old": "\"steps\": [\"key:esc\", *press(0), *SETTLED,",
+  "new": "\"steps\": [\"key:esc\", *press(0), \"wait:180\",",
   "cmd": [
    "sh",
    "-c",
