@@ -27,7 +27,7 @@ ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard he
 | K26 | the registers of MTP read as nothing there | shut down, start, then report |
 | K27, K28, K29 | MTP fell silent: its CPU runs, no hello; after it; before it told that it is on | shut down, start, report with the `[MTP]` lines |
 | K30 | the firmware of MTP crashed | shut down, start, then report |
-| K31 | MTP asked for a buffer it could not have | report with the `[MTP]` lines |
+| K31 | MTP asked for a buffer it could not have, or named one outside its SRAM | report with the `[MTP]` lines |
 | K32 | MTP sent a message its protocol does not allow then | report with the `[MTP]` lines |
 | K33 | a command to MTP could not be queued | restart, then report |
 | K34 | the first stage could not read MTP in the tree of iBoot | report the macOS version |
@@ -66,3 +66,11 @@ The first stage writes to no DART, so this is what iBoot left. Stream 0 with TCR
 set means that iBoot had mapped something for MTP, which the reset at the first attach
 turns off. A refused device tree (K20) is told there by its part
 ([`words`](../../src/arch/fdt/find/mtp_part.rs#L32 "words")).
+
+## Buffers MTP names itself
+
+Its RTKit can ask for a buffer and leave the address open: that memory is given
+through its DART and answered. It can name an address too. One in the SRAM of MTP, 1 MiB at
+0x3946c0000 in the tree of Asahi Linux, is its own: it is agreed to with no answer and no
+mapping, as Linux does ([`named`](../../src/arch/aarch64/apple/mtp_sram.rs#L31 "named")). One anywhere else ends the start with K31. The
+log names the endpoint, the length and the address of each.

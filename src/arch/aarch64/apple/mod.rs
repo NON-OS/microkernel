@@ -89,6 +89,7 @@ pub mod mtp_hold;
 pub mod mtp_kept;
 pub mod mtp_off;
 pub mod mtp_range;
+pub mod mtp_sram;
 pub mod mtp_state;
 pub mod mtp_state_words;
 pub mod mtp_streams;

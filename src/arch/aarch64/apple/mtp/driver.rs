@@ -44,6 +44,7 @@ use super::super::mtp_state::{Off, Reached};
 use super::super::mtp_why::{self, Stood};
 use super::super::rtkit_session::Session;
 use super::described::{described, left_out, range};
+use super::sram;
 use super::state;
 use super::windows::{windows, Windows};
 
@@ -92,7 +93,8 @@ pub fn start(now: u64) -> Result<Option<Starting>, Off> {
         true => BringUp::listen(mailbox, now),
         false => BringUp::wake(mailbox, now),
     };
-    let memory = Looked { held: CpuAndMemory { cpu, memory }, look: state::look_at_dart };
+    let held = CpuAndMemory { cpu, memory };
+    let memory = Looked { held, look: state::look_at_dart, named: sram::named };
     Ok(Some(Starting { bring_up, memory, channel }))
 }
 

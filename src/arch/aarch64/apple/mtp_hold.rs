@@ -20,7 +20,7 @@
 
 use super::asc_cpu::{Cpu, CpuRegs};
 use super::coproc_memory::{CoprocMemory, DmaFrames, DmaSpace};
-use super::rtkit_session::Buffers;
+use super::rtkit_session::{Buffers, Named};
 
 /// What a session is given and what its end takes back.
 pub trait Hold: Buffers {
@@ -35,15 +35,21 @@ impl<S: DmaSpace, F: DmaFrames> Hold for CoprocMemory<S, F> {
     }
 }
 
-/// `held`, with a look at what its end would cover up taken just before it.
+/// `held`, with a look at what its end would cover up taken just before it,
+/// and with what a buffer at a named address is told by `named`.
 pub struct Looked<H> {
     pub held: H,
     pub look: fn(),
+    pub named: fn(u8, u64, u64) -> Named,
 }
 
 impl<H: Buffers> Buffers for Looked<H> {
     fn give(&mut self, endpoint: u8, bytes: u64, at: Option<u64>) -> Option<u64> {
         self.held.give(endpoint, bytes, at)
+    }
+
+    fn named(&mut self, endpoint: u8, bytes: u64, at: u64) -> Named {
+        (self.named)(endpoint, bytes, at)
     }
 }
 

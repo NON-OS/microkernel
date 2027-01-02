@@ -24,6 +24,7 @@ mod heard;
 mod pad;
 mod run;
 mod service;
+mod sram;
 mod state;
 mod windows;
 

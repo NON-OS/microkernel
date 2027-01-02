@@ -20,7 +20,7 @@
 
 use super::asc_mailbox::AscRegs;
 use super::rtkit::{ep, Message};
-use super::rtkit_session::{Buffers, Event, Session, SessionError};
+use super::rtkit_session::{Buffers, Event, Named, Session, SessionError};
 use super::rtkit_system::{buffer_reply, oslog_reply, System};
 
 const PAGE: u64 = 4096;
@@ -47,6 +47,10 @@ impl<R: AscRegs> Session<R> {
                 })
             }
             System::BufferRequest { pages, iova } => {
+                if own(buffers, e, u64::from(pages) * PAGE, iova)? {
+                    self.given |= bit;
+                    return Ok(Event::Handled);
+                }
                 let at = buffers.give(e, u64::from(pages) * PAGE, (iova != 0).then_some(iova));
                 let at = at.ok_or(SessionError::NoBuffer(e))?;
                 let reply = buffer_reply(e, pages, at).ok_or(SessionError::BadBuffer(e))?;
@@ -54,6 +58,10 @@ impl<R: AscRegs> Session<R> {
                 self.send(reply).map(|()| Event::Handled)
             }
             System::OslogBufferRequest { bytes, iova } => {
+                if own(buffers, e, u64::from(bytes), iova)? {
+                    self.given |= bit;
+                    return Ok(Event::Handled);
+                }
                 let at = buffers.give(e, u64::from(bytes), (iova != 0).then_some(iova));
                 let at = at.ok_or(SessionError::NoBuffer(e))?;
                 let reply = oslog_reply(bytes, at).ok_or(SessionError::BadBuffer(e))?;
@@ -67,5 +75,17 @@ impl<R: AscRegs> Session<R> {
             System::Echo => self.send(m).map(|()| Event::Handled),
             System::SyslogInit { .. } | System::Other(_) => Ok(Event::Handled),
         }
+    }
+}
+
+/// Whether the buffer `e` asks for is memory the coprocessor has already.
+fn own<B: Buffers>(buffers: &mut B, e: u8, bytes: u64, at: u64) -> Result<bool, SessionError> {
+    if at == 0 {
+        return Ok(false);
+    }
+    match buffers.named(e, bytes, at) {
+        Named::Given => Ok(false),
+        Named::Own => Ok(true),
+        Named::Refused => Err(SessionError::NoBuffer(e)),
     }
 }

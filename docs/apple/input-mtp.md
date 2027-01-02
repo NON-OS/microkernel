@@ -5,9 +5,9 @@ it exchanges, and the events and reports that come out.
 
 ## Bringing MTP up
 
-[`mtp::start`](../../src/arch/aarch64/apple/mtp/driver.rs#L76 "start") gives MTP its own IOMMU domain, attached to the DART
-and stream the tree names ([`driver.rs:83`](../../src/arch/aarch64/apple/mtp/driver.rs#L83 "attach_device")), and every buffer its RTKit asks for
-is mapped there ([`driver.rs:52`](../../src/arch/aarch64/apple/mtp/driver.rs#L52 "CpuAndMemory")); nothing
+[`mtp::start`](../../src/arch/aarch64/apple/mtp/driver.rs#L77 "start") gives MTP its own IOMMU domain, attached to the DART
+and stream the tree names ([`driver.rs:84`](../../src/arch/aarch64/apple/mtp/driver.rs#L84 "attach_device")), and every buffer its RTKit asks for
+is mapped there ([`driver.rs:53`](../../src/arch/aarch64/apple/mtp/driver.rs#L53 "CpuAndMemory")); nothing
 is mapped one to one or bypasses the DART. MTP mailbox and DockChannel windows
 are mapped as device memory by the boot, with the interrupt controller
 ([`boot_devices.rs:49`](../../src/arch/aarch64/mmu/boot_devices.rs#L49 "mtp")), and the driver reaches them at their device
@@ -29,7 +29,7 @@ A kernel that carries the driver of the keyboard starts MTP from the loop of ini
 [`mtp_bring_up.rs`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L92 "step") takes at most 16 messages and returns, until RTKit runs. From
 2 seconds after the start, a step that hears nothing ends it ([`BRING_UP_NS`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L34 "BRING_UP_NS")), and so
 does the 1024th message without running ([`BRING_UP_MESSAGES`](../../src/arch/aarch64/apple/mtp_bring_up.rs#L39 "BRING_UP_MESSAGES")). On a crash, a refused
-message or a timeout the CPU that was started is halted ([`release`](../../src/arch/aarch64/apple/mtp_hold.rs#L69 "release")), every run is
+message or a timeout the CPU that was started is halted ([`release`](../../src/arch/aarch64/apple/mtp_hold.rs#L75 "release")), every run is
 unmapped, then freed, and then the domain is dropped, which turns the stream off and
 frees its tables. A run whose unmap failed is never freed
 ([`coproc_memory.rs:131`](../../src/arch/aarch64/apple/coproc_memory.rs#L131 "kept")). The keyboard is then off until the next restart.

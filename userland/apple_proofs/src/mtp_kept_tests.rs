@@ -9,7 +9,7 @@ use crate::apple::mtp_hold::{Hold, Looked};
 use crate::apple::mtp_kept::Kept;
 use crate::apple::mtp_state::{Off, Reached};
 use crate::apple::mtp_state_words::{words, WORDS_MAX};
-use crate::apple::rtkit_session::Buffers;
+use crate::apple::rtkit_session::{Buffers, Named};
 
 fn kept(reached: Reached, off: Option<Off>, stop: Option<Off>) -> Kept {
     let mut k = Kept::EMPTY;
@@ -72,7 +72,8 @@ impl Hold for End {
 
 #[test]
 fn the_dart_is_looked_at_before_mtp_is_taken_down() {
-    let mut held = Looked { held: End, look: || ORDER.with_borrow_mut(|o| o.push("look")) };
+    let look = || ORDER.with_borrow_mut(|o| o.push("look"));
+    let mut held = Looked { held: End, look, named: |_, _, _| Named::Own };
     assert_eq!(held.give(1, 2, Some(4)), Some(6));
     assert!(ORDER.with_borrow(Vec::is_empty));
     assert_eq!(held.release(), 3);

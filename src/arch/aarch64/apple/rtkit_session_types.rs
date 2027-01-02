@@ -23,12 +23,27 @@ use super::rtkit_boot::Fault;
 /// Messages held while the FIFO toward the coprocessor is full.
 pub const HELD_MAX: usize = 16;
 
+/// What a buffer at an address the coprocessor named is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Named {
+    /// To be given there, or where there is room, and answered.
+    Given,
+    /// Memory of its own: it has it already and waits for no answer.
+    Own,
+    Refused,
+}
+
 /// Memory the coprocessor may reach: `bytes` for `endpoint`, mapped through
 /// its IOMMU, at `at` when the coprocessor chose the address or anywhere
 /// when it left that to the application processor. The device address, or
 /// None when no memory or mapping could be had.
 pub trait Buffers {
     fn give(&mut self, endpoint: u8, bytes: u64, at: Option<u64>) -> Option<u64>;
+
+    /// What `bytes` at `at`, which the coprocessor named, are; asked first.
+    fn named(&mut self, _endpoint: u8, _bytes: u64, _at: u64) -> Named {
+        Named::Given
+    }
 }
 
 /// What a poll came to.

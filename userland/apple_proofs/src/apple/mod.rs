@@ -93,6 +93,8 @@ pub mod mtp_kept;
 pub mod mtp_off;
 #[path = "../../../../src/arch/aarch64/apple/mtp_range.rs"]
 pub mod mtp_range;
+#[path = "../../../../src/arch/aarch64/apple/mtp_sram.rs"]
+pub mod mtp_sram;
 #[path = "../../../../src/arch/aarch64/apple/mtp_state.rs"]
 pub mod mtp_state;
 #[path = "../../../../src/arch/aarch64/apple/mtp_state_words.rs"]

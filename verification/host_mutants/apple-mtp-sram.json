@@ -1,0 +1,112 @@
+[
+ {
+  "name": "mtp-sram-of-any-asc",
+  "file": "src/arch/aarch64/apple/mtp_sram.rs",
+  "old": "asc == Some(ASC) && inside",
+  "new": "inside",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-before-its-start",
+  "file": "src/arch/aarch64/apple/mtp_sram.rs",
+  "old": "at >= SRAM.0 && ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-past-its-end",
+  "file": "src/arch/aarch64/apple/mtp_sram.rs",
+  "old": "end <= SRAM.0 + SRAM.1",
+  "new": "end <= SRAM.0 + 2 * SRAM.1",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-none-asked-for",
+  "file": "src/arch/aarch64/apple/mtp_sram.rs",
+  "old": "filter(|_| bytes > 0)",
+  "new": "filter(|_| true)",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-elsewhere-is-given",
+  "file": "src/arch/aarch64/apple/rtkit_session_system.rs",
+  "old": "Named::Refused => Err(SessionError::NoBuffer(e))",
+  "new": "Named::Refused => Ok(false)",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-own-is-answered",
+  "file": "src/arch/aarch64/apple/rtkit_session_system.rs",
+  "old": "Named::Own => Ok(true)",
+  "new": "Named::Own => Ok(false)",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-no-address-is-asked-about",
+  "file": "src/arch/aarch64/apple/rtkit_session_system.rs",
+  "old": "    if at == 0 {\n        return Ok(false);\n    }\n",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-own-may-be-asked-for-twice",
+  "file": "src/arch/aarch64/apple/rtkit_session_system.rs",
+  "old": "                if own(buffers, e, u64::from(pages) * PAGE, iova)? {\n                    self.given |= bit;\n",
+  "new": "                if own(buffers, e, u64::from(pages) * PAGE, iova)? {\n",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-own-of-the-os-log-twice",
+  "file": "src/arch/aarch64/apple/rtkit_session_system.rs",
+  "old": "                if own(buffers, e, u64::from(bytes), iova)? {\n                    self.given |= bit;\n",
+  "new": "                if own(buffers, e, u64::from(bytes), iova)? {\n",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-sram-the-pages-count-as-bytes",
+  "file": "src/arch/aarch64/apple/rtkit_session_system.rs",
+  "old": "own(buffers, e, u64::from(pages) * PAGE, iova)",
+  "new": "own(buffers, e, u64::from(pages), iova)",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_sram_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

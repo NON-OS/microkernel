@@ -44,7 +44,7 @@ the one sent, whole; of an IOP power only the low byte is read.
 - a buffer request (crash log, syslog, I/O report, OS log) is answered
   with memory from the `Buffers` of the caller, which maps it through the
   coprocessor IOMMU at the address the coprocessor chose, or anywhere
-  when it chose none. The buffer of each endpoint is given once. The crash log
+  when it chose none; one MTP chose is its own or refused ([codes](input-codes.md)). The buffer of each endpoint is given once. The crash log
   asking again means the coprocessor crashed, as Linux reads it
   ([`rtkit_session_system.rs:41`](../../src/arch/aarch64/apple/rtkit_session_system.rs#L41 "given"));
 - an I/O report of type 0x8 or 0xc is sent back as it came;
@@ -63,7 +63,7 @@ only RTKit (below 0x20) reach the buffer service ([`rtkit_system.rs:72`](../../s
 
 ## A coprocessor memory
 
-[`CoprocMemory`](../../src/arch/aarch64/apple/coproc_memory.rs#L33 "CoprocMemory") is the [`Buffers`](../../src/arch/aarch64/apple/rtkit_session_types.rs#L30 "Buffers") a session is given
+[`CoprocMemory`](../../src/arch/aarch64/apple/coproc_memory.rs#L33 "CoprocMemory") is the [`Buffers`](../../src/arch/aarch64/apple/rtkit_session_types.rs#L40 "Buffers") a session is given
 ([`coproc_memory.rs:139`](../../src/arch/aarch64/apple/coproc_memory.rs#L139 "give")).
 The address of the coprocessor is not trusted: one it asks for is used only if
 it is 16 KiB aligned, its whole run lies in the window of the coprocessor and

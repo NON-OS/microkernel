@@ -196,6 +196,8 @@ mod mtp_model_fifo;
 #[cfg(test)]
 mod mtp_range_tests;
 #[cfg(test)]
+mod mtp_sram_tests;
+#[cfg(test)]
 mod mtp_state_tests;
 #[cfg(test)]
 mod mtp_streams_tests;
