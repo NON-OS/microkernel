@@ -1,0 +1,10 @@
+[
+ {
+  "name": "sart-empty-entry-overlaps",
+  "file": "src/arch/aarch64/apple/sart.rs",
+  "old": "start < end && pa < end",
+  "new": "pa < end",
+  "crate": "userland/apple_proofs",
+  "test": "sart_edge"
+ }
+]

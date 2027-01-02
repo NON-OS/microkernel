@@ -208,6 +208,8 @@ mod rtkit_session_tests;
 #[cfg(test)]
 mod rtkit_tests;
 #[cfg(test)]
+mod sart_edge_tests;
+#[cfg(test)]
 mod sart_fault_tests;
 #[cfg(test)]
 mod sart_model;
