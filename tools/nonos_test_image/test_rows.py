@@ -377,6 +377,47 @@ class TreeRegistry(unittest.TestCase):
                     lines + ["run: not started: engine.tide opened no coder model"]):
             self.assertFalse(verdict(row.judge, "\n".join(cut))[0], cut)
 
+    def test_an_agent_row_in_rust_c_and_go_is_the_agent_row_in_its_image(self):
+        for rid, image in (("agent-rust", "rust"), ("agent-c", "gcc"), ("agent-go", "go")):
+            row = next(r for r in self.rows if r.id == rid)
+            self.assertEqual(row.models, ("coder-1.5b",), rid)
+            self.assertEqual(row.machine, ("--mem", "class-4g"), rid)
+            self.assertEqual(row.images, (image,), rid)
+            self.assertTrue(row.alone, rid)
+            self.assertIn("nonos-capsule-agent", row.features, rid)
+            self.assertIn("nonos-capsule-linux-box", row.features, rid)
+            body = "\n".join(row.body)
+            self.assertIn(f"type:agent --model coder-1.5b --lang {rid[6:]} add two numbers", body)
+            self.assertIn("reply:run: type yes to have the coder write", body)
+            self.assertIn("type yes to ship it as it is|which is right for :", body, "the walk stops where the person is asked")
+
+    def test_an_agent_row_passes_on_red_then_green_then_shipped_in_its_language(self):
+        from nonos_test_image.judge import verdict
+        for rid, test, target in (("agent-rust", "test_add.rs", "add.rs"), ("agent-c", "test_add.c", "add.c"),
+                                  ("agent-go", "add_test.go", "add.go")):
+            row = next(r for r in self.rows if r.id == rid)
+            lines = ["engine: coder-1.5b: held in memory", f"run: type yes to have the coder write {target} against these tests",
+                     f"tester: {test}: 0 passed, 1 failed, 900 ms, before any code", f"coder: {target}, 3 lines",
+                     f"tester: {test}: 2 passed, 0 failed, 1200 ms", f"run: {target}: shipped, sha256 " + "a" * 64]
+            self.assertTrue(verdict(row.judge, "\n".join(lines))[0], rid)
+            python = [x.replace(test, "test_add.py").replace(target, "add.py") for x in lines]
+            for cut in (lines[:2] + lines[3:], lines[:4] + lines[5:], lines[:5], python,
+                        lines[:4] + [f"tester: other_{test}: 2 passed, 0 failed, 150 ms"] + lines[5:],
+                        lines + ["run: not started: engine.tide opened no coder model"],
+                        lines[:3] + [f"tester: {test}: 2 passed, 0 failed, 1200 ms, before any code"] + lines[5:],
+                        lines + ["the rust image is not installed: install it from the stick"
+                                 if rid == "agent-rust" else "the gcc image is not installed: install it from the stick"
+                                 if rid == "agent-c" else "the go image is not installed: install it from the stick"]):
+                self.assertFalse(verdict(row.judge, "\n".join(cut))[0], (rid, cut))
+        go = next(r for r in self.rows if r.id == "agent-go")
+        said = "run: add.go: not shipped: the sealed test did not run before any code: the go image carries no prebuilt standard library, and a Go test build does not fit the box without it: install a go image that carries it"
+        self.assertFalse(verdict(go.judge, "engine: coder-1.5b: held in memory\n" + said)[0])
+        shipped = ["engine: coder-1.5b: held in memory", "run: type yes to have the coder write add.go",
+                   "tester: add_test.go: 0 passed, 1 failed, 900 ms, before any code",
+                   "tester: add_test.go: 1 passed, 0 failed, 900 ms", "run: add.go: shipped, sha256 " + "a" * 64]
+        self.assertTrue(verdict(go.judge, "\n".join(shipped))[0])
+        self.assertFalse(verdict(go.judge, "\n".join(shipped + [said]))[0], "a box that said so fails the row")
+
     def test_the_test_image_carries_every_row_it_serves(self):
         args = ti.build_args(self.rows)
         for r in self.rows:

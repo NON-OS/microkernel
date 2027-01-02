@@ -1,0 +1,68 @@
+[
+ {
+  "name": "an-agent-rust-row-takes-a-pass-before-any-code",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "(test_\\w+\\.rs): 0 passed, [1-9]\\d* failed, \\d+ ms, before any code.*?tester(?: \\d+)?: \\1: [1-9]\\d* passed, 0 failed, \\d+ ms(?!, before)",
+  "new": "(test_\\w+\\.rs): 0 passed, [1-9]\\d* failed, \\d+ ms, before any code.*?tester(?: \\d+)?: \\1: [1-9]\\d* passed, 0 failed, \\d+ ms",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_rows"
+  ]
+ },
+ {
+  "name": "an-agent-go-row-passes-without-the-library",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": ",\n        \"none:the go image carries no prebuilt standard library\"]",
+  "new": "]",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_rows"
+  ]
+ },
+ {
+  "name": "an-agent-c-row-without-its-image-passes",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "\"none:the gcc image is not installed\", ",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_rows"
+  ]
+ },
+ {
+  "name": "an-agent-c-row-in-a-small-guest",
+  "file": "tools/nonos_test_image/rows.toml",
+  "old": "id = \"agent-c\"\nsteps = \"userland/tool_agent/test/agent-c.steps\"\nmachine = [\"--mem\", \"class-4g\"]\n",
+  "new": "id = \"agent-c\"\nsteps = \"userland/tool_agent/test/agent-c.steps\"\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_rows"
+  ]
+ },
+ {
+  "name": "an-agent-rust-walk-asks-in-python",
+  "file": "userland/tool_agent/test/agent-rust.steps",
+  "old": "type:agent --model coder-1.5b --lang rust add two numbers",
+  "new": "type:agent --model coder-1.5b add two numbers",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_rows"
+  ]
+ },
+ {
+  "name": "an-agent-go-walk-types-past-a-question",
+  "file": "userland/tool_agent/test/agent-go.steps",
+  "old": "|type yes to ship it as it is|which is right for :7200",
+  "new": "|type yes to ship it as it is:7200",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_test_image.test_rows"
+  ]
+ }
+]

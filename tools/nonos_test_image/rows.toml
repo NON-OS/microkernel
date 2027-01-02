@@ -235,6 +235,49 @@ pass = ["line:engine: coder-1.5b: held in memory", "line:run: type yes to have t
         "none:run: not started:", "none:[PANIC]"]
 alone = true
 
+# The agent-live run on a goal in Rust, the rust image installed from the
+# stick: the same red before any code, green after and ship, read from what
+# the box printed of each test_<file>.rs built and run inside NONOS. About 60
+# minutes, an estimate: setup and the install of the rust image, then the
+# run of agent-live, whose builds the box adds to; no boot has measured it.
+[[row]]
+id = "agent-rust"
+steps = "userland/tool_agent/test/agent-rust.steps"
+machine = ["--mem", "class-4g"]
+pass = ["line:engine: coder-1.5b: held in memory", "line:run: type yes to have the coder write",
+        'regex:(?s)tester(?: \d+)?: (test_\w+\.rs): 0 passed, [1-9]\d* failed, \d+ ms, before any code.*?tester(?: \d+)?: \1: [1-9]\d* passed, 0 failed, \d+ ms(?!, before).*?run: \w+\.rs: shipped, sha256 [0-9a-f]{64}',
+        "none:run: not started:", "none:the rust image is not installed", "none:[PANIC]"]
+alone = true
+
+# The agent-live run on a goal in C, the gcc image installed from the
+# stick: the same red before any code, green after and ship, read from what
+# the box printed of each test_<file>.c built and run inside NONOS. About 45
+# minutes, an estimate: setup and the install of the gcc image, then the
+# run of agent-live, whose builds the box adds to; no boot has measured it.
+[[row]]
+id = "agent-c"
+steps = "userland/tool_agent/test/agent-c.steps"
+machine = ["--mem", "class-4g"]
+pass = ["line:engine: coder-1.5b: held in memory", "line:run: type yes to have the coder write",
+        'regex:(?s)tester(?: \d+)?: (test_\w+\.c): 0 passed, [1-9]\d* failed, \d+ ms, before any code.*?tester(?: \d+)?: \1: [1-9]\d* passed, 0 failed, \d+ ms(?!, before).*?run: \w+\.c: shipped, sha256 [0-9a-f]{64}',
+        "none:run: not started:", "none:the gcc image is not installed", "none:[PANIC]"]
+alone = true
+
+# The agent-live run on a goal in Go, the go image installed from the
+# stick: the same red before any code, green after and ship, read from what
+# the box printed of each <file>_test.go built and run inside NONOS. About 50
+# minutes, an estimate: setup and the install of the go image, then the
+# run of agent-live, whose builds the box adds to; no boot has measured it.
+[[row]]
+id = "agent-go"
+steps = "userland/tool_agent/test/agent-go.steps"
+machine = ["--mem", "class-4g"]
+pass = ["line:engine: coder-1.5b: held in memory", "line:run: type yes to have the coder write",
+        'regex:(?s)tester(?: \d+)?: (\w+_test\.go): 0 passed, [1-9]\d* failed, \d+ ms, before any code.*?tester(?: \d+)?: \1: [1-9]\d* passed, 0 failed, \d+ ms(?!, before).*?run: \w+\.go: shipped, sha256 [0-9a-f]{64}',
+        "none:run: not started:", "none:the go image is not installed", "none:[PANIC]",
+        "none:the go image carries no prebuilt standard library"]
+alone = true
+
 
 # Compiling in the Terminal, each language in its own image installed from
 # the stick (`# Medium:`), alone in its boot so a build has the machine:

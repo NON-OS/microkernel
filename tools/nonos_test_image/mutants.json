@@ -1142,14 +1142,14 @@
  {
   "name": "agent-green-any-test",
   "file": "tools/nonos_test_image/rows.toml",
-  "old": ".*?tester(?: \\d+)?: \\1: ",
-  "new": ".*?tester(?: \\d+)?: test_\\w+\\.py: "
+  "old": "(test_\\w+\\.py): 0 passed, [1-9]\\d* failed, \\d+ ms, before any code.*?tester(?: \\d+)?: \\1: ",
+  "new": "(test_\\w+\\.py): 0 passed, [1-9]\\d* failed, \\d+ ms, before any code.*?tester(?: \\d+)?: test_\\w+\\.py: "
  },
  {
   "name": "agent-mem-default",
   "file": "tools/nonos_test_image/rows.toml",
-  "old": "machine = [\"--mem\", \"class-4g\"]\n",
-  "new": ""
+  "old": "steps = \"userland/tool_agent/test/agent-live.steps\"\nmachine = [\"--mem\", \"class-4g\"]\n",
+  "new": "steps = \"userland/tool_agent/test/agent-live.steps\"\n"
  },
  {
   "name": "lacking-row-held",
