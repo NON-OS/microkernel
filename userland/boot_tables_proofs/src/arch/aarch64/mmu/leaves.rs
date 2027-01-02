@@ -31,6 +31,16 @@ pub fn leaves() -> Vec<Mapped> {
     out
 }
 
+/// The leaves whose memory has `edge` inside it, neither first nor past last.
+pub fn crossing(edge: u64) -> Vec<Mapped> {
+    let inside = |leaf: &Mapped| {
+        let size = 1u64 << SHIFT[leaf.level];
+        let pa = leaf.descriptor & PTE_ADDR_MASK & !(size - 1);
+        pa < edge && edge < pa + size
+    };
+    leaves().into_iter().filter(inside).collect()
+}
+
 fn visit(table: &PageTable, level: usize, base: u64, out: &mut Vec<Mapped>) {
     for index in 0..512usize {
         let entry = table.entry(index);

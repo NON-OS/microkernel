@@ -46,11 +46,13 @@ pub fn set_cuts(cuts: impl Iterator<Item = u64>) {
     }
 }
 
-/// Whether a named bound falls strictly inside the 2 MiB block at `block`.
+/// Whether a named bound falls inside the 2 MiB block at `block`, its first
+/// page included: the last page of a range may be that one, and the loader
+/// leaves out bounds of zero, so which is a last page is not known here.
 pub(super) fn cut_inside(block: u64) -> bool {
     CUT.iter()
         .map(|c| c.load(Ordering::Relaxed))
-        .any(|c| c > block && c < block.saturating_add(BLOCK_2M))
+        .any(|c| c != 0 && c >= block && c < block.saturating_add(BLOCK_2M))
 }
 
 /// Map the block at `block` in `half` page by page with `attrs` and hang
