@@ -57,13 +57,6 @@ fn named(n: &[u8]) -> bool {
 }
 
 fuzz_target!(|data: &[u8]| {
-    // The table is one static: forget every name a run can leave, the paths
-    // and what a rename carries under them, before this run starts.
-    for p in PATHS {
-        for under in ["", "/f", "/f/f"] {
-            xattr_table::forget(&[p, under.as_bytes()].concat());
-        }
-    }
     let mut m: Model = Vec::new();
     for op in data.chunks(4) {
         let [kind, a, b, c] = [0, 1, 2, 3].map(|i| op.get(i).copied().unwrap_or(0));
@@ -117,5 +110,10 @@ fuzz_target!(|data: &[u8]| {
                 .collect();
             assert_eq!(xattr_table::list(p), want, "listxattr {p:?}");
         }
+    }
+    // The table is one static: what this run left in it is forgotten, at
+    // whatever depth its renames carried it, before the next begins.
+    for (p, _, _) in &m {
+        xattr_table::forget(p);
     }
 });

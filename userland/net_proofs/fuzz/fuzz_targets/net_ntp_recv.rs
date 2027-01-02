@@ -35,6 +35,7 @@ use libfuzzer_sys::fuzz_target;
 
 #[path = "../../../capsule_net_ntp/src/udp_client"]
 mod udp_client {
+    mod call;
     mod header;
     pub mod recv;
 }

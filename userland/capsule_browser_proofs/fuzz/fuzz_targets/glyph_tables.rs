@@ -36,6 +36,14 @@ const MARGIN: usize = 32;
 
 fuzz_target!(|data: &[u8]| {
     let [a, b, s, face @ ..] = data else { return };
+    // ttf-parser asserts, in a debug build only, that no length read passes
+    // 4 GiB, where the release build refuses the read: a collection that
+    // names more faces than that is not handed to it here.
+    let faces =
+        face.get(8..12).map_or(0, |n| u64::from(u32::from_be_bytes([n[0], n[1], n[2], n[3]])));
+    if face.starts_with(b"ttcf") && 12 + faces * 4 > u64::from(u32::MAX) {
+        return;
+    }
     let Ok(font) = FontRef::try_from_slice(face) else { return };
     // A run of 48 characters from a start the bytes choose, across the BMP.
     let start = u32::from(u16::from_le_bytes([*a, *b]));

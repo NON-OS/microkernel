@@ -62,8 +62,8 @@ mod process {
 }
 
 mod time {
-    pub fn timestamp_millis() -> u64 {
-        1_000
+    pub fn monotonic_ns() -> u64 {
+        1_000_000_000
     }
 }
 

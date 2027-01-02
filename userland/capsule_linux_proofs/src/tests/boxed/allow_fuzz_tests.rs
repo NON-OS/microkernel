@@ -28,7 +28,7 @@ fn allow_word(r: &mut Regs) -> Vec<u8> {
     const NAMES: &[&str] = &["example.com", "a.b", "x-y.org", "Mixed.Case", "1.2.3", "-bad.com"];
     let mut items = Vec::new();
     for _ in 0..1 + r.any() % 8 {
-        let item = match r.any() % 3 {
+        let item = match r.any() % 4 {
             0 => format!("{}/{}", OWN[(r.any() as usize) % OWN.len()], r.any() % 4),
             1 => format!(
                 "net:{}.{}.{}.{}:{}",
@@ -38,6 +38,7 @@ fn allow_word(r: &mut Regs) -> Vec<u8> {
                 r.any() % 256,
                 r.any() % 70_000
             ),
+            2 => format!("mem:{}", r.any() % 5_000),
             _ => format!("net:{}:{}", NAMES[(r.any() as usize) % NAMES.len()], r.any() % 70_000),
         };
         items.push(item.into_bytes());

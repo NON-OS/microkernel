@@ -62,5 +62,8 @@ fn spelled(p: &BoxPolicy) -> Vec<u8> {
         };
         items.push([b"net:".as_slice(), &host, format!(":{}", d.first_port).as_bytes()].concat());
     }
+    if let Some(bytes) = p.memory {
+        items.push(format!("mem:{}", bytes >> 20).into_bytes());
+    }
     [b"allow:".to_vec(), items.join(&b","[..])].concat()
 }

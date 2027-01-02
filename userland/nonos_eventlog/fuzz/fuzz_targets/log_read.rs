@@ -17,7 +17,8 @@
 //! Any bytes as an event log read back from disk, by the reader that walks it
 //! and by the checker that proves it as it grows. Neither panics. Records
 //! taken run in sequence from zero, never back in time, each body inside the
-//! log, and every known event writes back to the body it was read from. The
+//! log, and every known event writes back to the body it was read from, save
+//! a box run of v1, which is read and never written. The
 //! checker proves through the last seal the reader takes, whether it is fed
 //! the log whole or a prefix first. The first byte picks a header written well
 //! formed, record heads renumbered in order, and a seal over the chain
@@ -27,7 +28,8 @@
 
 use libfuzzer_sys::fuzz_target;
 use nonos_eventlog::{
-    source_of, Chain, Checker, Event, LogHeader, LogReader, RecordHead, HEADER_LEN, RECORD_HEAD_LEN,
+    source_of, Chain, Checker, Event, Kind, LogHeader, LogReader, RecordHead, HEADER_LEN,
+    RECORD_HEAD_LEN,
 };
 
 fn shape(data: &[u8]) -> Vec<u8> {
@@ -82,7 +84,9 @@ fn read(log: &[u8]) -> (usize, u64) {
         assert_eq!(body_at, at + RECORD_HEAD_LEN);
         at = body_at + r.body.len();
         let event = r.event().expect("a record taken whose event does not read");
-        if !matches!(event, Event::Unknown { .. }) {
+        // A box run of v1 is read and written as v2, one count longer.
+        let old = r.head.kind == Kind::BoxRun as u16;
+        if !old && !matches!(event, Event::Unknown { .. }) {
             let mut again = Vec::new();
             event.encode_body(&mut again).expect("a known event read does not write");
             assert_eq!(again, r.body, "an event that writes back different bytes");

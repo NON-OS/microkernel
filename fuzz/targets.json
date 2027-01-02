@@ -1570,13 +1570,11 @@
     },
     {
       "crate": "userland/nonos_dev",
-      "target": "manifest",
-      "seed": true
+      "target": "manifest"
     },
     {
       "crate": "userland/nonos_dev",
-      "target": "recipe",
-      "seed": true
+      "target": "recipe"
     },
     {
       "crate": "userland/nonos_dev_release_check",
@@ -1584,13 +1582,11 @@
     },
     {
       "crate": "userland/nonos_devkey",
-      "target": "requests",
-      "seed": true
+      "target": "requests"
     },
     {
       "crate": "userland/nonos_devkey",
-      "target": "replies",
-      "seed": true
+      "target": "replies"
     },
     {
       "crate": "userland/nonos_terminal_start",
@@ -1646,8 +1642,7 @@
     },
     {
       "crate": "userland/nonos_dev_listing",
-      "target": "proposal",
-      "seed": true
+      "target": "proposal"
     },
     {
       "crate": "userland/nonos_linux_pack",

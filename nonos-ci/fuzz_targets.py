@@ -112,6 +112,9 @@ def main():
             errors.append(f"{pair[0]} {pair[1]}: named in {LIST} but no fuzz/Cargo.toml has it")
     for pair in sorted(tree - seen):
         errors.append(f"{pair[0]} {pair[1]}: a fuzz target {LIST} does not name (add it to ci or not_in_ci)")
+    for t in listed["ci"]:
+        if t.get("seed") and not os.path.isfile(f"{t['crate']}/fuzz/seed.py"):
+            errors.append(f"{t['crate']} {t['target']}: {LIST} asks for its seeds and the crate has no fuzz/seed.py")
     with open(README, encoding="utf-8") as src:
         parsers = parser_targets(src.read(), tree)
     if not parsers:

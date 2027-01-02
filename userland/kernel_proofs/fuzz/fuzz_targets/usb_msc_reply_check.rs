@@ -26,7 +26,7 @@ use crate::hardware::write_blocks;
 fn lifted(status: i32) -> Result<(), E> {
     Err(match status {
         0 => return Ok(()),
-        -11 | -110 => E::NotReady,
+        -11 | -16 | -110 => E::NotReady,
         -19 | -123 => E::NoDevice,
         -13 => E::AccessDenied,
         -22 => E::InvalidArgument,

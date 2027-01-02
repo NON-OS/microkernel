@@ -46,7 +46,6 @@ fuzz_target!(|data: &[u8]| {
     let facts = Facts {
         recorded: inboxes[usize::from(f & 3) % 3],
         names_now: inboxes[usize::from(f >> 2 & 3) % 3],
-        named: f & 0x80 != 0,
         owner,
         caller,
         alive: word(b, 1) & 1 != 0,
@@ -54,11 +53,7 @@ fuzz_target!(|data: &[u8]| {
     };
     if reply_dest::admit(&facts).is_ok() {
         assert!(facts.alive && facts.reachable && facts.names_now == facts.recorded);
-        assert!(match owner {
-            Owner::Pid(p) => p == caller,
-            Owner::Kernel => facts.named,
-            Owner::Missing => false,
-        });
+        assert!(matches!(owner, Owner::Pid(p) if p == caller), "answered to another's inbox");
     }
     let (uptime, stamp_now, stamped) = (word(b, 2), word(b, 3), word(b, 4));
     let at = enqueued_at::enqueued_uptime(uptime, stamp_now, stamped);
