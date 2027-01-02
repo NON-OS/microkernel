@@ -493,3 +493,39 @@ fn a_failing_sealed_test_blocks_whatever_the_reviewer_says() {
     assert_eq!(m.1.len(), 1, "the reviewer is not asked about a file the sealed test fails");
     let _ = std::io::stdout().flush();
 }
+
+/// The sealed test of five cases agent-live wrote for add.py.
+const FIVE: &str = "import unittest\nfrom add import add\n\n\nclass TestAdd(unittest.TestCase):\n    def test_positive(self):\n        self.assertEqual(add(2, 3), 5)\n\n    def test_negative(self):\n        self.assertEqual(add(-1, -2), -3)\n\n    def test_mixed(self):\n        self.assertEqual(add(-4, 6), 2)\n\n    def test_zero(self):\n        self.assertEqual(add(0, 0), 0)\n\n    def test_large(self):\n        self.assertEqual(add(10**6, 10**6), 2 * 10**6)\n";
+
+/// The objection a boot of agent-live met three times, against a right
+/// add.py its five cases passed: with no proof it is not held, and with
+/// the proof a reviewer would name for it the box contradicts it.
+#[test]
+fn the_objection_agent_live_met_is_not_held_against_a_right_add() {
+    let right = "FILE: add.py\n```python\ndef add(a, b):\n    return a + b\n```\n";
+    let words = "REJECT: does not handle negative numbers correctly";
+    for (case, review) in [
+        ("live-none", words.to_string()),
+        ("live-proof", format!("{words}\nINPUT: add(-2, -3)\nEXPECT: -5")),
+    ] {
+        let sealed = Sealed::new("test_add.py", FIVE);
+        let mut b = Py::new(case);
+        b.sealed = sealed.clone();
+        let header = LogHeader { log_id: [5; 16], start_ms: 1 };
+        let mut r = Run::new("add two numbers", "add.py", sealed, 3, header, 0).with_review();
+        r.approve(1, true);
+        let mut m = Model(VecDeque::from([Ok(right.into()), Ok(review.clone())]), vec![]);
+        let mut s = Seen::default();
+        let step = r.step_shown(&mut m, &mut Dir, &mut b, &mut s, 2);
+        assert!(matches!(step, Step::Ended(Ended::Shipped { .. })), "{case}: {step:?}\n{:?}", s.0);
+        assert!(s.has("tester: test_add.py: 5 passed, 0 failed"), "{case}: {:?}", s.0);
+        assert!(s.has("reviewer: rejects it: does not handle negative numbers correctly"));
+        assert!(r.question().is_none() && r.tries_left == 3, "{case}");
+        let because = if case == "live-none" {
+            "run: the reviewer named no input and no line to check its objection by, so the objection is not held"
+        } else {
+            "run: the box ran add(-2, -3) and got -5, as the reviewer expects, so the objection is not held"
+        };
+        assert!(s.has(because), "{case}: {:?}", s.0);
+    }
+}
