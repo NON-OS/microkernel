@@ -20,6 +20,7 @@
 use core::arch::asm;
 
 use super::fault::{parse_par, TranslationFault};
+use crate::arch::aarch64::cpu::instruction_barrier;
 
 pub fn translate_stage1_read(virt: u64) -> Result<u64, TranslationFault> {
     translate(virt, "s1e1r")
@@ -38,6 +39,9 @@ pub fn translate_user_write(virt: u64) -> Result<u64, TranslationFault> {
 }
 
 fn translate(virt: u64, mode: &str) -> Result<u64, TranslationFault> {
+    // Without it the walk may miss a page another CPU has just mapped, as an
+    // access may (exceptions/early_walk).
+    instruction_barrier();
     let par: u64;
     // SAFETY: AT asks the MMU to translate `virt` and writes the result to
     // PAR_EL1, which is read straight back after the ISB; a failed walk is

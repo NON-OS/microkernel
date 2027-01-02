@@ -83,4 +83,4 @@ cargo test --release
 cargo clippy --release --tests -- -D warnings
 ```
 
-32 tests, about 50 seconds on one core, most of it the five-CPU search.
+33 tests, about 50 seconds on one core, most of it the five-CPU search.

@@ -71,3 +71,10 @@ fn the_tick_says_the_count_after_a_second_and_then_when_it_has_grown() {
     assert!(at("100 => {") < at("say_run_again(false)"));
     assert!(tick.contains("ticks if ticks % TICKS_PER_MINUTE == 0 => say_run_again(true)"));
 }
+
+#[test]
+fn a_question_to_the_walker_sees_a_page_mapped_just_before() {
+    let stage = include_str!("../../../../src/arch/aarch64/mmu/translation/stage.rs");
+    let body = &stage[stage.find("fn translate(").unwrap()..];
+    assert!(body.find("instruction_barrier();").unwrap() < body.find("\"at s1e").unwrap());
+}

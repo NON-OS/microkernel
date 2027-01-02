@@ -270,5 +270,13 @@
   "new": "",
   "test": "early_count_tests",
   "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "early-walk-question-with-no-barrier",
+  "file": "src/arch/aarch64/mmu/translation/stage.rs",
+  "old": "    instruction_barrier();\n",
+  "new": "",
+  "test": "early_count_tests",
+  "crate": "userland/shootdown_proofs"
  }
 ]
