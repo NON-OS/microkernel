@@ -16,7 +16,7 @@
 
 //! Whether the firmware lists the processors. On x86_64 only the MADT lists
 //! them, and a firmware may leave it out; aarch64 and riscv64 boot from a
-//! device tree, which always lists them.
+//! device tree, which always lists them. And what leaves some of them off.
 
 #[cfg(target_arch = "x86_64")]
 pub(crate) fn firmware_lists_cpus() -> bool {
@@ -26,4 +26,16 @@ pub(crate) fn firmware_lists_cpus() -> bool {
 #[cfg(not(target_arch = "x86_64"))]
 pub(crate) fn firmware_lists_cpus() -> bool {
     true
+}
+
+/// How many CPUs kernel setup lets run, and whether this build starts any
+/// beside the boot CPU. Both are asked on x86_64 alone.
+#[cfg(target_arch = "x86_64")]
+pub(crate) fn cpu_limits() -> (usize, bool) {
+    (crate::boot::handoff::setup().cores(usize::MAX), cfg!(feature = "nonos-smp"))
+}
+
+#[cfg(not(target_arch = "x86_64"))]
+pub(crate) fn cpu_limits() -> (usize, bool) {
+    (usize::MAX, true)
 }

@@ -65,6 +65,18 @@ def boot(i, text):
     return (f"boot-{i:02}.log", text.replace("taken 4120", f"taken {4000 + i}"))
 
 
+class Cpus(unittest.TestCase):
+    def test_the_line_of_the_cpus_is_a_row_of_the_summary(self):
+        cpu = "[CENSUS] cpu up expected=8 up=8\n[CENSUS] summary"
+        text = GREEN.replace("[CENSUS] summary", cpu).replace("summary up=10", "summary up=11")
+        self.assertEqual(boot_faults(read("b", text), LAPTOP), [])
+
+    def test_a_cpu_that_did_not_start_fails_by_name(self):
+        cpu = "[CENSUS] cpu missing expected=10 up=1 why=some did not start\n[CENSUS] summary"
+        text = GREEN.replace("[CENSUS] summary", cpu).replace("missing=0 verdict=green", "missing=1 verdict=red")
+        self.assertIn("b: cpu missing: some did not start", boot_faults(read("b", text), LAPTOP))
+
+
 class Census(unittest.TestCase):
     def test_a_boot_from_before_the_census_fails(self):
         faults = boot_faults(read("before", BEFORE))

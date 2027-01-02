@@ -17,7 +17,8 @@
 //! The census looked at on the tick of the init, once a second, and said when
 //! `when::say_now` says so.
 
-use super::cpu_line::cpu_line;
+use super::cpu_line::{cpu_line, cpus_up};
+use super::cpu_tally::{planned, with_cpus};
 use super::plain::{no_device_table, plain, thermal_now, ALL_UP, NOT_UP};
 use super::rule::{census, Census, Class, Tally};
 use super::rule_render::{render, render_summary};
@@ -53,7 +54,7 @@ pub fn tick(now_ms: u64) {
     let look = Look {
         said: s.said.is_some(),
         changed: s.said.as_ref() != Some(&now),
-        green: Tally::of(&c.rows).green(),
+        green: tally(&c).green(),
         pass_done: crate::hardware::broker::acpi::first_pass::done() || !facts.acpi_capsule,
         waited_ms: now_ms.saturating_sub(from),
     };
@@ -74,7 +75,7 @@ pub fn text() -> alloc::vec::Vec<u8> {
     let (listed, planned, online) = cpus();
     cpu_line(listed, planned, online, &mut |b| v.extend_from_slice(b));
     v.push(b'\n');
-    render_summary(&Tally::of(&c.rows), &mut |b| v.extend_from_slice(b));
+    render_summary(&tally(&c), &mut |b| v.extend_from_slice(b));
     v.push(b'\n');
     v
 }
@@ -105,7 +106,7 @@ fn say((c, why): &Said, after_ms: u64) {
         l.str(b);
     });
     l.end();
-    let tally = Tally::of(&c.rows);
+    let tally = tally(c);
     let mut l = Line::new();
     render_summary(&tally, &mut |b| {
         l.str(b);
@@ -120,8 +121,16 @@ fn say((c, why): &Said, after_ms: u64) {
     l.end();
 }
 
-/// Whether the firmware lists its processors (arch/firmware_cpus.rs), the
-/// CPUs the kernel set out to run and those running.
+/// The rows and the line of the CPUs, counted.
+fn tally(c: &Census) -> Tally {
+    let (listed, planned, online) = cpus();
+    with_cpus(Tally::of(&c.rows), cpus_up(listed, planned, online))
+}
+
+/// Whether the firmware lists its processors, the CPUs the kernel set out to
+/// run and those running (arch/firmware_cpus.rs).
 fn cpus() -> (bool, usize, usize) {
-    (crate::arch::firmware_lists_cpus(), crate::smp::cpu_count(), crate::smp::cpus_online())
+    let (chosen, starts) = crate::arch::cpu_limits();
+    let planned = planned(crate::smp::cpu_count(), chosen, starts);
+    (crate::arch::firmware_lists_cpus(), planned, crate::smp::cpus_online())
 }

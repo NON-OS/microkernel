@@ -21,6 +21,7 @@
 //!.
 
 mod cpu_line;
+mod cpu_tally;
 mod dma_hold;
 mod gather;
 mod net_hold;

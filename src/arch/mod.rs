@@ -97,7 +97,7 @@ pub(crate) use dma_snoops_caches::{
     dma_snoops_caches, pci_dma_coherent, uncached_grants_need_uncached_frames,
 };
 pub(crate) use early_screen::early_screen;
-pub(crate) use firmware_cpus::firmware_lists_cpus;
+pub(crate) use firmware_cpus::{cpu_limits, firmware_lists_cpus};
 pub(crate) use firmware_entropy::firmware_entropy;
 pub use halt::halt_loop;
 pub use hv::*;
