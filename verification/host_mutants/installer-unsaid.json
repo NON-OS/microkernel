@@ -1,0 +1,34 @@
+[
+ {
+  "name": "missing-flag-is-a-yes",
+  "file": "tools/nonos-install-mac/src/apfs.rs",
+  "old": "unwrap_or(false)",
+  "new": "unwrap_or(true)",
+  "crate": "tools/nonos-install-mac",
+  "test": "unsaid_tests"
+ },
+ {
+  "name": "internal-by-one-word-alone",
+  "file": "tools/nonos-install-mac/src/apfs.rs",
+  "old": "flag(&d, \"Internal\") && !",
+  "new": "flag(&d, \"Internal\") || !",
+  "crate": "tools/nonos-install-mac",
+  "test": "unsaid_tests"
+ },
+ {
+  "name": "external-not-asked",
+  "file": "tools/nonos-install-mac/src/apfs.rs",
+  "old": "flag(&d, \"Internal\") && !flag(&d, \"RemovableMediaOrExternalDevice\")",
+  "new": "flag(&d, \"Internal\")",
+  "crate": "tools/nonos-install-mac",
+  "test": "unsaid_tests"
+ },
+ {
+  "name": "one-crypto-word-is-enough",
+  "file": "tools/nonos-install-mac/src/apfs.rs",
+  "old": ".all(|k| d.get(k)",
+  "new": ".any(|k| d.get(k)",
+  "crate": "tools/nonos-install-mac",
+  "test": "unsaid_tests"
+ }
+]

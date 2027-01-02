@@ -38,4 +38,5 @@ mod uninstall_tests;
 mod unpartition_tests;
 #[cfg(feature = "partition")]
 mod unrecorded_tests;
+mod unsaid_tests;
 mod verify_tests;
