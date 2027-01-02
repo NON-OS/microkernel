@@ -40,7 +40,7 @@ buffer of the largest packet a header can describe (8 + 0xfffc + 4
 bytes, [`PACKET_MAX`](../../src/arch/aarch64/apple/dchid_pump.rs#L38 "PACKET_MAX")). A whole packet is decoded: a reply closes the command it answers,
 an event goes to the start, a device report to the caller. A packet
 refused, a header out of form or a wrong sum, is counted and dropped, and
-reading goes on from the next byte ([`dchid_pump.rs:120`](../../src/arch/aarch64/apple/dchid_pump.rs#L120 "refused")). Either
+reading goes on from the next byte ([`dchid_pump.rs:121`](../../src/arch/aarch64/apple/dchid_pump.rs#L121 "refused")). Either
 ends the round, so a FIFO that reads as all ones holds nobody
 ([test](../../userland/apple_proofs/src/dchid_pump_dead_tests.rs#L49 "a_step_ends_when_every_register_reads_all_ones")). A command fails that the FIFO has not
 taken whole in a second, the Linux `COMMAND_TIMEOUT_MS`, or that has no answer a second

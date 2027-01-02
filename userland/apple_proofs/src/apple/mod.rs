@@ -29,6 +29,8 @@ pub mod coproc_memory;
 pub mod coproc_memory_kernel;
 #[path = "../../../../src/arch/aarch64/apple/coproc_memory_types.rs"]
 pub mod coproc_memory_types;
+#[path = "../../../../src/arch/aarch64/apple/dchid_again.rs"]
+mod dchid_again;
 #[path = "../../../../src/arch/aarch64/apple/dchid_asks.rs"]
 pub mod dchid_asks;
 #[path = "../../../../src/arch/aarch64/apple/dchid_event.rs"]

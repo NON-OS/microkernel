@@ -108,10 +108,10 @@ a block longer than what is left. An interface of 16 or more, or a field cut sho
 ## The start
 
 Each interface MTP announces is enabled once its announcement is whole, in the
-order they come and whatever becomes of another ([`dchid_start.rs:93`](../../src/arch/aarch64/apple/dchid_start.rs#L93 "enable")), as
+order they come and whatever becomes of another ([`dchid_start.rs:97`](../../src/arch/aarch64/apple/dchid_start.rs#L97 "enable")), as
 macOS 26.7.3 (25G342) was seen to do on the M5. Linux enables STM first and the
-rest once STM is ready. Whether the firmware keeps the keyboard quiet until STM
-runs is not known. A ready event with a status other than 0 is said and not
+rest once it is ready, and whether the firmware needs that is not known. So a keyboard
+whose enable failed is asked for once more when STM is ready ([`enable_again`](../../src/arch/aarch64/apple/dchid_again.rs#L27 "enable_again")). A ready event with a status other than 0 is said and not
 counted as ready ([`ready_status`](../../src/arch/aarch64/apple/dchid_heard.rs#L44 "ready_status")). Commands go out one at a time. Those of the transport go to
 interface 0 as feature report sets (flags 0x80, [`COMM_FLAGS`](../../src/arch/aarch64/apple/dchid_start_types.rs#L28 "COMM_FLAGS")): enable is `0xb4, interface`
 ([`CMD_ENABLE_INTERFACE`](../../src/arch/aarch64/apple/dchid_start_types.rs#L24 "CMD_ENABLE_INTERFACE")). A driver may send an

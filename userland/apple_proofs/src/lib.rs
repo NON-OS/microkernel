@@ -158,6 +158,8 @@ mod dchid_frame_tests;
 #[cfg(test)]
 mod dchid_heard_tests;
 #[cfg(test)]
+mod dchid_keyboard_again_tests;
+#[cfg(test)]
 mod dchid_no_stm_tests;
 #[cfg(test)]
 mod dchid_pad_tests;

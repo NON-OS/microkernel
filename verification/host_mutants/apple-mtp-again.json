@@ -1,0 +1,79 @@
+[
+ {
+  "name": "mtp-again-without-end",
+  "file": "src/arch/aarch64/apple/dchid_again.rs",
+  "old": "core::mem::replace(&mut self.again, true)",
+  "new": "self.again",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_keyboard_again_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-again-never",
+  "file": "src/arch/aarch64/apple/dchid_pump.rs",
+  "old": "            start.enable_again()?;\n",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_keyboard_again_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-again-before-stm-is-ready",
+  "file": "src/arch/aarch64/apple/dchid_again.rs",
+  "old": "at(b\"stm\", Phase::Ready)",
+  "new": "at(b\"stm\", Phase::Enabled)",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_keyboard_again_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-again-once-any-is-ready",
+  "file": "src/arch/aarch64/apple/dchid_again.rs",
+  "old": "at(b\"stm\", Phase::Ready)",
+  "new": "self.ifaces.iter().position(|i| i.is_some_and(|i| i.phase == Phase::Ready))",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_keyboard_again_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-again-for-the-trackpad",
+  "file": "src/arch/aarch64/apple/dchid_again.rs",
+  "old": "at(b\"keyboard\", Phase::Failed)",
+  "new": "at(b\"multi-touch\", Phase::Failed).or(at(b\"keyboard\", Phase::Failed))",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_keyboard_again_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-again-for-one-enabled",
+  "file": "src/arch/aarch64/apple/dchid_again.rs",
+  "old": "at(b\"keyboard\", Phase::Failed)",
+  "new": "at(b\"keyboard\", Phase::Failed).or(at(b\"keyboard\", Phase::Enabled))",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_keyboard_again_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-again-still-said-silent",
+  "file": "src/arch/aarch64/apple/dchid_again.rs",
+  "old": "        self.unanswered &= !(1 << i);\n",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_keyboard_again_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

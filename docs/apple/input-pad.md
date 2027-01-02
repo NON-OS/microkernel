@@ -66,7 +66,7 @@ the same word. That it is active low, as on the M2 and M3, is not shown yet.
 
 A GPIO of the SMC is driven by writing its key, and a write passes through
 the shared buffer, which the kernel only reads ([smc.md](smc.md)). So
-[`gpio_pulse`](../../src/arch/aarch64/apple/dchid_start.rs#L45 "gpio_pulse") stays unset, and a trackpad that asks for a pulse stays
+[`gpio_pulse`](../../src/arch/aarch64/apple/dchid_start.rs#L46 "gpio_pulse") stays unset, and a trackpad that asks for a pulse stays
 off before its firmware is sent, as in Linux.
 
 ## What is shown

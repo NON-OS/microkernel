@@ -94,6 +94,7 @@ impl Pump {
             self.stuck = self.tx_sent < self.tx_len;
         }
         if self.tx_sent == self.tx_len {
+            start.enable_again()?;
             if let Some(n) = start.next_command(&mut self.tx) {
                 (self.tx_len, self.tx_sent, self.sent_at) = (n, 0, now);
             }

@@ -34,7 +34,7 @@ interface and a resource that are known, and actions 3, 4, 5, 7 and 9
 dropped.
 
 Action 3 pulses the line, when the interface asked for that line and the
-kernel can pulse it. It cannot yet: [`gpio_pulse`](../../src/arch/aarch64/apple/dchid_start.rs#L45 "gpio_pulse") stays unset, so every
+kernel can pulse it. It cannot yet: [`gpio_pulse`](../../src/arch/aarch64/apple/dchid_start.rs#L46 "gpio_pulse") stays unset, so every
 answer is the refusal 0xe000f00d ([`GPIO_REFUSED`](../../src/arch/aarch64/apple/dchid_start_types.rs#L35 "GPIO_REFUSED")), as an
 acknowledgement says only what was done. A call gets the same result: no
 function of the host is run by a name MTP sends. That 0xb6 goes out as a

@@ -19,7 +19,8 @@
 //! announces (init) is enabled once its announcement is whole, in the order
 //! they come and whatever becomes of another, as macOS 26.7.3 (25G342) does.
 //! Linux enables STM first and holds the rest until STM is ready, which an
-//! STM that fails never is. What MTP asks of the host is answered
+//! STM that fails never is. A keyboard not enabled while STM was not ready is
+//! asked for once more when STM is (dchid_again.rs). What MTP asks of the host is answered
 //! (dchid_asks.rs). Commands go out one at a time: those of the transport to
 //! interface 0, each a feature report set, and those a driver sends an
 //! interface of its own (`send`). The reply on the command channel must
@@ -48,6 +49,8 @@ pub struct Start {
     pub(super) unanswered: u16,
     /// Interfaces that last said they are ready with an error, one bit each.
     pub(super) unready: u16,
+    /// The keyboard was asked for once more.
+    pub(super) again: bool,
 }
 
 impl Default for Start {
@@ -63,6 +66,7 @@ impl Default for Start {
             heard: Heard::default(),
             unanswered: 0,
             unready: 0,
+            again: false,
         }
     }
 }
