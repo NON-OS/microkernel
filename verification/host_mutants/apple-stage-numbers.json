@@ -150,5 +150,21 @@
   "new": "NO_REGISTER: u8 = 0x14",
   "crate": "userland/apple_stage1_proofs",
   "test": "least_window"
+ },
+ {
+  "name": "core-entry-lock-bit-moved",
+  "file": "nonos-apple-stage1/src/start.rs",
+  "old": "RVBAR_LOCK: u64 = 1 << 0",
+  "new": "RVBAR_LOCK: u64 = 1 << 1",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "stage_number"
+ },
+ {
+  "name": "core-entry-of-fewer-bits",
+  "file": "nonos-apple-stage1/src/start.rs",
+  "old": "RVBAR_ADDR: u64 = 0x0000_ffff_ffff_f000",
+  "new": "RVBAR_ADDR: u64 = 0x0000_0fff_ffff_f000",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "stage_number"
  }
 ]

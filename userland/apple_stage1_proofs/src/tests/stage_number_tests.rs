@@ -9,7 +9,7 @@ use crate::adt::Adt;
 use crate::arch::fdt::parser::Fdt;
 use crate::fixture::{bytes, m5_tree};
 use crate::kernel_load_elf_fields as elf;
-use crate::{kernel_tree, machine, mmu, ram_map, relocate, spmi_read};
+use crate::{kernel_tree, machine, mmu, ram_map, relocate, spmi_read, start};
 
 #[test]
 fn the_registers_of_the_spmi_controller() {
@@ -17,6 +17,13 @@ fn the_registers_of_the_spmi_controller() {
     assert_eq!((STATUS, COMMAND, REPLY, EVENT), (0x200, 0x210, 0x220, 0x620));
     assert_eq!((COMMANDS_EMPTY, REPLIES_EMPTY, REPLIED), (0x4000, 0x4000_0000, 1));
     assert_eq!(WINDOW_LEN, 0x624);
+}
+
+/// AsahiLinux/m1n1, src/smp.c: bit 0 locks the entry of a core, which is
+/// 4 KiB aligned.
+#[test]
+fn the_fields_of_the_reset_address_of_a_core() {
+    assert_eq!((start::RVBAR_LOCK, start::RVBAR_ADDR), (1, 0xffff_ffff_f000));
 }
 
 /// ELF-64 and its supplement for the Arm 64-bit architecture.
