@@ -130,6 +130,21 @@ class Walk(unittest.TestCase):
         self.assertIn(("b", "type:new"), m.taken)
         self.assertNotIn(("b", "type:old"), m.taken)
 
+    def test_a_line_still_being_printed_is_not_grabbed(self):
+        log = Path(tempfile.mkdtemp()) / "a.log"
+        log.write_text(f"[SIMPLEX] invitation: {LINK[:9]}")
+
+        class Printing(Clock):
+            def sleep(self, secs):
+                super().sleep(secs)
+                if self.now == secs:
+                    with open(log, "a") as f:
+                        f.write(LINK[9:] + "\n")
+
+        self.assertEqual(pair.grab(str(log), 0, re.compile("invitation: (\\S+)"), 5, Printing()), LINK)
+        log.write_text("invitation: cut")
+        self.assertIsNone(pair.grab(str(log), 0, re.compile("invitation: (\\S+)"), 5, Clock()))
+
     def test_a_line_from_the_prelude_is_not_grabbed(self):
         m = Machines({("a", "key:ret"): "said: early"})
         ok, _ = pair.walk(m.machines(), ["key:ret", "a:grab:V:said: (\\S+):3", "b:type:{V}"],

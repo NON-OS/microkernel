@@ -108,12 +108,15 @@ def filled(step, kept):
 
 def grab(serial, since, pattern, secs, clock, sleep=0.5):
     """The first group of the first line of `serial` from byte `since` on
-    that `pattern` matches, waiting up to `secs`; None when none came."""
+    that `pattern` matches, waiting up to `secs`; None when none came. A
+    line counts once its end is written: a value still being printed would
+    be taken cut short."""
     end = clock.time() + secs
     while True:
         with open(serial, "rb") as f:
             f.seek(since)
-            for line in f.read().decode(errors="replace").splitlines():
+            whole = f.read().rpartition(b"\n")[0]
+            for line in whole.decode(errors="replace").splitlines():
                 m = pattern.search(line)
                 if m:
                     return m.group(1)

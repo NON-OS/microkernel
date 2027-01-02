@@ -140,6 +140,20 @@
   ]
  },
  {
+  "name": "pair-grab-half-a-line",
+  "file": "tools/nonos_drive/pair.py",
+  "old": "            whole = f.read().rpartition(b\"\\n\")[0]",
+  "new": "            whole = f.read()",
+  "crate": "tools",
+  "cmd": [
+   "python3",
+   "-m",
+   "unittest",
+   "-q",
+   "nonos_drive.test_pair"
+  ]
+ },
+ {
   "name": "pair-grab-other-machine",
   "file": "tools/nonos_drive/pair.py",
   "old": "            got = grab(serial, since, pattern, secs, clock)",
