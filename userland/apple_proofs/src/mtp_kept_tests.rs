@@ -11,6 +11,9 @@ use crate::apple::mtp_state::{Off, Reached};
 use crate::apple::mtp_state_words::{words, WORDS_MAX};
 use crate::apple::rtkit_session::{Buffers, Named};
 
+const STATE: &str = include_str!("../../../src/arch/aarch64/apple/mtp/state.rs");
+const DRIVER: &str = include_str!("../../../src/arch/aarch64/apple/mtp/driver.rs");
+
 fn kept(reached: Reached, off: Option<Off>, stop: Option<Off>) -> Kept {
     let mut k = Kept::EMPTY;
     k.reached(reached);
@@ -48,9 +51,34 @@ fn a_fault_of_before_does_not_hide_a_crash_once_the_keyboard_is_up() {
     let mut k = kept(Reached::Running, None, Some(Off::NotGiven));
     k.reached(Reached::Enabled);
     assert_eq!(k.waits_for(), None);
-    assert!(!k.wants_fault(), "nothing waits for it");
     k.off(Off::Crashed);
     assert!(k.waits_for().unwrap().ends_with("(K45)"));
+}
+
+#[test]
+fn a_fault_once_the_keyboard_is_up_is_wanted_once_and_leaves_the_screen_alone() {
+    for before in [None, Some(Off::NotGiven)] {
+        let mut k = kept(Reached::Running, None, before);
+        k.reached(Reached::Enabled);
+        assert!(k.wants_fault(), "the log lacks one of a keyboard that is up");
+        k.reached(Reached::Enabled);
+        k.stopped(Off::OwnFirmware);
+        assert_eq!((k.waits_for(), k.wants_fault()), (None, false));
+        for reached in [Reached::Enabled, Reached::Unready, Reached::Enabled] {
+            k.reached(reached);
+            assert!(!k.wants_fault(), "a keyboard that comes and goes fills no log");
+        }
+        k.off(Off::Crashed);
+        assert!(k.waits_for().unwrap().ends_with("(K45)"));
+    }
+}
+
+#[test]
+fn the_end_of_mtp_is_looked_at_whatever_was_told() {
+    let end = &STATE[STATE.find("pub(super) fn look_at_end() {").unwrap()..];
+    let end = &end[..end.find("\n}").unwrap()];
+    assert!(end.contains("backend::fault(mtp.dart)") && !end.contains("wants_fault"));
+    assert!(DRIVER.contains("look: state::look_at_end,"));
 }
 
 thread_local!(static ORDER: RefCell<Vec<&'static str>> = const { RefCell::new(Vec::new()) });

@@ -442,8 +442,8 @@
  {
   "name": "mtp-fault-asked-for-again",
   "file": "src/arch/aarch64/apple/mtp_kept.rs",
-  "old": "self.stopped.is_none() && ",
-  "new": "",
+  "old": "        !self.told\n",
+  "new": "        true\n",
   "crate": "userland/apple_proofs",
   "test": "mtp_kept_tests",
   "args": [
@@ -451,9 +451,9 @@
   ]
  },
  {
-  "name": "mtp-fault-asked-for-once-up",
+  "name": "mtp-fault-not-asked-for-once-up",
   "file": "src/arch/aarch64/apple/mtp_kept.rs",
-  "old": " && self.waits_for().is_some()",
+  "old": "            self.told &= self.up;\n",
   "new": "",
   "crate": "userland/apple_proofs",
   "test": "mtp_kept_tests",
@@ -512,6 +512,61 @@
   "new": "the DART of MTP is not in service (K46)",
   "crate": "userland/apple_proofs",
   "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-asked-for-each-time-up",
+  "file": "src/arch/aarch64/apple/mtp_kept.rs",
+  "old": "self.told &= self.up;",
+  "new": "self.told = false;",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_kept_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-once-up-takes-the-screen",
+  "file": "src/arch/aarch64/apple/mtp_kept.rs",
+  "old": "if self.waits_for().is_some() {",
+  "new": "if true {",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_kept_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-of-the-end-not-asked-for",
+  "file": "src/arch/aarch64/apple/mtp/driver.rs",
+  "old": "look: state::look_at_end",
+  "new": "look: state::look_at_dart",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_kept_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-no-last-level",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "[u16; 4] = [1, 2, 4, 8]",
+  "new": "[u16; 3] = [1, 2, 4]",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_fault_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-a-refused-write-is-no-entry",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "[u16; 4] = [1, 2, 4, 8]",
+  "new": "[u16; 5] = [1, 2, 4, 8, 0x10]",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_fault_tests",
   "args": [
    "--offline"
   ]

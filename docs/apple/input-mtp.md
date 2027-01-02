@@ -37,8 +37,8 @@ frees its tables. A run whose unmap failed is never freed
 The boot census shows this: its keyboard row is up once MTP enabled the keyboard and a
 driver read from it, until then missing with one sentence and a code ([`words`](../../src/arch/aarch64/apple/mtp_state_words.rs#L33 "words")).
 [input-codes.md](input-codes.md) lists the codes. A start that ran out of time is told by what
-its CPU and the power states read then ([`why`](../../src/arch/aarch64/apple/mtp_why.rs#L76 "why")), a keyboard that stays away by what the
-transport sent, took and answered ([`transport`](../../src/arch/aarch64/apple/mtp_why.rs#L96 "transport")). K34 and K35 tell that the first stage
+its CPU and the power states read then ([`why`](../../src/arch/aarch64/apple/mtp_why.rs#L78 "why")), a keyboard that stays away by what the
+transport sent, took and answered ([`transport`](../../src/arch/aarch64/apple/mtp_why.rs#L98 "transport")). K34 and K35 tell that the first stage
 left MTP out ([`left_out`](../../nonos-apple-stage1/src/kernel_tree_mtp.rs#L44 "left_out")). No key is told.
 
 The layout is that of Asahi the Linux driver (AsahiLinux/linux at 201be96,

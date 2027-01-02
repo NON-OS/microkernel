@@ -33,7 +33,9 @@ use crate::memory::iommu::IommuError;
 const CPU_IDLE: u32 = 0b11;
 
 /// The codes of a fault at an address without an entry, each of one level of
-/// the walk (regs.rs).
+/// the walk: no TTBR, PGD, PMD or PTE. A refused write is 0x10 and a refused
+/// read 0x20 (DART_T8110_ERROR_*, drivers/iommu/apple-dart.c:123-128,
+/// AsahiLinux/linux at 7ca6b7fb9274); only on the older t8020 is 8 a write.
 const NO_ENTRY: [u16; 4] = [1, 2, 4, 8];
 
 /// Why the stream of MTP would not attach, to a DART that left that stream as

@@ -96,7 +96,7 @@ pub fn start(now: u64) -> Result<Option<Starting>, Off> {
         false => BringUp::wake(mailbox, now),
     };
     let held = CpuAndMemory { cpu, memory };
-    let memory = Looked { held, look: state::look_at_dart, named: sram::named };
+    let memory = Looked { held, look: state::look_at_end, named: sram::named };
     Ok(Some(Starting { bring_up, memory, channel }))
 }
 

@@ -40,7 +40,7 @@ ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard he
 | K41, K42 | asked to take the power state of this side: no answer; another state | as K40 |
 | K43 | the RTKit of MTP speaks no version this kernel does | report the macOS version |
 | K44 | MTP spoke to its driver before its RTKit was up | restart, then report |
-| K45 | the firmware of MTP crashed once the keyboard was up | restart, then report what was done last |
+| K45 | the firmware of MTP crashed once the keyboard was up | restart, then report what was done last and the `[MTP]` line of its DART, if there is one |
 | K46, K47 | the DART of MTP is not in service; it does not have the stream | report with the `[DART]` lines |
 | K48 | that DART did not take its reset or a flush | shut down, start, report with the `[DART]` lines |
 | K49 | the DART of MTP stopped it where its own firmware is linked. Whether iBoot had mapped it there is not known | report with the `[DART]` and `[MTP]` lines |

@@ -26,10 +26,15 @@ pub struct Kept {
     off: Option<Off>,
     /// What the first fault of its DART says.
     stopped: Option<Off>,
+    /// A fault was told, before the keyboard was up or since.
+    told: bool,
+    /// The keyboard was up once.
+    up: bool,
 }
 
 impl Kept {
-    pub const EMPTY: Self = Kept { reached: Reached::Nothing, off: None, stopped: None };
+    pub const EMPTY: Self =
+        Kept { reached: Reached::Nothing, off: None, stopped: None, told: false, up: false };
 
     /// A keyboard that is up was held back by no fault of before: one told
     /// on would hide why MTP ends later.
@@ -37,6 +42,8 @@ impl Kept {
         self.reached = reached;
         if reached == Reached::Enabled {
             self.stopped = None;
+            self.told &= self.up;
+            self.up = true;
         }
     }
 
@@ -44,13 +51,20 @@ impl Kept {
         self.off = Some(why);
     }
 
+    /// Kept only while the keyboard is not up: one that types is held back
+    /// by no fault, and the crash that may follow has a code of its own.
     pub fn stopped(&mut self, why: Off) {
-        self.stopped.get_or_insert(why);
+        self.told = true;
+        if self.waits_for().is_some() {
+            self.stopped.get_or_insert(why);
+        }
     }
 
-    /// Whether a fault of its DART would be told.
+    /// Whether the log still lacks a fault of its DART: one is told before
+    /// the keyboard is up and one after, so a DART that faults on and on
+    /// does not fill the log.
     pub fn wants_fault(&self) -> bool {
-        self.stopped.is_none() && self.waits_for().is_some()
+        !self.told
     }
 
     /// Why the keyboard is not enabled, None once it is. What the DART

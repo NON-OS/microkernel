@@ -43,13 +43,19 @@ pub fn keyboard_waits_for() -> Option<&'static str> {
     STATE.lock().waits_for()
 }
 
-/// Keep and say the first fault its DART records while the keyboard is not
-/// up: the address tells its firmware from a buffer, and no report is in it.
+/// Say the first fault its DART records before the keyboard is up, and the
+/// first after.
 pub(super) fn look_at_dart() {
-    let Some(Ok(Some(mtp))) = described() else { return };
-    if !STATE.lock().wants_fault() {
-        return;
+    if STATE.lock().wants_fault() {
+        look_at_end();
     }
+}
+
+/// Say what its DART recorded last, whatever was told before: asked once more
+/// as MTP is taken down, where it may be why. The address tells its firmware
+/// from a buffer, and no report is in it.
+pub(super) fn look_at_end() {
+    let Some(Ok(Some(mtp))) = described() else { return };
     let Some(f) = backend::fault(mtp.dart) else { return };
     STATE.lock().stopped(mtp_why::fault(f, mtp.stream));
     let mut l = Line::new();
