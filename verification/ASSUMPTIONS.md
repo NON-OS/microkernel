@@ -36,7 +36,7 @@ are on two pages of their own, read with this one:
 | `crate:volatile` | crate | Third-party code linked into ring 0. |
 | `crate:x25519-dalek` | crate | Third-party code linked into ring 0. |
 | `crate:x86_64` | crate | Third-party code linked into ring 0; page tables and descriptor tables. |
-| `crate:nox_verify` | crate | NON-OS/STARKs verifier at the pinned 1b4b5a3, linked into ring 0; it checks the STARK proof in every v4 trailer the capsule gate reads. |
+| `crate:nox_verify` | crate | NON-OS/STARKs verifier at the pinned d3997a7, linked into ring 0; it checks the STARK proof in every v4 trailer the capsule gate reads. |
 | `boot-crate:bitflags` | boot-crate | Third-party code in the bootloader. |
 | `boot-crate:blake3` | boot-crate | Third-party code in the bootloader; the kernel measurement. |
 | `boot-crate:bootloader_api` | boot-crate | Third-party code in the bootloader. |
@@ -55,7 +55,7 @@ are on two pages of their own, read with this one:
 | `boot-crate:xmas-elf` | boot-crate | Third-party code in the bootloader; ELF parsing of the kernel. |
 | `boot-crate:zerocopy` | boot-crate | Third-party code in the bootloader. |
 | `boot-crate:zeroize` | boot-crate | Third-party code in the bootloader. |
-| `boot-crate:nox_verify` | boot-crate | NON-OS/STARKs verifier at the pinned 1b4b5a3, in the bootloader; it checks the STARK proof in the v4 trailer of the kernel. |
+| `boot-crate:nox_verify` | boot-crate | NON-OS/STARKs verifier at the pinned d3997a7, in the bootloader; it checks the STARK proof in the v4 trailer of the kernel. |
 | `prim:crypto/asymmetric/alg_id` | prim | In-tree algorithm identifiers, unproven. |
 | `prim:crypto/asymmetric/ed25519` | prim | In-tree Ed25519, unproven. |
 | `prim:crypto/asymmetric/p256` | prim | In-tree P-256, unproven. |
