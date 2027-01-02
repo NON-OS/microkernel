@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 for folder in ("nonos-ci", "scripts", "tools/doc_cite", "tools/extraction", "tools/proofs", "."):
     sys.path.insert(0, str(ROOT / folder))
 
+import check_tool_suites  # noqa: E402
 import lint_changed  # noqa: E402
 from moved_tree import moved  # noqa: E402
 
@@ -62,6 +63,9 @@ class Lists(unittest.TestCase):
 
     def test_the_strict_lint_sees_a_moved_source(self):
         self.assertEqual(lint_changed.changed(self.root, "main"), sorted(PAIRS.values()))
+
+    def test_the_suites_that_read_a_moved_file_are_found_by_both_paths(self):
+        self.assertEqual(check_tool_suites.changed(self.root, "main"), sorted([*PAIRS, *PAIRS.values()]))
 
 
 if __name__ == "__main__":

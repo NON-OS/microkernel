@@ -292,7 +292,7 @@ def reads(entry, walk):
 
 
 def changed(root, base, *spec):
-    out = subprocess.run(["git", "diff", "--name-only", f"{base}...HEAD", "--", *spec], cwd=root,
+    out = subprocess.run(["git", "diff", "--no-renames", "--name-only", f"{base}...HEAD", "--", *spec], cwd=root,
                          capture_output=True, text=True, check=True).stdout.split()
     return sorted(out)
 
