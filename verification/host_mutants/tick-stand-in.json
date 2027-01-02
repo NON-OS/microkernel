@@ -1,0 +1,74 @@
+[
+ {
+  "name": "stand-in-nobody",
+  "file": "src/arch/aarch64/timer/preemption/rest.rs",
+  "old": "0 if stands_in(cpu)",
+  "new": "0 if false",
+  "test": "stand_in",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "stand-in-everybody",
+  "file": "src/arch/aarch64/timer/preemption/rest.rs",
+  "old": "0 if stands_in(cpu)",
+  "new": "0 if true",
+  "test": "stand_in",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "stand-in-always-the-first",
+  "file": "src/arch/aarch64/timer/preemption/rest.rs",
+  "old": "!(1..cpu).any(crate::smp::cpu_is_online)",
+  "new": "cpu == 1",
+  "test": "stand_in",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "stand-in-after-the-boot-cpu-itself",
+  "file": "src/arch/aarch64/timer/preemption/rest.rs",
+  "old": "!(1..cpu)",
+  "new": "!(0..cpu)",
+  "test": "stand_in",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "stand-in-rests-longer",
+  "file": "src/arch/aarch64/timer/preemption/rest.rs",
+  "old": "due.saturating_add(nanoseconds_to_ticks(TICK_PERIOD_NS))",
+  "new": "due.saturating_add(nanoseconds_to_ticks(2 * TICK_PERIOD_NS))",
+  "test": "stand_in",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "stand-in-counts-from-now",
+  "file": "src/arch/aarch64/timer/preemption/rest.rs",
+  "old": "due.saturating_add(nanoseconds_to_ticks(TICK_PERIOD_NS))",
+  "new": "now.saturating_add(nanoseconds_to_ticks(2 * TICK_PERIOD_NS))",
+  "test": "stand_in",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "rest-begun-anew-each-wake",
+  "file": "src/arch/aarch64/timer/preemption/rest.rs",
+  "old": "begun => begun,",
+  "new": "_ => now.saturating_add(nanoseconds_to_ticks(REST_NS)),",
+  "test": "stand_in",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "rest-end-kept-past-its-tick",
+  "file": "src/arch/aarch64/timer/preemption/rest.rs",
+  "old": "    UNTIL[cpu_id()].store(0, Ordering::Relaxed);\n",
+  "new": "",
+  "test": "stand_in",
+  "crate": "userland/idle_proofs"
+ },
+ {
+  "name": "rest-end-not-kept",
+  "file": "src/arch/aarch64/timer/preemption/rest.rs",
+  "old": "        UNTIL[cpu].store(late, Ordering::Relaxed);\n",
+  "new": "",
+  "test": "stand_in",
+  "crate": "userland/idle_proofs"
+ }
+]

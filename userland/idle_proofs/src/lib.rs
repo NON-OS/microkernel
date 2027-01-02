@@ -25,7 +25,7 @@ pub fn tick_fired() {
     rest::fired();
 }
 pub mod bench;
-pub use bench::{interrupts, process};
+pub use bench::{interrupts, process, smp};
 
 pub mod arch {
     pub use crate::bench::aarch64;
@@ -51,4 +51,10 @@ mod rest_rule_tests;
 #[cfg(test)]
 mod rest_tests;
 #[cfg(test)]
+mod resting_cpus;
+#[cfg(test)]
 mod select_tests;
+#[cfg(test)]
+mod stand_in_tests;
+#[cfg(test)]
+mod stand_in_tick_tests;

@@ -22,6 +22,13 @@
 //! hears of new work by IPI (`scheduler::selection::on_cpu_wake`), so its
 //! tick while idle is only the net under a wake that was missed. It is
 //! stretched, not stopped, which keeps that net.
+//!
+//! The first CPU online after the boot CPU stands in for its sweep, as the
+//! boot CPU has its interrupts masked for long at times. The stand-in rests
+//! through one tick at most, so a sleep then ends two ticks late and not when
+//! some CPU happens to have rested enough. Each CPU tells from who is online
+//! whether it is the one, so the CPUs have nothing to agree on, and one that
+//! did not start is passed over.
 
 use core::sync::atomic::{AtomicU64, Ordering};
 
@@ -42,6 +49,11 @@ const REST_NS: u64 = 100_000_000;
 /// Only the CPU itself touches its slot.
 static DUE: [AtomicU64; MAX_CPUS] = [const { AtomicU64::new(0) }; MAX_CPUS];
 
+/// The end of the rest begun since the last tick of this CPU; 0 for none. An
+/// interrupt that ends the wait does not move it: woken each 50 ms, a CPU
+/// would begin a new rest each time and never tick.
+static UNTIL: [AtomicU64; MAX_CPUS] = [const { AtomicU64::new(0) }; MAX_CPUS];
+
 /// This CPU goes idle: its next tick may come later.
 pub fn rest() {
     let _irq = crate::interrupts::disable_interrupts_guard();
@@ -51,11 +63,23 @@ pub fn rest() {
     if cpu == 0 || !PhysicalTimer::is_armed() || is_leaving() {
         return;
     }
-    let due = PhysicalTimer::get_compare_value();
-    if let Some(late) = stretched(due, current_count(), nanoseconds_to_ticks(REST_NS)) {
+    let (due, now) = (PhysicalTimer::get_compare_value(), current_count());
+    let until = match UNTIL[cpu].load(Ordering::Relaxed) {
+        // From its last tick, when it last looked, and not from now.
+        0 if stands_in(cpu) => due.saturating_add(nanoseconds_to_ticks(TICK_PERIOD_NS)),
+        0 => now.saturating_add(nanoseconds_to_ticks(REST_NS)),
+        begun => begun,
+    };
+    if let Some(late) = stretched(due, now, until.saturating_sub(now)) {
+        UNTIL[cpu].store(late, Ordering::Relaxed);
         DUE[cpu].store(due, Ordering::Relaxed);
         move_tick(late);
     }
+}
+
+/// Whether no CPU between the boot CPU and `cpu` is online.
+fn stands_in(cpu: usize) -> bool {
+    !(1..cpu).any(crate::smp::cpu_is_online)
 }
 
 /// This CPU has work again: the ticks it slept through are idle time, and
@@ -73,6 +97,7 @@ pub fn resume() {
 /// The timer fired. Had this CPU been resting, the ticks before this one,
 /// which the handler charges itself, are idle time.
 pub(super) fn fired() {
+    UNTIL[cpu_id()].store(0, Ordering::Relaxed);
     let due = DUE[cpu_id()].swap(0, Ordering::Relaxed);
     if due != 0 {
         let (missed, _) = behind(due, current_count(), nanoseconds_to_ticks(TICK_PERIOD_NS));

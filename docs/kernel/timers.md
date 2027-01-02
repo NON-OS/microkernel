@@ -91,8 +91,8 @@ The numbers are the [syscall tags](../overview/glossary-stark-proof.md#syscall-t
 
 ## Limits
 
-- The tick is fixed at 100 Hz on every CPU, idle or not, but for one case: on aarch64 an idle CPU other than the boot CPU puts its tick off by up to 100 ms (`REST_NS`, [`src/arch/aarch64/timer/preemption/rest.rs:39`](../../src/arch/aarch64/timer/preemption/rest.rs#L39 "REST_NS")), and counts the ticks it slept through as idle time. There is no fully tickless idle.
-- Sleep deadlines are checked once per tick, so a sleep can end up to one tick, 10 ms, after its deadline.
+- The tick is fixed at 100 Hz on every CPU, idle or not, but for one case: on aarch64 an idle CPU other than the boot CPU puts its tick off by up to 100 ms (`REST_NS`, [`src/arch/aarch64/timer/preemption/rest.rs:46`](../../src/arch/aarch64/timer/preemption/rest.rs#L46 "REST_NS")), and counts the ticks it slept through as idle time. There is no fully tickless idle.
+- Sleep deadlines are checked once per tick, so a sleep can end up to one tick, 10 ms, after its deadline. On aarch64, while the boot CPU has its interrupts masked, the first CPU online after it checks them every two ticks when idle ([`src/arch/aarch64/timer/preemption/rest.rs:81`](../../src/arch/aarch64/timer/preemption/rest.rs#L81 "stands_in")), so a sleep can end up to 20 ms late. With both masked, or no other CPU online, it waits for the rest of another CPU to end, or for the boot CPU.
 - When no reference timer answers, every duration is off by the ratio between the real rate and 2.5 GHz.
 - When only the PM timer answers, elapsed time up to that measurement was counted at 2.5 GHz. The measured rate then applies to the whole count, so elapsed time steps once, forward or back, early in boot.
 - The wall clock is only as right as the loader UEFI time or the RTC until a capsule corrects it.

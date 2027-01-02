@@ -24,6 +24,8 @@ No other crate depends on it.
 | `edge_tests.rs` | at the edges: the deepest state allowed, the budget to the microsecond, only states it can record | [edges](src/edge_tests.rs#L14 "the_edges") |
 | `owner_tests.rs` | the owner of the broadcast timer frame never stops its timer or powers down, from any tree | [owner](src/owner_tests.rs#L12 "the_owner_is_never_allowed_either") |
 | `rest_rule_tests.rs`, `rest_tests.rs` | an idle CPU other than the boot CPU puts its tick off by at most 100 ms, comes back on the grid it left, and counts each tick slept through once as idle time | [rest](src/rest_tests.rs#L31 "the_ticks_slept_through_are_idle_time_and_the_grid_is_kept") |
+| `stand_in_tests.rs` | with the boot CPU masked, the first CPU online after it looks at the sleepers every two ticks while the others rest, and interrupts without work do not put the tick of a CPU past the end of its rest | [stand-in](src/stand_in_tests.rs#L37 "one_cpu_looks_at_the_sleepers_every_two_ticks") |
+| `stand_in_tick_tests.rs` | that CPU counts its rest from its last tick, whatever work or interrupt came since | [last tick](src/stand_in_tick_tests.rs#L10 "work_after_its_tick_does_not_keep_the_stand_in_from_the_next_look") |
 | `order_tests.rs` | from kernel source: `CPU_SUSPEND` entered masked, a refusal remembered, the wake taken behind an ISB, the format known before any state is used | [order](src/order_tests.rs#L23 "suspend_is_entered_masked_and_its_wake_taken") |
 
 ## Run it
@@ -32,7 +34,7 @@ No other crate depends on it.
 CARGO_TARGET_DIR=/tmp/t cargo test --offline --manifest-path userland/idle_proofs/Cargo.toml
 ```
 
-Run on 2027-01-01: 18 tests passed, 0 failed.
+Run on 2027-01-02: 23 tests passed, 0 failed.
 
 ## Limits
 

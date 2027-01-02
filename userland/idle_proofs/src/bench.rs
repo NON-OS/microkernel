@@ -13,6 +13,8 @@ thread_local! {
     pub static SETTLED: Cell<bool> = const { Cell::new(true) };
     pub static ARMED: Cell<bool> = const { Cell::new(true) };
     pub static CPU: Cell<usize> = const { Cell::new(0) };
+    /// CPUs up to this one did not start.
+    pub static DEAF_UP_TO: Cell<usize> = const { Cell::new(0) };
     pub static LEAVING: Cell<bool> = const { Cell::new(false) };
     pub static IDLE_TICKS: Cell<u64> = const { Cell::new(0) };
 }
@@ -63,6 +65,12 @@ pub mod interrupts {
     pub struct Guard;
     pub fn disable_interrupts_guard() -> Guard {
         Guard
+    }
+}
+
+pub mod smp {
+    pub fn cpu_is_online(cpu: usize) -> bool {
+        cpu == 0 || cpu > crate::bench::DEAF_UP_TO.get()
     }
 }
 
