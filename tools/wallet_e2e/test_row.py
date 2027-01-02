@@ -51,6 +51,7 @@ class Machine:
             # A call of the pool is reviewed once its job is done.
             if s.startswith(("then:job pool deposit: done", "then:job pool prove: done")):
                 self.heard.answered()
+                self.heard.sent.append("0xc0")
             if s.startswith("shot:case-"):
                 self.case = int(s[len("shot:case-"):])
                 if self.case == self.fail_at:
@@ -88,7 +89,8 @@ class Steps(unittest.TestCase):
         for step in rs.STEPS.values():
             every += step.get("steps", [])
         for s in every:
-            if s in (rs.MARK, rs.RESTART, rs.READ, rs.QUIET, rs.STILL, rs.OWN, rs.REVIEWED[0]):
+            if s in (rs.MARK, rs.RESTART, rs.READ, rs.QUIET, rs.STILL, rs.OWN, rs.REVIEWED[0],
+                     rs.CONFIRMED[0]):
                 continue
             kind, _, arg = s.partition(":")
             self.assertIn(kind, KINDS, s)
@@ -143,6 +145,36 @@ class Waits(unittest.TestCase):
         self.assertFalse(row.reviewed(w, 1, 3, slept.append))
         self.assertEqual(slept, [1, 1, 1])
         self.assertTrue(row.reviewed(w, 0, 3, slept.append))
+
+    def test_a_payment_is_buried_once_the_node_mined_it(self):
+        w, slept, asked, pool = row.Walk(row_node.Heard()), [], [], ["0x1", "0x1", "0x0"]
+
+        def rpc(method, *params, port):
+            asked.append(method)
+            return {"pending": pool.pop(0), "queued": "0x0"} if method == "txpool_status" else None
+        with mock.patch.object(row.image, "rpc", rpc):
+            self.assertFalse(row.buried(w, 3, slept.append))
+            self.assertEqual(asked, [], "nothing was sent, so nothing is mined")
+            w.heard.sent.append("0x01")
+            slept.clear()
+            self.assertTrue(row.buried(w, 9, slept.append))
+            self.assertEqual(slept, [1, 1], "it waits for the node to mine it")
+            self.assertEqual(asked.count("evm_mine"), row.DEEP)
+            self.assertFalse(row.buried(w, 2, slept.append), "the same one is not buried twice")
+        self.assertEqual(asked.count("evm_mine"), row.DEEP)
+
+    def test_the_blocks_mined_are_those_the_wallet_counts(self):
+        rule = (row.ROOT / "userland/capsule_wallet_nonos/src/wallet/send/sent.rs").read_text()
+        self.assertIn(f"pub const CONFIRMATIONS: u64 = {row.DEEP};", rule)
+
+    def test_each_pool_call_is_buried_before_the_reading_after_it(self):
+        for name in ("deposit into the pool", "withdraw", "the second wallet receives it",
+                     "private send to a second wallet, from the settle account"):
+            steps = rs.STEPS[name]["steps"]
+            after = [i for i, s in enumerate(steps) if s == "then:job pool sync: starting:600"]
+            self.assertTrue(after, name)
+            for i in after:
+                self.assertEqual(steps[i - 1], "row:buried:300", name)
 
     def test_each_hold_of_a_pool_call_waits_for_its_review(self):
         for name in ("deposit into the pool", "withdraw", "the second wallet receives it",
@@ -246,7 +278,7 @@ class Waits(unittest.TestCase):
             sent.extend(steps)
             return True, "[shield 1 ms] job pool sync: starting\n"
         w = row.Walk(row_node.Heard())
-        for own in ("row:quiet:300", "row:read:300", "row:review:300"):
+        for own in ("row:quiet:300", "row:read:300", "row:review:300", "row:buried:300"):
             sent.clear()
             with mock.patch.object(row.time, "sleep", lambda s: None), \
                     mock.patch.object(row_node, "head", lambda port: 0):
@@ -288,7 +320,8 @@ class Walking(unittest.TestCase):
                 mock.patch.object(row_node, "sent_from", mined(m)), \
                 mock.patch.object(row.time, "sleep", lambda s: None), \
                 mock.patch.object(row.image, "rpc", lambda *a, **k: rpc_calls.append(a[0]) or (
-                    {"status": "0x1"} if a[0] == "eth_getTransactionReceipt" else "0x1")):
+                    {"eth_getTransactionReceipt": {"status": "0x1"},
+                     "txpool_status": {"pending": "0x0", "queued": "0x0"}}.get(a[0], "0x1"))):
             lines = row.walk(w, drive, Path(out), say=order.append)
             md = (Path(out) / "results.md").read_text()
         return lines, md, relay, rpc_calls, m

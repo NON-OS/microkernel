@@ -29,7 +29,8 @@ runs, as a job holds the buttons of Notes and the removal of a wallet,
 `row:review:S` until the answer to a review's batch went back to the
 wallet since the last mark: a call of the pool is reviewed on fresh reads
 of the node once its job is done, and a hold before the review is up signs
-nothing.
+nothing. `row:buried:S` waits until the node mined what the wallet sent
+last, then mines the blocks the wallet counts a payment done by.
 The keys are played on the wallet's own screens by wallet_screen_proofs
 (tests/screens/row_walk.rs) from row_keys.txt, which
 `python3 tools/wallet_e2e/row_steps.py` prints.
@@ -314,7 +315,8 @@ def proof_stuck(walk, mark, block, text):
 # runs (button_flow.rs), so a press waits for the job before it.
 PRIVATE = [*press(2), "wait:3", *press(0), "wait:5"]
 NOTES = [*press(5), QUIET, *press(10), "then:job pool sync: done:900", QUIET]
-CONFIRMED = ["then:job pool sync: starting:600", "then:job pool sync: done:900", QUIET, *press(5)]
+CONFIRMED = ["row:buried:300", "then:job pool sync: starting:600",
+             "then:job pool sync: done:900", QUIET, *press(5)]
 
 
 def pool_calls(walk, account, block, selector):

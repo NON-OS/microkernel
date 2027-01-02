@@ -86,5 +86,49 @@
    "-c",
    "cd tools/wallet_e2e && python3 -m unittest -q test_row"
   ]
+ },
+ {
+  "name": "bury-before-it-is-mined",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "int(waiting[\"pending\"], 16) == 0 and not",
+  "new": "not",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "bury-what-was-not-sent",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "if sent > w.buried else None",
+  "new": "if sent >= w.buried else None",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "bury-the-same-twice",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "            w.buried = sent\n",
+  "new": "            pass\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "bury-too-shallow",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "DEEP = 12\n",
+  "new": "DEEP = 1\n",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
  }
 ]

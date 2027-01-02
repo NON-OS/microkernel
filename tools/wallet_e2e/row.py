@@ -58,6 +58,8 @@ INSTALL_STEPS = ROOT / "tools/nonos_test_image/kept/install.steps"
 OFF_WAIT_S = 180
 QUIET_S = 15
 STILL_S = 60
+# send/sent.rs CONFIRMATIONS: the blocks that make a payment of the wallet done.
+DEEP = 12
 # Payments from outside the wallet, made on the fork with anvil methods.
 FUND_ETH = 10**18
 FUND_NOX = 10 * 10**18
@@ -74,6 +76,7 @@ class Walk:
         self.created = None
         self.marks, self.serial_marks = [], []
         self.serial_at = 0
+        self.buried = 0
 
 
 def segments(steps):
@@ -135,6 +138,23 @@ def reviewed(w, since, wait_s, rest=None):
     hold before it signs nothing (screen/shield/pool_form.rs)."""
     for _ in range(wait_s):
         if w.heard.mark()[2] > since:
+            return True
+        (rest or time.sleep)(1)
+    return False
+
+
+def buried(w, wait_s, rest=None):
+    """Whether the wallet sent a transaction past the last one buried and the
+    node mined it, within `wait_s`; then DEEP further blocks are mined. A
+    fork mines only what it is sent, and the wallet holds a payment to be
+    done once that many blocks hold it, as mainnet adds them by itself."""
+    for _ in range(wait_s):
+        sent = w.heard.mark()[1]
+        waiting = image.rpc("txpool_status", port=w.port) if sent > w.buried else None
+        if waiting and int(waiting["pending"], 16) == 0 and not w.heard.waits():
+            w.buried = sent
+            for _ in range(DEEP):
+                image.rpc("evm_mine", port=w.port)
             return True
         (rest or time.sleep)(1)
     return False
@@ -225,6 +245,7 @@ def one_case(i, name, step, w, drive):
         undo = node_before(step.get("node"), w)
         block = row_node.head(w.port)
         w.marks, w.serial_marks, mark = [], [], w.heard.mark()
+        w.buried = mark[1]
         _, text = drive([])
         rest = Awake(drive)
         w.serial_at = 0 if step["steps"][:1] == [row_steps.RESTART] else len(text)
@@ -248,6 +269,8 @@ def one_case(i, name, step, w, drive):
                     done = still(w, wait_s, rest)
                 elif kind == "review":
                     done = reviewed(w, at[2], wait_s, rest)
+                elif kind == "buried":
+                    done = buried(w, wait_s, rest)
                 else:
                     done = was_read(w, at[0], wait_s, rest)
                 say_own(own, done)

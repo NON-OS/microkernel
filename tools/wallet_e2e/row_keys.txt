@@ -593,6 +593,7 @@ wait:2
 hold:ret:2500
 shot:deposit-held
 wait:20
+row:buried:300
 then:job pool sync: starting:600
 then:job pool sync: done:900
 row:quiet:900
@@ -624,6 +625,7 @@ key:pgdn
 wait:2
 hold:ret:2500
 wait:20
+row:buried:300
 then:job pool sync: starting:600
 then:job pool sync: done:900
 row:quiet:900
@@ -695,6 +697,7 @@ wait:2
 hold:ret:2500
 shot:send-held
 wait:20
+row:buried:300
 then:job pool sync: starting:600
 then:job pool sync: done:900
 row:quiet:900
@@ -771,6 +774,7 @@ wait:2
 hold:ret:2500
 shot:withdraw-held
 wait:20
+row:buried:300
 then:job pool sync: starting:600
 then:job pool sync: done:900
 row:quiet:900
@@ -1232,6 +1236,7 @@ wait:2
 hold:ret:2500
 shot:second-held
 wait:20
+row:buried:300
 then:job pool sync: starting:600
 then:job pool sync: done:900
 row:quiet:900
