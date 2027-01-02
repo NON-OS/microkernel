@@ -40,6 +40,8 @@ Unit tests for the pure parts of the Apple silicon support of the kernel, mounte
   contract of the kernel, the DART set and the frames of its tables. Whichever
   allocation of a start fails, its stream is off and every frame is back;
   while a flush sticks, nothing the device could reach is.
+  A run is aligned wherever the allocator puts it, with every spare frame
+  given back at once.
 - `ans_*.rs`: the NVMe controller of Apple against a model machine with a
   disk, a coprocessor and a SART. The model panics on any I/O command but a
   read of namespace 1, on DMA the TCB does not name, on a tag used while its

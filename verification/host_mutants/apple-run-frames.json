@@ -1,0 +1,42 @@
+[
+ {
+  "name": "run-frames-tail-not-given-back",
+  "file": "src/arch/aarch64/apple/coproc_memory_kernel.rs",
+  "old": "if slack > head {",
+  "new": "if false {",
+  "crate": "userland/apple_proofs",
+  "test": "dma_frames"
+ },
+ {
+  "name": "run-frames-head-not-given-back",
+  "file": "src/arch/aarch64/apple/coproc_memory_kernel.rs",
+  "old": "if head > 0 {",
+  "new": "if false {",
+  "crate": "userland/apple_proofs",
+  "test": "dma_frames"
+ },
+ {
+  "name": "run-frames-handed-out-unscrubbable",
+  "file": "src/arch/aarch64/apple/coproc_memory_kernel.rs",
+  "old": "if ram_span(at, len).is_none() {",
+  "new": "if false {",
+  "crate": "userland/apple_proofs",
+  "test": "dma_frames"
+ },
+ {
+  "name": "run-frames-kept-when-refused",
+  "file": "src/arch/aarch64/apple/coproc_memory_kernel.rs",
+  "old": "            let _ = free_contiguous(at, want);\n            return None;",
+  "new": "            return None;",
+  "crate": "userland/apple_proofs",
+  "test": "dma_frames"
+ },
+ {
+  "name": "run-frames-given-back-as-they-are",
+  "file": "src/arch/aarch64/apple/coproc_memory_kernel.rs",
+  "old": "unsafe { core::ptr::write_bytes(at, 0, len as usize) };",
+  "new": "let _ = at;",
+  "crate": "userland/apple_proofs",
+  "test": "dma_frames"
+ }
+]

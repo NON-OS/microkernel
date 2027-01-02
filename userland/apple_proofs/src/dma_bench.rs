@@ -28,6 +28,8 @@ thread_local! {
     static OUT: RefCell<[bool; FRAMES]> = const { RefCell::new([false; FRAMES]) };
     /// Allocations left before the next ones fail.
     static LEFT: Cell<usize> = const { Cell::new(usize::MAX) };
+    /// From this address on the kernel does not reach RAM it gives out.
+    static HIDDEN: Cell<u64> = const { Cell::new(u64::MAX) };
     /// The PARAMS3 of the DART, read once, when it is first used.
     static WIDE: Cell<u32> = const { Cell::new(P3_36) };
     static REGS: &'static Regs = Box::leak(Box::new(Regs::new(WIDE.get(), 8)));
@@ -67,6 +69,10 @@ pub fn fail_allocations_after(left: usize) {
     LEFT.set(left);
 }
 
+pub fn hide_ram_from(pa: u64) {
+    HIDDEN.set(pa);
+}
+
 pub fn alloc_contiguous(count: usize, _: AllocFlags) -> Option<u64> {
     LEFT.set(LEFT.get().checked_sub(1)?);
     OUT.with(|o| {
@@ -76,7 +82,7 @@ pub fn alloc_contiguous(count: usize, _: AllocFlags) -> Option<u64> {
         let pa = BASE + (at * FRAME) as u64;
         let len = count * FRAME;
         // SAFETY: a run of free frames of the RAM of this thread.
-        unsafe { ram_span(pa, len as u64)?.write_bytes(0, len) };
+        unsafe { span(pa, len as u64)?.write_bytes(0, len) };
         Some(pa)
     })
 }
@@ -96,6 +102,13 @@ pub fn ram<T>(pa: u64) -> Option<*mut T> {
 }
 
 pub fn ram_span(pa: u64, len: u64) -> Option<*mut u8> {
+    if pa.checked_add(len)? > HIDDEN.get() {
+        return None;
+    }
+    span(pa, len)
+}
+
+fn span(pa: u64, len: u64) -> Option<*mut u8> {
     let at = pa.checked_sub(BASE)?;
     let inside = at.checked_add(len)? <= (FRAMES * FRAME) as u64;
     inside.then(|| RAM.with(|r| r.wrapping_add(at as usize)))
