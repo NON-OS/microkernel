@@ -224,3 +224,10 @@ fn a_program_is_proved_by_a_test_that_runs_it() {
         "{text}"
     );
 }
+
+#[test]
+fn a_name_of_python_is_free_in_another_language() {
+    assert!(Lang::Python.taken("math") && !Lang::Python.taken("adder"));
+    assert!([Lang::Rust, Lang::C, Lang::Go].iter().all(|l| !l.taken("math")));
+    assert!(ask_in(Lang::Python, "g", None).contains("no module of Python has"));
+}

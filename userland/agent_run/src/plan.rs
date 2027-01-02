@@ -131,6 +131,13 @@ fn check(lang: Lang, target: &str, path: &str, text: &str) -> Result<Task, Strin
     if stem.starts_with("test_") || stem.ends_with("_test") {
         return Err(format!("the task file {target} is named as a test"));
     }
+    if lang.taken(stem) {
+        return Err(format!(
+            "{} has a module named {stem} of its own, which the test would import in place of \
+             {target}: give the file another name",
+            lang.name()
+        ));
+    }
     let want = lang.test(stem);
     if path != want {
         return Err(format!("the test of {target} is {path}, not {want}"));

@@ -86,5 +86,21 @@
   "new": ".filter_map(|l| l.strip_prefix(\"test \")?.strip_suffix(\" ... ok\"))",
   "crate": "userland/tool_agent",
   "test": "a_rust_goal_builds"
+ },
+ {
+  "name": "a-file-named-as-a-module-of-python",
+  "file": "userland/agent_run/src/plan.rs",
+  "old": "    if lang.taken(stem) {",
+  "new": "    if false {",
+  "crate": "userland/agent_run",
+  "test": "a_plan_the_run_cannot_hold_to_is_refused_by_name"
+ },
+ {
+  "name": "the-names-of-python-held-against-every-language",
+  "file": "userland/agent_run/src/lang.rs",
+  "old": "self == Lang::Python && crate::py_names::taken(stem)",
+  "new": "crate::py_names::taken(stem)",
+  "crate": "userland/agent_run",
+  "test": "a_name_of_python_is_free_in_another_language"
  }
 ]

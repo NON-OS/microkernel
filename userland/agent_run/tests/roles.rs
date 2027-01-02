@@ -142,6 +142,8 @@ fn a_plan_the_run_cannot_hold_to_is_refused_by_name() {
         ("TASK adder.py\nno block here\n", "has no test"),
         (task_answer("../adder.py", TEST).as_str().to_owned().leak() as &str, "not a Python module"),
         (task_answer("test_x.py", TEST).as_str().to_owned().leak(), "named as a test"),
+        (task_answer("math.py", &TEST.replace("adder", "math")).leak(), "a module named math"),
+        (task_answer("random.py", &TEST.replace("adder", "random")).leak(), "another name"),
         ("TASK adder.py\nFILE: other.py\n```python\nimport adder\n```\n", "not test_adder.py"),
         (task_answer("adder.py", "import unittest\nclass T(unittest.TestCase):\n    def test_x(self):\n        pass\n").leak(), "does not import adder"),
         (task_answer("adder.py", "import adder\nassert adder.add(1, 1) == 2\n").leak(), "no unittest test"),
@@ -154,6 +156,8 @@ fn a_plan_the_run_cannot_hold_to_is_refused_by_name() {
         + &task_answer("b.py", &TEST.replace("adder", "b"))
         + &task_answer("c.py", &TEST.replace("adder", "c"));
     assert!(plan::tasks(&three).unwrap_err().contains("more than 2 tasks"));
+    let maths = plan::tasks(&task_answer("maths.py", &TEST.replace("adder", "maths"))).unwrap();
+    assert_eq!(maths[0].target, "maths.py", "a name near one of Python is free");
     let twice = task_answer("adder.py", TEST) + &task_answer("adder.py", TEST);
     assert!(plan::tasks(&twice).unwrap_err().contains("more than one task"));
 }

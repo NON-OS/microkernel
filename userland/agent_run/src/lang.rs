@@ -108,6 +108,12 @@ impl Lang {
         }
     }
 
+    /// Whether a file of the folder named `stem` would not be the one a test
+    /// imports: the language has a module of that name.
+    pub fn taken(self, stem: &str) -> bool {
+        self == Lang::Python && crate::py_names::taken(stem)
+    }
+
     /// Whether the file `stem` is a program in this language: a Rust or C
     /// file named main, which has its own main, is built as `./prog` with
     /// the file it uses, and is proved by a test that runs `./prog`.
@@ -139,7 +145,10 @@ impl Lang {
     pub fn harness(self, stem: &str) -> String {
         match self {
             Lang::Python => {
-                format!("a test with the unittest module that imports the module {stem} by name")
+                format!(
+                    "a test with the unittest module that imports the module {stem} by name, \
+                     a name no module of Python has (not math.py)"
+                )
             }
             Lang::Rust => format!(
                 "a Rust test file that starts with the two lines `#[path = \"{stem}.rs\"]` and \

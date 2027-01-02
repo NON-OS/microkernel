@@ -36,6 +36,7 @@ pub mod objection;
 pub mod plan;
 pub mod ports;
 pub mod prompt;
+pub mod py_names;
 pub mod reply;
 pub mod review;
 pub mod run;
