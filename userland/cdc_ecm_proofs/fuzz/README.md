@@ -11,7 +11,7 @@ feature and the usbnet proof crate as `nonos_usbnet` ([`Cargo.toml:18`](Cargo.to
 | Target | Property checked | CI list |
 |---|---|---|
 | [`cdc_ecm_rx`](fuzz_targets/cdc_ecm_rx.rs#L62 "assert") | Bulk IN transfers of any length, idle looks and errors among them, through `recv` on a bound device: never a panic; a frame handed up is the leading 14 to 1514 bytes of a transfer that ended short and did not follow one that filled the buffer; the bus error is passed up. | nightly ([list](../../../fuzz/targets.json)) |
-| [`cdc_ecm_notice`](fuzz_targets/cdc_ecm_notice.rs#L54 "assert") | Notification endpoint bytes of any shape through `notice` and `watch` on QEMU usb-net with any interrupt wMaxPacketSize: never a panic; every notification read as the model in `cdc_ecm_notice_model.rs` says; one look in eight ticks; the link moves only on a well-formed NETWORK_CONNECTION to the bound interface. | nightly ([list](../../../fuzz/targets.json)) |
+| [`cdc_ecm_notice`](fuzz_targets/cdc_ecm_notice.rs#L54 "assert") | Notification endpoint bytes of any shape through `notice` and `watch` on QEMU usb-net with any interrupt wMaxPacketSize: never a panic; every notification read as the model in `cdc_ecm_notice_model.rs` says; one look in eight ticks; the link moves only on a well-formed NETWORK_CONNECTION to the bound interface; with the endpoint or GET_STATUS failing, or the device gone, a look fails only on a device that does not answer, and one that is gone is found gone. | nightly ([list](../../../fuzz/targets.json)) |
 
 ## Run it
 

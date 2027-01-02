@@ -16,7 +16,9 @@
 
 //! The documented reading of a notification that cdc_ecm_notice holds the
 //! driver to (CDC 1.2, 6.3, as ecm/notice.rs states it), and what one look
-//! at the endpoint arms.
+//! at the endpoint arms; and a device that fails to answer, or goes.
+
+use nonos_usbnet::mock::MockBus;
 
 use super::*;
 
@@ -65,4 +67,55 @@ pub fn shaped(ctl: u8, kind: u8, value: u8, comm: u8, body: &[u8]) -> Vec<u8> {
     n.extend(len.to_le_bytes());
     n.extend(body);
     n
+}
+
+/// Whether the device is there and answers, and what the looks made of it.
+#[derive(Default)]
+pub struct There {
+    pub gone: bool,
+    pub endpoint_fails: bool,
+    /// What GET_STATUS ends in, when not in an answer.
+    status: Option<i32>,
+    doubt: bool,
+    /// Looks unanswered in a row.
+    pub row: u32,
+}
+
+const E_IO: i32 = -5;
+const STALL: i32 = -32;
+
+impl There {
+    /// Bit 0 the endpoint fails, bits 2:1 GET_STATUS (a STALL, a failure,
+    /// or an answer), bits 7:5 all set the device is gone for good.
+    pub fn step(&mut self, state: u8) {
+        self.gone |= state >> 5 == 7;
+        self.endpoint_fails = self.gone || state & 1 != 0;
+        self.status = match state >> 1 & 3 {
+            _ if self.gone => Some(E_IO),
+            1 => Some(STALL),
+            2 => Some(E_IO),
+            _ => None,
+        };
+    }
+
+    pub fn set(&self, bus: &MockBus) {
+        let status = self.status;
+        let mut script = bus.0.borrow_mut();
+        script.notice_fails = self.endpoint_fails.then_some(E_IO);
+        script.respond = Box::new(move |_| status.map_or(Ok(vec![1, 0]), Err));
+        script.calls.clear();
+    }
+
+    /// The look and the requests it costs, `came` being whether the endpoint
+    /// gave something, or nothing of it when it failed or is not there.
+    pub fn look(&mut self, came: Option<bool>) -> (Option<Result<(), i32>>, usize) {
+        if came == Some(false) && !self.doubt {
+            return (None, 0);
+        }
+        let asked = came != Some(true);
+        let failed = asked && self.status == Some(E_IO);
+        self.doubt = failed;
+        self.row = if failed { self.row + 1 } else { 0 };
+        (Some(if failed { Err(E_IO) } else { Ok(()) }), usize::from(asked))
+    }
 }

@@ -20,7 +20,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use nonos_usbnet::nic::ETH_FRAME_MAX;
-use nonos_usbnet::{Pipes, Taken};
+use nonos_usbnet::{Pipes, Present, Taken};
 
 use super::counts::Counts;
 use super::function::EcmFunction;
@@ -44,6 +44,7 @@ pub struct Ecm<B> {
     /// never notifies still carries traffic.
     pub(super) link: bool,
     pub(super) looks: u32,
+    pub(super) present: Present,
     /// The rest of a transfer that overran the receive buffer is let go.
     pub(super) overrun: bool,
     pub(super) rx: Vec<u8>,
@@ -64,6 +65,7 @@ impl<B> Ecm<B> {
             notice_len,
             link: true,
             looks: 0,
+            present: Present::default(),
             overrun: false,
             rx: vec![0; RX_LEN],
             tx: vec![0; ETH_FRAME_MAX + 1],

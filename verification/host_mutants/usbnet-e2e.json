@@ -117,6 +117,15 @@
   "crate": "userland/usbnet_e2e_proofs"
  },
  {
+  "name": "ecm-gone-not-seen-while-idle",
+  "file": "userland/capsule_driver_cdc_ecm/src/ecm/watch.rs",
+  "old": "ecm.present.after(&mut ecm.bus, came)",
+  "new": "ecm.present.after(&mut ecm.bus, came.or(Some(true)))",
+  "test": "tests::idle::ecm",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
   "name": "lease-shown-with-no-link",
   "file": "userland/capsule_net_core/src/iface/relink.rs",
   "old": "            state::set_lease(None);\n",

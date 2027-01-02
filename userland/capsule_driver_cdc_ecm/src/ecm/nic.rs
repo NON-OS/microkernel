@@ -45,7 +45,6 @@ impl<B: Bus> Nic for Ecm<B> {
     }
 
     fn look(&mut self) -> Option<Result<(), i32>> {
-        watch(self);
-        None
+        watch(self)
     }
 }

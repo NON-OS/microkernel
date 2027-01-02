@@ -16,7 +16,9 @@
 
 //! The link as the device reports it, looked at on the frame service's
 //! clock (Nic::look): the notification endpoint read once every LOOK_EVERY
-//! requests, NETWORK_CONNECTION kept, anything malformed counted.
+//! requests, NETWORK_CONNECTION kept, anything malformed counted. A look
+//! that fails asks whether the device is still there: while the stack uses
+//! another card nothing else would find it gone.
 
 use nonos_usbnet::Bus;
 
@@ -38,14 +40,24 @@ pub fn armed(max_packet: u16) -> usize {
     (max_packet as usize).clamp(1, NOTICE_MAX)
 }
 
-pub(super) fn watch<B: Bus>(ecm: &mut Ecm<B>) {
+pub(super) fn watch<B: Bus>(ecm: &mut Ecm<B>) -> Option<Result<(), i32>> {
     ecm.looks = ecm.looks.wrapping_add(1);
-    let Some(dci) = ecm.notify.filter(|_| ecm.looks.is_multiple_of(LOOK_EVERY)) else { return };
+    if !ecm.looks.is_multiple_of(LOOK_EVERY) {
+        return None;
+    }
+    let came = ecm.notify.and_then(|dci| look(ecm, dci).ok());
+    ecm.present.after(&mut ecm.bus, came)
+}
+
+/// Whether a notification came.
+fn look<B: Bus>(ecm: &mut Ecm<B>, dci: u8) -> Result<bool, i32> {
     let mut n = [0u8; NOTICE_MAX];
-    let Ok(Some(len)) = ecm.bus.interrupt_in_poll(dci, &mut n[..ecm.notice_len]) else { return };
+    let read = ecm.bus.interrupt_in_poll(dci, &mut n[..ecm.notice_len])?;
+    let Some(len) = read else { return Ok(false) };
     match notice(&n[..len.min(ecm.notice_len)], ecm.comm) {
         Some(Notice::Link(up)) => ecm.link = up,
         Some(Notice::Speed | Notice::Other) => {}
         None => bump(&mut ecm.counts.notices),
     }
+    Ok(true)
 }

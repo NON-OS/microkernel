@@ -26,5 +26,7 @@ pub struct Script {
     pub bulk_out_fails: Option<i32>,
     /// What the notification endpoint gives, a look at a time.
     pub notices: VecDeque<Vec<u8>>,
+    /// Every look at it fails with this.
+    pub notice_fails: Option<i32>,
     pub respond: Responder,
 }

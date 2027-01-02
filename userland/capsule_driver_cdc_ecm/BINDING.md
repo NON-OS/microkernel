@@ -52,7 +52,10 @@ notification endpoint, looked at every eighth request. A notification must
 name the communications interface and be as long as its wLength says
 (NETWORK_CONNECTION none, CONNECTION_SPEED_CHANGE eight); another is
 dropped and counted. A device without a notification endpoint keeps the
-link up.
+link up. A look that fails, or no endpoint to look at, is followed by
+GET_STATUS, and so is silence after one the device did not answer. Eight
+unanswered in a row, and the device is taken as gone, so a card the stack
+does not use is found gone too; an answer ends the row.
 
 ## Log
 
