@@ -110,9 +110,20 @@
   ]
  },
  {
+  "name": "still-by-the-first-look",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "        now = w.heard.known(start)",
+  "new": "        now = w.heard.known(0)",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
   "name": "still-by-every-read",
   "file": "tools/wallet_e2e/row.py",
-  "old": "        now = w.heard.known()",
+  "old": "        now = w.heard.known(start)",
   "new": "        now = w.heard.mark()[0]",
   "cmd": [
    "sh",

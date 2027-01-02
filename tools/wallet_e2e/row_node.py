@@ -130,10 +130,11 @@ class Heard:
         with self.lock:
             self.reviews += 1
 
-    def known(self):
-        """How many accounts the wallet read, each counted once."""
+    def known(self, since):
+        """How many accounts the wallet read past the first `since` reads,
+        each counted once."""
         with self.lock:
-            return len(self.accounts)
+            return len(set(self.reads[since:]))
 
     def mark(self):
         """Where the lists stand now, to read what came after."""

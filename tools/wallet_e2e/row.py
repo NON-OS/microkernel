@@ -101,12 +101,15 @@ def was_read(w, since, wait_s, rest=None):
 
 
 def still(w, wait_s, rest=None):
-    """Whether the wallet reads no account it had not read for STILL_S
-    within `wait_s`: a look for further accounts asks about the next ones a
-    second after the last were answered (accounts/scan_run.rs)."""
-    at, since = w.heard.known(), 0
+    """Whether the wallet reads no further account for STILL_S within
+    `wait_s`: a look for further accounts asks about the next ones a second
+    after the last were answered (accounts/scan_run.rs). Only what was read
+    from here on counts as known: a wallet restored a second time looks at
+    the accounts the first restore did."""
+    start = w.heard.mark()[0]
+    at, since = 0, 0
     for _ in range(wait_s):
-        now = w.heard.known()
+        now = w.heard.known(start)
         at, since = now, since + 1 if now == at else 0
         if since > STILL_S:
             return True

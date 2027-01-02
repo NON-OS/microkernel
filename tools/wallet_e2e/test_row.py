@@ -185,6 +185,15 @@ class Waits(unittest.TestCase):
         self.assertTrue(row.still(w, 190, rest), "its own account read again is no look")
         self.assertEqual(len(slept), 20 + row.STILL_S + 1)
 
+        def paced(secs):
+            slept.append(secs)
+            if len(slept) % 10 == 0 and len(slept) <= 200:
+                one = len(slept) // 10
+                w.heard.call({"method": "eth_getBalance", "params": [f"0x{one:040x}", "latest"]})
+        slept.clear()
+        self.assertTrue(row.still(w, 300, paced))
+        self.assertEqual(len(slept), 200 + row.STILL_S + 1, "the same accounts looked at once more")
+
     def test_a_long_wait_keeps_the_desktop_awake(self):
         keys = []
 
