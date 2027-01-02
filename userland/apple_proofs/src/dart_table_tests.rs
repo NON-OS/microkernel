@@ -66,6 +66,17 @@ fn a_page_maps_translates_and_unmaps() {
 }
 
 #[test]
+fn asking_about_an_address_never_mapped_makes_no_table() {
+    for ias in [36, 42] {
+        let mut m = Model { tables: HashMap::new(), left: 16 };
+        let s = Space::new(geometry(ias), &mut m).unwrap();
+        assert!(s.unmap(&mut m, PAGE).is_none());
+        assert_eq!(s.translate(&mut m, PAGE), None);
+        assert_eq!(m.tables.len(), 1, "the root alone");
+    }
+}
+
+#[test]
 fn what_no_entry_can_say_is_refused_with_nothing_written() {
     let mut m = Model { tables: HashMap::new(), left: 16 };
     let s = Space::new(geometry(36), &mut m).unwrap();

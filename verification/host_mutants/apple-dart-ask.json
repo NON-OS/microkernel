@@ -1,0 +1,26 @@
+[
+ {
+  "name": "dart-unmap-makes-tables",
+  "file": "src/arch/aarch64/iommu/dart/table.rs",
+  "old": "self.leaf(t, iova, false)",
+  "new": "self.leaf(t, iova, true)",
+  "crate": "userland/apple_proofs",
+  "test": "dart_table"
+ },
+ {
+  "name": "dart-translate-makes-tables",
+  "file": "src/arch/aarch64/iommu/dart/table.rs",
+  "old": "self.leaf(t, iova & !(PAGE - 1), false)",
+  "new": "self.leaf(t, iova & !(PAGE - 1), true)",
+  "crate": "userland/apple_proofs",
+  "test": "dart_table"
+ },
+ {
+  "name": "dart-detaches-a-stream-it-has-not",
+  "file": "src/arch/aarch64/iommu/dart/unit.rs",
+  "old": "        self.stream(sid)?;\n        self.regs.write32(tcr(sid), 0);",
+  "new": "        self.regs.write32(tcr(sid), 0);",
+  "crate": "userland/apple_proofs",
+  "test": "dart_unit"
+ }
+]

@@ -87,6 +87,7 @@ fn a_stream_or_root_the_dart_cannot_take_is_refused_with_nothing_written() {
     let space = Space::new(geometry(36), &mut m).unwrap();
     regs.log.borrow_mut().clear();
     assert_eq!(dart.attach(4, &space), Err(DartError::NoStream(4)));
+    assert_eq!(dart.detach(4), Err(DartError::NoStream(4)));
     let other = Space { geometry: geometry(42), ..space };
     assert_eq!(dart.attach(0, &other), Err(DartError::Root));
     let high = Space { root: 1 << 44, ..space };
