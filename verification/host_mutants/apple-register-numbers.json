@@ -1,0 +1,34 @@
+[
+ {
+  "name": "asc-cpu-outbox-elsewhere",
+  "file": "src/arch/aarch64/apple/asc_cpu.rs",
+  "old": "CpuReg(0x8000 + 0x114)",
+  "new": "CpuReg(0x8000 + 0x110)",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "asc-cpu-window-too-short",
+  "file": "src/arch/aarch64/apple/asc_cpu.rs",
+  "old": "OUTBOX_CONTROL.0 + 4",
+  "new": "OUTBOX_CONTROL.0",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "asc-cpu-late-bit-moved",
+  "file": "src/arch/aarch64/apple/asc_cpu.rs",
+  "old": "CPU_RUN_LATE: u32 = 1 << 5",
+  "new": "CPU_RUN_LATE: u32 = 1 << 6",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "dart-four-level-bit-moved",
+  "file": "src/arch/aarch64/iommu/dart/regs.rs",
+  "old": "TCR_FOUR_LEVEL: u32 = 1 << 3",
+  "new": "TCR_FOUR_LEVEL: u32 = 1 << 4",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ }
+]

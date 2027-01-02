@@ -198,6 +198,8 @@ mod packing_tests;
 #[cfg(test)]
 mod pad_firmware_tests;
 #[cfg(test)]
+mod register_number_tests;
+#[cfg(test)]
 mod rtkit_boot_tests;
 #[cfg(test)]
 mod rtkit_oslog_tests;
