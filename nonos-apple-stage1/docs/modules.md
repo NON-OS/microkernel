@@ -87,3 +87,5 @@ What it does so far, on the booting core:
   boundary), x1 the handoff, x2 and x3 zero. The kernel `_start` drops
   to EL1 itself. The
   other cores stay on the spin table of the stage, which the tree names.
+- [`src/stage/probe.rs`](../src/stage/probe.rs): the 4 KiB map tried on a spare core first. A map that no
+  core came back from stops the boot. There is no second map to fall back to.

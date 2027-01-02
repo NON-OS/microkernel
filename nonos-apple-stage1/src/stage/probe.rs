@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Try each MMU setting on a spare core before the booting core takes one
-//! (probe_core.rs), and say how each went: the boot then goes on with the
-//! first setting a core came back from, instead of hanging on one.
+//! Try the map on a spare core before the booting core takes it
+//! (probe_core.rs), and say how it went: one that hangs costs that core, and
+//! the boot stops with a word instead of hanging on it.
 
 use core::ptr::{addr_of, addr_of_mut, read_volatile, write_volatile};
 
@@ -29,8 +29,8 @@ extern "C" {
     fn stage1_probe();
 }
 
-/// One setting: its name, TTBR0 and TCR.
-pub(super) type Setting = (&'static [u8], u64, u64);
+/// The map: TTBR0 and TCR.
+type Map = (u64, u64);
 
 fn reg(which: u8) -> u64 {
     let v: u64;
@@ -45,9 +45,9 @@ fn reg(which: u8) -> u64 {
     v
 }
 
-/// Run one setting with `bits` on core `i`; the record it left.
-fn once(i: usize, s: &Setting, bits: u64) -> [u64; 10] {
-    let rec = [s.1, s.2, mmu::MAIR, bits, 0, 0, 0, 0, reg(0), 0];
+/// Run `map` with `bits` on core `i`; the record it left.
+fn once(i: usize, map: Map, bits: u64) -> [u64; 10] {
+    let rec = [map.0, map.1, mmu::MAIR, bits, 0, 0, 0, 0, reg(0), 0];
     // SAFETY: the booting core, MMU off, writes the record and the core
     // slot; the core reads them only once its slot is set, after the dsb.
     unsafe {
@@ -67,50 +67,33 @@ fn once(i: usize, s: &Setting, bits: u64) -> [u64; 10] {
     }
 }
 
-/// Try `settings` (caches off, then on) on the spare cores; the first one
-/// a core took with the caches on and came back from.
-fn choose(con: &mut Option<Console>, settings: &[Setting]) -> Option<(u64, u64)> {
+/// `map` with the caches off, then on, each on a spare core: the map once a
+/// core came back from it with the caches on, or when there is none to ask.
+fn choose(con: &mut Option<Console>, map: Map) -> Option<Map> {
     let mut lost = [false; CORES];
     let mut chosen = None;
-    for s in settings {
-        for (bits, what) in [(SCTLR_M, &b" MMU"[..]), (SCTLR_M | SCTLR_C | SCTLR_I, b" caches")] {
-            // SAFETY: a core writes its check-in once; a read.
-            let up = |i: usize| unsafe { read_volatile(addr_of!(STAGE1_CHECKIN[i])) } != 0;
-            let Some(i) = (0..CORES).find(|&i| up(i) && !lost[i]) else {
-                say(con, b"probe: no spare core\n", &[]);
-                return chosen.or(Some((settings[0].1, settings[0].2)));
-            };
-            let r = once(i, s, bits);
-            lost[i] = r[4] != 2;
-            let named = [(&b" core "[..], i as u64), (b" state ", r[4]), (b" ESR ", r[5])];
-            say(con, s.0, &[]);
-            say(con, what, &named);
-            say(con, b"", &[(b" FAR ", r[6]), (b" ELR ", r[7]), (b" SCTLR ", r[9])]);
-            say(con, b"\n", &[]);
-            if r[4] == 2 && bits & SCTLR_C != 0 && chosen.is_none() {
-                chosen = Some((s.1, s.2));
-            }
+    for (bits, what) in [(SCTLR_M, &b"4K MMU"[..]), (SCTLR_M | SCTLR_C | SCTLR_I, b"4K caches")] {
+        // SAFETY: a core writes its check-in once; a read.
+        let up = |i: usize| unsafe { read_volatile(addr_of!(STAGE1_CHECKIN[i])) } != 0;
+        let Some(i) = (0..CORES).find(|&i| up(i) && !lost[i]) else {
+            say(con, b"probe: no spare core\n", &[]);
+            return Some(map);
+        };
+        let r = once(i, map, bits);
+        lost[i] = r[4] != 2;
+        say(con, what, &[(b" core ", i as u64), (b" state ", r[4]), (b" ESR ", r[5])]);
+        say(con, b"", &[(b" FAR ", r[6]), (b" ELR ", r[7]), (b" SCTLR ", r[9])]);
+        say(con, b"\n", &[]);
+        if !lost[i] && bits & SCTLR_C != 0 {
+            chosen = Some(map);
         }
     }
     chosen
 }
 
-/// The 4 KiB map `four` (TTBR0, TCR) and the 16 KiB one over RAM `[ram,
-/// normal)`, tried in that order; the setting the booting core takes.
-pub(super) fn pick(
-    con: &mut Option<Console>,
-    four: (u64, u64),
-    ram: u64,
-    normal: u64,
-) -> Option<(u64, u64)> {
-    let mut tried: [Setting; 2] = [(b"4K", four.0, four.1); 2];
-    let mut n = 1;
-    if let Some(t) = super::map16::build(ram, normal) {
-        let tcr = super::map16::tcr(crate::cpu::e2h(), crate::cpu::pa_range());
-        tried[1] = (b"16K", t, tcr);
-        n = 2;
-    }
-    let chosen = choose(con, &tried[..n]);
+/// The 4 KiB map the booting core takes, None when no spare core came back.
+pub(super) fn pick(con: &mut Option<Console>, map: Map) -> Option<Map> {
+    let chosen = choose(con, map);
     super::ctxr::say(con);
     chosen
 }

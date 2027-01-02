@@ -33,7 +33,6 @@ mod evidence;
 mod fault;
 mod hand_over;
 mod image;
-mod map16;
 pub(crate) mod measure;
 mod memory;
 mod no_room;

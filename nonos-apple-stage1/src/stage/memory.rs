@@ -67,7 +67,7 @@ pub(super) fn cache_on(b: &mut Booted, base: u64, args_at: u64) {
     fresh(b);
     let four = (addr_of!(tables.l0) as u64, mmu::tcr(cpu::e2h(), cpu::pa_range()));
     super::regs::map_line(&mut b.con, normal, base, b.kept_end, four.0, four.1);
-    let Some((l0, tcr)) = super::probe::pick(&mut b.con, four, ram, normal) else {
+    let Some((l0, tcr)) = super::probe::pick(&mut b.con, four) else {
         stop(&mut b.con, Stop::NoMmu)
     };
     fresh(b);
