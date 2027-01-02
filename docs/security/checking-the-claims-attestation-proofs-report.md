@@ -74,9 +74,12 @@ It checks enrollment, the path and the STARK, and nothing else:
 the committed material, the cases of the fixture and flipped trailers, and requires
 each report to match the command line byte for byte.
 
-`nonos-proof-verify/fuzz` holds three cargo-fuzz targets ([`Cargo.toml`](../../nonos-proof-verify/fuzz/Cargo.toml#L37 "name")). `trailer` runs the
+`nonos-proof-verify/fuzz` holds four cargo-fuzz targets ([`Cargo.toml`](../../nonos-proof-verify/fuzz/Cargo.toml#L37 "name")). `trailer` runs the
 whole check, STARK included, against a real enrollment and admits only the
 honest bytes ([`trailer.rs`](../../nonos-proof-verify/fuzz/fuzz_targets/trailer.rs#L68 "HONEST")).
 [`transcript`](../../nonos-proof-verify/fuzz/fuzz_targets/transcript.rs#L17 "transcript") runs the
 transcript reader. [`device`](../../nonos-proof-verify/fuzz/fuzz_targets/device.rs#L17 "entries") runs the
 wire parser and canonical round trip of raw device entries.
+[`format8`](../../nonos-proof-verify/fuzz/fuzz_targets/format8.rs#L64 "stark") feeds the
+whole check format 8 proofs behind the honest kernel path, and requires
+every one to be refused by the STARK verifier itself.

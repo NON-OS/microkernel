@@ -10,6 +10,8 @@ This page covers the commands of `nonos-proof-verify`, what a pass and a failure
 | `kernel --root R --image IMAGE TRAILER...` | the loader check of the kernel | BLAKE3 of the image, boot epoch 1 ([measure](../../nonos-proof-verify/src/run/image.rs#L42 "Kernel"), [epoch](../../nonos-proof-verify/src/measure.rs#L24 "BOOT_EPOCH")) |
 | `bootloader --root R --image EFI TRAILER...` | the kernel check of its loader | the PE Authenticode SHA-256 the firmware logs, boot epoch 1 ([`authenticode_of`](../../nonos-proof-verify/src/measure.rs#L73 "authenticode_of")) |
 | `transcript FILE [--root R] TRAILER...` | the same checks, slot by slot | taken from the transcript; no image needed ([`in_slot`](../../nonos-proof-verify/src/run/slots.rs#L71 "in_slot")) |
+| `device [--boot-root R] [--kernel-root R] [--nonce HEX] ENTRY...` | the check of an NZKDPRF1 device proof | none here: the roots and context come from the entry, and any root or nonce given must match it ([`decode_device`](../../nonos-proof-verify/src/device.rs#L56 "decode_device")) |
+| `boot FILE [--image IMAGE] [--root R]` | the gate of the kernel or loader slot the file names | the statement words of an NBEX1 file against its root and measurement; `--image` measures the `kernel.bin` or loader here ([`measure`](../../nonos-proof-verify/src/boot.rs#L59 "measure")); the facts the file carries are printed as stated by the machine, not proven ([text](../../nonos-proof-verify/src/boot.rs#L178 "not proven")) |
 
 `transcript` reads a `nonos-policy-transcript v2` file (the `.transcript` the
 enroll tool writes beside every root,
