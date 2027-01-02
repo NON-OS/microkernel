@@ -123,3 +123,24 @@ fn a_list_is_whole_entries_and_only_the_phy_must_have_its_own() {
         assert_eq!(gone.map(|p| p.lists), want, "{name} missing");
     }
 }
+
+/// The names as the tree of macOS 26.7.3 has them on `usb-drd0`. Two more
+/// lists there have entries of another length and are not read.
+#[test]
+fn the_lists_of_the_m5_are_counted_by_their_names() {
+    let seen = [
+        "tunable_AUSBC_DEBUG_DEFAULT",
+        "tunable_BULK_FABRIC_DEFAULT",
+        "tunable_DRD_USB31_CFG_HOST",
+        "tunable_DRD_USB31_DBG_DEFAULT",
+        "tunable_DRD_USB31_GBL_DEFAULT",
+        "tunable_DRD_USB31_GBL_HOST",
+        "tunable_LINK_REGS_DEFAULT",
+        "tunable_PIPE_HANDLER_DEFAULT",
+    ];
+    let as_seen = |n: &mut N| {
+        n.props.retain(|p| !DRD_LISTS.contains(&p.0));
+        n.props.extend(seen.map(|name| (name, vec![7; ENTRY])));
+    };
+    assert_eq!(edited(1, as_seen).map(|p| p.lists), Ok(PHY_LISTS.len() + seen.len()));
+}

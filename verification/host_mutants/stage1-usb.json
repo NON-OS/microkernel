@@ -79,5 +79,14 @@
   "test": "adt_usb",
   "args": [],
   "crate": "userland/apple_stage1_proofs"
+ },
+ {
+  "name": "stage1-usb-list-name",
+  "file": "nonos-apple-stage1/src/adt_usb_types.rs",
+  "old": "\"tunable_LINK_REGS_DEFAULT\"",
+  "new": "\"LINK_REGS_DEFAULT\"",
+  "test": "adt_usb",
+  "args": [],
+  "crate": "userland/apple_stage1_proofs"
  }
 ]

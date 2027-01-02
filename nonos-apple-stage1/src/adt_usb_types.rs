@@ -50,17 +50,17 @@ pub const REST: usize = 3;
 /// any of which may be missing.
 pub const PHY_LISTS: [&str; 2] = ["tunable_USB2PHY_DFLT", "tunable_USB2PHY_HOST"];
 pub const DRD_LISTS: [&str; 11] = [
-    "BULK_FABRIC_DEFAULT",
-    "PIPE_HANDLER_DEFAULT",
-    "PIPE_HANDLER_HOST",
-    "PWR_CTRL_DEFAULT",
-    "DRD_USB31_GBL_DEFAULT",
-    "DRD_USB31_GBL_HOST",
-    "DRD_CIO_REGS_DEFAULT",
-    "DRD_USB31_DBG_DEFAULT",
-    "DRD_USB31_CFG_HOST",
-    "LINK_REGS_DEFAULT",
-    "AUSBC_DEBUG_DEFAULT",
+    "tunable_BULK_FABRIC_DEFAULT",
+    "tunable_PIPE_HANDLER_DEFAULT",
+    "tunable_PIPE_HANDLER_HOST",
+    "tunable_PWR_CTRL_DEFAULT",
+    "tunable_DRD_USB31_GBL_DEFAULT",
+    "tunable_DRD_USB31_GBL_HOST",
+    "tunable_DRD_CIO_REGS_DEFAULT",
+    "tunable_DRD_USB31_DBG_DEFAULT",
+    "tunable_DRD_USB31_CFG_HOST",
+    "tunable_LINK_REGS_DEFAULT",
+    "tunable_AUSBC_DEBUG_DEFAULT",
 ];
 /// Bytes of one entry of a list, and of the longest list taken.
 pub const ENTRY: usize = 12;
