@@ -1,0 +1,58 @@
+[
+ {
+  "name": "still-counter-delay-cut-at-checkin",
+  "file": "src/arch/aarch64/timer/delay.rs",
+  "old": " && clock.stands_still()",
+  "new": "",
+  "test": "still_counter",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "still-counter-delay-not-said",
+  "file": "src/arch/aarch64/timer/delay.rs",
+  "old": ".str(b\" is cut short\").end();",
+  "new": ".str(b\" is cut short\");",
+  "test": "still_counter",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "still-counter-delay-too-short",
+  "file": "src/arch/aarch64/timer/delay.rs",
+  "old": ">= ns {",
+  "new": "> ns / 2 {",
+  "test": "still_counter",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "still-counter-gic-by-checkin",
+  "file": "src/arch/aarch64/gic/wait.rs",
+  "old": "now >= deadline || ",
+  "new": "",
+  "test": "still_counter",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "still-counter-restart-waits-itself",
+  "file": "src/arch/aarch64/apple/wdt_window.rs",
+  "old": "crate::arch::aarch64::timer::delay_ms(u64::from(RESET_WAIT_MS));",
+  "new": "while crate::time::monotonic_ns() < u64::from(RESET_WAIT_MS) {}",
+  "test": "still_counter",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "still-counter-delay-for-ever",
+  "file": "src/arch/aarch64/timer/delay.rs",
+  "old": "if clock.is_over(now) && clock.stands_still() {",
+  "new": "if clock.is_over(now) && clock.stands_still() && ns == 0 {",
+  "test": "still_counter",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "still-counter-gic-for-ever",
+  "file": "src/arch/aarch64/gic/wait.rs",
+  "old": " || clock.is_over(now) && clock.stands_still()",
+  "new": "",
+  "test": "still_counter",
+  "crate": "userland/roster_proofs"
+ }
+]

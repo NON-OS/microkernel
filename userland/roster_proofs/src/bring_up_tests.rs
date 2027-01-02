@@ -19,10 +19,16 @@ pub(crate) const M5: [u64; 10] =
     [0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x1_0100, 0x1_0101, 0x1_0102, 0x1_0103];
 static TURN: Mutex<()> = Mutex::new(());
 
-/// Boot on `boot`, with `odd` cores answering as said and the rest coming.
-pub(crate) fn boot(boot: u64, odd: &[(u64, Answer)]) -> MutexGuard<'static, ()> {
+/// The turn of one test on the console, with nothing said yet.
+pub(crate) fn quiet() -> MutexGuard<'static, ()> {
     let turn = TURN.lock().unwrap_or_else(|e| e.into_inner());
     SAID.lock().unwrap().clear();
+    turn
+}
+
+/// Boot on `boot`, with `odd` cores answering as said and the rest coming.
+pub(crate) fn boot(boot: u64, odd: &[(u64, Answer)]) -> MutexGuard<'static, ()> {
+    let turn = quiet();
     let answer = |a: u64| odd.iter().find(|o| o.0 == a).map_or(Answer::Comes, |o| o.1);
     let mut cores: Vec<_> = M5.iter().map(|&a| (a, answer(a))).collect();
     cores.sort_by_key(|core| core.0 != boot);

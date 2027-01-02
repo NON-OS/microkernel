@@ -17,10 +17,24 @@
 //! Busy-wait delays in nanoseconds, microseconds and milliseconds.
 
 use super::clock::current_time_ns;
+use crate::arch::aarch64::boot::multicore::checkin_wait::CheckinWait;
 
+/// Cut short, and said, when the counter stands still: nothing else would end
+/// the wait.
 pub fn delay_ns(ns: u64) {
     let start = current_time_ns();
-    while current_time_ns().saturating_sub(start) < ns {
+    let mut clock = CheckinWait::new(start);
+    loop {
+        let now = current_time_ns();
+        if now.saturating_sub(start) >= ns {
+            return;
+        }
+        if clock.is_over(now) && clock.stands_still() {
+            let mut line = crate::sys::serial::Line::new();
+            line.str(b"[TIMER] the counter stands still: a wait of us=").dec(ns / 1000);
+            line.str(b" is cut short").end();
+            return;
+        }
         core::hint::spin_loop();
     }
 }

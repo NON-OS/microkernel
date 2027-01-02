@@ -124,6 +124,7 @@ pub mod aarch64 {
             pub use state::{configure, tick_line};
         }
 
+        pub use crate::clock as generic;
         pub use crate::cores::{current_time_ns, set_timer};
         pub use preemption::{arm_on_secondary, tick_line};
 

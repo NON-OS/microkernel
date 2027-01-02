@@ -49,4 +49,10 @@ impl CheckinWait {
         }
         now.saturating_sub(self.start) >= CHECKIN_NS || self.still >= STILL_LOOKS
     }
+
+    /// Whether it is over for the clock: that stands still, and no wait that
+    /// goes by it would end.
+    pub const fn stands_still(&self) -> bool {
+        self.still >= STILL_LOOKS
+    }
 }

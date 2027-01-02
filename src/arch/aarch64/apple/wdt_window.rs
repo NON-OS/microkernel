@@ -84,9 +84,6 @@ pub fn restart() {
         return;
     }
     Wdt::new(Window(base)).restart();
-    let until = crate::time::monotonic_ns().saturating_add(u64::from(RESET_WAIT_MS) * 1_000_000);
-    while crate::time::monotonic_ns() < until {
-        core::hint::spin_loop();
-    }
+    crate::arch::aarch64::timer::delay_ms(u64::from(RESET_WAIT_MS));
     crate::sys::serial::println(b"[WDT] the watchdog did not reset the machine");
 }

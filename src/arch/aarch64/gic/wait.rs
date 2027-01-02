@@ -18,6 +18,7 @@
 //! with a budget, so a frame that never answers costs a refused boot line
 //! instead of a hung CPU.
 
+use crate::arch::aarch64::boot::multicore::checkin_wait::CheckinWait;
 use crate::arch::aarch64::timer::generic::{current_count, milliseconds_to_ticks};
 
 /// Long enough for any real distributor or redistributor to settle; the
@@ -26,11 +27,13 @@ pub(super) const BUDGET_MS: u64 = 10;
 
 /// Poll `done` until it holds or `BUDGET_MS` has passed. A counter with no
 /// frequency gives a zero budget, so the condition gets one last look and
-/// the wait fails closed rather than spinning on a clock that never moves.
+/// the wait fails closed, and so does one on a counter that stands still.
 pub(super) fn until(mut done: impl FnMut() -> bool) -> bool {
     let deadline = current_count().saturating_add(milliseconds_to_ticks(BUDGET_MS));
+    let mut clock = CheckinWait::new(current_count());
     while !done() {
-        if current_count() >= deadline {
+        let now = current_count();
+        if now >= deadline || clock.is_over(now) && clock.stands_still() {
             return done();
         }
         core::hint::spin_loop();
