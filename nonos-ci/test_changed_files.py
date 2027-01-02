@@ -32,6 +32,7 @@ for folder in ("nonos-ci", "scripts", "tools/doc_cite", "tools/extraction", "too
 import check_changed  # noqa: E402
 import check_tool_suites  # noqa: E402
 import lint_changed  # noqa: E402
+import mounted_by  # noqa: E402
 from moved_tree import moved  # noqa: E402
 from tools.nonos_capsule_check import check as capsule_check  # noqa: E402
 
@@ -77,6 +78,11 @@ class Lists(unittest.TestCase):
     def test_the_extraction_of_a_moved_source_is_rebuilt(self):
         with mock.patch.object(check_changed, "ROOT", self.root):
             self.assertEqual(check_changed.changed("main"), (["src/new.rs", "src/old.rs"], []))
+
+    def test_the_crates_that_mounted_a_moved_file_are_named(self):
+        with mock.patch.object(mounted_by, "ROOT", str(self.root)):
+            self.assertEqual(sorted(mounted_by.changed("main")),
+                             sorted(str(self.root / p) for p in [*PAIRS, *PAIRS.values()]))
 
 
 if __name__ == "__main__":

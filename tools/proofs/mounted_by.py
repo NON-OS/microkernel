@@ -55,7 +55,7 @@ def mounts(crate):
 
 
 def changed(since):
-    out = subprocess.run(["git", "-C", ROOT, "diff", "--name-only", since, "--"],
+    out = subprocess.run(["git", "-C", ROOT, "diff", "--no-renames", "--name-only", since, "--"],
                          check=True, capture_output=True, text=True).stdout
     return [os.path.join(ROOT, p) for p in out.split()]
 
