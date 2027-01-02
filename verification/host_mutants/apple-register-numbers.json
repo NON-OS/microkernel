@@ -30,5 +30,77 @@
   "new": "TCR_FOUR_LEVEL: u32 = 1 << 4",
   "crate": "userland/apple_proofs",
   "test": "register_number"
+ },
+ {
+  "name": "mailbox-full-is-the-empty-bit",
+  "file": "src/arch/aarch64/apple/asc_mailbox.rs",
+  "old": "CONTROL_FULL: u32 = 1 << 16",
+  "new": "CONTROL_FULL: u32 = 1 << 18",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "nvme-shutdown-status-one-bit",
+  "file": "src/arch/aarch64/apple/ans_regs.rs",
+  "old": "CSTS_SHST: u32 = 3 << 2",
+  "new": "CSTS_SHST: u32 = 2 << 2",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "dockchannel-byte-elsewhere",
+  "file": "src/arch/aarch64/apple/dockchannel.rs",
+  "old": "DATA_RX8: ChanReg = data(0x1c)",
+  "new": "DATA_RX8: ChanReg = data(0x18)",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "dockchannel-word-elsewhere",
+  "file": "src/arch/aarch64/apple/dockchannel.rs",
+  "old": "DATA_TX32: ChanReg = data(0x10)",
+  "new": "DATA_TX32: ChanReg = data(0xc)",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "dockchannel-room-elsewhere",
+  "file": "src/arch/aarch64/apple/dockchannel.rs",
+  "old": "DATA_TX_FREE: ChanReg = data(0x14)",
+  "new": "DATA_TX_FREE: ChanReg = data(0x18)",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "hid-commands-on-another-channel",
+  "file": "src/arch/aarch64/apple/dchid_frame.rs",
+  "old": "CHANNEL_CMD: u8 = 0x11",
+  "new": "CHANNEL_CMD: u8 = 0x10",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "hid-other-firmware-command",
+  "file": "src/arch/aarch64/apple/dchid_pad.rs",
+  "old": "CMD_SEND_FIRMWARE: u8 = 0x95",
+  "new": "CMD_SEND_FIRMWARE: u8 = 0x94",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "hid-feature-asked-for-as-set",
+  "file": "src/arch/aarch64/apple/dchid_start_types.rs",
+  "old": "FEATURE_GET: u8 = 2 << 6 | 1",
+  "new": "FEATURE_GET: u8 = 2 << 6",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "aic-route-of-three-bits",
+  "file": "src/arch/aarch64/apple/aic_route.rs",
+  "old": "TARGET: u32 = 0xf",
+  "new": "TARGET: u32 = 0xb",
+  "crate": "userland/apple_proofs",
+  "test": "route"
  }
 ]

@@ -30,6 +30,15 @@ fn the_first_is_named_and_all_are_counted_on_every_die() {
 }
 
 #[test]
+fn each_of_the_four_bits_is_a_route() {
+    for target in [1, 2, 4, 8] {
+        let (m, aic) = v3();
+        m.borrow_mut().regs.insert(0x10000, 0xe0 | target);
+        assert_eq!(aic.routed().map(|r| r.target), Some(target));
+    }
+}
+
+#[test]
 fn aic1_gives_each_to_a_cpu_and_reports_none() {
     let (m, aic) = v1();
     m.borrow_mut().regs.insert(0x3000, 1);
