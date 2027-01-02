@@ -44,7 +44,7 @@ IMAGES = {
     "nodejs": ["--release", "v3.25", "--with", "npm",
                "--mask", "FILES_HOME EXEC TTY JIT", "--program", "/usr/bin/node"],
     "go": ["--release", "v3.25", "--with", "musl-dev", "--with", "binutils", "--with", "gcc",
-           "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/lib/go/bin/go"],
+           "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/lib/go/bin/go", "--go-std"],
     "rust": ["--release", "v3.25", "--with", "cargo", "--with", "musl-dev", "--with", "gcc", "--with", "make",
              "--mask", "FILES_HOME EXEC TTY", "--program", "/usr/bin/rustc",
              "--vendor", "ripgrep@15.2.0=" + str(ROOT / "tools/nix/locks/ripgrep-15.2.0.Cargo.lock")],

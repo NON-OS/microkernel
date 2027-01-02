@@ -35,7 +35,7 @@ python3 -m nonos_linux_pack image --package python3 --release v3.25 --with py3-p
 python3 -m nonos_linux_pack image --package nodejs --release v3.25 --with npm \
   --mask 'FILES_HOME EXEC TTY JIT' --program /usr/bin/node --out OUT --cache CACHE
 python3 -m nonos_linux_pack image --package go --release v3.25 --with musl-dev --with binutils \
-  --with gcc --mask 'FILES_HOME EXEC TTY' --program /usr/lib/go/bin/go --out OUT --cache CACHE
+  --with gcc --mask 'FILES_HOME EXEC TTY' --program /usr/lib/go/bin/go --go-std --out OUT --cache CACHE
 python3 -m nonos_linux_pack image --package rust --release v3.25 --with cargo --with musl-dev \
   --with gcc --with make --mask 'FILES_HOME EXEC TTY' --program /usr/bin/rustc \
   --vendor ripgrep@15.2.0=nix/locks/ripgrep-15.2.0.Cargo.lock --out OUT --cache CACHE
@@ -43,6 +43,17 @@ python3 -m nonos_linux_pack image --package clang23 --release v3.25 --with lld23
   --with binutils --with gcc --mask 'FILES_HOME EXEC TTY' --program /usr/lib/llvm23/bin/clang++ \
   --out OUT --cache CACHE
 ```
+
+The go image also ships, at `/usr/lib/go/nonos-std`, the Go build cache of the
+standard library a Go test of the agent links (`--go-std`,
+[`tools/nonos_linux_pack/image_go_std.py:105`](../../tools/nonos_linux_pack/image_go_std.py#L105 "lay")):
+the go of the image builds it in the tree of its own package, in a user
+namespace of its own with no root, and the build is refused when it comes out
+under 16 MiB. The agent links it into the strict box and compiles only the
+files of its run there; without it a Go test build writes some 62 MiB, and the
+`/tmp` of the box holds 16, so each Go goal of the agent ends before any build
+and says so. Built with the go 1.27.5 of the host in the same way: 61 871 156
+bytes in 1074 files, in 20 s.
 
 The sizes are the `image_size` of each entry under `nonos-data/market/images/` ([gcc](../../nonos-data/market/images/linux.nonos-image-gcc.json#L11 "image_size")).
 

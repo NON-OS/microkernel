@@ -1,0 +1,101 @@
+[
+ {
+  "name": "a-go-image-with-too-little-cache-is-built",
+  "file": "tools/nonos_linux_pack/image_go_std.py",
+  "old": "    if size < LEAST:",
+  "new": "    if size < 0:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_linux_pack.test_image_go_std"
+  ]
+ },
+ {
+  "name": "the-go-of-the-tree-runs-outside-a-namespace",
+  "file": "tools/nonos_linux_pack/image_go_std.py",
+  "old": "[\"unshare\", \"-rm\", \"sh\", \"-c\", RUN",
+  "new": "[\"sh\", \"-c\", RUN",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_linux_pack.test_image_go_std"
+  ]
+ },
+ {
+  "name": "a-library-package-is-built-twice",
+  "file": "tools/nonos_linux_pack/image_go_std.py",
+  "old": "sorted({n for n in names if not n.startswith(\"agent\")})",
+  "new": "[n for n in names if not n.startswith(\"agent\")]",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_linux_pack.test_image_go_std"
+  ]
+ },
+ {
+  "name": "the-packages-the-planner-names-are-left-out",
+  "file": "tools/nonos_linux_pack/image_go_std.py",
+  "old": "+ list(BESIDES)",
+  "new": "+ []",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_linux_pack.test_image_go_std"
+  ]
+ },
+ {
+  "name": "the-library-is-built-with-cgo",
+  "file": "tools/nonos_linux_pack/image_go_std.py",
+  "old": "\"CGO_ENABLED\": \"0\"",
+  "new": "\"CGO_ENABLED\": \"1\"",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_linux_pack.test_image_go_std"
+  ]
+ },
+ {
+  "name": "the-go-recipe-ships-no-library",
+  "file": "tools/nonos_mirror_folder/make.py",
+  "old": "\"/usr/lib/go/bin/go\", \"--go-std\"],",
+  "new": "\"/usr/lib/go/bin/go\"],",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_linux_pack.test_image_go_std"
+  ]
+ },
+ {
+  "name": "the-cache-keeps-the-time-of-its-build",
+  "file": "tools/nonos_linux_pack/image_go_std.py",
+  "old": "    steady(into / PATH)\n",
+  "new": "",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_linux_pack.test_image_go_std"
+  ]
+ },
+ {
+  "name": "a-record-keeps-the-time-it-was-written",
+  "file": "tools/nonos_linux_pack/image_go_std.py",
+  "old": "b\"1\".rjust(20)",
+  "new": "record[-21:-1]",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_linux_pack.test_image_go_std"
+  ]
+ },
+ {
+  "name": "the-go-runs-without-its-c-library",
+  "file": "tools/nonos_linux_pack/image_go_std.py",
+  "old": "startswith((\"usr/lib/go/\", \"lib/\"))",
+  "new": "startswith(\"usr/lib/go/\")",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -B -m unittest -q nonos_linux_pack.test_image_go_std"
+  ]
+ }
+]

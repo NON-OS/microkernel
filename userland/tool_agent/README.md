@@ -103,7 +103,12 @@ and 106 to 119 MiB of memory, on a 4 GB machine as on an 8 GB one. A go
 image without the cache ends the box before any build, and the run says
 the go image carries no prebuilt standard library; the pinned go image
 does not carry it yet, so a Go goal ends there until the image is built
-again with it. The go image asks the box for the rights the rust and gcc
+again with it: the go recipe builds it with `--go-std`, by the go of the
+image in the tree of its own package
+([`tools/nonos_linux_pack/image_go_std.py:105`](../../tools/nonos_linux_pack/image_go_std.py#L105 "lay")), and
+refuses an image whose cache comes out under 16 MiB. The rows agent-rust,
+agent-c and agent-go of the test image walk the agent to a goal in each
+language in its image ([`tools/nonos_test_image/rows.toml:252`](../../tools/nonos_test_image/rows.toml#L252 "agent-rust")). The go image asks the box for the rights the rust and gcc
 images ask (`FILES_HOME`, `EXEC`, `TTY`). No boot has run a Rust, C or Go
 goal yet.
 

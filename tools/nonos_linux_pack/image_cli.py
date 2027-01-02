@@ -27,7 +27,7 @@ from pathlib import Path
 
 from nonos_market_catalogue.sources import RELEASE
 
-from . import image_box, image_build, image_entry, image_pinned, image_vendor
+from . import image_box, image_build, image_closure, image_entry, image_go_std, image_pinned, image_vendor
 
 MIRROR = "https://dl-cdn.alpinelinux.org/alpine"
 # 4 MiB: on the mixnet each chunk is one round trip on the kept stream, and a
@@ -58,6 +58,10 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--kept", metavar="URL",
                    help="with --pinned, a kept Alpine tree a pinned version is taken from when Alpine "
                         "no longer lists it, its own signed index verified under the same keys")
+    p.add_argument("--go-std", action="store_true",
+                   help="ship the Go build cache of the standard library the agent reads at "
+                        "/usr/lib/go/nonos-std, built by the go of the image (image_go_std.py); "
+                        "the build is refused when it comes out empty")
     p.add_argument("--no-gtk-caches", action="store_true",
                    help="leave GTK's caches out; the device then builds them at every launch")
     return p
@@ -75,6 +79,24 @@ def shipped_files(a, into: Path, cache: Path):
     if a.files:
         shutil.copytree(a.files, into, dirs_exist_ok=True)
     image_vendor.lay(name, version, Path(lock).read_text(), into, cache / "crates")
+    return into
+
+
+def go_std(a, ix, where, cache: Path, files, into: Path) -> Path:
+    """The folder of files the image ships, with the cache image_go_std.py
+    builds by the go of the closure laid in it; ValueError when the closure
+    lacks a package it runs from, or the cache comes out too small to be
+    the library."""
+    held = {p.name: p for p in image_closure.closure(ix, a.package, tuple(a.extras))}
+    lacks = [n for n in image_go_std.NEEDS if n not in held]
+    if lacks:
+        raise ValueError(f"--go-std: the closure holds no {' and no '.join(lacks)} package")
+    if files is not None and Path(files) != into:
+        shutil.copytree(files, into, dirs_exist_ok=True)
+    tars = [image_build.files((where or {}).get(n, a.mirror), cache, held[n], a.release)
+            for n in image_go_std.NEEDS]
+    size = image_go_std.lay(tars, into)
+    print(f"nonos-linux-pack image: {a.package}: the Go library cache at /{image_go_std.PATH}: {size} bytes")
     return into
 
 
@@ -103,6 +125,8 @@ def main(argv) -> int:
         try:
             files = shipped_files(a, Path(shipped), cache)
             ix, where, pins = held_index(a, cache)
+            if a.go_std:
+                files = go_std(a, ix, where, cache, files, Path(shipped))
             built = image_build.build(ix, a.mirror, cache, a.package, tuple(a.extras), a.chunk,
                                       not a.no_gtk_caches, files, a.program, a.release,
                                       **({"where": where, "pins": pins} if pins else {}))
