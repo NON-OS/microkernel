@@ -31,6 +31,7 @@ for folder in ("nonos-ci", "scripts", "tools/doc_cite", "tools/extraction", "too
 
 import check_changed  # noqa: E402
 import check_tool_suites  # noqa: E402
+import doc_cite  # noqa: E402
 import lint_changed  # noqa: E402
 import mounted_by  # noqa: E402
 from moved_tree import moved  # noqa: E402
@@ -83,6 +84,9 @@ class Lists(unittest.TestCase):
         with mock.patch.object(mounted_by, "ROOT", str(self.root)):
             self.assertEqual(sorted(mounted_by.changed("main")),
                              sorted(str(self.root / p) for p in [*PAIRS, *PAIRS.values()]))
+
+    def test_the_citations_of_a_moved_page_are_checked(self):
+        self.assertEqual(doc_cite.changed_pages(self.root, "main"), ["docs/new.md"])
 
 
 if __name__ == "__main__":

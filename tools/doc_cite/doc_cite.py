@@ -132,6 +132,13 @@ def fix(pages):
     print(f"doc_cite: {done} citations rewritten, {left} left for a person")
 
 
+def changed_pages(root, base):
+    """The pages of docs/ added or changed since `base`, a moved one by its new path."""
+    return subprocess.run(["git", "diff", "--no-renames", "--name-only", "--diff-filter=AM", base,
+                           "--", "docs/*.md", "docs/**/*.md"],
+                          cwd=root, capture_output=True, text=True).stdout.split()
+
+
 def main(argv):
     if argv[:1] == ["--selftest"]:
         from selftest import run
@@ -145,8 +152,7 @@ def main(argv):
         return 0
     if argv[:1] == ["--changed"]:
         base = argv[1]
-        out = subprocess.run(["git", "diff", "--name-only", "--diff-filter=AM", base, "--", "docs/*.md", "docs/**/*.md"], cwd=ROOT, capture_output=True, text=True).stdout
-        bad = check(out.split(), base)
+        bad = check(changed_pages(ROOT, base), base)
     else:
         bad = check(argv or all_pages())
     print(f"doc_cite: {'FAIL, ' + str(bad) + ' citations do not hold' if bad else 'every checked citation holds'}")
