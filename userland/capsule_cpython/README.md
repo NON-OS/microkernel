@@ -19,10 +19,12 @@ the same as libc-test, which runs on the same C library:
 - `0x08` IPC, `0x40` FileSystem: the vfs service, for the standard library and the files a script uses.
 - `0x04` Network: sockets, over net.sockets.
 - `0x100` Debug, optional: output on the serial console too.
-- `0x100000000000` ProcessSpawn, on a development image alone: `subprocess`,
-  `multiprocessing` with spawn, pip building a pure-Python sdist, and the tests of the suite that start
-  a child interpreter. An sdist with C extensions still does not build: the compilers are tools a script
-  may not start. Only a development seal offers it and only a development kernel grants it
+- `0x100000000000` ProcessSpawn, on a development image alone: `subprocess` starting a signed program
+  of the store. No second interpreter: the kernel takes a program file of at most 16 MiB from a caller
+  ([`src/syscall/microkernel/capsule_load/bounds.rs:27`](../../src/syscall/microkernel/capsule_load/bounds.rs#L27 "ELF_MAX")),
+  the interpreter is larger (see "Installed size"), and `sys.executable` is empty. So `multiprocessing` with spawn,
+  pip building an sdist and the tests of the suite that start a child interpreter do not work.
+  Only a development seal offers it and only a development kernel grants it
   ([`src/userspace/tool_capsules/dev_tools.rs:113`](../../src/userspace/tool_capsules/dev_tools.rs#L113 "tool.cpython")); there a
   script can start any program that has a signed manifest or a trailer of this machine, with no more
   than the capabilities of cpython. A release image grants none, so there those calls fail with EPERM.
@@ -74,5 +76,5 @@ packages drive and is not counted.
 
 The interpreter is static, with OpenSSL, sqlite, libffi, xz, bzip2, zstd
 and zlib linked in. The wheelhouse on the packages drive holds pip, 1819850 bytes, and setuptools
-84.2.1, 876263 bytes, with which pip builds a pure-Python sdist offline
+84.2.1, 876263 bytes, the backend of a pure-Python sdist
 (`userland/nonos_cpython/wheels.sh`).
