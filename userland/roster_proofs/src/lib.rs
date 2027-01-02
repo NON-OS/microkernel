@@ -20,6 +20,7 @@ mod delay;
 mod gic_wait;
 
 mod arrange_tests;
+mod el2_ids_tests;
 mod generated_tests;
 mod hw_id_tests;
 mod reached_tests;

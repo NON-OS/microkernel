@@ -1,0 +1,34 @@
+[
+ {
+  "name": "el2-ids-no-mpidr",
+  "file": "src/arch/aarch64/asm/el2.h",
+  "old": "    msr     vmpidr_el2, x9\n",
+  "new": "",
+  "test": "el2_ids",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "el2-ids-no-midr",
+  "file": "src/arch/aarch64/asm/el2.h",
+  "old": "    msr     vpidr_el2, x9\n",
+  "new": "",
+  "test": "el2_ids",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "el2-ids-swapped",
+  "file": "src/arch/aarch64/asm/el2.h",
+  "old": "    mrs     x9, mpidr_el1\n    msr     vmpidr_el2",
+  "new": "    mrs     x9, midr_el1\n    msr     vmpidr_el2",
+  "test": "el2_ids",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "el2-ids-resume-no-drop",
+  "file": "src/arch/aarch64/asm/suspend.S",
+  "old": "    drop_from_el2\n",
+  "new": "",
+  "test": "el2_ids",
+  "crate": "userland/roster_proofs"
+ }
+]

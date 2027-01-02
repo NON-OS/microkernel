@@ -16,6 +16,12 @@
  *                 authentication, or EL1 key writes and PAC
  *                 instructions trap. ATA with MTE2, or GCR_EL1 does.
  *                 E2H where E2H0 says it cannot be 0; TGE stays 0.
+ *   VPIDR_EL2,    MIDR_EL1 and MPIDR_EL1 of this CPU, which EL1 then reads
+ *   VMPIDR_EL2    through them: their fields reset UNKNOWN (Arm system
+ *                 register descriptions, 2026-03), firmware has set them on
+ *                 the boot CPU only, and the roster finds a CPU by MPIDR_EL1.
+ *                 EL2 reads the true pair, so a boot CPU, a secondary and a
+ *                 CPU back from powerdown each write their own
  *   CNTHCTL_EL2   EL1PCEN and EL1PCTEN, EL1 reaches the physical counter
  *                 and timer: bits 1:0, or bits 11:10 with E2H
  *   CNTVOFF_EL2   virtual counter equals physical
@@ -72,6 +78,10 @@
     orr     x9, x9, #(1 << 34)          /* E2H, which such a CPU holds at 1 */
 15: msr     hcr_el2, x9
     isb
+    mrs     x9, midr_el1
+    msr     vpidr_el2, x9
+    mrs     x9, mpidr_el1
+    msr     vmpidr_el2, x9
 
     /* From here E2H is read back rather than assumed: a CPU that predates
      * the E2H0 field can hold it at 1 and report nothing. */
