@@ -1,0 +1,20 @@
+IO::Buffer.map of a file on NONOS. Ruby maps the file shared unless the
+caller asks for PRIVATE. The NONOS C library keeps no page shared with a
+file (userland/nonos_musl/overlay/src/nonos/map.c __nonos_mmap answers
+ENODEV) and gives a private mapping as a copy of the file, so a map that
+only reads failed with "No such device". Under __NONOS__ a READONLY map is
+a PRIVATE one, and the buffer says so: what is written to the file later
+is not seen in it. A map that writes to the file still raises.
+
+--- a/io_buffer.c
++++ b/io_buffer.c
+@@ -134,6 +134,9 @@
+ #else
+     int protect = PROT_READ, access = 0;
+ 
++#if defined(__NONOS__)
++    if (flags & RB_IO_BUFFER_READONLY) flags |= RB_IO_BUFFER_PRIVATE;
++#endif
+     if (flags & RB_IO_BUFFER_READONLY) {
+         buffer->flags |= RB_IO_BUFFER_READONLY;
+     }

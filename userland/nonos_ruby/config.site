@@ -27,3 +27,6 @@ ac_cv_lib_dl_dlopen=no
 # one for its timer thread and fall back to a pipe each time; told there is
 # none, it makes the pipe at once.
 ac_cv_func_eventfd=no
+# No mremap: the C library answers ENOSYS. CRuby would resize a mapped
+# IO::Buffer with it alone and raise; told there is none, it copies.
+ac_cv_func_mremap=no
