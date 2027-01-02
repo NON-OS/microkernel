@@ -228,6 +228,7 @@ syscall/microkernel/install_source_in_use.rs	U	installer
 syscall/microkernel/install_source_kinds.rs	U	installer
 syscall/microkernel/install_source_modules.rs	U	installer
 syscall/microkernel/install_source_records.rs	U	installer
+syscall/microkernel/install_source_span.rs	U	installer
 syscall/microkernel/install_source_window.rs	U	installer
 syscall/microkernel/app_install.rs	U	installer
 syscall/microkernel/app_install_detail.rs	U	installer

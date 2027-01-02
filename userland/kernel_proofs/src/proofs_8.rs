@@ -20,6 +20,8 @@
 /// The IPC receives check what they write to before they wait.
 #[path = "handover_ipc_tests.rs"]
 mod handover_ipc_tests;
+#[path = "install_source_span/mod.rs"]
+pub mod install_source_span;
 #[path = "ipc_call_verdict/mod.rs"]
 pub mod ipc_call_verdict;
 /// Late versus starved for an ipc.call with no answer (B-04).

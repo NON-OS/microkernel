@@ -19,27 +19,24 @@
 //! loader recorded as straddling the map's edge cannot be read past it on
 //! the last chunk.
 
+#[path = "install_source_span.rs"]
+mod install_source_span;
+
 use super::errnos::{ERRNO_FAULT, ERRNO_INVAL};
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::unified::phys_to_virt;
-
-/// One transfer at most; the caller loops. Bounds the kernel-side copy so a
-/// single call cannot hold the CPU for a hundred megabytes.
-const MAX_CHUNK: u64 = 1 << 20;
+use install_source_span::{span, SpanRefusal};
 
 /// The kernel-virtual start of the chunk and its length, zero at the end of
 /// the image; an errno when the request or the region is out of bounds.
 pub fn window(base: u64, size: u64, offset: u64, out_len: u64) -> Result<(VirtAddr, u64), i64> {
-    if offset > size {
-        return Err(ERRNO_INVAL);
-    }
-    let want = (size - offset).min(out_len).min(MAX_CHUNK);
-    if want == 0 {
-        return Ok((VirtAddr::zero(), 0));
-    }
-    let start = base.checked_add(offset).ok_or(ERRNO_FAULT)?;
-    let last = start.checked_add(want - 1).ok_or(ERRNO_FAULT)?;
-    phys_to_virt(PhysAddr::new(last)).ok_or(ERRNO_FAULT)?;
-    let virt = phys_to_virt(PhysAddr::new(start)).ok_or(ERRNO_FAULT)?;
-    Ok((virt, want))
+    let chunk = match span(base, size, offset, out_len) {
+        Ok(Some(chunk)) => chunk,
+        Ok(None) => return Ok((VirtAddr::zero(), 0)),
+        Err(SpanRefusal::PastEnd) => return Err(ERRNO_INVAL),
+        Err(SpanRefusal::Wraps) => return Err(ERRNO_FAULT),
+    };
+    phys_to_virt(PhysAddr::new(chunk.last)).ok_or(ERRNO_FAULT)?;
+    let virt = phys_to_virt(PhysAddr::new(chunk.start)).ok_or(ERRNO_FAULT)?;
+    Ok((virt, chunk.len))
 }

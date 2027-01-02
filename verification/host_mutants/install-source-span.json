@@ -1,0 +1,65 @@
+[
+  {
+    "name": "span-offset-past-the-end-unchecked",
+    "file": "src/syscall/microkernel/install_source_span.rs",
+    "old": "    if offset > size {\n        return Err(SpanRefusal::PastEnd);\n    }\n",
+    "new": "",
+    "test": "install_source_span",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  },
+  {
+    "name": "span-offset-at-the-end-refused",
+    "file": "src/syscall/microkernel/install_source_span.rs",
+    "old": "    if offset > size {",
+    "new": "    if offset >= size {",
+    "test": "install_source_span",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  },
+  {
+    "name": "span-not-held-to-the-region",
+    "file": "src/syscall/microkernel/install_source_span.rs",
+    "old": "(size - offset).min(out_len)",
+    "new": "out_len",
+    "test": "install_source_span",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  },
+  {
+    "name": "span-not-held-to-the-ask",
+    "file": "src/syscall/microkernel/install_source_span.rs",
+    "old": "(size - offset).min(out_len).min(MAX_CHUNK)",
+    "new": "(size - offset).min(MAX_CHUNK)",
+    "test": "install_source_span",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  },
+  {
+    "name": "span-not-held-to-one-chunk",
+    "file": "src/syscall/microkernel/install_source_span.rs",
+    "old": ".min(out_len).min(MAX_CHUNK);",
+    "new": ".min(out_len);",
+    "test": "install_source_span",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  },
+  {
+    "name": "span-last-byte-one-past",
+    "file": "src/syscall/microkernel/install_source_span.rs",
+    "old": "start.checked_add(len - 1)",
+    "new": "start.checked_add(len)",
+    "test": "install_source_span",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  },
+  {
+    "name": "span-start-wraps",
+    "file": "src/syscall/microkernel/install_source_span.rs",
+    "old": "base.checked_add(offset).ok_or(SpanRefusal::Wraps)?",
+    "new": "base.wrapping_add(offset)",
+    "test": "install_source_span",
+    "args": [],
+    "crate": "userland/kernel_proofs"
+  }
+]
