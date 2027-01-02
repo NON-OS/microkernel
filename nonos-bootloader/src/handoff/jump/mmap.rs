@@ -46,8 +46,12 @@ pub fn copy_memory_map(
     Ok((mmap_addr, MemoryMapEntry::SIZE as u32, count))
 }
 
-/// Write final memory map info to handoff struct.
-pub fn finalize_mmap(
+/// Write final memory map info to handoff struct; nothing for a null one.
+///
+/// # Safety
+/// `bh_ptr` is null or the handoff `init_boothandoff` filled, still mapped
+/// writable, with no reference to it held.
+pub unsafe fn finalize_mmap(
     bh_ptr: *mut BootHandoffV1,
     mmap_addr: u64,
     entry_size: u32,
@@ -56,7 +60,8 @@ pub fn finalize_mmap(
     if bh_ptr.is_null() {
         return;
     }
-    // SAFETY: bh_ptr validated by caller, points to allocated BootHandoffV1
+    // SAFETY: not null, so the caller holds it to be the handoff struct,
+    // writable and borrowed by nothing.
     unsafe {
         (*bh_ptr).mmap = MemoryMap { ptr: mmap_addr, entry_size, entry_count, desc_version: 1 };
     }

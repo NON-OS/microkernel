@@ -119,7 +119,9 @@ pub fn exit_and_jump(
         com1_marker(b"MMAPX");
         halt_map_overflow()
     };
-    finalize_mmap(bh_ptr, mmap_ptr, entry_size, entry_count);
+    // SAFETY: `bh_ptr` is the page init_boothandoff filled, still mapped by
+    // the tables of the firmware, and nothing borrows it here.
+    unsafe { finalize_mmap(bh_ptr, mmap_ptr, entry_size, entry_count) };
     com1_marker(b"MMAP1");
     // SAFETY: the page init_boothandoff filled, still mapped by the tables of
     // the firmware, and `finalize_mmap` above kept no reference to it.

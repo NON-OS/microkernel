@@ -40,7 +40,9 @@ pub fn final_map(
     let Ok((mmap_ptr, entry_size, entry_count)) = copied else {
         crate::arch::cpu::halt_with_code(MAP_OVERFLOW)
     };
-    finalize_mmap(bh_ptr, mmap_ptr, entry_size, entry_count);
+    // SAFETY: `bh_ptr` is the page init_boothandoff filled, identity mapped
+    // by the firmware still, and nothing borrows it here.
+    unsafe { finalize_mmap(bh_ptr, mmap_ptr, entry_size, entry_count) };
     // No map means no list of what to clean for the kernel, and no free RAM
     // for it to take: the boot stops rather than guess.
     if mmap_ptr == 0 || entry_count == 0 {
