@@ -92,9 +92,15 @@ impl Pump {
         self.give(ch, start, now)?;
         let had = self.have;
         let more = self.take(ch, start, report, action)?;
-        // Also one the FIFO has not taken whole: it may never take the rest.
-        if start.waiting() && self.clock.over(now, more || self.have != had) {
-            start.timed_out();
+        // Also one the FIFO has not taken whole: it may never take the rest,
+        // and then each behind it fails as long after the one before.
+        let part = self.tx_sent < self.tx_len;
+        if (start.waiting() || part) && self.clock.over(now, more || self.have != had) {
+            match start.waiting() {
+                true => start.timed_out(),
+                false => start.not_sent(),
+            }
+            self.clock.start(now);
             self.stuck = self.tx_sent < self.tx_len;
             self.give(ch, start, now)?;
         }

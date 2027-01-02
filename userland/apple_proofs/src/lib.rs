@@ -172,6 +172,8 @@ mod dchid_send_tests;
 #[cfg(test)]
 mod dchid_start_tests;
 #[cfg(test)]
+mod dchid_unsent_tests;
+#[cfg(test)]
 mod dockchannel_tests;
 #[cfg(test)]
 mod fiq_lost_tests;

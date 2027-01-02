@@ -108,5 +108,38 @@
   "args": [
    "--offline"
   ]
+ },
+ {
+  "name": "mtp-unsent-waits-for-ever",
+  "file": "src/arch/aarch64/apple/dchid_pump.rs",
+  "old": "(start.waiting() || part)",
+  "new": "start.waiting()",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_unsent_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-unsent-at-once",
+  "file": "src/arch/aarch64/apple/dchid_pump.rs",
+  "old": "            self.clock.start(now);\n            self.stuck",
+  "new": "            self.stuck",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_unsent_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-unsent-takes-a-sequence",
+  "file": "src/arch/aarch64/apple/dchid_unsent.rs",
+  "old": "        self.seq = seq;\n",
+  "new": "        let _ = seq;\n",
+  "crate": "userland/apple_proofs",
+  "test": "dchid_unsent_tests",
+  "args": [
+   "--offline"
+  ]
  }
 ]

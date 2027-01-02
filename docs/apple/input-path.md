@@ -44,8 +44,10 @@ reading goes on from the next byte ([`dchid_pump.rs:69`](../../src/arch/aarch64/
 ends the round, so a FIFO that reads as all ones holds nobody
 ([test](../../userland/apple_proofs/src/dchid_pump_dead_tests.rs#L49 "a_step_ends_when_every_register_reads_all_ones")). A command fails that the FIFO has not
 taken whole in a second, the Linux `COMMAND_TIMEOUT_MS`, or that has no answer a second
-after that. The kernel may look late, so this is judged once the FIFO was read, and a step to
-which anything came gives up to a second more ([`COMMAND_NS`](../../src/arch/aarch64/apple/dchid_pump.rs#L40 "COMMAND_NS")).
+after that ([`COMMAND_NS`](../../src/arch/aarch64/apple/dchid_pump.rs#L40 "COMMAND_NS")). The kernel may look late, so this is judged once the FIFO was read, and a step to
+which anything came gives up to a second more. While the FIFO takes a packet not whole nothing
+can go behind it, and a command that waits there fails unsent
+([`not_sent`](../../src/arch/aarch64/apple/dchid_unsent.rs#L36 "not_sent")).
 
 ## To the HID capsule
 

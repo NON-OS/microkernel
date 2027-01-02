@@ -71,10 +71,7 @@ impl Start {
         let c = self.queue[0]?;
         let seq = *self.seq.get(usize::from(c.iface))?;
         let n = encode_cmd(seq, c.iface, c.flags, &c.bytes[..c.len], out)?;
-        self.queue.copy_within(1..self.queued, 0);
-        self.queued -= 1;
-        self.queue[self.queued] = None;
-        self.outstanding = Some(c);
+        self.outstanding = self.unqueue();
         Some(n)
     }
 

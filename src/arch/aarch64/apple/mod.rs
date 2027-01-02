@@ -73,6 +73,7 @@ mod dchid_pump_take;
 pub mod dchid_start;
 mod dchid_start_cmd;
 pub mod dchid_start_types;
+mod dchid_unsent;
 pub mod dockchannel;
 pub mod dockchannel_window;
 pub mod fast_ipi;

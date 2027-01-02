@@ -119,7 +119,7 @@ interface a command of its own ([`send`](../../src/arch/aarch64/apple/dchid_star
 feature report (flags 0x81, [`FEATURE_GET`](../../src/arch/aarch64/apple/dchid_start_types.rs#L30 "FEATURE_GET")); what it answers is kept,
 up to 32 bytes, until the driver takes it ([`answered`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L56 "answered")). A reply closes
 a command only if it comes from the interface the command went to, with
-its sequence, flags and first byte ([`reply`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L85 "reply")); a timeout
+its sequence, flags and first byte ([`reply`](../../src/arch/aarch64/apple/dchid_start_cmd.rs#L82 "reply")); a timeout
 closes it as failed. Each interface has its own sequence, which moves on
 either way. What MTP asks of the host and what it is answered is on
 [its own page](input-mtp-asks.md); no event ends the transport.

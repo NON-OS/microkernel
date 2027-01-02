@@ -57,6 +57,8 @@ pub mod dchid_start;
 mod dchid_start_cmd;
 #[path = "../../../../src/arch/aarch64/apple/dchid_start_types.rs"]
 pub mod dchid_start_types;
+#[path = "../../../../src/arch/aarch64/apple/dchid_unsent.rs"]
+mod dchid_unsent;
 #[path = "../../../../src/arch/aarch64/apple/dockchannel.rs"]
 pub mod dockchannel;
 #[path = "../../../../src/arch/aarch64/apple/fast_ipi.rs"]
