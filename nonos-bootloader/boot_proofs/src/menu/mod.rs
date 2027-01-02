@@ -17,3 +17,5 @@
 //! The loader's security modes, unchanged.
 
 pub mod types;
+
+pub use types::SecurityMode;

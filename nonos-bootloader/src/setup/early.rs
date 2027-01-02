@@ -151,13 +151,9 @@ pub fn default_action() -> Option<MenuAction> {
 /// Not when setup was asked for, or a machine that no longer meets Hardened
 /// could never be set back.
 pub fn harden(mode: SecurityMode) -> SecurityMode {
-    let raised = mode == SecurityMode::Standard && loaded().hardened() && !asked();
-    RAISED.store(raised, Ordering::Relaxed);
-    if raised {
-        SecurityMode::Hardened
-    } else {
-        mode
-    }
+    let to = super::raise::raised(mode, loaded().hardened(), asked());
+    RAISED.store(to != mode, Ordering::Relaxed);
+    to
 }
 
 /// Hardened is asked for by the policy of setup, on a Standard entry.

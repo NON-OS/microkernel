@@ -30,6 +30,7 @@ mod keys;
 pub mod machine;
 mod measure;
 pub mod model;
+mod raise;
 mod review;
 mod run;
 pub mod saved;

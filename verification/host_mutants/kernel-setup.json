@@ -482,8 +482,8 @@
  {
   "name": "harden-only-what-was-taken",
   "file": "nonos-bootloader/src/setup/early.rs",
-  "old": "loaded().hardened() && !asked()",
-  "new": "kept().hardened() && !asked()",
+  "old": "super::raise::raised(mode, loaded().hardened(), asked())",
+  "new": "super::raise::raised(mode, kept().hardened(), asked())",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::saved"
  },
@@ -706,10 +706,26 @@
  {
   "name": "raised-hardened-forgotten",
   "file": "nonos-bootloader/src/setup/early.rs",
-  "old": "    RAISED.store(raised, Ordering::Relaxed);\n",
+  "old": "    RAISED.store(to != mode, Ordering::Relaxed);\n",
   "new": "",
   "crate": "nonos-bootloader/boot_proofs",
   "test": "setup_tests::saved"
+ },
+ {
+  "name": "raise-despite-a-decision",
+  "file": "nonos-bootloader/src/setup/raise.rs",
+  "old": "SecurityMode::Standard if hardened && !asked =>",
+  "new": "SecurityMode::Standard if hardened =>",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::raise"
+ },
+ {
+  "name": "raise-replaces-a-menu-choice",
+  "file": "nonos-bootloader/src/setup/raise.rs",
+  "old": "SecurityMode::Standard if hardened && !asked =>",
+  "new": "_ if hardened && !asked =>",
+  "crate": "nonos-bootloader/boot_proofs",
+  "test": "setup_tests::raise"
  },
  {
   "name": "refusal-sends-back-to-the-menu-entry",

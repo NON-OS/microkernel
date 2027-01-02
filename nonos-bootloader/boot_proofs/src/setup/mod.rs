@@ -29,6 +29,8 @@ pub mod iommu;
 pub mod machine;
 #[path = "../../../src/setup/model.rs"]
 pub mod model;
+#[path = "../../../src/setup/raise.rs"]
+pub mod raise;
 #[path = "../../../src/setup/review.rs"]
 pub mod review;
 #[path = "../../../src/setup/saved.rs"]

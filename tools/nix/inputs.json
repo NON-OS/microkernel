@@ -339,6 +339,7 @@
    "nonos-bootloader/src/setup/machine.rs",
    "nonos-bootloader/src/setup/measure.rs",
    "nonos-bootloader/src/setup/model.rs",
+   "nonos-bootloader/src/setup/raise.rs",
    "nonos-bootloader/src/setup/review.rs",
    "nonos-bootloader/src/setup/run.rs",
    "nonos-bootloader/src/setup/saved.rs",

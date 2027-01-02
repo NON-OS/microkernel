@@ -23,6 +23,7 @@ mod iommu;
 mod locks;
 mod mark;
 mod model;
+mod raise;
 mod record;
 mod saved;
 mod seal;
