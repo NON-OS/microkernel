@@ -15,12 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod bounds;
-mod load;
 mod types;
 
 pub use bounds::{
     calculate_memory_bounds, check_segment_overlaps, count_wx_violations, total_file_size,
     total_memory_size, validate_segment_addresses,
 };
-pub use load::{load_all_segments, load_segment};
-pub use types::{SegmentLoadInfo, SegmentPermissions};
+pub use types::SegmentPermissions;

@@ -16,50 +16,6 @@
 
 use crate::loader::types::{ph_flags, LoadedSegment};
 
-#[derive(Debug, Clone, Copy)]
-pub struct SegmentLoadInfo {
-    pub source_offset: usize,
-    pub source_size: usize,
-    pub dest_addr: u64,
-    pub mem_size: usize,
-    pub flags: u32,
-    pub loaded: bool,
-}
-
-impl SegmentLoadInfo {
-    pub fn from_segment(segment: &LoadedSegment, base_addr: u64, virt_base: u64) -> Self {
-        let relative_addr = segment.target_addr.saturating_sub(virt_base);
-        let dest_addr = base_addr + relative_addr;
-
-        Self {
-            source_offset: segment.file_offset as usize,
-            source_size: segment.file_size as usize,
-            dest_addr,
-            mem_size: segment.mem_size as usize,
-            flags: segment.flags,
-            loaded: false,
-        }
-    }
-
-    pub fn bss_region(&self) -> Option<(u64, usize)> {
-        if self.mem_size > self.source_size {
-            let bss_start = self.dest_addr + self.source_size as u64;
-            let bss_size = self.mem_size - self.source_size;
-            Some((bss_start, bss_size))
-        } else {
-            None
-        }
-    }
-
-    pub fn is_executable(&self) -> bool {
-        (self.flags & ph_flags::PF_X) != 0
-    }
-
-    pub fn is_writable(&self) -> bool {
-        (self.flags & ph_flags::PF_W) != 0
-    }
-}
-
 #[derive(Debug, Default)]
 pub struct SegmentPermissions {
     pub read_only: usize,

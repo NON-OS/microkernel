@@ -47,15 +47,13 @@ pub use validate::{
 };
 
 pub use memory::{
-    allocate_anywhere, allocate_at_address, allocate_below_4gb, copy_memory, is_page_aligned,
-    page_align_down, page_align_up, pages_for_size, zero_memory, AllocationRecord, AllocationTable,
-    MemoryRegion,
+    allocate_anywhere, allocate_at_address, allocate_below_4gb, is_page_aligned, page_align_down,
+    page_align_up, pages_for_size, AllocationRecord, AllocationTable, MemoryRegion,
 };
 
 pub use segment::{
-    calculate_memory_bounds, check_segment_overlaps, count_wx_violations, load_all_segments,
-    load_segment, total_file_size, total_memory_size, validate_segment_addresses, SegmentLoadInfo,
-    SegmentPermissions,
+    calculate_memory_bounds, check_segment_overlaps, count_wx_violations, total_file_size,
+    total_memory_size, validate_segment_addresses, SegmentPermissions,
 };
 
 pub use security::{

@@ -78,10 +78,6 @@ impl KernelImage {
         self.address as *mut u8
     }
 
-    pub unsafe fn as_slice(&self) -> &[u8] {
-        core::slice::from_raw_parts(self.as_ptr(), self.size)
-    }
-
     pub fn end_address(&self) -> usize {
         self.address + self.size
     }

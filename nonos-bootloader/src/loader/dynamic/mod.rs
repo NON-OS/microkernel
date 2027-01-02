@@ -17,5 +17,5 @@
 mod parse;
 mod util;
 
-pub use parse::{parse_dynamic_at_address, parse_dynamic_section};
+pub use parse::parse_dynamic_section;
 pub use util::{estimate_symbol_count, needs_relocations, relocation_count};
