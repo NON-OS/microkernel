@@ -102,5 +102,93 @@
   "new": "TARGET: u32 = 0xb",
   "crate": "userland/apple_proofs",
   "test": "route"
+ },
+ {
+  "name": "watchdog-count-elsewhere",
+  "file": "src/arch/aarch64/apple/wdt.rs",
+  "old": "WD1_CUR_TIME: u64 = 0x10",
+  "new": "WD1_CUR_TIME: u64 = 0x18",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "watchdog-control-elsewhere",
+  "file": "src/arch/aarch64/apple/wdt.rs",
+  "old": "WD1_CTRL: u64 = 0x1c",
+  "new": "WD1_CTRL: u64 = 0xc",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "watchdog-reset-bit-moved",
+  "file": "src/arch/aarch64/apple/wdt.rs",
+  "old": "CTRL_RESET_EN: u32 = 1 << 2",
+  "new": "CTRL_RESET_EN: u32 = 1 << 1",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "watchdog-reset-not-waited-for",
+  "file": "src/arch/aarch64/apple/wdt.rs",
+  "old": "RESET_WAIT_MS: u32 = 150",
+  "new": "RESET_WAIT_MS: u32 = 100",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "smc-write-is-another-command",
+  "file": "src/arch/aarch64/apple/smc_types.rs",
+  "old": "MSG_WRITE_KEY: u8 = 0x11",
+  "new": "MSG_WRITE_KEY: u8 = 0x12",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "smc-key-info-is-another-command",
+  "file": "src/arch/aarch64/apple/smc_types.rs",
+  "old": "MSG_GET_KEY_INFO: u8 = 0x13",
+  "new": "MSG_GET_KEY_INFO: u8 = 0x14",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "smc-small-shared-buffer",
+  "file": "src/arch/aarch64/apple/smc_types.rs",
+  "old": "SHMEM_SIZE: u64 = 0x1000",
+  "new": "SHMEM_SIZE: u64 = 0x800",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "fast-ipi-bit-moved",
+  "file": "src/arch/aarch64/apple/fiq_sources.rs",
+  "old": "IPI_SR_PENDING: u64 = 1 << 0",
+  "new": "IPI_SR_PENDING: u64 = 1 << 1",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "hid-feature-record-of-another-kind",
+  "file": "src/arch/aarch64/apple/hid_record.rs",
+  "old": "KIND_FEATURE: u8 = 4",
+  "new": "KIND_FEATURE: u8 = 3",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "dart-command-elsewhere",
+  "file": "src/arch/aarch64/iommu/dart/regs.rs",
+  "old": "TLB_CMD: Reg = Reg(0x80)",
+  "new": "TLB_CMD: Reg = Reg(0x84)",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
+ },
+ {
+  "name": "dart-protect-elsewhere",
+  "file": "src/arch/aarch64/iommu/dart/regs.rs",
+  "old": "PROTECT: Reg = Reg(0x200)",
+  "new": "PROTECT: Reg = Reg(0x204)",
+  "crate": "userland/apple_proofs",
+  "test": "register_number"
  }
 ]
