@@ -55,6 +55,9 @@ class Shell(unittest.TestCase):
     def test_the_local_checks_see_both_paths_of_a_move(self):
         self.holds("nonos-ci/local-checks.sh")
 
+    def test_the_page_check_sees_a_moved_page(self):
+        self.holds("nonos-ci/check-docs.sh")
+
 
 if __name__ == "__main__":
     unittest.main()

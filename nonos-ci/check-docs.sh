@@ -31,7 +31,7 @@ if ! python3 tools/matrix_check/matrix_check.py; then
     echo "check-docs: FAIL, the hardware matrix and the Standard image disagree"
     exit 1
 fi
-mapfile -t pages < <(git diff --name-only --diff-filter=AM "$base" -- '*.md')
+mapfile -t pages < <(git diff --no-renames --name-only --diff-filter=AM "$base" -- '*.md')
 if [ "${#pages[@]}" -eq 0 ]; then
     echo "check-docs: no changed pages since $base"
     exit 0
