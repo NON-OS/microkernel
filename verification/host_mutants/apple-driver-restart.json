@@ -1,0 +1,24 @@
+[
+ {
+  "name": "apple-restart-shift-stays",
+  "file": "userland/capsule_driver_usb_hid/src/hid/keyboard/feed.rs",
+  "old": "self.modifiers = report.modifiers;",
+  "new": "self.modifiers |= report.modifiers;",
+  "crate": "userland/apple_hid_proofs",
+  "test": "restart_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "apple-restart-nothing-described",
+  "file": "src/arch/aarch64/apple/hid_relay.rs",
+  "old": "            self.offer(r.kind, r.iface, &r.bytes);\n",
+  "new": "            let _ = r;\n",
+  "crate": "userland/apple_hid_proofs",
+  "test": "restart_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]
