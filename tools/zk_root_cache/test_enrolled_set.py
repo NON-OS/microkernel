@@ -16,6 +16,7 @@
 """The policy root is enrolled again when the capsule set changes, and only
 then (mk/26-enrolled-set.mk, read by make)."""
 
+import os
 import subprocess
 import tempfile
 import unittest
@@ -49,6 +50,10 @@ class EnrolledSet(unittest.TestCase):
 
     def proves(self, *args):
         """Whether make of the root with `args` enrolled."""
+        # An older make compares whole seconds: put what is there in an earlier one.
+        for f in self.d.rglob("*"):
+            then = f.stat().st_mtime_ns - 2 * 10**9
+            os.utime(f, ns=(then, then))
         before = (self.d / "proofs").read_text()
         subprocess.run(["make", "-s", "-C", str(self.d), "root", *args], check=True)
         return (self.d / "proofs").read_text() != before
