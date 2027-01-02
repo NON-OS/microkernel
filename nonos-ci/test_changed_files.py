@@ -23,11 +23,13 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 for folder in ("nonos-ci", "scripts", "tools/doc_cite", "tools/extraction", "tools/proofs", "."):
     sys.path.insert(0, str(ROOT / folder))
 
+import check_changed  # noqa: E402
 import check_tool_suites  # noqa: E402
 import lint_changed  # noqa: E402
 from moved_tree import moved  # noqa: E402
@@ -71,6 +73,10 @@ class Lists(unittest.TestCase):
     def test_the_capsule_that_lost_a_file_is_checked(self):
         self.assertEqual(sorted(capsule_check.changed(self.root, "main")),
                          sorted(self.root / p for p in [*PAIRS, *PAIRS.values()]))
+
+    def test_the_extraction_of_a_moved_source_is_rebuilt(self):
+        with mock.patch.object(check_changed, "ROOT", self.root):
+            self.assertEqual(check_changed.changed("main"), (["src/new.rs", "src/old.rs"], []))
 
 
 if __name__ == "__main__":

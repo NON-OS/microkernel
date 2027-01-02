@@ -35,7 +35,7 @@ import mount_walk  # noqa: E402
 
 def changed(base):
     """Kernel sources and generated Lean files changed since BASE."""
-    out = subprocess.run(["git", "diff", "--name-only", base + "...HEAD"], cwd=ROOT,
+    out = subprocess.run(["git", "diff", "--no-renames", "--name-only", base + "...HEAD"], cwd=ROOT,
                          capture_output=True, text=True, check=True).stdout.split()
     out = [os.path.normpath(f) for f in out]
     return ([f for f in out if f.endswith(".rs") and f.split("/")[0] in ("src", "userland")],
