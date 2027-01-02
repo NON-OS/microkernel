@@ -132,6 +132,24 @@ def still(w, wait_s, rest=None):
     return False
 
 
+def looked(w, drive, since, wait_s, rest=None):
+    """Whether the look for accounts read the settle account past the first
+    `since` within `wait_s`. Its button is pressed each time no account was
+    read for STILL_S and no answer is owed: it begins a look, or goes on
+    with one that stopped."""
+    at, quiet_for = w.heard.known(since), 0
+    for _ in range(wait_s):
+        if row_steps.SETTLE in w.heard.reads[since:]:
+            return True
+        now = w.heard.known(since)
+        at, quiet_for = now, quiet_for + 1 if now == at and not w.heard.waits() else 0
+        if quiet_for > STILL_S:
+            drive(row_steps.last())
+            quiet_for = 0
+        (rest or time.sleep)(1)
+    return False
+
+
 def reviewed(w, since, wait_s, rest=None):
     """Whether the answer to a review's batch went back to the wallet past
     the first `since` within `wait_s`: the review is on screen then, and a
@@ -267,6 +285,8 @@ def one_case(i, name, step, w, drive):
                     done = again(w, at[0], wait_s, rest)
                 elif kind == "still":
                     done = still(w, wait_s, rest)
+                elif kind == "looked":
+                    done = looked(w, drive, at[0], wait_s, rest)
                 elif kind == "review":
                     done = reviewed(w, at[2], wait_s, rest)
                 elif kind == "buried":

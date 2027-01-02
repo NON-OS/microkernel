@@ -134,8 +134,8 @@
  {
   "name": "still-while-an-answer-is-owed",
   "file": "tools/wallet_e2e/row.py",
-  "old": " and not w.heard.waits() else 0",
-  "new": " else 0",
+  "old": "since + 1 if now == at and not w.heard.waits() else 0",
+  "new": "since + 1 if now == at else 0",
   "cmd": [
    "sh",
    "-c",
@@ -162,6 +162,39 @@
    "sh",
    "-c",
    "cd tools/wallet_e2e && python3 -m unittest -q test_row_node"
+  ]
+ },
+ {
+  "name": "look-pressed-at-once",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "        if quiet_for > STILL_S:",
+  "new": "        if quiet_for:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "look-read-before-the-mark",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "if row_steps.SETTLE in w.heard.reads[since:]:",
+  "new": "if row_steps.SETTLE in w.heard.reads:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
+  ]
+ },
+ {
+  "name": "look-pressed-while-owed",
+  "file": "tools/wallet_e2e/row.py",
+  "old": "quiet_for + 1 if now == at and not w.heard.waits() else 0",
+  "new": "quiet_for + 1 if now == at else 0",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools/wallet_e2e && python3 -m unittest -q test_row"
   ]
  }
 ]

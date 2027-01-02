@@ -221,6 +221,7 @@ fn from_the_words() {
     assert_eq!(w.at(), (VIEW_HOME, Ethereum));
     assert_eq!(w.to("wait:5"), [Some(Accounts)]);
     assert_eq!(w.s.view, VIEW_ACCOUNTS);
+    let mut w = case("the look goes on");
     w.on(crate::scan_states::unread());
     assert_eq!(w.to("wait:3"), [Some(Footer(1))]);
     let scan = w.s.acct.scan.as_ref().expect("a look");

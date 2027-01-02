@@ -89,7 +89,7 @@ class Steps(unittest.TestCase):
         for step in rs.STEPS.values():
             every += step.get("steps", [])
         for s in every:
-            if s in (rs.MARK, rs.RESTART, rs.READ, rs.QUIET, rs.STILL, rs.OWN, rs.REVIEWED[0],
+            if s in (rs.MARK, rs.RESTART, rs.READ, rs.QUIET, rs.STILL, rs.LOOKED, rs.OWN, rs.REVIEWED[0],
                      rs.CONFIRMED[0]):
                 continue
             kind, _, arg = s.partition(":")
@@ -103,9 +103,7 @@ class Steps(unittest.TestCase):
     def test_the_words_case_reads_the_settle_account_by_a_look_on_the_dev_chain(self):
         steps = rs.STEPS["restore from the words, same addresses on both sides"]["steps"]
         self.assertEqual(steps[-len(rs.LOOK):], rs.LOOK, "after the dev chain is picked")
-        at = rs.LOOK.index(rs.MARK)
-        self.assertEqual(rs.LOOK[at + 1:at + 1 + len(rs.last())], rs.last(), "the look, then")
-        self.assertEqual(rs.LOOK[at + 1 + len(rs.last())], rs.READ, "a read past its mark")
+        self.assertEqual(rs.LOOK[-2:], [rs.LOOKED, rs.STILL], "and it ends before the next case")
         w = row.Walk(row_node.Heard())
         w.marks = [(0, 0), (0, 0), (1, 0)]
         w.heard.reads[:] = [rs.DEPOSIT]
@@ -230,6 +228,35 @@ class Waits(unittest.TestCase):
         self.assertTrue(row.still(w, 300, paced))
         self.assertEqual(len(slept), 200 + row.STILL_S + 1, "the same accounts looked at once more")
 
+    def test_the_look_is_pressed_only_while_the_settle_account_is_unread(self):
+        w, pressed, slept = row.Walk(row_node.Heard()), [], []
+        w.heard.reads[:] = [rs.SETTLE]
+
+        def drive(steps):
+            pressed.append((len(slept), steps))
+            return True, ""
+
+        def rest(secs):
+            slept.append(secs)
+            if len(slept) == 20:
+                w.heard.reads.append(CREATED)
+            if len(slept) == 200:
+                w.heard.reads.append(rs.SETTLE)
+        self.assertFalse(row.looked(w, drive, 1, 50, rest), "one read before the mark is not it")
+        self.assertEqual(pressed, [], "a look under way is let be")
+        slept.clear()
+        w.heard.reads[:] = [rs.SETTLE]
+        self.assertTrue(row.looked(w, drive, 1, 900, rest))
+        self.assertEqual(len(slept), 200)
+        self.assertEqual(pressed, [(20 + 1 + row.STILL_S, rs.last()), (20 + 2 + 2 * row.STILL_S, rs.last())])
+        pressed.clear()
+        self.assertTrue(row.looked(w, drive, 1, 900, rest))
+        self.assertEqual(pressed, [], "it was read: nothing is pressed")
+        w.heard.reads[:] = []
+        w.heard.owes(1)
+        self.assertFalse(row.looked(w, drive, 0, 150, lambda s: None))
+        self.assertEqual(pressed, [], "an answer is owed, so the look is not over")
+
     def test_a_look_goes_on_while_the_node_owes_an_answer(self):
         w, slept = row.Walk(row_node.Heard()), []
         w.heard.owes(1)
@@ -308,7 +335,7 @@ class Walking(unittest.TestCase):
             if "key:r" in steps:
                 m.read(int(order[-1][:2]))
             # The look for further accounts reads the settle account.
-            if steps[:len(rs.last())] == rs.last() and order[-1].startswith("04"):
+            if steps == rs.last() and order[-1].startswith("04"):
                 heard.reads.append(rs.SETTLE)
             if steps and steps[-1].startswith("shot:case-"):
                 m.leave(m.case, w)

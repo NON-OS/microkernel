@@ -25,6 +25,8 @@ what came before it; `row:read:S` waits until the wallet has read an
 account since the last mark, `row:quiet:S` until no job of the shield
 runs, as a job holds the buttons of Notes and the removal of a wallet,
 `row:still:S` until it reads no further account for a while,
+`row:looked:S` until its look for accounts read the settle account of
+the words since the last mark,
 `row:again:S` until it read the account it was created with, and
 `row:review:S` until the answer to a review's batch went back to the
 wallet since the last mark: a call of the pool is reviewed on fresh reads
@@ -58,6 +60,7 @@ MARK = "row:mark"
 READ = "row:read:300"
 QUIET = "row:quiet:900"
 STILL = "row:still:1800"
+LOOKED = "row:looked:1800"
 OWN = "row:again:900"
 # The answer of a pool call's review holds the whole code of the contract,
 # which the wallet reads in and checks before the review is up
@@ -144,9 +147,11 @@ DEV_CHAIN = ["key:esc", "wait:2", *press(0), *press(7), *press(10), *press(2), "
 # A restore begins one on the network it was made on, Mainnet here, and one
 # that could not read there is not asked again on another; the settle
 # account is the old path's second address, read with the third batch.
-# The press stops a look under way (scan_run.rs press), so it waits until
-# no further account was read for a while.
-LOOK = [*press(1), "wait:3", *press(9), "wait:5", STILL, MARK, *last(), READ, "wait:90"]
+# The press stops a look under way (scan_run.rs press), and a slow node can
+# make one seem over, so it is pressed only while the settle account is
+# unread and nothing was read for a while: a look it stopped goes on by the
+# next press.
+LOOK = [*press(1), "wait:3", *press(9), "wait:5", LOOKED, STILL]
 
 
 def clip():
@@ -479,11 +484,13 @@ STEPS = {
 
 
 def keys_text():
-    """The steps of every case that has some, a line each, under its name."""
+    """The steps of every case that has some, a line each, under its name, then
+    the press row.looked makes."""
     out = []
     for name, step in STEPS.items():
         if step.get("steps"):
             out += [f"# {name}", *step["steps"]]
+    out += ["# the look goes on", *last()]
     return "\n".join(out) + "\n"
 
 

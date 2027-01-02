@@ -41,8 +41,8 @@
  {
   "name": "look-with-no-read-after",
   "file": "tools/wallet_e2e/row_steps.py",
-  "old": "MARK, *last(), READ, \"wait:90\"]",
-  "new": "MARK, *last(), \"wait:90\"]",
+  "old": "\"wait:5\", LOOKED, STILL]",
+  "new": "\"wait:5\", STILL]",
   "cmd": [
    "sh",
    "-c",
