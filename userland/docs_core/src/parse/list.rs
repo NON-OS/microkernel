@@ -68,7 +68,7 @@ pub(super) fn list(lines: &[&str], mut i: usize, depth: usize, out: &mut Vec<Blo
                 text.push(' ');
                 text.push_str(l.trim());
             } else {
-                body.push(&l[lead.min(col)..]);
+                body.push(past(l, lead, col));
             }
             i += 1;
         }
@@ -84,4 +84,11 @@ pub(super) fn list(lines: &[&str], mut i: usize, depth: usize, out: &mut Vec<Blo
     }
     out.push(Block::List { start, items });
     i
+}
+
+/// `l` from column `col`, or from its text when that begins before it. A
+/// column inside one wide blank takes the blank whole.
+fn past(l: &str, lead: usize, col: usize) -> &str {
+    let at = (lead.min(col)..lead).find(|&i| l.is_char_boundary(i)).unwrap_or(lead);
+    &l[at..]
 }

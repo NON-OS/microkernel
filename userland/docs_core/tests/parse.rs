@@ -50,6 +50,16 @@ fn lists_nest_and_number() {
 }
 
 #[test]
+fn an_item_body_indented_by_a_wide_blank_is_read() {
+    let b = parse("+ a\n\t- b\n\t\u{a0}- c\n");
+    let Block::List { items, .. } = &b[0] else { panic!("{b:?}") };
+    assert_eq!(items[0].text, vec![text("a")]);
+    let Block::List { items, .. } = &items[0].children[0] else { panic!("{items:?}") };
+    let said = format!("{items:?}");
+    assert!(said.contains("\"b") && said.contains('c'), "{said}");
+}
+
+#[test]
 fn tables_split_cells_but_not_code() {
     let b = parse("| A | B |\n|---|:-:|\n| `x|y` | z |\n");
     let Block::Table { head, rows } = &b[0] else { panic!("{b:?}") };
