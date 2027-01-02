@@ -67,8 +67,12 @@ in the image of the toolchain, `linux --box strict --in rust sh -s`,
 lays the files, builds the test (`rustc --test`, `gcc` with the test and
 the file, or `go test -c`), runs it, counts `test ... ok` and `FAILED`
 lines, `ok` and `not ok` lines, or `--- PASS` and `--- FAIL` lines, and prints the verdict line as the Python script does
-([script.rs](src/script.rs#L282 "driver_sh")). A build that fails is a failed
-try, and the coder is told what the compiler said. The image must be
+([script.rs](src/script.rs#L302 "driver_sh")). A build that fails is a failed
+try, and the coder is told what the compiler said. A goal of a library and a program
+that uses it (`TASK main.rs USES calc.rs`, or main.c) builds the program as
+`./prog` with the library laid beside it, read-only, and then its test,
+which runs `./prog` with arguments and holds what it prints
+([script.rs](src/script.rs#L224 "build_for")). The image must be
 installed from the stick; a box that finds no image says so.
 
 | Language | Box | Built by | Peak memory, host | Build, host | In `/tmp` | Fits the strict box |

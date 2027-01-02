@@ -29,7 +29,9 @@ person to read before any code is asked for. A second task may use the file of t
 (`TASK main.rs USES calc.rs`): its run waits until that file ships, and
 ends unshipped, unwritten, when it does not. The file it uses is laid beside its target in
 each of its boxes, the check of an objection included, and shown to the
-coder to call; each box lays every file read-only (`chmod 444`). A plan is refused by name when
+coder to call; each box lays every file read-only (`chmod 444`). A Rust or C task
+file named main is a program (`Lang::program`): its test runs `./prog`,
+and the planner is told so. A plan is refused by name when
 a task file is not a module name of the folder, a test is not
 `test_<module>.py`, does not import its module or holds no unittest test, or
 two tasks name the same file. `review.rs` is the reviewer: a version the

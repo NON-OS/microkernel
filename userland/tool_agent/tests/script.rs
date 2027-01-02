@@ -163,3 +163,18 @@ fn every_file_a_shell_box_lays_is_read_only() {
         assert!(laid < locked, "{s}");
     }
 }
+
+#[test]
+fn a_program_is_built_as_prog_before_its_test() {
+    use agent_run::Lang;
+    use nonos_agent::script::{build_for, build_of};
+    let rust = build_for(Lang::Rust, "test_main.rs").unwrap();
+    assert!(
+        rust.command.contains("-o prog main.rs && rustc") && rust.command.ends_with("-o t {test}")
+    );
+    let c = build_for(Lang::C, "test_main.c").unwrap();
+    assert_eq!(c.command, "gcc -O0 -std=c11 -o prog {files} && gcc -O0 -std=c11 -o t {test}");
+    assert_eq!(build_for(Lang::C, "test_calc.c"), build_of(Lang::C));
+    assert_eq!(build_for(Lang::Go, "main_test.go"), build_of(Lang::Go));
+    assert_eq!(build_for(Lang::Python, "test_main.py"), None);
+}

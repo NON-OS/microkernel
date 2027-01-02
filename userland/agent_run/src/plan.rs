@@ -70,7 +70,7 @@ pub fn ask_in(lang: Lang, goal: &str, refused: Option<&str>) -> String {
          FILE: {test}\n\
          and then the whole test in one ```{fence} block. Write nothing else.\n{again}",
         harness = lang.harness("<module>"),
-    )
+    ) + lang.program_harness().map_or("", |p| p)
 }
 
 /// The tasks of `answer`, or why the plan cannot be taken.

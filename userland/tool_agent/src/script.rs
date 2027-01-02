@@ -218,6 +218,26 @@ const GO_BEFORE: &str = "if [ ! -d /usr/lib/go/nonos-std ]; then \
     GOPATH=\"$D/.gohome/go\" GOFLAGS='-vet=off -p=1' CGO_ENABLED=0 GOTOOLCHAIN=local \
     GOENV=off GOTELEMETRY=off GOPROXY=off\n";
 
+/// How `lang` builds and counts the test `test_path`: a program (a Rust
+/// or C file named main, `Lang::program`) is built as `./prog` with the
+/// files beside it first, and its test, which runs it, on its own.
+pub fn build_for(lang: agent_run::Lang, test_path: &str) -> Option<Build> {
+    let program = lang.test(agent_run::lang::PROGRAM) == test_path;
+    match (lang, program) {
+        (agent_run::Lang::Rust, true) => Some(Build {
+            command: "rustc --edition 2021 -C opt-level=0 -C debuginfo=0 -C strip=symbols \
+                      -C linker=gcc -o prog main.rs && rustc --edition 2021 --test \
+                      -C opt-level=0 -C debuginfo=0 -C strip=symbols -C linker=gcc -o t {test}",
+            ..build_of(lang)?
+        }),
+        (agent_run::Lang::C, true) => Some(Build {
+            command: "gcc -O0 -std=c11 -o prog {files} && gcc -O0 -std=c11 -o t {test}",
+            ..build_of(lang)?
+        }),
+        _ => build_of(lang),
+    }
+}
+
 /// How `lang` builds and counts: None for Python, which has its own
 /// driver.
 pub fn build_of(lang: agent_run::Lang) -> Option<Build> {

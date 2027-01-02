@@ -378,7 +378,8 @@ pub fn check_of(
                 format!("got == {want}")
             };
             let text = format!(
-                "#include <stdio.h>\n#include <string.h>\n#include \"{stem}.c\"\n\n{C_GOT}\n\
+                "#include <stdio.h>\n#include <string.h>\n#define main main_of_the_program\n\
+                 #include \"{stem}.c\"\n#undef main\n\n{C_GOT}\n\
                  int main(void)\n{{\n    __typeof__({name}({args})) got = {name}({args});\n    \
                  GOT(got);\n    int ok = ({holds});\n    \
                  printf(ok ? \"ok objection\\n\" : \"not ok objection\\n\");\n    \

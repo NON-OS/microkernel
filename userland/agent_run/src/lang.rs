@@ -26,6 +26,9 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
+/// The name of the file a goal builds as its program (`Lang::program`).
+pub const PROGRAM: &str = "main";
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Lang {
     Python,
@@ -105,6 +108,33 @@ impl Lang {
         }
     }
 
+    /// Whether the file `stem` is a program in this language: a Rust or C
+    /// file named main, which has its own main, is built as `./prog` with
+    /// the file it uses, and is proved by a test that runs `./prog`.
+    pub fn program(self, stem: &str) -> bool {
+        stem == PROGRAM && matches!(self, Lang::Rust | Lang::C)
+    }
+
+    /// How a program is built and tested, for the planner; None for a
+    /// language whose files are not built as programs here.
+    pub fn program_harness(self) -> Option<&'static str> {
+        match self {
+            Lang::Rust => Some(
+                "A program is the task file main.rs, with `fn main()` and `mod <module>;` for \
+                 the file it uses: it is built as ./prog, and its test is test_main.rs, which \
+                 runs ./prog with arguments by std::process::Command in `#[test]` functions \
+                 and holds what it prints with assert_eq!.",
+            ),
+            Lang::C => Some(
+                "A program is the task file main.c, with `int main(int argc, char **argv)` and \
+                 the prototypes of the file it uses: it is built as ./prog with that file, and \
+                 its test is test_main.c, whose main runs ./prog with arguments by popen, reads \
+                 what it prints, and prints `ok <case>` or `not ok <case>` for each case.",
+            ),
+            Lang::Python | Lang::Go => None,
+        }
+    }
+
     /// How a sealed test of this language is written, for the planner.
     pub fn harness(self, stem: &str) -> String {
         match self {
@@ -151,6 +181,9 @@ impl Lang {
     /// run can prove its task with; why not, when it does not.
     pub fn proves(self, text: &str, stem: &str, path: &str) -> Result<(), String> {
         let lines = || text.lines().map(str::trim);
+        if self.program(stem) && !text.contains("./prog") {
+            return Err(format!("{path} does not run ./prog, the program it proves"));
+        }
         match self {
             Lang::Python => {
                 let imports = lines().any(|l| {
@@ -164,6 +197,14 @@ impl Lang {
                 }
                 if !text.contains("unittest") || !text.contains("def test") {
                     return Err(format!("{path} has no unittest test in it"));
+                }
+            }
+            Lang::Rust if self.program(stem) => {
+                if !text.contains("#[test]") {
+                    return Err(format!("{path} has no #[test] function in it"));
+                }
+                if text.contains("extern crate") {
+                    return Err(format!("{path} uses a crate outside the standard library"));
                 }
             }
             Lang::Rust => {

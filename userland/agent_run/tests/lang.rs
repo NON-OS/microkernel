@@ -189,3 +189,38 @@ fn a_line_reaches_outside_by_the_calls_of_its_language() {
         assert!(!outside_in(Lang::C, no), "{no}");
     }
 }
+
+#[test]
+fn a_program_is_proved_by_a_test_that_runs_it() {
+    assert!(Lang::Rust.program("main") && Lang::C.program("main"));
+    assert!(
+        !Lang::Rust.program("calc") && !Lang::Python.program("main") && !Lang::Go.program("main")
+    );
+    let rust = "use std::process::Command;\n#[test]\nfn a() { Command::new(\"./prog\"); }\n";
+    assert_eq!(Lang::Rust.proves(rust, "main", "test_main.rs"), Ok(()));
+    assert_eq!(
+        Lang::Rust.proves("#[test]\nfn a() {}\n", "main", "test_main.rs"),
+        Err(String::from("test_main.rs does not run ./prog, the program it proves"))
+    );
+    assert!(
+        Lang::Rust.proves(rust, "calc", "test_calc.rs").is_err(),
+        "a library test brings it in"
+    );
+    let c = "int main(void) { popen(\"./prog 1\", \"r\"); printf(\"ok a\\n\"); printf(\"not ok a\\n\"); }\n";
+    assert_eq!(Lang::C.proves(c, "main", "test_main.c"), Ok(()));
+    assert!(Lang::C.proves(&c.replace("./prog", "./other"), "main", "test_main.c").is_err());
+    assert!(Lang::Rust.program_harness().unwrap().contains("built as ./prog"));
+    assert!(Lang::C.program_harness().unwrap().contains("popen"));
+    assert_eq!(Lang::Python.program_harness(), None);
+    assert!(
+        ask_in(Lang::Rust, "a sum program", None).contains("A program is the task file main.rs")
+    );
+    assert!(ask_in(Lang::C, "a sum program", None).contains("A program is the task file main.c"));
+    assert!(!ask_in(Lang::Python, "g", None).contains("A program is"));
+    let args = vec![String::from("2")];
+    let (_, text) = check_of(Lang::C, "main.c", "twice", &args, "4").unwrap();
+    assert!(
+        text.contains("#define main main_of_the_program\n#include \"main.c\"\n#undef main"),
+        "{text}"
+    );
+}

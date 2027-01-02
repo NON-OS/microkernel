@@ -369,3 +369,29 @@ fn a_go_box_without_the_prebuilt_library_says_so() {
     assert_eq!(seen.borrow().langs, vec![Lang::Go]);
     assert_eq!(limits(Lang::Go).wall_ms, 120_000);
 }
+
+/// The box of a program test builds the program as ./prog first, with the
+/// files beside it; the box of a library test does not.
+#[test]
+fn a_program_box_builds_prog_before_its_test() {
+    let fed = |test: &str| {
+        let sealed = Sealed::new(test, "int main(void) { return 0; }\n");
+        let mut s = start(Then::Verdict { passed: 1, failed: 0, exit: 0 });
+        s.sealed = sealed.digest;
+        let seen = s.seen.clone();
+        let mut clock = Tick(0);
+        let files = vec![("calc.c".to_string(), b"int add(int a, int b);\n".to_vec())];
+        let mut b = SealedBox::new(&mut s, &mut clock, sealed, "c").in_lang(Lang::C);
+        let _ = b.run(&files);
+        let all: Vec<u8> = seen.borrow().fed.concat();
+        String::from_utf8_lossy(&all).to_string()
+    };
+    let program = fed("test_main.c");
+    assert!(
+        program
+            .contains("gcc -O0 -std=c11 -o prog 'calc.c' && gcc -O0 -std=c11 -o t 'test_main.c'"),
+        "{program}"
+    );
+    let library = fed("test_calc.c");
+    assert!(!library.contains("-o prog") && library.contains("-o t 'test_calc.c'"), "{library}");
+}

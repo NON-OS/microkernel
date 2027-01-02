@@ -174,7 +174,7 @@ impl SealedBox<'_> {
     ) -> Result<Verdict, BoxEnd> {
         let word = self.next_word();
         self.tries += 1;
-        let text = match script::build_of(self.lang) {
+        let text = match script::build_for(self.lang, test_path) {
             Some(build) => script::driver_sh(build, files, test_path, test_text, &word, sealed),
             None => script::driver(files, test_path, test_text, &word),
         };

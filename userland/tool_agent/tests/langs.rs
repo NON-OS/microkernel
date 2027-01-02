@@ -30,7 +30,7 @@ use agent_run::tide::{Clock, Together};
 use agent_run::{Answer, BoxEnd, Engine, Folder, Lang, Sealed, TestBox, Verdict};
 use nonos_agent::drive::{goal_in, Boxes, Coder, Logs, Person, Ports, NOT_SHIPPED};
 use nonos_agent::print::Printer;
-use nonos_agent::script::{build_of, driver_sh_in, verdict, GO_STD, NO_GO_STD};
+use nonos_agent::script::{build_for, build_of, driver_sh_in, verdict, GO_STD, NO_GO_STD};
 use nonos_eventlog::LogHeader;
 
 const RUST_PLAN: &str = "TASK calc.rs\nFILE: test_calc.rs\n```rust\n#[path = \"calc.rs\"]\nmod calc;\n\n#[test]\nfn adds() {\n    assert_eq!(calc::add(2, 3), 5);\n}\n\n#[test]\nfn negative() {\n    assert_eq!(calc::add(-1, -2), -3);\n}\n```\n";
@@ -133,8 +133,14 @@ impl Sh {
         sealed: bool,
     ) -> Result<Verdict, BoxEnd> {
         let word = format!("w{}", self.runs + self.checks);
-        let mut script =
-            driver_sh_in(&self.dir, build_of(self.lang).unwrap(), files, test, &word, sealed);
+        let mut script = driver_sh_in(
+            &self.dir,
+            build_for(self.lang, test.0).unwrap(),
+            files,
+            test,
+            &word,
+            sealed,
+        );
         if self.lang == Lang::Go {
             script = script.replace(GO_STD, go_std());
         }
@@ -421,4 +427,134 @@ fn a_go_box_without_the_prebuilt_library_ends_before_any_build() {
     assert!(said.contains(NO_GO_STD), "{said}");
     assert!(verdict(&out.stdout, "w").is_err(), "no verdict: {said}");
     assert!(!std::path::Path::new(&format!("{dir}/calc.go")).exists(), "nothing laid");
+}
+
+const RUST_MAIN_TASK: &str = r#"TASK main.rs USES calc.rs
+FILE: test_main.rs
+```rust
+use std::process::Command;
+
+fn run(args: &[&str]) -> String {
+    let out = Command::new("./prog").args(args).output().unwrap();
+    String::from_utf8(out.stdout).unwrap().trim().to_string()
+}
+
+#[test]
+fn sums() {
+    assert_eq!(run(&["2", "3", "4"]), "9");
+}
+
+#[test]
+fn none() {
+    assert_eq!(run(&[]), "0");
+}
+```
+"#;
+const RUST_MAIN: &str = r#"FILE: main.rs
+```rust
+mod calc;
+
+fn main() {
+    let total = std::env::args().skip(1).map(|a| a.parse::<i64>().unwrap()).fold(0, calc::add);
+    println!("{total}");
+}
+```
+"#;
+const C_MAIN_TASK: &str = r#"TASK main.c USES calc.c
+FILE: test_main.c
+```c
+#define _POSIX_C_SOURCE 200809L
+#include <stdio.h>
+#include <string.h>
+
+static int says(const char *cmd, const char *want)
+{
+    char got[64] = "";
+    FILE *p = popen(cmd, "r");
+    if (!p) return 0;
+    if (!fgets(got, sizeof got, p)) got[0] = 0;
+    pclose(p);
+    got[strcspn(got, "\n")] = 0;
+    return strcmp(got, want) == 0;
+}
+
+int main(void)
+{
+    int bad = 0;
+    if (says("./prog 2 3 4", "9")) printf("ok sums\n"); else { printf("not ok sums\n"); bad = 1; }
+    if (says("./prog", "0")) printf("ok none\n"); else { printf("not ok none\n"); bad = 1; }
+    return bad;
+}
+```
+"#;
+const C_MAIN: &str = r#"FILE: main.c
+```c
+#include <stdio.h>
+#include <stdlib.h>
+
+int add(int a, int b);
+
+int main(int argc, char **argv)
+{
+    int total = 0;
+    for (int i = 1; i < argc; i++) total = add(total, atoi(argv[i]));
+    printf("%d\n", total);
+    return 0;
+}
+```
+"#;
+
+/// The goal of a library and a program that uses it, start to end: the
+/// program waits for the library, is built as ./prog with it laid beside,
+/// goes red before any code and on a wrong program, green on a right one.
+fn library_and_program(case: &'static str, lang: Lang, plan: String, files: &[&str]) -> String {
+    let model = Model {
+        plans: [Ok(plan)].into(),
+        files: files.iter().map(|f| Ok(f.to_string())).collect(),
+        ..Model::default()
+    };
+    let (code, ended, out, _, _) = run(case, lang, model);
+    assert_eq!(code, 0, "{out}");
+    assert_eq!(ended.len(), 2, "{ended:?}");
+    assert!(ended.iter().all(|(_, e)| matches!(e, Ended::Shipped { .. })), "{ended:?}");
+    out
+}
+
+#[test]
+fn a_rust_library_and_a_program_that_uses_it_ship_in_order() {
+    let wrong = RUST_MAIN.replace("println!(\"{total}\")", "println!(\"{}\", total + 1)");
+    let plan = format!("{RUST_PLAN}{RUST_MAIN_TASK}");
+    let out = library_and_program("rust-prog", Lang::Rust, plan, &[RUST_RIGHT, &wrong, RUST_MAIN]);
+    for said in [
+        "run 2: main.rs waits until calc.rs, which it uses, ships",
+        "run 2: calc.rs shipped; main.rs, which uses it, starts",
+        "tester 2: test_main.rs: 0 passed, 1 failed, 1 ms, before any code",
+        "tester 2: test_main.rs: 0 passed, 2 failed",
+        "tester 2: test_main.rs: 2 passed, 0 failed",
+        "run: main.rs: shipped, sha256 ",
+    ] {
+        assert!(out.contains(said), "missing {said:?} in:\n{out}");
+    }
+    // Rust runs the cases on threads of its own, in no fixed order.
+    let failed =
+        ["none, sums", "sums, none"].map(|c| format!("tester 2: what failed: the cases {c}"));
+    assert!(failed.iter().any(|f| out.contains(f.as_str())), "{out}");
+}
+
+#[test]
+fn a_c_library_and_a_program_that_uses_it_ship_in_order() {
+    let wrong = C_MAIN.replace("printf(\"%d\\n\", total);", "printf(\"%d\\n\", total + 1);");
+    assert_ne!(wrong, C_MAIN);
+    let plan = format!("{C_PLAN}{C_MAIN_TASK}");
+    let out = library_and_program("c-prog", Lang::C, plan, &[C_RIGHT, &wrong, C_MAIN]);
+    for said in [
+        "run 2: main.c waits until calc.c, which it uses, ships",
+        "tester 2: test_main.c: 0 passed, 1 failed, 1 ms, before any code",
+        "tester 2: test_main.c: 0 passed, 2 failed",
+        "tester 2: what failed: the cases sums, none",
+        "tester 2: test_main.c: 2 passed, 0 failed",
+        "run: main.c: shipped, sha256 ",
+    ] {
+        assert!(out.contains(said), "missing {said:?} in:\n{out}");
+    }
 }

@@ -1,0 +1,50 @@
+[
+ {
+  "name": "a-program-is-built-as-a-library",
+  "file": "userland/tool_agent/src/script.rs",
+  "old": "    let program = lang.test(agent_run::lang::PROGRAM) == test_path;",
+  "new": "    let program = test_path.is_empty();",
+  "crate": "userland/tool_agent",
+  "test": "a_rust_library_and_a_program_that_uses_it_ship_in_order"
+ },
+ {
+  "name": "the-box-ignores-a-program",
+  "file": "userland/tool_agent/src/boxed.rs",
+  "old": "script::build_for(self.lang, test_path)",
+  "new": "script::build_of(self.lang)",
+  "crate": "userland/tool_agent",
+  "test": "a_program_box_builds_prog_before_its_test"
+ },
+ {
+  "name": "a-program-test-need-not-run-it",
+  "file": "userland/agent_run/src/lang.rs",
+  "old": "        if self.program(stem) && !text.contains(\"./prog\") {",
+  "new": "        if false {",
+  "crate": "userland/agent_run",
+  "test": "a_program_is_proved_by_a_test_that_runs_it"
+ },
+ {
+  "name": "any-main-is-a-program",
+  "file": "userland/agent_run/src/lang.rs",
+  "old": "        stem == PROGRAM && matches!(self, Lang::Rust | Lang::C)",
+  "new": "        stem == PROGRAM",
+  "crate": "userland/agent_run",
+  "test": "a_program_is_proved_by_a_test_that_runs_it"
+ },
+ {
+  "name": "a-c-check-keeps-the-main-of-the-program",
+  "file": "userland/agent_run/src/objection.rs",
+  "old": "#define main main_of_the_program",
+  "new": "#define main_of_the_program main",
+  "crate": "userland/agent_run",
+  "test": "a_program_is_proved_by_a_test_that_runs_it"
+ },
+ {
+  "name": "the-planner-is-not-told-of-programs",
+  "file": "userland/agent_run/src/plan.rs",
+  "old": "    ) + lang.program_harness().map_or(\"\", |p| p)",
+  "new": "    ) + lang.program_harness().map_or(\"\", |_| \"\")",
+  "crate": "userland/agent_run",
+  "test": "a_program_is_proved_by_a_test_that_runs_it"
+ }
+]
