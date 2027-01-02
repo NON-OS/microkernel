@@ -67,7 +67,7 @@ fn a_refused_block_is_writable_again_before_it_is_freed() {
     order(
         release,
         &[
-            "guard(crate::arch::paging::read_root(),base,false)",
+            "if!guard(crate::arch::paging::read_root(),base,false){return;}",
             "flush(base);",
             "free_contiguous(base,512)",
         ],

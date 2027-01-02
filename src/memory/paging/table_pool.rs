@@ -107,9 +107,13 @@ fn grow() -> Option<u64> {
     Some(base)
 }
 
-/// A block the book refused, writable again and given back.
+/// A block the book refused, writable again and given back. One that stays
+/// read-only is kept out of use: its next owner would fault writing it.
 fn release(base: u64) {
-    if GUARDED.load(Ordering::Acquire) && guard(crate::arch::paging::read_root(), base, false) {
+    if GUARDED.load(Ordering::Acquire) {
+        if !guard(crate::arch::paging::read_root(), base, false) {
+            return;
+        }
         flush(base);
     }
     let _ = crate::memory::phys::free_contiguous(base, 512);

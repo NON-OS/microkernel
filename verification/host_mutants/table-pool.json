@@ -1,0 +1,19 @@
+[
+ {
+  "name": "refused-block-freed-read-only",
+  "file": "src/memory/paging/table_pool.rs",
+  "old": "        if !guard(crate::arch::paging::read_root(), base, false) {\n            return;\n        }\n        flush(base);",
+  "new": "        if guard(crate::arch::paging::read_root(), base, false) {\n            flush(base);\n        }",
+  "cmd": [
+   "cargo",
+   "test",
+   "--release",
+   "--locked",
+   "--quiet",
+   "--manifest-path",
+   "userland/kernel_proofs/Cargo.toml",
+   "--lib",
+   "table_guard_glue"
+  ]
+ }
+]
