@@ -22,8 +22,13 @@
  *                 the boot CPU only, and the roster finds a CPU by MPIDR_EL1.
  *                 EL2 reads the true pair, so a boot CPU, a secondary and a
  *                 CPU back from powerdown each write their own
+ *   VTTBR_EL2     VMID 0. With stage 2 off it still tags what EL1 puts in
+ *                 the TLB, and a broadcast TLBI reaches its own VMID alone,
+ *                 so every CPU has to hold the same one (Arm ARM, DDI 0487)
  *   CNTHCTL_EL2   EL1PCEN and EL1PCTEN, EL1 reaches the physical counter
- *                 and timer: bits 1:0, or bits 11:10 with E2H
+ *                 and timer: bits 1:0, or bits 11:10 with E2H. Written
+ *                 whole: among the rest, which reset UNKNOWN, are traps of
+ *                 the virtual timer and masks of both timers
  *   CNTVOFF_EL2   virtual counter equals physical
  *   CPTR_EL2      without E2H, RES1 bits only, 0x33ff, less TZ with SVE
  *                 and TSM with SME, which are RES1 only without them.
@@ -82,15 +87,15 @@
     msr     vpidr_el2, x9
     mrs     x9, mpidr_el1
     msr     vmpidr_el2, x9
+    msr     vttbr_el2, xzr
 
     /* From here E2H is read back rather than assumed: a CPU that predates
      * the E2H0 field can hold it at 1 and report nothing. */
-    mrs     x9, cnthctl_el2
     mrs     x10, hcr_el2
     tbnz    x10, #34, 16f
-    orr     x9, x9, #3                  /* EL1PCEN, EL1PCTEN */
+    mov     x9, #3                      /* EL1PCEN, EL1PCTEN */
     b       17f
-16: orr     x9, x9, #(3 << 10)          /* the same two, where E2H moves them */
+16: mov     x9, #(3 << 10)              /* the same two, where E2H moves them */
 17: msr     cnthctl_el2, x9
     msr     cntvoff_el2, xzr
     msr     hstr_el2, xzr

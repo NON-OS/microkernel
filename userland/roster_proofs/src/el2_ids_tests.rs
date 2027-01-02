@@ -39,3 +39,21 @@ fn every_entry_that_may_come_in_at_el2_takes_the_drop() {
         assert!(stack.is_none_or(|stack| drop < stack), "{entry}");
     }
 }
+
+/// Out of reset every field holds an unknown value, so a register read, changed
+/// and written back keeps what nobody chose.
+#[test]
+fn the_drop_writes_each_el2_register_whole() {
+    let code = asm("el2.h");
+    for line in ["msr vttbr_el2, xzr", "msr cnthctl_el2, x9", "msr cntvoff_el2, xzr"] {
+        assert_eq!(code.iter().filter(|l| l.ends_with(line)).count(), 1, "{line}");
+    }
+    let el2 =
+        |reg: &&str| reg.ends_with("_el2") || reg.starts_with("S3_4_") || reg.starts_with("S3_5_");
+    let reads = code.iter().filter_map(|l| l.split("mrs ").nth(1)?.split(", ").nth(1)).filter(el2);
+    let reads: std::collections::BTreeSet<&str> = reads.collect();
+    // HCR_EL2 to learn E2H; ICC_SRE_EL2, whose other bits only bypass a GIC
+    // this kernel turns on; and the timer enables of Apple, whose other bits
+    // have no source to write them from.
+    assert!(reads.into_iter().eq(["S3_4_C12_C9_5", "S3_5_C15_C1_3", "hcr_el2"]));
+}

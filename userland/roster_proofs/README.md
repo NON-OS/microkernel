@@ -17,6 +17,7 @@ Host proofs for the dense CPU index on aarch64: the device tree CPU list laid ou
 |---|---|
 | The boot CPU comes first wherever the tree lists it; the rest keep tree order; gaps and Aff3 are kept; a duplicate counts once | [`arrange_tests.rs:15`](src/arrange_tests.rs#L15 "the_boot_cpu_comes_first_and_the_rest_keep_tree_order"), [`:24`](src/arrange_tests.rs#L24 "gaps_and_aff3_are_kept_and_a_duplicate_counts_once") |
 | EL1 reads the ids of the CPU it runs on: each CPU that may come in at EL2 takes the drop, which writes VPIDR_EL2 and VMPIDR_EL2 from its own | [`el2_ids_tests.rs`](src/el2_ids_tests.rs#L18 "the_drop_gives_el1_the_ids_of_the_cpu_it_runs_on") |
+| The drop writes each EL2 register whole that resets to an unknown value, and the three it reads back are named | [`el2_ids_tests.rs`](src/el2_ids_tests.rs "the_drop_writes_each_el2_register_whole") |
 | A full roster keeps the boot CPU; a list without it leaves it alone | [`arrange_tests.rs:32`](src/arrange_tests.rs#L32 "a_full_roster_keeps_the_boot_cpu_wherever_it_was_listed"), [`:40`](src/arrange_tests.rs#L40 "a_list_without_the_boot_cpu_leaves_it_alone") |
 | On generated lists the layout follows the rule and no index aliases | [`generated_tests.rs:15`](src/generated_tests.rs#L15 "the_layout_follows_the_rule_and_no_index_aliases") |
 | No aarch64 file folds a CPU index into a table (`% MAX_CPUS`, `.min(MAX_CPUS - 1)`); the two table sizes are one | [`sweep_tests.rs:27`](src/sweep_tests.rs#L27 "no_aarch64_file_folds_a_cpu_index"), [`:43`](src/sweep_tests.rs#L43 "the_two_table_sizes_are_one") |
@@ -36,7 +37,7 @@ Host proofs for the dense CPU index on aarch64: the device tree CPU list laid ou
 cargo test --manifest-path userland/roster_proofs/Cargo.toml
 ```
 
-Run on 2027-01-02: 33 passed, 0 failed.
+Run on 2027-01-02: 34 passed, 0 failed.
 
 ## Limits
 

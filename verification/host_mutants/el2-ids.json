@@ -30,5 +30,21 @@
   "new": "",
   "test": "el2_ids",
   "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "el2-ids-vmid-left",
+  "file": "src/arch/aarch64/asm/el2.h",
+  "old": "    msr     vttbr_el2, xzr\n",
+  "new": "",
+  "test": "el2_ids",
+  "crate": "userland/roster_proofs"
+ },
+ {
+  "name": "el2-ids-timer-traps-kept",
+  "file": "src/arch/aarch64/asm/el2.h",
+  "old": "    mov     x9, #3                      /* EL1PCEN",
+  "new": "    mrs     x9, cnthctl_el2\n    orr     x9, x9, #3                  /* EL1PCEN",
+  "test": "el2_ids",
+  "crate": "userland/roster_proofs"
  }
 ]
