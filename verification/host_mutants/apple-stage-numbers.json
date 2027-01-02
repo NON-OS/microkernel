@@ -1,0 +1,154 @@
+[
+ {
+  "name": "spmi-status-elsewhere",
+  "file": "nonos-apple-stage1/src/spmi_read.rs",
+  "old": "STATUS: u64 = 0x200",
+  "new": "STATUS: u64 = 0x204",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "stage_number"
+ },
+ {
+  "name": "spmi-command-elsewhere",
+  "file": "nonos-apple-stage1/src/spmi_read.rs",
+  "old": "COMMAND: u64 = 0x210",
+  "new": "COMMAND: u64 = 0x214",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "stage_number"
+ },
+ {
+  "name": "spmi-reply-elsewhere",
+  "file": "nonos-apple-stage1/src/spmi_read.rs",
+  "old": "REPLY: u64 = 0x220",
+  "new": "REPLY: u64 = 0x224",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "stage_number"
+ },
+ {
+  "name": "spmi-event-elsewhere",
+  "file": "nonos-apple-stage1/src/spmi_read.rs",
+  "old": "EVENT: u64 = 0x620",
+  "new": "EVENT: u64 = 0x624",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "stage_number"
+ },
+ {
+  "name": "spmi-other-empty-bit",
+  "file": "nonos-apple-stage1/src/spmi_read.rs",
+  "old": "COMMANDS_EMPTY: u32 = 1 << 14",
+  "new": "COMMANDS_EMPTY: u32 = 1 << 15",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "stage_number"
+ },
+ {
+  "name": "elf-executable-is-three",
+  "file": "nonos-apple-stage1/src/kernel_load_elf_fields.rs",
+  "old": "ET_EXEC: u16 = 2",
+  "new": "ET_EXEC: u16 = 3",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "stage_number"
+ },
+ {
+  "name": "elf-upper-half-lower",
+  "file": "nonos-apple-stage1/src/kernel_load_elf_fields.rs",
+  "old": "0xFFFF_8000_0000_0000",
+  "new": "0xFFFF_0000_0000_0000",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "stage_number"
+ },
+ {
+  "name": "relative-is-jump-slot",
+  "file": "nonos-apple-stage1/src/relocate.rs",
+  "old": "R_AARCH64_RELATIVE: u64 = 1027",
+  "new": "R_AARCH64_RELATIVE: u64 = 1026",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "stage_number"
+ },
+ {
+  "name": "reserved-ram-is-loader-code",
+  "file": "nonos-apple-stage1/src/ram_map.rs",
+  "old": "RESERVED: u32 = 0",
+  "new": "RESERVED: u32 = 1",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "stage_number"
+ },
+ {
+  "name": "loader-data-is-boot-code",
+  "file": "nonos-apple-stage1/src/ram_map.rs",
+  "old": "LOADER_DATA: u32 = 2",
+  "new": "LOADER_DATA: u32 = 3",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "stage_number"
+ },
+ {
+  "name": "registers-mapped-as-memory",
+  "file": "nonos-apple-stage1/src/mmu.rs",
+  "old": "ATTR_DEVICE: u64 = 0 << 2",
+  "new": "ATTR_DEVICE: u64 = 1 << 2",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "stage_number"
+ },
+ {
+  "name": "tree-version-eighteen",
+  "file": "nonos-apple-stage1/src/fdt_write.rs",
+  "old": "VERSION: u32 = 17",
+  "new": "VERSION: u32 = 18",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "stage_number"
+ },
+ {
+  "name": "timer-active-low",
+  "file": "nonos-apple-stage1/src/kernel_tree_cpus.rs",
+  "old": "LEVEL_HIGH: u32 = 4",
+  "new": "LEVEL_HIGH: u32 = 8",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "stage_number"
+ },
+ {
+  "name": "mtp-config-shorter",
+  "file": "nonos-apple-stage1/src/adt_mtp.rs",
+  "old": "CONFIG_LEN: u64 = 0x8",
+  "new": "CONFIG_LEN: u64 = 0x4",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "least_window"
+ },
+ {
+  "name": "mtp-data-shorter",
+  "file": "nonos-apple-stage1/src/adt_mtp.rs",
+  "old": "DATA_LEN: u64 = 0x30",
+  "new": "DATA_LEN: u64 = 0x2c",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "least_window"
+ },
+ {
+  "name": "mtp-fifo-larger",
+  "file": "nonos-apple-stage1/src/adt_mtp.rs",
+  "old": "FIFO_MAX: u32 = 0x1_0000",
+  "new": "FIFO_MAX: u32 = 0x2_0000",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "least_window"
+ },
+ {
+  "name": "watchdog-window-longer",
+  "file": "nonos-apple-stage1/src/kernel_tree_wdt.rs",
+  "old": "WINDOW_LEN: u64 = 0x20",
+  "new": "WINDOW_LEN: u64 = 0x24",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "least_window"
+ },
+ {
+  "name": "smc-window-longer",
+  "file": "nonos-apple-stage1/src/kernel_tree_smc.rs",
+  "old": "WINDOW_LEN: u64 = 0xc000",
+  "new": "WINDOW_LEN: u64 = 0xc004",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "least_window"
+ },
+ {
+  "name": "power-other-flag-has-no-register",
+  "file": "nonos-apple-stage1/src/adt_power_table.rs",
+  "old": "NO_REGISTER: u8 = 0x10",
+  "new": "NO_REGISTER: u8 = 0x14",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "least_window"
+ }
+]
