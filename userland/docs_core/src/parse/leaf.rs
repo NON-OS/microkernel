@@ -36,13 +36,27 @@ pub(super) fn code(lines: &[&str], i: usize, fence: &str, out: &mut Vec<Block>) 
     let mut j = i + 1;
     while j < lines.len() && !lines[j].trim_start().starts_with(fence) {
         let l = lines[j];
-        let cut = l.len() - l.trim_start().len();
-        text.push_str(&l[cut.min(indent)..]);
+        text.push_str(&l[set_in(l, indent)..]);
         text.push('\n');
         j += 1;
     }
     out.push(Block::Code { lang, text });
     j + 1
+}
+
+/// How much of the leading whitespace of `l` a code line gives up to the
+/// set-in of its fence, `indent` bytes: whole characters only, as a space
+/// may be wider than a byte.
+fn set_in(l: &str, indent: usize) -> usize {
+    let lead = &l[..l.len() - l.trim_start().len()];
+    let mut cut = 0;
+    for c in lead.chars() {
+        if cut + c.len_utf8() > indent {
+            break;
+        }
+        cut += c.len_utf8();
+    }
+    cut
 }
 
 pub(super) fn heading(t: &str) -> Option<Block> {

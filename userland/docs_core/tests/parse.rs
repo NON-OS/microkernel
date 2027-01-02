@@ -121,3 +121,14 @@ fn every_page_parses_and_titles_itself() {
     }
     assert!(pages > 100, "{pages} pages");
 }
+
+/// A fenced block whose fence is set in by a no-break space, two bytes of
+/// whitespace, keeps each code line whole after a set-in it shares, and
+/// never cuts a line inside a character.
+#[test]
+fn a_code_line_set_in_by_a_wide_space_keeps_its_characters_whole() {
+    let page = "\u{a0}```\n \u{a0}x\n\u{a0}y\n  z\n\u{a0}```\n";
+    let blocks = parse(page);
+    let Some(Block::Code { text, .. }) = blocks.first() else { panic!("{blocks:?}") };
+    assert_eq!(text, "\u{a0}x\ny\nz\n");
+}

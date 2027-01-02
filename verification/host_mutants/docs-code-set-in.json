@@ -1,0 +1,10 @@
+[
+ {
+  "name": "a-code-line-is-cut-inside-a-wide-space",
+  "file": "userland/docs_core/src/parse/leaf.rs",
+  "old": "        if cut + c.len_utf8() > indent {",
+  "new": "        if cut > indent {",
+  "crate": "userland/docs_core",
+  "test": "wide_space"
+ }
+]
