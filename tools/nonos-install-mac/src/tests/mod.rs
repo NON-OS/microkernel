@@ -12,6 +12,7 @@ mod fixture;
 mod flow_tests;
 mod gone_tests;
 mod hints_tests;
+mod hooked;
 #[cfg(feature = "partition")]
 mod layout_tests;
 mod m5_tests;
@@ -26,10 +27,12 @@ mod partition_records_tests;
 mod partition_tests;
 #[cfg(feature = "partition")]
 mod preflight_tests;
+mod prepare_edges_tests;
 mod records_tests;
 mod recovery_tests;
 mod refusals_tests;
 mod root_tests;
+mod stage_edges_tests;
 #[cfg(feature = "partition")]
 mod steps_partition_tests;
 mod steps_tests;

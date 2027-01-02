@@ -1,0 +1,106 @@
+[
+ {
+  "name": "unnamed-backup-counts",
+  "file": "tools/nonos-install-mac/src/flow_prepare.rs",
+  "old": "backup.ok && !backup",
+  "new": "backup.ok || !backup",
+  "crate": "tools/nonos-install-mac",
+  "test": "prepare_edges_tests"
+ },
+ {
+  "name": "waiver-always-said",
+  "file": "tools/nonos-install-mac/src/flow_prepare.rs",
+  "old": "if !backed && waived {",
+  "new": "if !backed || waived {",
+  "crate": "tools/nonos-install-mac",
+  "test": "prepare_edges_tests"
+ },
+ {
+  "name": "any-new-volume-recorded",
+  "file": "tools/nonos-install-mac/src/flow_prepare.rs",
+  "old": "v.name == VOLUME_NAME && !known",
+  "new": "v.name == VOLUME_NAME || !known",
+  "crate": "tools/nonos-install-mac",
+  "test": "prepare_edges_tests"
+ },
+ {
+  "name": "macos-names-mixed-up",
+  "file": "tools/nonos-install-mac/src/flow.rs",
+  "old": "v.device == m.device",
+  "new": "v.device != m.device",
+  "crate": "tools/nonos-install-mac",
+  "test": "prepare_edges_tests"
+ },
+ {
+  "name": "two-groups-one-install",
+  "file": "tools/nonos-install-mac/src/flow_stage.rs",
+  "old": "if group_of(&ms, &system).as_deref() != Some(group.as_str()) {",
+  "new": "if false {",
+  "crate": "tools/nonos-install-mac",
+  "test": "stage_edges_tests"
+ },
+ {
+  "name": "mount-after-an-unlock",
+  "file": "tools/nonos-install-mac/src/flow_stage.rs",
+  "old": "if !mac.interactive",
+  "new": "if mac.interactive",
+  "crate": "tools/nonos-install-mac",
+  "test": "stage_edges_tests"
+ },
+ {
+  "name": "other-group-written",
+  "file": "tools/nonos-install-mac/src/flow_stage.rs",
+  "old": "&& d.group.as_deref()",
+  "new": "|| d.group.as_deref()",
+  "crate": "tools/nonos-install-mac",
+  "test": "stage_edges_tests"
+ },
+ {
+  "name": "stage-made-to-run",
+  "file": "tools/nonos-install-mac/src/flow_stage.rs",
+  "old": "/boot.bin\"), object, false)",
+  "new": "/boot.bin\"), object, true)",
+  "crate": "tools/nonos-install-mac",
+  "test": "stage_edges_tests"
+ },
+ {
+  "name": "mach-o-made-to-run",
+  "file": "tools/nonos-install-mac/src/flow_stage.rs",
+  "old": "/stage1.macho\"), w, false)",
+  "new": "/stage1.macho\"), w, true)",
+  "crate": "tools/nonos-install-mac",
+  "test": "stage_edges_tests"
+ },
+ {
+  "name": "record-made-to-run",
+  "file": "tools/nonos-install-mac/src/records.rs",
+  "old": "mac.write(at, text.as_bytes(), false)",
+  "new": "mac.write(at, text.as_bytes(), true)",
+  "crate": "tools/nonos-install-mac",
+  "test": "stage_edges_tests"
+ },
+ {
+  "name": "stage-goes-on-unrecorded",
+  "file": "tools/nonos-install-mac/src/flow_stage.rs",
+  "old": "if !crate::records::save(mac, record_at, &record) {",
+  "new": "if !crate::records::save(mac, record_at, &record) && false {",
+  "crate": "tools/nonos-install-mac",
+  "test": "stage_edges_tests"
+ },
+ {
+  "name": "adopt-goes-on-unrecorded",
+  "file": "tools/nonos-install-mac/src/adopt.rs",
+  "old": "if !crate::records::save(mac, at, &r) {",
+  "new": "if !crate::records::save(mac, at, &r) && false {",
+  "crate": "tools/nonos-install-mac",
+  "test": "stage_edges_tests"
+ },
+ {
+  "name": "empty-record-uninstalled",
+  "file": "tools/nonos-install-mac/src/flow_uninstall.rs",
+  "old": "if !volumes && record.store.is_none() {",
+  "new": "if false {",
+  "crate": "tools/nonos-install-mac",
+  "test": "stage_edges_tests"
+ }
+]
