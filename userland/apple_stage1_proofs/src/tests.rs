@@ -25,6 +25,7 @@ mod fdt_write_tests;
 mod handoff_fb_tests;
 mod heap_tests;
 mod installer_blocks_tests;
+mod installer_edges_tests;
 mod installer_image_tests;
 mod installer_plist_tests;
 mod installer_trackpad_tests;

@@ -1,0 +1,58 @@
+[
+ {
+  "name": "installer-path-one-shorter",
+  "file": "tools/nonos-install-mac/src/firmware/build_manifest.rs",
+  "old": "path.len() <= 512",
+  "new": "path.len() < 512",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "installer_edges"
+ },
+ {
+  "name": "installer-path-of-any-length",
+  "file": "tools/nonos-install-mac/src/firmware/build_manifest.rs",
+  "old": "path.len() <= 512\n        && path",
+  "new": "path",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "installer_edges"
+ },
+ {
+  "name": "installer-name-one-shorter",
+  "file": "tools/nonos-install-mac/src/firmware/plist_tags.rs",
+  "old": "w.len() <= 32",
+  "new": "w.len() < 32",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "installer_edges"
+ },
+ {
+  "name": "installer-attribute-twice",
+  "file": "tools/nonos-install-mac/src/firmware/plist_tags.rs",
+  "old": "            if slot.replace(word(value)?).is_some() {\n                return Err(FORM);\n            }\n",
+  "new": "            slot.replace(word(value)?);\n",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "installer_edges"
+ },
+ {
+  "name": "installer-values-without-limit",
+  "file": "tools/nonos-install-mac/src/firmware/plist.rs",
+  "old": "self.nodes.len() == MAX_VALUES",
+  "new": "false",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "installer_edges"
+ },
+ {
+  "name": "installer-interface-of-any-kind",
+  "file": "tools/nonos-install-mac/src/firmware/trackpad.rs",
+  "old": "!matches!(i.node(), Node::Dict(_))",
+  "new": "false",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "installer_edges"
+ },
+ {
+  "name": "installer-file-one-byte-shorter",
+  "file": "tools/nonos-install-mac/src/firmware/trackpad.rs",
+  "old": "b.len() > MAX_FILE - self.bytes.len()",
+  "new": "b.len() >= MAX_FILE - self.bytes.len()",
+  "crate": "userland/apple_stage1_proofs",
+  "test": "installer_edges"
+ }
+]
