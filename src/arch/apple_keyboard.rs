@@ -35,3 +35,14 @@ pub(crate) fn apple_keyboard() -> Option<Result<(), &'static str>> {
     }
     None
 }
+
+/// Whether the machine has that keyboard and the kernel carries no driver of it.
+pub(crate) fn apple_keyboard_undriven() -> bool {
+    #[cfg(all(not(feature = "nonos-capsule-driver-apple-hid"), target_arch = "aarch64"))]
+    {
+        use crate::arch::aarch64::apple::mtp::{described, left_out};
+        left_out().is_some() || !matches!(described(), None | Some(Ok(None)))
+    }
+    #[cfg(any(feature = "nonos-capsule-driver-apple-hid", not(target_arch = "aarch64")))]
+    false
+}

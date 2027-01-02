@@ -150,6 +150,10 @@ pub(super) fn facts(now_ms: u64) -> Facts {
             Err(why) => f.keyboard.unclaimed_by = Some(why),
         }
     }
+    if crate::arch::apple_keyboard_undriven() {
+        f.keyboard.held = f.keyboard.held.saturating_add(1);
+        f.keyboard.held_why.get_or_insert("no driver here");
+    }
     // A network the boot leaves off is held for that, before any DMA posture.
     let profile = crate::boot::handoff::boot_profile().network();
     hold_network(&mut f, off(profile, crate::boot::handoff::setup().network()));
