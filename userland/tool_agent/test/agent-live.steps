@@ -83,6 +83,6 @@ type:agent --model coder-1.5b add two numbers
 key:ret
 upto:run: type yes to have the coder write|run: not started:|agent: :3600
 reply:run: type yes to have the coder write|run: not started:|agent: :yes
-upto:: shipped, sha256 |not shipped: |run: not started:|type yes to ship it as it is:7200
+upto:: shipped, sha256 |not shipped: |run: not started:|type yes to ship it as it is|which is right for :7200
 wait:5
 shot:agent
