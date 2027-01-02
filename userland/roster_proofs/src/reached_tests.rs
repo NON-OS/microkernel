@@ -36,4 +36,6 @@ fn a_core_no_ipi_reaches_is_named_and_one_left_out_is_not_asked() {
     let want = ["[AIC] cpu 3 takes no fast IPI", "[AIC] cpu 8 takes no fast IPI"];
     assert_eq!(said()[..2], want);
     assert_eq!(said()[2..], ["[AIC] 6 of 8 other cores take a fast IPI"]);
+    // Waited for, as the word it waits in is of the kernel, not of this machine.
+    until("the tick finds it", || [0x3, 0x1_0102].iter().all(|&a| served(a, 1) == 1));
 }
