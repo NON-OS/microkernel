@@ -25,6 +25,8 @@ pub trait Adapter {
 }
 
 pub struct Kind {
+    /// The name net.core looks the driver up by.
+    pub service: &'static str,
     pub run: fn(),
     pub plug: fn() -> Box<dyn Adapter>,
 }

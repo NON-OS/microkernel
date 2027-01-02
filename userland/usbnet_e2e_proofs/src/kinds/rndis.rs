@@ -17,8 +17,11 @@ const STALL: i32 = -32;
 const CONNECTED: u32 = 0x4001_000B;
 const DISCONNECTED: u32 = 0x4001_000C;
 
+const SERVICE: &str = "driver.rndis0";
+
 pub const KIND: Kind = Kind {
-    run: || nonos_usbnet::run::run(b"rndis", "driver.rndis0", rndis::bind::<XhciBus>),
+    service: SERVICE,
+    run: || nonos_usbnet::run::run(b"rndis", SERVICE, rndis::bind::<XhciBus>),
     plug: || Box::new(Rndis::default()),
 };
 

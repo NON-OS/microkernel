@@ -12,8 +12,11 @@ use crate::ax_chip::{answer, healthy, Chip, CONFIG, DEVICE};
 /// The PHY status of a gigabit link at full duplex.
 const GIGA_UP: u16 = 0xA400;
 
+const SERVICE: &str = "driver.ax88179_0";
+
 pub const KIND: Kind = Kind {
-    run: || nonos_usbnet::run::run(b"ax88179", "driver.ax88179_0", ax::bind::<XhciBus>),
+    service: SERVICE,
+    run: || nonos_usbnet::run::run(b"ax88179", SERVICE, ax::bind::<XhciBus>),
     plug: || Box::new(Asix { chip: healthy(), said: Connection::default() }),
 };
 

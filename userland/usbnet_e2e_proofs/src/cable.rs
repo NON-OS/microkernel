@@ -20,6 +20,8 @@ pub struct State {
     pub torn_in: Option<u32>,
     /// The adapter is gone by this many requests from now, whatever they are.
     pub torn_on: Option<u32>,
+    /// The state of the port: 0 while no driver has its device addressed.
+    pub held: u8,
     /// driver.xhci0 has not registered yet.
     pub no_host: bool,
     /// Control requests from now on that the adapter does not answer.

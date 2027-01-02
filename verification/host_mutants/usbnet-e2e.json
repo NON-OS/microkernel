@@ -160,5 +160,50 @@
   "test": "tests::cable",
   "args": [],
   "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "usb-nic-slot-kept-of-a-bind-cut-short",
+  "file": "userland/nonos_usbnet/src/scan/probe.rs",
+  "old": "        disable_slot(xhci, slot);\n",
+  "new": "",
+  "test": "tests::torn",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "usb-nic-ports-read-once",
+  "file": "userland/nonos_usbnet/src/run/serve.rs",
+  "old": "next_pass = Deadline::after_ms(SEARCH_POLL_MS);",
+  "new": "next_pass = Deadline::after_ms(u64::MAX);",
+  "test": "tests::boot",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "usb-nic-the-device-of-another-kept",
+  "file": "userland/nonos_usbnet/src/scan/probe.rs",
+  "old": "if !matches!(out, Probe::Ours(_)) {",
+  "new": "if matches!(out, Probe::Failed) {",
+  "test": "tests::two",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "net-core-binds-a-card-with-its-link-down",
+  "file": "userland/capsule_net_core/src/setup/discover.rs",
+  "old": "Some(true) => {",
+  "new": "Some(_) => {",
+  "test": "tests::two",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
+ },
+ {
+  "name": "net-core-stays-on-the-first-card",
+  "file": "userland/capsule_net_core/src/setup/reevaluate.rs",
+  "old": "if best == BOUND_PORT.load(Ordering::Acquire) {",
+  "new": "if BOUND_PORT.load(Ordering::Acquire) != 0 {",
+  "test": "tests::two",
+  "args": [],
+  "crate": "userland/usbnet_e2e_proofs"
  }
 ]

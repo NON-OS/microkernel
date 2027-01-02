@@ -31,12 +31,13 @@ pub mod iface;
 pub mod protocol;
 #[path = "../../capsule_net_core/src/sent.rs"]
 pub mod sent;
+pub mod setup;
 #[path = "../../capsule_net_core/src/state/mod.rs"]
 pub mod state;
 
 // What those files ask of the rest of net.core.
 mod rest;
-pub use rest::{handles, listeners, server, setup, udp_ports};
+pub use rest::{handles, listeners, server, udp_ports};
 
 // The adapters as the proofs of each driver model them.
 #[cfg(test)]
@@ -61,13 +62,21 @@ pub mod spec;
 #[cfg(test)]
 pub mod cable;
 #[cfg(test)]
+pub mod client;
+#[cfg(test)]
+pub mod desk;
+#[cfg(test)]
 pub mod driver;
 #[cfg(test)]
 pub mod host;
 #[cfg(test)]
 pub mod host_ops;
 #[cfg(test)]
+pub mod inbox;
+#[cfg(test)]
 pub mod kinds;
+#[cfg(test)]
+pub mod port;
 #[cfg(test)]
 pub mod router;
 #[cfg(test)]

@@ -9,8 +9,11 @@ use super::{Adapter, Connection, Kind};
 use crate::ncm;
 use crate::ncm_device::Dev;
 
+const SERVICE: &str = "driver.cdc_ncm0";
+
 pub const KIND: Kind = Kind {
-    run: || nonos_usbnet::run::run(b"cdc-ncm", "driver.cdc_ncm0", ncm::bind::<XhciBus>),
+    service: SERVICE,
+    run: || nonos_usbnet::run::run(b"cdc-ncm", SERVICE, ncm::bind::<XhciBus>),
     plug: || Box::new(Ncm { bus: Dev::ncm(0).bus(), said: Connection::default(), blocks: 0 }),
 };
 

@@ -13,8 +13,11 @@ use crate::rtl;
 /// Gigabit, full duplex, link up.
 const GIGA_UP: u32 = 0x10 | 0x02 | 0x01;
 
+const SERVICE: &str = "driver.rtl8153_0";
+
 pub const KIND: Kind = Kind {
-    run: || nonos_usbnet::run::run(b"rtl8153", "driver.rtl8153_0", rtl::bind::<XhciBus>),
+    service: SERVICE,
+    run: || nonos_usbnet::run::run(b"rtl8153", SERVICE, rtl::bind::<XhciBus>),
     plug: || Box::new(Realtek(plug(0x6010))),
 };
 

@@ -9,8 +9,11 @@ use nonos_usbnet::xhci::XhciBus;
 use super::{Adapter, Connection, Kind};
 use crate::ecm;
 
+const SERVICE: &str = "driver.cdc_ecm0";
+
 pub const KIND: Kind = Kind {
-    run: || nonos_usbnet::run::run(b"cdc-ecm", "driver.cdc_ecm0", ecm::bind::<XhciBus>),
+    service: SERVICE,
+    run: || nonos_usbnet::run::run(b"cdc-ecm", SERVICE, ecm::bind::<XhciBus>),
     plug: || Box::new(Ecm(Connection::default())),
 };
 

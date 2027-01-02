@@ -8,12 +8,13 @@ One thread runs the driver in its shipped loop. The other runs the shipped poll 
 
 | Path | Holds |
 |---|---|
-| `src/driver.rs` | the thread of the driver, handed one request at a time |
-| `src/host.rs`, `src/host_ops.rs` | driver.xhci0 with one root port, and its errors for an adapter that is gone |
+| `src/driver.rs`, `src/inbox.rs` | the thread of the driver, handed one request at a time |
+| `src/host.rs`, `src/port.rs`, `src/host_ops.rs` | driver.xhci0 with its root ports, and its errors for an adapter that is gone or held by another driver |
 | `src/kinds/` | RTL8153, AX88179, CDC-NCM, CDC-ECM and RNDIS: the register models and descriptors of their own proof crates, with the framing of each device |
 | `src/router.rs`, `src/router_dhcp.rs` | the far end of the cable: ARP, a DHCP server with one address, an echo port |
-| `src/world.rs` | net.core bound to the driver, a step of the clock at a time |
-| `src/rest.rs` | stand-ins for the client tables and the card choice of net.core |
+| `src/world.rs`, `src/client.rs` | net.core bound to the driver, a step of the clock at a time, and a UDP client on it |
+| `src/desk.rs` | several adapters on one controller, a driver for each kind, net.core choosing by its shipped sweep |
+| `src/rest.rs` | stand-ins for the client tables of net.core |
 
 ## What it proves
 
@@ -28,6 +29,7 @@ Each for every adapter.
 | `src/tests/bind.rs` | a bind that fails once is tried again; an adapter put in late is found |
 | `src/tests/boot.rs` | an adapter in its port since before boot leases, also when driver.xhci0 comes up two minutes later or the cable goes in two minutes later |
 | `src/tests/torn.rs` | an adapter torn out while receiving is given back, its one slot once, and leases again; torn out at any request of its bind it leaves no slot behind and leases when put back |
+| `src/tests/two.rs` | with two adapters of different kinds each driver takes its own, the preferred one carries the lease, and the other takes over when it or its cable is pulled; of two alike the second carries on when the first goes |
 
 The mutants are in `verification/host_mutants/usbnet-e2e.json`.
 
