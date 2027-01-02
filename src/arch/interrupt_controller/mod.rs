@@ -52,4 +52,4 @@ pub(crate) use ipi_dispatch::install_gates as install_ipi_gates;
 pub(crate) use ipi_dispatch::register_ipi_handlers;
 pub use kind::Ipi;
 pub(crate) use local_id::local_id;
-pub(crate) use nmi::{nmi_one, nmi_others};
+pub(crate) use nmi::{nmi_one, nmi_others, HAS_NMI};

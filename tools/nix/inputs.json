@@ -17093,6 +17093,7 @@
   "include": [
    ".cargo",
    "src/arch/aarch64",
+   "src/arch/interrupt_controller/nmi.rs",
    "src/arch/x86_64/acpi/parser/other/hmat_decode.rs",
    "src/arch/x86_64/acpi/parser/other/hmat_entry.rs",
    "src/arch/x86_64/acpi/parser/other/hmat_query.rs",
@@ -17107,6 +17108,8 @@
    "src/memory/paging/manager/pending_flush_install.rs",
    "src/memory/paging/manager/shootdown/flush.rs",
    "src/memory/paging/manager/shootdown/handle.rs",
+   "src/memory/paging/manager/shootdown/owing.rs",
+   "src/memory/paging/manager/shootdown/slow.rs",
    "src/memory/paging/manager/tlb_scope.rs",
    "userland/shootdown_proofs"
   ],

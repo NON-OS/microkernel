@@ -1,0 +1,42 @@
+[
+ {
+  "name": "tlb-owing-names-answered",
+  "file": "src/memory/paging/manager/shootdown/owing.rs",
+  "old": ".load(Ordering::Acquire) != 0)",
+  "new": ".load(Ordering::Acquire) < 2)",
+  "test": "owing_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-owing-names-offline",
+  "file": "src/memory/paging/manager/shootdown/owing.rs",
+  "old": "crate::smp::cpu_is_online(cpu)\n            && ",
+  "new": "",
+  "test": "owing_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-owing-none-unsaid",
+  "file": "src/memory/paging/manager/shootdown/owing.rs",
+  "old": "line.str(b\"none\");",
+  "new": "",
+  "test": "owing_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-owing-asker-unsaid",
+  "file": "src/memory/paging/manager/shootdown/slow.rs",
+  "old": "        line.str(b\" asked by cpu=\").dec(crate::smp::cpu_id() as u64);\n",
+  "new": "",
+  "test": "owing_tests",
+  "crate": "userland/shootdown_proofs"
+ },
+ {
+  "name": "tlb-owing-timeout-unsaid",
+  "file": "src/memory/paging/manager/shootdown/slow.rs",
+  "old": "        super::owing::say(&mut line);\n    }\n",
+  "new": "    }\n",
+  "test": "owing_tests",
+  "crate": "userland/shootdown_proofs"
+ }
+]

@@ -41,28 +41,8 @@ pub(super) fn warn_slow() {
     // Which CPUs still owe it, read from their marks after the NMI went: a
     // CPU named here and as the holder of a lock another CPU waits on is
     // one masked in a long hold, not a lost interrupt.
-    line.str(b" owing cpu=");
-    let mut first = true;
-    for cpu in owing() {
-        if !first {
-            line.str(b",");
-        }
-        first = false;
-        line.dec(cpu as u64);
-    }
-    if first {
-        line.str(b"none");
-    }
+    super::owing::say(&mut line);
     line.end();
-}
-
-/// The online CPUs whose mark says they owe the round in flight.
-fn owing() -> impl Iterator<Item = usize> {
-    (0..crate::smp::MAX_CPUS).filter(|&cpu| {
-        crate::smp::cpu_is_online(cpu)
-            && crate::smp::percpu::get(cpu)
-                .is_some_and(|d| d.tlb_flush_pending.load(Ordering::Acquire) != 0)
-    })
 }
 
 /// Past `SHOOTDOWN_TIMEOUT_MS` with `outstanding` acks still owed.
@@ -70,6 +50,12 @@ pub(super) fn fail_timed_out(outstanding: u32) -> ! {
     let mut line = crate::sys::serial::Line::new();
     line.str(b"[FATAL] TLB shootdown timeout outstanding=").dec(outstanding as u64);
     line.str(b" ms=").dec(SHOOTDOWN_TIMEOUT_MS);
+    // Where no NMI gets an answer out of a masked CPU, this is how such a CPU
+    // is found: the line names it and the one that waited.
+    if !crate::arch::interrupt_controller::HAS_NMI {
+        line.str(b" asked by cpu=").dec(crate::smp::cpu_id() as u64);
+        super::owing::say(&mut line);
+    }
     line.end();
     report_stuck();
     // The panic path stops the other CPUs, then wipes and powers off.

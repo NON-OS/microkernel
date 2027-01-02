@@ -18,6 +18,9 @@
 //! command; on the other backends nothing is sent and the callers fall back
 //! to the vector.
 
+/// Whether an NMI can be raised on another cpu here at all.
+pub(crate) const HAS_NMI: bool = cfg!(target_arch = "x86_64");
+
 /// Raise an NMI on the cpu at `apic_id`. `false` means nothing was sent.
 #[cfg(target_arch = "x86_64")]
 pub(crate) fn nmi_one(apic_id: u32) -> bool {

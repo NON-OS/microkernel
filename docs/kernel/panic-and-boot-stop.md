@@ -105,7 +105,7 @@ When the kernel heap cannot satisfy an allocation, `alloc_error_handler` calls `
 
 ## TLB shootdown timeout
 
-When a CPU changes a page table and another CPU has not acknowledged the flush after `SHOOTDOWN_TIMEOUT_MS`, `fail_timed_out` prints `[FATAL] TLB shootdown timeout outstanding=n ms=2000`, reports where each CPU last was, and leaves through `fatal`, which stops the other CPUs, wipes and powers off ([`src/memory/paging/manager/shootdown/slow.rs:52-53`](../../src/memory/paging/manager/shootdown/slow.rs#L52-L53 "fatal")). A stale translation could reach memory that was freed, so the kernel does not continue. See [scheduler and SMP](scheduler-and-smp.md).
+When a CPU changes a page table and another CPU has not acknowledged the flush after `SHOOTDOWN_TIMEOUT_MS`, `fail_timed_out` prints `[FATAL] TLB shootdown timeout outstanding=n ms=2000`, which on a machine without an NMI, as aarch64, also names the CPU that asked and those that have not answered, `asked by cpu=0 owing cpu=3` ([`src/memory/paging/manager/shootdown/owing.rs:24`](../../src/memory/paging/manager/shootdown/owing.rs#L24 "say")), reports where each CPU last was, and leaves through `fatal`, which stops the other CPUs, wipes and powers off ([`src/memory/paging/manager/shootdown/slow.rs:61-62`](../../src/memory/paging/manager/shootdown/slow.rs#L61-L62 "fatal")). A stale translation could reach memory that was freed, so the kernel does not continue. See [scheduler and SMP](scheduler-and-smp.md).
 
 ## See also
 

@@ -39,6 +39,7 @@ mod eligible;
 mod flush;
 mod handle;
 mod nudge;
+mod owing;
 #[cfg(feature = "nonos-smp-shootdown-proof")]
 mod proof;
 mod report;

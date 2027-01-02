@@ -30,6 +30,9 @@ Three properties are checked in every reachable state:
   that will answer it, so the wait ends.
 - No AP can park while it holds a lock taken in `bring_up`.
 
+`src/tests/owing_tests.rs` runs the kernel file that names the CPUs a slow or
+timed-out round waits for: those that are online and marked, and no other.
+
 ## A fault that came too early
 
 `src/tests/early_walk_tests.rs` runs the aarch64 files
@@ -119,4 +122,4 @@ cargo test --release
 cargo clippy --release --tests -- -D warnings
 ```
 
-48 tests, about a minute on one core, most of it the five-CPU search.
+50 tests, about a minute on one core, most of it the five-CPU search.
