@@ -79,6 +79,8 @@ pub struct State {
     pub hold: crate::wallet::send::hold::Hold,
     /// The screen and the press that hold is of (`event::hold_sign`).
     pub holding: Option<(crate::wallet::arm::moves::Shown, crate::wallet::screen::hits::Press)>,
+    /// Why the last hold signed nothing (`event::hold_why`).
+    pub unsigned: Option<crate::wallet::event::hold_why::Why>,
     /// The keyboard focus over the controls on show (`focus`).
     pub focus: super::focus::Focus,
     /// The encrypted backup being made (backup/).

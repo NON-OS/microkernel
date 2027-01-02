@@ -26,6 +26,7 @@ pub fn new_state() -> State {
         agree: super::agree::Agree::default(),
         hold: crate::wallet::send::hold::Hold::default(),
         holding: None,
+        unsigned: None,
         scroll: 0,
         failure: None,
         status: b"keyring pending",

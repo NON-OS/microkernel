@@ -33,6 +33,7 @@ pub(super) fn go(state: &mut State, view: u8) -> EventOutcome {
     state.view = view;
     state.scroll = 0;
     state.failure = None;
+    state.unsigned = None;
     state.history.asked = false;
     EventOutcome::Repaint
 }

@@ -24,6 +24,7 @@ mod etna_scroll;
 mod focus_key;
 pub(crate) mod hex_digit;
 pub mod hold_sign;
+pub mod hold_why;
 pub mod locking;
 mod on_event;
 mod on_key;

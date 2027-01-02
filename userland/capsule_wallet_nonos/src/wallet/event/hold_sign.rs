@@ -21,6 +21,7 @@
 
 use nonos_app_skeleton::EventOutcome;
 
+use super::hold_why::Why;
 use crate::wallet::arm::covers::covers;
 use crate::wallet::arm::moves::{moves, Shown};
 use crate::wallet::arm::on_show::{enter, on_show};
@@ -73,13 +74,18 @@ pub fn begin_at(
     let press = press.unwrap_or_else(|| enter(state, shown));
     let held_back = crate::wallet::arm::gate::held_back(state, shown, focused, now);
     if let Some(why) = held_back.or_else(|| barred(state, shown).then_some(NOT_NOW)) {
+        let early = held_back.is_some() && !crate::wallet::screen::side::pinned::waits();
+        let said = if early { Why::Early } else { super::hold_why::barred(state) };
         state.status = why;
+        state.unsigned = Some(said);
         return Some(EventOutcome::Repaint);
     }
     /* Only what the last paint drew as a button that works. */
     if !hits::placed(press) {
-        return Some(EventOutcome::Idle);
+        state.unsigned = Some(Why::Undrawn);
+        return Some(EventOutcome::Repaint);
     }
+    state.unsigned = None;
     state.holding = Some((shown, press));
     state.hold = state.hold.press(now, covers(state, shown, press));
     Some(EventOutcome::Repaint)
@@ -92,6 +98,7 @@ pub fn release(state: &mut State) -> EventOutcome {
     }
     state.hold = state.hold.release();
     state.status = LET_GO;
+    state.unsigned = Some(Why::LetGo);
     EventOutcome::Repaint
 }
 
@@ -108,11 +115,25 @@ pub fn tick_at(state: &mut State, focused: bool, now: u64) -> bool {
     state.hold = hold;
     if !hold.holding() {
         state.holding = None;
+        state.unsigned = (step != Step::Sign).then(|| ended(state, shown, press, focused));
     }
     if step == Step::Sign {
         let _ = super::etna_click::act(state, press);
     }
     true
+}
+
+/// Why the hold of `press` on `shown` ended under the hand.
+fn ended(state: &State, shown: Shown, press: Press, focused: bool) -> Why {
+    if !focused {
+        Why::Focus
+    } else if barred(state, shown) {
+        super::hold_why::barred(state)
+    } else if hits::placed(press) {
+        Why::Changed
+    } else {
+        Why::Undrawn
+    }
 }
 
 /// How far the hold of `press` is, in thousandths; None when it is not held.

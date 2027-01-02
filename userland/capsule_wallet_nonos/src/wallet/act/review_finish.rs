@@ -61,6 +61,7 @@ pub(super) fn finish(state: &mut State, plan: Plan, ended: Ended) {
         Err(why) => return refuse(state, core::str::from_utf8(why).unwrap_or(NO_ANSWER)),
     };
     let (chain, to) = (plan.chain_id, plan.to);
+    state.unsigned = None;
     let draft = super::review_gate::gated(chain, &to, &resp, keccak, || {
         crate::wallet::send::finish(state, plan, field(ID_GAS), own)
     });

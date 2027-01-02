@@ -23,6 +23,7 @@ use wallet_screen_proofs::wallet::arm::look::Arm;
 use wallet_screen_proofs::wallet::arm::on_show::on_show;
 use wallet_screen_proofs::wallet::chain;
 use wallet_screen_proofs::wallet::event::hold_sign::{begin_at, release, tick_at};
+use wallet_screen_proofs::wallet::event::hold_why::{unsigned, Why};
 use wallet_screen_proofs::wallet::event::on_event;
 use wallet_screen_proofs::wallet::order::guard::poll::now;
 use wallet_screen_proofs::wallet::order::terms::arming::{Guard, ARM_MS};
@@ -79,20 +80,26 @@ fn holds(case: &Case) {
         let mut s = up(case);
         begin_at(&mut s, press, false, t).expect("a press that signs");
         assert!(s.holding.is_none() && s.status.starts_with(b"held back"), "{name}: no focus");
+        assert_eq!(s.unsigned, Some(Why::Early), "{name}");
         /* Let go early. */
         begin_at(&mut s, press, true, t).expect("a press that signs");
         assert!(s.holding.is_some() && !acted(&s), "{name}: a press only begins it");
+        assert_eq!(s.unsigned, None, "{name}: a hold begun has nothing to say");
         assert!(tick_at(&mut s, true, t + HOLD_MS - 1) && s.holding.is_some(), "{name}");
         release(&mut s);
         assert!(!tick_at(&mut s, true, t + HOLD_MS) && !acted(&s), "{name}: let go");
+        assert_eq!(s.unsigned, Some(Why::LetGo), "{name}");
+        assert!(unsigned(&s).is_some() || on_show(&s).is_some_and(|w| !w.review()), "{name}");
         /* Focus lost under it. */
         begin_at(&mut s, press, true, t);
         tick_at(&mut s, false, t + HOLD_MS);
         assert!(s.holding.is_none() && !acted(&s), "{name}: focus lost");
+        assert_eq!(s.unsigned, Some(Why::Focus), "{name}");
         /* Held to the end. */
         begin_at(&mut s, press, true, t);
         tick_at(&mut s, true, t + HOLD_MS);
         assert!(s.holding.is_none(), "{name}: one hold signs once");
+        assert_eq!(s.unsigned, None, "{name}: signed");
         /* Buy asks the window manager for focus once more, and none answers. */
         assert!(acted(&s) || name == "purchase", "{name}: held, it signs");
     }
@@ -102,6 +109,7 @@ fn holds(case: &Case) {
         change(&mut s);
         tick_at(&mut s, true, t + HOLD_MS);
         assert!(s.holding.is_none() && !acted(&s), "{name}: change {i} under the hold");
+        assert!(s.unsigned.is_some(), "{name}: change {i} says why");
     }
 }
 
@@ -115,6 +123,17 @@ fn stopped_under(change: fn(State) -> State) {
     assert!(s.holding.is_none() && !acted(&s));
 }
 
+/// A hold that signed nothing says so on the review itself.
+fn said_on_the_review(case: &Case) {
+    let mut s = up(case);
+    if !on_show(&s).is_some_and(|w| w.review()) {
+        return;
+    }
+    let before = draw(&s, 720, USUAL);
+    s.unsigned = Some(Why::LetGo);
+    assert!(draw(&s, 720, USUAL).px != before.px, "{}: nothing said", case.name);
+}
+
 pub fn every_review_is_held() {
     stopped_under(crate::side_states::no_route);
     stopped_under(crate::side_states::split);
@@ -125,6 +144,7 @@ pub fn every_review_is_held() {
 
     for case in &cases() {
         holds(case);
+        said_on_the_review(case);
     }
     chain::pick(false);
 }
