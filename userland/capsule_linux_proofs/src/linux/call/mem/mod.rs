@@ -16,10 +16,21 @@
 
 //! mmap, mprotect, mremap and munmap: what each refuses from its arguments;
 //! the NUMA policy a guest is told; and the address space a guest gave
-//! back, offered again and forgotten when the process ends.
+//! back, offered again and forgotten when the process ends; and where a
+//! mapping goes.
 
 #[path = "../../../../../capsule_linux/src/linux/call/mem/map_args/mod.rs"]
 pub mod map_args;
+#[path = "../../../../../capsule_linux/src/linux/call/mem/map_free.rs"]
+pub mod map_free;
+#[path = "../../../../../capsule_linux/src/linux/call/mem/map_place.rs"]
+pub mod map_place;
+#[cfg(test)]
+mod map_place_tests;
+#[path = "../../../../../capsule_linux/src/linux/call/mem/map_req.rs"]
+pub mod map_req;
+#[path = "../../../../../capsule_linux/src/linux/call/mem/map_reuse.rs"]
+pub mod map_reuse;
 #[path = "../../../../../capsule_linux/src/linux/call/mem/map_reuse_table.rs"]
 pub mod map_reuse_table;
 #[cfg(test)]

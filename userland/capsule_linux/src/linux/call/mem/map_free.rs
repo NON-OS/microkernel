@@ -17,10 +17,10 @@
 //! Where the mapping cursor finds room.
 
 use crate::linux::abi::errno;
-use crate::linux::guest::{page_up, span_within, Guest, MMAP_LIMIT};
+use crate::linux::guest::{page_up, span_within, window_met, Guest, MMAP_LIMIT};
 
 /// The first span of `len` at or above the mapping cursor that meets
-/// nothing the guest holds.
+/// nothing the guest holds and no device window.
 pub fn free_span(guest: &Guest, len: u64) -> Result<(u64, u64), i64> {
     let mut at = guest.mmap_next;
     loop {
@@ -31,6 +31,7 @@ pub fn free_span(guest: &Guest, len: u64) -> Result<(u64, u64), i64> {
             .iter()
             .filter(|r| r.at < end && start < r.at.saturating_add(r.len))
             .map(|r| r.at.saturating_add(r.len))
+            .chain(window_met(start, span))
             .max();
         match past {
             None => return Ok((start, span)),

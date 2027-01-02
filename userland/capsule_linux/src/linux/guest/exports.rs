@@ -32,3 +32,4 @@ pub use super::memfd_spans::MemfdSpan;
 pub use super::region::{peer_prot, Region};
 pub use super::timer::Timer;
 pub use super::watch::{Watch, EPOLLET, EPOLLONESHOT};
+pub use super::windows::window_met;

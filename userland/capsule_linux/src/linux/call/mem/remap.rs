@@ -19,7 +19,7 @@
 //! The arguments are checked in `remap_args`, which the host proofs hold.
 
 use crate::linux::abi::errno;
-use crate::linux::guest::{span_within, Guest, USER_MAX};
+use crate::linux::guest::{span_within, window_met, Guest, USER_MAX};
 
 use super::remap_args::{end_of, remap_args, MREMAP_MAYMOVE};
 
@@ -59,6 +59,7 @@ pub fn mremap(guest: &mut Guest, old: u64, old_len: u64, new_len: u64, flags: u6
     let grow = new_len - old_len;
     /* The grown part is the same mapping: its protection, its backing. */
     if !guest.overlaps(old_end, grow)
+        && window_met(old_end, grow).is_none()
         && span_within(old_end, grow, USER_MAX).is_some()
         && guest.map_like(old_end, grow, &r) >= 0
     {

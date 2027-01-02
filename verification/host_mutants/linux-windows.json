@@ -1,0 +1,42 @@
+[
+ {
+  "name": "a-hint-in-a-window-is-taken",
+  "file": "userland/capsule_linux/src/linux/call/mem/map_place.rs",
+  "old": " && window_met(got.0, got.1).is_none() {",
+  "new": " {",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "map_place_tests"
+ },
+ {
+  "name": "an-exact-address-in-a-window-is-taken",
+  "file": "userland/capsule_linux/src/linux/call/mem/map_place.rs",
+  "old": "if window_met(at, span).is_some() {",
+  "new": "if false {",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "map_place_tests"
+ },
+ {
+  "name": "the-cursor-walks-into-a-window",
+  "file": "userland/capsule_linux/src/linux/call/mem/map_free.rs",
+  "old": "            .chain(window_met(start, span))\n",
+  "new": "",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "map_place_tests"
+ },
+ {
+  "name": "a-freed-window-is-offered",
+  "file": "userland/capsule_linux/src/linux/call/mem/map_reuse.rs",
+  "old": " || window_met(at, span).is_some();",
+  "new": ";",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "map_place_tests"
+ },
+ {
+  "name": "the-first-window-met-is-the-answer",
+  "file": "userland/capsule_linux/src/linux/guest/windows.rs",
+  "old": ".iter().rev().find(",
+  "new": ".iter().find(",
+  "crate": "userland/capsule_linux_proofs",
+  "test": "map_place_tests"
+ }
+]

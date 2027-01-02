@@ -24,7 +24,7 @@
 use core::cell::RefCell;
 
 use super::map_reuse_table::Table;
-use crate::linux::guest::{page_up, Guest, MMAP_BASE, MMAP_LIMIT};
+use crate::linux::guest::{page_up, window_met, Guest, MMAP_BASE, MMAP_LIMIT};
 
 struct Freed(RefCell<Table>);
 // SAFETY: the serve loop is the only thread that answers a guest's calls.
@@ -41,9 +41,10 @@ pub fn freed(pid: u32, at: u64, len: u64) {
 }
 
 /// A freed span for a mapping of `len`, newest first, that nothing the guest
-/// holds meets now; what is left of it after the mapping stays offered.
+/// holds meets now and no device window does; what is left of it after the mapping stays offered.
 pub fn take(guest: &Guest, len: u64) -> Option<(u64, u64)> {
-    FREED.0.borrow_mut().take(guest.pid, page_up(len), |at, span| guest.overlaps(at, span))
+    let met = |at, span| guest.overlaps(at, span) || window_met(at, span).is_some();
+    FREED.0.borrow_mut().take(guest.pid, page_up(len), met)
 }
 
 /// Process `pid` has ended. Its spans were kept for as long as it lived and

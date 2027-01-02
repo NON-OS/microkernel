@@ -56,6 +56,8 @@ pub mod mem_code;
 pub mod memory;
 #[path = "../../../../capsule_linux/src/linux/guest/region_cut.rs"]
 pub mod region_cut;
+#[path = "../../../../capsule_linux/src/linux/guest/region_find.rs"]
+mod region_find;
 #[path = "../../../../capsule_linux/src/linux/guest/sigalt/mod.rs"]
 pub mod sigalt;
 #[path = "../../../../capsule_linux/src/linux/guest/sigrestart.rs"]
@@ -70,6 +72,8 @@ mod threads;
 pub mod timer;
 #[path = "../../../../capsule_linux/src/linux/guest/watch.rs"]
 pub mod watch;
+#[path = "../../../../capsule_linux/src/linux/guest/windows.rs"]
+pub mod windows;
 
 pub use blocked::Blocked;
 pub use fd_kind::Kind;
@@ -82,6 +86,7 @@ pub use mem::{
     at_offset, maps_full, page_down, page_len, page_up, span_within, MAX_MAPS, MAX_SPAN, PAGE,
 };
 pub use watch::{EPOLLET, EPOLLONESHOT};
+pub use windows::window_met;
 
 #[cfg(test)]
 mod links_box_tests;

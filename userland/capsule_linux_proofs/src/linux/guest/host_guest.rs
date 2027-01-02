@@ -69,6 +69,11 @@ pub struct Guest {
     pub futex_until: Vec<(u64, u32)>,
     /// Calls waiting on descriptors, which the end of a thread drops.
     pub blocked: Vec<Blocked>,
+    pub pid: u32,
+    /// The spans the guest holds, for where the next mapping goes.
+    pub regions: Vec<super::Region>,
+    /// The mapping cursor.
+    pub mmap_next: u64,
 }
 
 impl Guest {
@@ -90,6 +95,11 @@ impl Guest {
             }
             None => -crate::linux::abi::errno::EFAULT,
         }
+    }
+
+    /// Where a mapping goes is decided before anything is unmapped.
+    pub fn unmap(&mut self, _at: u64, _len: u64) -> i64 {
+        0
     }
 
     /// guest/sigwake.rs `rearm` marks a woken thread for a tick stop when

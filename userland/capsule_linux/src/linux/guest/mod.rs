@@ -79,5 +79,6 @@ pub mod slots;
 mod threads;
 mod timer;
 mod watch;
+mod windows;
 
 pub use exports::*;

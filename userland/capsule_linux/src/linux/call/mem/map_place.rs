@@ -19,10 +19,11 @@
 //! MAP_FIXED is set beside it; any other address is a hint taken only when
 //! nothing is there. Otherwise the mapping cursor chooses, skipping every
 //! span the guest already holds, since a new mapping laid over an old one
-//! would hand back the old pages.
+//! would hand back the old pages. None of them goes into a device window:
+//! a hint there is passed over, and an exact address is out of memory.
 
 use crate::linux::abi::errno;
-use crate::linux::guest::{span_within, Guest, USER_MAX};
+use crate::linux::guest::{span_within, window_met, Guest, USER_MAX};
 
 use super::map_args::{exact, hint, MAP_FIXED_NOREPLACE};
 use super::map_req::MapReq;
@@ -39,13 +40,16 @@ pub fn place(guest: &Guest, req: &MapReq) -> Result<Place, i64> {
     let exactly = |(at, span)| Place { at, span, from_cursor: false };
     if exact(req.flags) {
         let (at, span) = span_within(req.addr, req.len, USER_MAX).ok_or(errno::ENOMEM)?;
+        if window_met(at, span).is_some() {
+            return Err(errno::ENOMEM);
+        }
         if req.flags & MAP_FIXED_NOREPLACE != 0 && guest.overlaps(at, span) {
             return Err(errno::EEXIST);
         }
         return Ok(exactly((at, span)));
     }
     if let Some(got) = hint(req.addr).and_then(|at| span_within(at, req.len, USER_MAX)) {
-        if !guest.overlaps(got.0, got.1) {
+        if !guest.overlaps(got.0, got.1) && window_met(got.0, got.1).is_none() {
             return Ok(exactly(got));
         }
     }
