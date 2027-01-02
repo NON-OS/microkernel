@@ -334,6 +334,8 @@ def inputs(root, folder, pys):
                     prefixes.add(lit)
                 elif "/" in lit and (root / lit).is_dir():
                     prefixes.add(lit + "/")
+                elif "/" in lit and not (root / lit).exists():
+                    prefixes |= {lit, lit + "/"}  # gone: a suite that reads it fails
         for name in IMPORT.findall(text):
             if (root / "tools" / name / "__init__.py").is_file():
                 prefixes.add(f"tools/{name}/")
@@ -424,9 +426,10 @@ def script_inputs(root, script, args=()):
         for rel in SH_AFTER_VAR.findall(text):
             named += [d / rel for d in [f.parent, *f.parent.parents] if d.is_relative_to(root)]
         for p in (q.resolve() for q in named):
-            if p == root or not p.is_relative_to(root) or not p.exists():
+            if p == root or not p.is_relative_to(root):
                 continue
-            prefixes.add(p.relative_to(root).as_posix() + ("/" if p.is_dir() else ""))
+            rel = p.relative_to(root).as_posix()
+            prefixes |= {rel + "/"} if p.is_dir() else {rel} if p.exists() else {rel, rel + "/"}
         for run in SH_RUNS.findall(text):
             rel = re.sub(r"^\$\{?\w+\}?/", "", run)
             here = [f.parent, *f.parent.parents] if run.startswith("$") else [root]
@@ -586,7 +589,8 @@ def walk_self_test():
 
 def input_self_test():
     """A changed file selects the suite that names it, globs for it, imports
-    the package holding it or holds it, and not a suite that reads none."""
+    the package holding it or holds it, also when it is gone, and not a suite
+    that reads none."""
     root = Path(tempfile.mkdtemp())
     for f, text in (("Cargo.toml", ""), ("tools/pk/__init__.py", ""), ("tools/pk/core.py", ""),
                     ("userland/app/x.rs", ""), ("tools/a/__init__.py", ""),
@@ -594,12 +598,13 @@ def input_self_test():
                     ("tools/b/test_b.py", "f'userland/{d}/x.rs'"), ("tools/c/__init__.py", ""),
                     ("tools/c/test_c.py", "from tools.pk import core"), ("nonos-ci/plain.py", "'userland/app'"),
                     ("nonos-ci/test_plain.py", "import plain"), ("nonos-ci/test_other.py", "pass"),
-                    ("tools/d/__init__.py", ""), ("tools/d/test_d.py", "pass")):
+                    ("tools/d/__init__.py", ""), ("tools/d/test_d.py", "pass"),
+                    ("tools/e/__init__.py", ""), ("tools/e/test_e.py", "ROOT / 'tools/gone/old.py'")):
         (root / f).parent.mkdir(parents=True, exist_ok=True)
         (root / f).write_text(text)
     cases = [(["Cargo.toml"], [("tools/a", None)]), (["userland/app/x.rs"], [("nonos-ci", "test_plain.py"), ("tools/b", None)]),
              (["tools/pk/core.py"], [("tools/c", None)]), (["tools/d/test_d.py"], [("tools/d", None)]),
-             (["docs/x.md"], [])]
+             (["docs/x.md"], []), (["tools/gone/old.py"], [("tools/e", None)])]
     return all(changed_suites(root, files) == want for files, want in cases)
 
 
@@ -611,7 +616,7 @@ def static_check_self_test():
     for f, text in (("nonos-ci/run-static-checks.sh",
                      'if out="$(bash u/t/test/check-x.sh 2>&1)"; then :; fi\n'
                      "bash nonos-ci/check-y.sh src/a\nbash nonos-ci/check-z.sh \"${base}\"\n"),
-                    ("u/t/test/check-x.sh", 'HERE="$(cd "$(dirname "$0")/.." && pwd)"\nbash "$HERE/run.sh" x\n'),
+                    ("u/t/test/check-x.sh", 'HERE="$(cd "$(dirname "$0")/.." && pwd)"\nbash "$HERE/run.sh" x\n. "$HERE/gone.sh"\n'),
                     ("u/t/run.sh", "exec python3 -m tools.pk \"$@\"\n"), ("u/t/other.sh", ""),
                     ("tools/pk/__init__.py", ""), ("tools/pk/a.py", ""), ("nonos-ci/check-y.sh", "ls \"$1\"\n"),
                     ("nonos-ci/check-z.sh", ""), ("src/a/x.rs", ""), ("src/b.rs", "")):
@@ -621,6 +626,7 @@ def static_check_self_test():
     picked = lambda f: sorted(c for c, a in checks.items() if touches(script_inputs(root, c, a), [f]))
     return (sorted(checks) == ["nonos-ci/check-y.sh", "u/t/test/check-x.sh"] and checks["nonos-ci/check-y.sh"] == ["src/a"]
             and picked("tools/pk/a.py") == ["u/t/test/check-x.sh"] and picked("u/t/run.sh") == ["u/t/test/check-x.sh"]
+            and picked("u/t/gone.sh") == ["u/t/test/check-x.sh"]
             and picked("src/a/x.rs") == ["nonos-ci/check-y.sh"] and picked("u/t/other.sh") == [] and picked("src/b.rs") == [])
 
 
