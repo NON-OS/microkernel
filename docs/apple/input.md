@@ -52,4 +52,5 @@ Not yet shown:
 - [From the ADT to the HID capsule](input-path.md)
 - [Bringing MTP up, its packets, events and the start](input-mtp.md)
 - [What MTP asks of the host](input-mtp-asks.md)
+- [When the built-in keyboard does not come up](input-codes.md)
 - [Bringing the trackpad up](input-pad.md)

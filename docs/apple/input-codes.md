@@ -1,0 +1,37 @@
+# When the built-in keyboard does not come up
+
+On an Apple Mac the keyboard row of the boot census is up, or missing with one
+sentence and a K code ([`mtp_state_words.rs:26`](../../src/arch/aarch64/apple/mtp_state_words.rs#L26 "words")). It is in the boot log as a `[CENSUS]`
+line ([`run.rs:82`](../../src/hardware/boot_census/run.rs#L82 "say")) and in About, under System, Devices. Without a keyboard and a trackpad
+neither can be opened: note the code while the log is on the screen. The USB-C
+ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard helps.
+
+| Code | What it means | Next step |
+|---|---|---|
+| K0 | MTP, the coprocessor of the keyboard, is not started yet | wait, then report |
+| K1, K2, K3 | started; said hello; named its endpoints | 2 seconds later it is up, or K27 to K33 |
+| K4, K5 | it runs, and has not named the keyboard, or not all of it | restart, then report |
+| K7 | the keyboard is asked for, no answer yet | wait a second: it is up or K8 |
+| K8 | MTP refused the keyboard or did not answer | restart, then report |
+| K20 | the kernel could not read MTP in the device tree | install stage and kernel of one build |
+| K21 | the first stage did not hand over the window that starts MTP | as K20: the stage is older |
+| K22 | the kernel has no IOMMU domain for MTP | report with the `[DART]` lines |
+| K23 | the DART of MTP is not in service, or refused the stream | report with the `[DART]` lines |
+| K24 | the addresses of the DART hold no whole page | report with the `[MTP]` lines |
+| K25 | a register window is smaller than the driver needs | as K20 |
+| K26 | the registers of MTP read as nothing there | shut down, start, then report |
+| K27, K28, K29 | MTP fell silent: before hello; after it; before it was powered on | shut down, start, report with the `[MTP]` lines |
+| K30 | the firmware of MTP crashed | shut down, start, then report |
+| K31 | MTP asked for a buffer it could not have | report with the `[MTP]` lines |
+| K32 | MTP sent a message its protocol does not allow then | report with the `[MTP]` lines |
+| K33 | a command to MTP could not be queued | restart, then report |
+| K34 | the first stage could not read MTP in the tree of iBoot | report the macOS version |
+| K35 | the first stage kept no DART for MTP | report the `DARTs` lines of the stage |
+
+From K20 on the driver has given up until the next restart. A report needs the
+code, the lines named and the version of NONOS. The codes hold nothing of what
+was typed.
+
+An up row means that MTP enabled the keyboard, not that a key came. If it is up
+and nothing types, report the `driver.apple_hid` lines
+([`say.rs:32`](../../userland/capsule_driver_apple_hid/src/say.rs#L32 "opened")).
