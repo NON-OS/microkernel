@@ -77,7 +77,7 @@ pub fn write(
     let [lwr, upr, ..] = plan.cuts;
     if lwr != 0 && upr >= lwr {
         w.begin_node(Name::new("apple-ctrr", Some(lwr)).as_str())?;
-        w.prop_cells("reg", &reg2(lwr, upr + 0x1000 - lwr))?;
+        w.prop_cells("reg", &reg2(lwr, upr.saturating_add(0x1000) - lwr))?;
         w.prop("no-map", &[])?;
         w.end_node()?;
     }

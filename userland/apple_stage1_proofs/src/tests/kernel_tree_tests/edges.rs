@@ -35,3 +35,17 @@ fn a_real_machine_tree_when_one_is_given() {
         found.version
     );
 }
+
+#[test]
+fn a_range_that_ends_with_the_last_page_of_all_is_reserved_to_there() {
+    let m = machine_of(&m5());
+    for last in [!0xfff, u64::MAX] {
+        let mut plan = PLAN;
+        plan.cuts[..2].copy_from_slice(&[0x0100_0f2e_c000, last]);
+        let (mut out, mut strings) = (vec![0u8; 16384], vec![0u8; 1024]);
+        let len = kernel_tree::write(&m, &plan, &mut out, &mut strings).unwrap();
+        let mut kept = [(0u64, 0u64); 4];
+        let n = Fdt::from_bytes(&out[..len]).unwrap().reserved_memory(&mut kept).unwrap();
+        assert_eq!(kept[..n].last(), Some(&(0x0100_0f2e_c000, u64::MAX - 0x0100_0f2e_c000)));
+    }
+}
