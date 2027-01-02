@@ -196,6 +196,8 @@ mod mtp_range_tests;
 #[cfg(test)]
 mod mtp_state_tests;
 #[cfg(test)]
+mod mtp_streams_tests;
+#[cfg(test)]
 mod mtp_transport_tests;
 #[cfg(test)]
 mod mtp_why_tests;

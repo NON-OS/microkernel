@@ -74,6 +74,7 @@ impl Default for BootInfo {
             smmu: None,              // only `iommu=smmuv3` adds one, and a tree says so
             darts: Ok(Darts::EMPTY), // the tree of only an Apple machine describes them
             mtp: Ok(None),
+            mtp_refused_at: None,
             mtp_left_out: None,
             mtp_range: None,
             wdt: Ok(None),

@@ -91,6 +91,13 @@ impl<R: DartRegs + Copy> DartSet<R> {
         self.units[self.unit(phandle)?].left.as_ref()
     }
 
+    /// What the DART `phandle` names does now, by reads alone; None once it was
+    /// taken.
+    pub fn look(&self, phandle: u32) -> Option<Left> {
+        let unit = &self.units[self.unit(phandle)?];
+        unit.dart.is_none().then(|| Left::read(&unit.regs, unit.geometry.streams))
+    }
+
     /// The space the streams of a bound domain walk.
     pub fn space(&self, at: usize) -> Option<Space> {
         self.domains.get(at).copied().flatten()?.space

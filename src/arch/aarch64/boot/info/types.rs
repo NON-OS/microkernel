@@ -26,6 +26,7 @@ use crate::arch::fdt::find::dart::Darts;
 use crate::arch::fdt::find::msi::MsiController;
 use crate::arch::fdt::find::mtp::MtpInfo;
 use crate::arch::fdt::find::mtp_left_out::LeftOut;
+use crate::arch::fdt::find::mtp_part::Part;
 use crate::arch::fdt::find::power::Power;
 use crate::arch::fdt::find::smmu::{IommuMap, SmmuInfo};
 use crate::arch::fdt::find::uart::UartInfo;
@@ -86,6 +87,8 @@ pub struct BootInfo {
     /// The keyboard and the coprocessor of the trackpad, MTP, on an Apple machine:
     /// None without one, or why its nodes were refused.
     pub mtp: Result<Option<MtpInfo>, FdtError>,
+    /// The part of its description that was refused.
+    pub mtp_refused_at: Option<Part>,
     /// Why the first stage did not hand it over, though there is one.
     pub mtp_left_out: Option<LeftOut>,
     /// The device addresses its DART is meant for, base and length.

@@ -26,9 +26,9 @@ the transport name different mappers ([`adt_mtp.rs:63`](../../nonos-apple-stage1
 
 The kernel reads them back with [`arch::fdt::find::mtp`](../../src/arch/fdt/find/mtp.rs#L106 "find"): one node of each,
 windows large enough for the registers the drivers reach, a FIFO of 1 to
-0x10000 bytes ([`mtp.rs:43`](../../src/arch/fdt/find/mtp.rs#L43 "FIFO_MAX")), and one `iommus` entry, the same DART and stream
+0x10000 bytes ([`mtp.rs:44`](../../src/arch/fdt/find/mtp.rs#L44 "FIFO_MAX")), and one `iommus` entry, the same DART and stream
 on each; anything else is refused. The ASC window must hold the mailbox at
-0x8000 ([`asc`](../../src/arch/fdt/find/mtp.rs#L84 "asc")). The tree of an older stage has no such node, and is still read
+0x8000 ([`asc`](../../src/arch/fdt/find/mtp.rs#L85 "asc")). The tree of an older stage has no such node, and is still read
 as an MTP that is described.
 
 ## Running the transport

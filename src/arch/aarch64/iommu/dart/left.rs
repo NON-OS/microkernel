@@ -38,7 +38,7 @@ pub struct Held {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Left {
     pub protect: u32,
-    streams: u32,
+    pub streams: u32,
     translating: [u64; 4],
     bypass: [u64; 4],
     pub held: [Option<Held>; KEPT],

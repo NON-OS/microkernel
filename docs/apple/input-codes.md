@@ -18,7 +18,7 @@ ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard he
 | K13 | MTP did not answer the enable of the keyboard | restart, then report |
 | K14 | the FIFO to MTP has no room for a command | as K10 |
 | K15 | MTP says the keyboard is ready with an error | report with the `[MTP] event` lines |
-| K20 | the kernel could not read MTP in the device tree | install stage and kernel of one build |
+| K20 | the kernel could not read MTP in the device tree | install stage and kernel of one build; the log names the part |
 | K21 | the first stage did not hand over the window that starts MTP | as K20: the stage is older |
 | K22 | the kernel has no IOMMU domain for MTP | report with the `[DART]` lines |
 | K23 | another holds the stream of MTP, or its DART got no memory for tables | report with the `[DART]` lines |
@@ -55,3 +55,13 @@ was typed.
 An up row means that MTP enabled the keyboard, not that a key came. If it is up
 and nothing types, report the `driver.apple_hid` lines
 ([`say.rs:32`](../../userland/capsule_driver_apple_hid/src/say.rs#L32 "opened")).
+
+## What the boot log says before MTP starts
+
+Once the DARTs are in service and before anything is written to that of MTP, the log
+names each of its streams that is on or has a table, and the one MTP is given, with
+its TCR and no address ([`say_found`](../../src/arch/aarch64/apple/mtp/found.rs#L27 "say_found")).
+The first stage writes to no DART, so this is what iBoot left. Stream 0 with TCR 0x1 and a table
+set means that iBoot had mapped something for MTP, which the reset at the first attach
+turns off. A refused device tree (K20) is told there by its part
+([`words`](../../src/arch/fdt/find/mtp_part.rs#L32 "words")).

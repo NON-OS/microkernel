@@ -90,6 +90,7 @@ pub mod mtp_off;
 pub mod mtp_range;
 pub mod mtp_state;
 pub mod mtp_state_words;
+pub mod mtp_streams;
 pub mod mtp_why;
 pub mod pad_firmware;
 pub mod power_report;

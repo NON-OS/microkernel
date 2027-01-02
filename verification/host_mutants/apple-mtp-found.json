@@ -1,0 +1,123 @@
+[
+ {
+  "name": "mtp-streams-off-though-not-known",
+  "file": "src/arch/aarch64/apple/mtp_streams.rs",
+  "old": "left.more == 0 && ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_streams_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-streams-one-it-does-not-have",
+  "file": "src/arch/aarch64/apple/mtp_streams.rs",
+  "old": "u32::from(own) < left.streams && ",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_streams_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-streams-named-twice",
+  "file": "src/arch/aarch64/apple/mtp_streams.rs",
+  "old": " && kept().all(|h| h.stream != own)",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_streams_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-streams-its-own-off-is-not-named",
+  "file": "src/arch/aarch64/apple/mtp_streams.rs",
+  "old": "own.into_iter().chain(kept())",
+  "new": "own.into_iter().take(0).chain(kept())",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_streams_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-streams-looked-at-once-taken",
+  "file": "src/arch/aarch64/iommu/dart/set.rs",
+  "old": "unit.dart.is_none().then(",
+  "new": "true.then(",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_streams_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-part-mailbox-is-not-told",
+  "file": "src/arch/fdt/find/mtp.rs",
+  "old": "    *at = Part::Mailbox;\n",
+  "new": "",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_part_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-part-config-is-not-told",
+  "file": "src/arch/fdt/find/mtp.rs",
+  "old": "    *at = Part::Config;\n",
+  "new": "",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_part_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-part-data-is-not-told",
+  "file": "src/arch/fdt/find/mtp.rs",
+  "old": "    *at = Part::Data;\n",
+  "new": "",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_part_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-part-fifo-is-not-told",
+  "file": "src/arch/fdt/find/mtp.rs",
+  "old": "    *at = Part::Fifo;\n",
+  "new": "",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_part_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-part-stream-is-not-told",
+  "file": "src/arch/fdt/find/mtp.rs",
+  "old": "    *at = Part::Stream;\n",
+  "new": "",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_part_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-part-asc-is-not-told",
+  "file": "src/arch/fdt/find/mtp.rs",
+  "old": "    *at = Part::Asc;\n",
+  "new": "",
+  "crate": "userland/fdt_proofs",
+  "test": "mtp_part_tests",
+  "args": [
+   "--offline"
+  ]
+ }
+]

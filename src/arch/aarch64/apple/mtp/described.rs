@@ -23,12 +23,14 @@ use crate::arch::aarch64::boot_cell::BootOnce as Once;
 
 use crate::arch::fdt::find::mtp::MtpInfo;
 use crate::arch::fdt::find::mtp_left_out::LeftOut;
+use crate::arch::fdt::find::mtp_part::Part;
 use crate::arch::fdt::FdtError;
 
 use super::super::mtp_state::Off;
 
 static DESCRIBED: Once<Result<Option<MtpInfo>, FdtError>> = Once::new();
 static RANGE: Once<(u64, u64)> = Once::new();
+static REFUSED_AT: Once<Part> = Once::new();
 static LEFT_OUT: Once<LeftOut> = Once::new();
 
 /// `range` is the device addresses its DART is meant for, base and length.
@@ -47,6 +49,16 @@ pub fn described() -> Option<&'static Result<Option<MtpInfo>, FdtError>> {
 
 pub(super) fn range() -> Option<(u64, u64)> {
     RANGE.get().copied()
+}
+
+pub fn describe_refused(at: Option<Part>) {
+    if let Some(at) = at {
+        REFUSED_AT.call_once(|| at);
+    }
+}
+
+pub(super) fn refused_at() -> Option<Part> {
+    REFUSED_AT.get().copied()
 }
 
 pub fn describe_left_out(why: Option<LeftOut>) {

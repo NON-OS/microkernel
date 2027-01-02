@@ -96,6 +96,9 @@ pub mod mtp_state;
 #[path = "../../../../src/arch/aarch64/apple/mtp_state_words.rs"]
 pub mod mtp_state_words;
 #[cfg(test)]
+#[path = "../../../../src/arch/aarch64/apple/mtp_streams.rs"]
+pub mod mtp_streams;
+#[cfg(test)]
 #[path = "../../../../src/arch/aarch64/apple/mtp_why.rs"]
 pub mod mtp_why;
 #[cfg(test)]

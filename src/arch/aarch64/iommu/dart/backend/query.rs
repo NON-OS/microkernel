@@ -19,6 +19,7 @@
 use crate::memory::iommu::{DeviceAddress, IommuCapabilities, IommuVendor};
 
 use super::super::geometry::PAGE;
+use super::super::left::Left;
 use super::super::set::MAX_DOMAINS;
 use super::super::unit::Fault;
 use super::super::was::{self, Was};
@@ -76,6 +77,11 @@ pub fn was_left(phandle: u32, stream: u8) -> Option<Was> {
 /// once.
 pub fn fault(phandle: u32) -> Option<Fault> {
     SET.lock().as_ref()?.fault(phandle)
+}
+
+/// What the DART `phandle` names does before it is taken, by reads alone.
+pub fn look(phandle: u32) -> Option<Left> {
+    SET.lock().as_ref()?.look(phandle)
 }
 
 /// No stream is ever put in bypass.

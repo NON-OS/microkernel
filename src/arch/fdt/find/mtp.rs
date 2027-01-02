@@ -27,6 +27,7 @@
 
 use crate::arch::fdt::error::FdtError;
 use crate::arch::fdt::find::iommus::{iommus, Iommus};
+use crate::arch::fdt::find::mtp_part::Part;
 use crate::arch::fdt::node::NodeRef;
 use crate::arch::fdt::parser::Fdt;
 
@@ -101,25 +102,40 @@ pub fn range(fdt: &Fdt) -> Option<(u64, u64)> {
     (len > 0 && base.checked_add(len).is_some()).then_some((base, len))
 }
 
-/// MTP, None when the tree has neither node, refused when it has one alone
-/// or any out of form.
+/// None when the tree has neither node; one alone or out of form is refused.
 pub fn find(fdt: &Fdt) -> Result<Option<MtpInfo>, FdtError> {
+    read(fdt, &mut Part::Nodes)
+}
+
+/// Where `find` stops; None for a tree it does not refuse.
+pub fn refused_at(fdt: &Fdt) -> Option<Part> {
+    let mut at = Part::Nodes;
+    read(fdt, &mut at).err().map(|_| at)
+}
+
+fn read(fdt: &Fdt, at: &mut Part) -> Result<Option<MtpInfo>, FdtError> {
     let (mbox, hid) = match (only(fdt, MAILBOX)?, only(fdt, HID)?) {
         (None, None) if only(fdt, ASC)?.is_none() => return Ok(None),
         (Some(m), Some(h)) => (m, h),
         _ => return Err(FdtError::BadCells),
     };
+    *at = Part::Mailbox;
     let mailbox = window(fdt, &mbox, 0, MAILBOX_LEN)?;
+    *at = Part::Config;
     let config = window(fdt, &hid, 0, CONFIG_LEN)?;
+    *at = Part::Data;
     let data = window(fdt, &hid, 1, DATA_LEN)?;
+    *at = Part::Fifo;
     let fifo = fdt.property(&hid, b"apple,fifo-size")?.ok_or(FdtError::BadCells)?.u32()?;
     if fifo == 0 || fifo > FIFO_MAX {
         return Err(FdtError::BadCells);
     }
+    *at = Part::Stream;
     let (dart, stream) = stream(fdt, &mbox)?;
     if self::stream(fdt, &hid)? != (dart, stream) {
         return Err(FdtError::BadCells);
     }
+    *at = Part::Asc;
     let asc = asc(fdt, mailbox, (dart, stream))?;
     Ok(Some(MtpInfo { asc, mailbox, config, data, fifo, dart, stream }))
 }

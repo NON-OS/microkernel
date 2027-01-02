@@ -35,11 +35,14 @@ pub(crate) fn report_dma_posture() {
                 b"[SMMU] arm-smmu-v3 in service; every stream aborts until a domain claims it",
             ),
             Err(reason) => match crate::arch::aarch64::iommu::dart::backend::bring_up() {
-                Ok(count) => Line::new()
-                    .str(b"[DART] ")
-                    .dec(count as u64)
-                    .str(b" apple,t8110 in service; each is reset, every stream off, when its first device is claimed")
-                    .end(),
+                Ok(count) => {
+                    Line::new()
+                        .str(b"[DART] ")
+                        .dec(count as u64)
+                        .str(b" apple,t8110 in service; each is reset, every stream off, when its first device is claimed")
+                        .end();
+                    crate::arch::aarch64::apple::mtp::say_found();
+                }
                 Err(dart) => Line::new()
                     .str(b"[IOMMU] ")
                     .str(reason.as_bytes())

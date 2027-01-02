@@ -76,6 +76,8 @@ mod mtp_asc_tests;
 #[cfg(test)]
 mod mtp_left_out_tests;
 #[cfg(test)]
+mod mtp_part_tests;
+#[cfg(test)]
 mod mtp_range_tests;
 #[cfg(test)]
 mod mtp_tests;

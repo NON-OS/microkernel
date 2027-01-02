@@ -51,6 +51,7 @@ pub(super) fn publish(boot_info: &BootInfo) {
         crate::arch::aarch64::iommu::dart::describe(boot_info.darts);
     }
     crate::arch::aarch64::apple::mtp::describe(boot_info.mtp, boot_info.mtp_range);
+    crate::arch::aarch64::apple::mtp::describe_refused(boot_info.mtp_refused_at);
     crate::arch::aarch64::apple::mtp::describe_left_out(boot_info.mtp_left_out);
     crate::arch::aarch64::apple::wdt_window::describe(boot_info.wdt);
     crate::arch::aarch64::apple::smc_window::describe(
