@@ -1678,8 +1678,8 @@ nonos-mk-smp-prod: $(DESKTOP_GUI_CAPSULE_ARTIFACTS) \
 # image built earlier needs its own capsule pass again before it will boot.
 # virt has no PS/2, so its keyboard and tablet need the virtio-input driver;
 # the built-in keyboard of an Apple silicon Mac needs its own.
-ARM_GUI := ARM_CAPSULES="$(DESKTOP_BASE_SLUGS) $(ARM_TOOL_SLUGS) driver-virtio-input driver-apple-hid" \
-		ARM_KERNEL_FEATURES=microkernel-desktop-base$(ARM_TOOL_FEATURES)$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-capsule-driver-virtio-input$(_boot_comma)nonos-capsule-driver-apple-hid$(if $(strip $(ARM_KERNEL_EXTRA_FEATURES)),$(_boot_comma)$(strip $(ARM_KERNEL_EXTRA_FEATURES)))
+ARM_GUI = ARM_CAPSULES="$(DESKTOP_BASE_SLUGS) $(ARM_TOOL_SLUGS) $(ARM_DEV_SLUGS) driver-virtio-input driver-apple-hid" \
+		ARM_KERNEL_FEATURES=microkernel-desktop-base$(ARM_TOOL_FEATURES)$(ARM_DEV_FEATURES)$(_boot_comma)nonos-arch-preview$(_boot_comma)nonos-capsule-driver-virtio-input$(_boot_comma)nonos-capsule-driver-apple-hid$(if $(strip $(ARM_KERNEL_EXTRA_FEATURES)),$(_boot_comma)$(strip $(ARM_KERNEL_EXTRA_FEATURES)))
 
 nonos-mk-arm-gui: nonos-mk-check-deps nonos-mk-ensure-signing-key
 	@$(MAKE) --no-print-directory $(ARM_GUI) nonos-mk-arm
