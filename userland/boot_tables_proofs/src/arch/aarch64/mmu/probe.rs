@@ -11,7 +11,7 @@ use crate::arch::aarch64::boot::info::BootInfo;
 
 pub use super::alias::{high_mapped, is_text, text_pages};
 pub use super::cut_l3::set_cuts;
-pub use super::image_bounds::{IMAGE, TEXT};
+pub use super::image_bounds::{place_image, IMAGE, TEXT};
 pub use super::text_guard::GUARDED;
 pub const KERNEL_SPACE_START: u64 = geometry::KERNEL_SPACE_START;
 

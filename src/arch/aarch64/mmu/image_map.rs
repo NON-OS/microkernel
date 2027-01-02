@@ -24,8 +24,9 @@
 use super::geometry::{BLOCK_2M, ENTRIES as PAGES_PER_BLOCK};
 use super::image_bounds::{image_bounds, text_bounds};
 use super::image_l3::{image_table, whole};
+use super::l1_span::Half;
 use super::state::{self, PageTable};
-use super::PageAttributes;
+use super::{cut_l3, PageAttributes};
 
 const PAGE_4K: u64 = 4096;
 
@@ -59,7 +60,13 @@ pub(super) unsafe fn map_image_block(
     let (table, table_pa) = if l1_index < state::L3_L1_SPAN {
         (state::l3(l1_index, l2_index), state::l3_addr(l1_index, l2_index))
     } else if let Some(attrs) = whole(block, &code, &rodata) {
-        l2.set_block(l2_index, block, &attrs);
+        // Alike in both maps, which share the table of a block with a bound.
+        // SAFETY: the boot CPU, before the tables are live (the contract of this fn).
+        let cut = cut_l3::cut_inside(block)
+            && unsafe { cut_l3::map_cut_block(l2, l2_index, block, Half::Identity, &attrs) };
+        if !cut {
+            l2.set_block(l2_index, block, &attrs);
+        }
         return true;
     } else {
         // SAFETY: the boot CPU, before the tables are live (the contract of this fn).
