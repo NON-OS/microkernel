@@ -22,7 +22,7 @@ nonos-boot-measure = { path = "../../nonos-boot-measure" }
 nonos-mldsa65 = { path = "../../nonos-mldsa65" }
 nonos-surface = { path = "../../userland/nonos_surface" }
 nonos-attest-path = { path = "../../nonos-attest-path", features = ["alloc"] }
-nox_verify = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5" }
+nox_verify = { git = "https://github.com/NON-OS/STARKs.git", rev = "34fa23bed3fa6562c8e8d7a3333e8928c59f9390" }
 # As the kernel builds blake3: `pure`, and with the kernel target SSE and AVX
 # off the crate takes its portable path. On the host it would pick SIMD at run
 # time, so the SIMD paths are switched off here to time what the kernel runs.

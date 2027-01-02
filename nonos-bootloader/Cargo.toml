@@ -25,7 +25,7 @@ path = "src/main.rs"
 # the same slot both check. Pinned by rev.
 nonos-attest-path = { path = "../nonos-attest-path" }
 nonos-boot-measure = { path = "../nonos-boot-measure" }
-nox_verify = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5" }
+nox_verify = { git = "https://github.com/NON-OS/STARKs.git", rev = "34fa23bed3fa6562c8e8d7a3333e8928c59f9390" }
 # UEFI stack
 uefi = { version = "0.23", features = ["alloc"] }
 uefi-services = "0.20"

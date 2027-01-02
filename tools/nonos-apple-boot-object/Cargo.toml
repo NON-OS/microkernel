@@ -33,7 +33,7 @@ nonos-boot-measure = { path = "../../nonos-boot-measure" }
 nonos-mldsa65 = { path = "../../nonos-mldsa65" }
 # STARKs main, at the commit flake.lock pins and the lock holds, as every
 # other crate names it (tools/nonos-starks-sync).
-nox_verify = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5" }
+nox_verify = { git = "https://github.com/NON-OS/STARKs.git", rev = "34fa23bed3fa6562c8e8d7a3333e8928c59f9390" }
 
 # A test kernel is signed and attested with the tools' own library code.
 [dev-dependencies]

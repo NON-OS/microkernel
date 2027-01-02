@@ -9,8 +9,8 @@ description = "A NOX Shield spend proved on NONOS: the production pool's stateme
 # The prover, from STARKs main. The commit is the flake's starks input, which
 # tools/nonos-starks-sync writes into the lock. not_before is the production
 # pool's statement: 37 limbs, the earliest settlement time on a 600 s grid.
-nonos-stark = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", features = ["fri8"] }
-stark_proofs = { git = "https://github.com/NON-OS/STARKs.git", rev = "d3997a706a49f8dddbea4369460d07e9b16ab4f5", default-features = false, features = ["fri8", "not_before"] }
+nonos-stark = { git = "https://github.com/NON-OS/STARKs.git", rev = "34fa23bed3fa6562c8e8d7a3333e8928c59f9390", features = ["fri8"] }
+stark_proofs = { git = "https://github.com/NON-OS/STARKs.git", rev = "34fa23bed3fa6562c8e8d7a3333e8928c59f9390", default-features = false, features = ["fri8", "not_before"] }
 
 [features]
 default = []
