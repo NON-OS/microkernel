@@ -22,6 +22,9 @@ Direct."""
 
 import json
 import os
+import shutil
+import subprocess
+import tempfile
 import unittest
 
 from nonos_preflight import checks, lanes, profiles, store_groups
@@ -148,6 +151,21 @@ class Checks(unittest.TestCase):
         self.assertEqual(store_groups.packed({"release": False, "store": {"demo": False, "media": False,
                                                                            "linux": False}}, {feature}),
                          ["dev", group])
+
+
+@unittest.skipUnless(shutil.which("nix") and shutil.which("git"), "the flake is read by nix, through git")
+class Flake(unittest.TestCase):
+    def test_nix_reads_the_files_git_knows_and_no_other(self):
+        with tempfile.TemporaryDirectory() as root:
+            for name, text in {"flake.nix": "{ outputs = _: { }; }", ".gitignore": "scratch.bin\n",
+                               "scratch.bin": ""}.items():
+                with open(os.path.join(root, name), "w") as f:
+                    f.write(text)
+            subprocess.run(["git", "init", "-q", root], check=True)
+            subprocess.run(["git", "-C", root, "add", "-A"], check=True)
+            seen = f"builtins.attrNames (builtins.readDir {profiles.FLAKE.format(root=root)}.outPath)"
+            out = subprocess.run([*profiles.NIX, seen], capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), [".gitignore", "flake.nix"])
 
 
 if __name__ == "__main__":

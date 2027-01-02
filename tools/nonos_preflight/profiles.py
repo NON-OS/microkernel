@@ -26,7 +26,11 @@ EXPR = "import {root}/tools/nix/profiles.nix {{ root = {root}; lib = {lib}; }}"
 # A flake whose inputs cannot be reached waits on the network; the next lib
 # is tried after this many seconds.
 TIMEOUT = 90
-LIBS = ('(builtins.getFlake "path:{root}").inputs.nixpkgs.lib', "import <nixpkgs/lib>")
+# Through git, which gives nix the files it knows. With path: each run copies
+# every file of the folder, build folders and all. A clone may be shallow.
+FLAKE = '(builtins.getFlake "git+file://{root}?shallow=1")'
+LIBS = (FLAKE + ".inputs.nixpkgs.lib", "import <nixpkgs/lib>")
+NIX = ("nix", "--extra-experimental-features", "nix-command flakes", "eval", "--impure", "--json", "--expr")
 
 
 def load(root):
@@ -41,8 +45,7 @@ def generate(root):
     for lib in LIBS:
         expr = EXPR.format(root=root, lib=lib.format(root=root))
         try:
-            r = subprocess.run(["nix", "eval", "--impure", "--json", "--expr", expr],
-                               capture_output=True, text=True, timeout=TIMEOUT)
+            r = subprocess.run([*NIX, expr], capture_output=True, text=True, timeout=TIMEOUT)
         except subprocess.TimeoutExpired:
             last = [f"{lib.split('.')[0]}: no answer in {TIMEOUT} s"]
             continue
