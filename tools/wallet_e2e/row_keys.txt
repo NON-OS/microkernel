@@ -589,8 +589,8 @@ wait:3
 key:pgdn
 wait:2
 hold:ret:2500
-wait:20
 shot:deposit-held
+wait:20
 then:job pool sync: starting:600
 then:job pool sync: done:900
 row:quiet:900
@@ -694,6 +694,7 @@ wait:3
 key:pgdn
 wait:2
 hold:ret:2500
+shot:withdraw-held
 wait:20
 then:job pool sync: starting:600
 then:job pool sync: done:900

@@ -84,9 +84,12 @@ def last(n=0):
     return ["key:tab"] + ["key:left"] * (n + 1) + ["key:ret", "wait:3"]
 
 
-def held():
-    """Sign the review on screen: a second of focus, then Enter held."""
-    return ["wait:3", "key:pgdn", "wait:2", "hold:ret:2500", "wait:20"]
+def held(name=None):
+    """Sign the review on screen: a second of focus, then Enter held. The
+    shot `name` is taken as Enter is let go, while the wallet still says
+    why a hold came to nothing."""
+    return ["wait:3", "key:pgdn", "wait:2", "hold:ret:2500",
+            *([f"shot:{name}"] if name else []), "wait:20"]
 
 
 OPEN = ["key:ctrl+alt+t", "logged:[APP] Terminal: window open at:120", "wait:3",
@@ -368,7 +371,7 @@ STEPS = {
     },
     "deposit into the pool": {
         "steps": [*PRIVATE, *NOTES, *press(8), *EMPTY, "type:0.005", MARK, "key:ret",
-                  "then:job pool deposit: done:600", REVIEWED, *held(), "shot:deposit-held", *CONFIRMED,
+                  "then:job pool deposit: done:600", REVIEWED, *held("deposit-held"), *CONFIRMED,
                   MARK, *press(8), "then:job pool prove: done:900", REVIEWED, *held(),
                   *CONFIRMED],
         "proof": proof_deposit,
@@ -378,7 +381,7 @@ STEPS = {
     "withdraw": {
         "steps": ["key:esc", "wait:2", *NOTES, *press(9), f"type:{THIRD}", "key:tab",
                   *EMPTY, "type:0.001", MARK, "key:ret", "then:job pool prove: done:900",
-                  REVIEWED, *held(), *CONFIRMED],
+                  REVIEWED, *held("withdraw-held"), *CONFIRMED],
         "proof": proof_withdraw,
     },
     "Activity on both sides after a restart": {
