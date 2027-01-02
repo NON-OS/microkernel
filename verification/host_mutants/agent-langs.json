@@ -1,13 +1,5 @@
 [
  {
-  "name": "go-is-planned-as-any-language",
-  "file": "userland/tool_agent/src/drive.rs",
-  "old": "    if let Some(why) = refused(lang) {\n        out.line",
-  "new": "    if let Some(why) = refused(lang).filter(|_| false) {\n        out.line",
-  "crate": "userland/tool_agent",
-  "test": "go_is_refused"
- },
- {
   "name": "a-sealed-test-that-does-not-build-passes",
   "file": "userland/tool_agent/src/script.rs",
   "old": "let failed_build = if build_fails { 1 } else { 0 };",

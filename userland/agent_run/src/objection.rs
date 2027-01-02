@@ -343,8 +343,8 @@ static void got_u(unsigned long long v) { printf(\"got: %llu\\n\", v); }
 ";
 
 /// The test file, path and text, that holds `name(args)` of `target` to
-/// `expect` in `lang`; None when the call cannot be written there (a list,
-/// None, or Go, whose box the run does not start).
+/// `expect` in `lang`; None when the call cannot be written there (a list
+/// or None outside Python).
 pub fn check_of(
     lang: Lang,
     target: &str,
@@ -386,9 +386,26 @@ pub fn check_of(
             );
             Some((path("c"), text))
         }
-        Lang::Go => None,
+        Lang::Go => {
+            let args: Option<Vec<String>> = args.iter().map(|a| scalar(a, lang)).collect();
+            let (args, want) = (args?.join(", "), scalar(expect, lang)?);
+            // The sealed test of a Go file is in its package (lang.rs), and
+            // so is this; the constant takes the type of the value.
+            let text = format!(
+                "package {stem}\n\nimport (\n\t\"fmt\"\n\t\"testing\"\n)\n\n\
+                 func TestTheObjection(t *testing.T) {{\n\tgot := {name}({args})\n\t\
+                 fmt.Printf(\"{GOT}%#v\\n\", got)\n\tif got != {want} {{\n\t\t\
+                 t.Fatalf(\"%#v != %#v\", got, {want})\n\t}}\n}}\n"
+            );
+            Some((format!("{}_test.go", path("go").trim_end_matches(".go")), text))
+        }
     }
 }
+
+/// Packages by which a line of Go reads or writes outside the work of its
+/// file.
+pub const OUTSIDE_GO: [&str; 8] =
+    ["os.", "net.", "http.", "exec.", "syscall.", "ioutil.", "unsafe.", "filepath."];
 
 /// Words and calls by which a line of Rust or C reads or writes outside
 /// the work of its file.
@@ -412,7 +429,8 @@ pub const OUTSIDE_C: [&str; 14] = [
 pub fn outside_in(lang: Lang, line: &str) -> bool {
     let words: &[&str] = match lang {
         Lang::Python => return outside(line),
-        Lang::Rust | Lang::Go => &OUTSIDE_RUST,
+        Lang::Rust => &OUTSIDE_RUST,
+        Lang::Go => &OUTSIDE_GO,
         Lang::C => &OUTSIDE_C,
     };
     let code = line.split("//").next().unwrap_or("");

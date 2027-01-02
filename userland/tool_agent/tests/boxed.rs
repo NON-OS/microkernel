@@ -335,3 +335,37 @@ fn a_box_in_an_image_not_installed_says_which() {
     let end = b.run(&files(1)).unwrap_err();
     assert_eq!(end.why, "the rust image is not installed: install it from the stick");
 }
+
+/// A Go box in an image that carries no prebuilt library says so, in words.
+#[test]
+fn a_go_box_without_the_prebuilt_library_says_so() {
+    struct NoStd(Rc<RefCell<Seen>>);
+    impl Starter for NoStd {
+        fn start(&mut self) -> Result<Box<dyn Boxed>, i64> {
+            self.start_in(Lang::Go)
+        }
+        fn start_in(&mut self, lang: Lang) -> Result<Box<dyn Boxed>, i64> {
+            self.0.borrow_mut().langs.push(lang);
+            Ok(Box::new(FakeBox {
+                seen: self.0.clone(),
+                then: Then::Silent(112),
+                busy: 0,
+                closed: false,
+                out: format!("{}\n", nonos_agent::script::NO_GO_STD).into_bytes(),
+                sealed: [0; 32],
+            }))
+        }
+    }
+    let mut clock = Tick(0);
+    let mut n = NoStd(Rc::default());
+    let seen = n.0.clone();
+    let mut b = SealedBox::new(&mut n, &mut clock, sealed(), "g").in_lang(Lang::Go);
+    let end = b.run(&files(1)).unwrap_err();
+    assert_eq!(
+        end.why,
+        "the go image carries no prebuilt standard library, and a Go test build does not fit \
+         the box without it: install a go image that carries it"
+    );
+    assert_eq!(seen.borrow().langs, vec![Lang::Go]);
+    assert_eq!(limits(Lang::Go).wall_ms, 120_000);
+}

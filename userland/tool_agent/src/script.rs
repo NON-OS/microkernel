@@ -190,10 +190,35 @@ pub struct Build {
     /// matches, as `grep -c` patterns.
     pub pass: &'static str,
     pub fail: &'static str,
+    /// Shell lines run in the folder of the run before the files are laid
+    /// there; one that exits ends the box with no verdict, and says why
+    /// first.
+    pub before: &'static str,
 }
 
+/// Where the go image keeps the Go build cache of its standard library,
+/// built by its own go when the image is built (`go_std.sh`): a Go test
+/// build in the strict box reads it through links in /tmp, and compiles
+/// only the files of the run there. Without it a test build writes some 62
+/// MiB of cache, and the /tmp of the box holds 16.
+pub const GO_STD: &str = "/usr/lib/go/nonos-std";
+
+/// What the box prints when the go image carries no such cache.
+pub const NO_GO_STD: &str = "[AGENT] the go image carries no prebuilt standard library";
+
+/// The lines that make a Go test build fit the box: the cache of the
+/// image linked into the folder of the run (a folder whose name starts
+/// with a dot is no package to go), one job at a time, no vet, no cgo, no
+/// network.
+const GO_BEFORE: &str = "if [ ! -d /usr/lib/go/nonos-std ]; then \
+    echo '[AGENT] the go image carries no prebuilt standard library'; exit 112; fi\n\
+    mkdir -p .gocache .gotmp .gohome && cp -rs /usr/lib/go/nonos-std/. .gocache || exit 113\n\
+    export GOCACHE=\"$D/.gocache\" GOTMPDIR=\"$D/.gotmp\" HOME=\"$D/.gohome\" \
+    GOPATH=\"$D/.gohome/go\" GOFLAGS='-vet=off -p=1' CGO_ENABLED=0 GOTOOLCHAIN=local \
+    GOENV=off GOTELEMETRY=off GOPROXY=off\n";
+
 /// How `lang` builds and counts: None for Python, which has its own
-/// driver, and for Go, whose box the run does not start.
+/// driver.
 pub fn build_of(lang: agent_run::Lang) -> Option<Build> {
     match lang {
         agent_run::Lang::Rust => Some(Build {
@@ -201,13 +226,22 @@ pub fn build_of(lang: agent_run::Lang) -> Option<Build> {
                       -C strip=symbols -C linker=gcc -o t {test}",
             pass: r"^test .* \.\.\. ok$",
             fail: r"^test .* \.\.\. FAILED$",
+            before: "",
         }),
         agent_run::Lang::C => Some(Build {
             command: "gcc -O0 -std=c11 -o t {test} {files}",
             pass: "^ok ",
             fail: "^not ok ",
+            before: "",
         }),
-        agent_run::Lang::Python | agent_run::Lang::Go => None,
+        agent_run::Lang::Go => Some(Build {
+            command: "printf 'module agent\\n\\ngo 1.21\\n' > go.mod && go test -c -o t.bin . \
+                      && printf '#!/bin/sh\\nexec ./t.bin -test.v\\n' > t && chmod +x t",
+            pass: "^--- PASS: ",
+            fail: "^--- FAIL: ",
+            before: GO_BEFORE,
+        }),
+        agent_run::Lang::Python => None,
     }
 }
 
@@ -276,7 +310,7 @@ pub fn driver_sh_in(
         build.command.replace("{test}", &quoted(test_path)).replace("{files}", &names.join(" "));
     let failed_build = if build_fails { 1 } else { 0 };
     format!(
-        "D={dir}\nrm -rf \"$D\"\nmkdir -p \"$D\" && cd \"$D\" || exit 111\n{laid}\
+        "D={dir}\nrm -rf \"$D\"\nmkdir -p \"$D\" && cd \"$D\" || exit 111\n{before}{laid}\
          out=$({command} 2>&1)\nb=$?\n\
          printf '%s\\n' \"$out\" | while IFS= read -r l; do printf '| %s\\n' \"$l\"; done\n\
          if [ $b -ne 0 ]; then\n  passed=0\n  failed={failed_build}\n  r=$b\nelse\n\
@@ -287,6 +321,7 @@ pub fn driver_sh_in(
          \x20 if [ $r -eq 0 ] && [ $passed -eq 0 ]; then failed=1; fi\nfi\n\
          digest=$(sha256sum {test} | cut -d ' ' -f 1)\n\
          echo \"{TAG} {word} passed=$passed failed=$failed sealed=$digest exit=$r\"\n",
+        before = build.before,
         dir = quoted(dir),
         pass = quoted(build.pass),
         fail = quoted(build.fail),

@@ -44,7 +44,8 @@ pub const LIMITS: Limits = Limits { wall_ms: 120_000, output_bytes: 256 * 1024, 
 
 /// The limits of a run in `lang`: a Rust test is built by rustc first, which
 /// took 9 s on the host where a C build took 0.2 s, so it has five times
-/// the time.
+/// the time; a Go test build with its library prebuilt took 0.7 s at most
+/// on the host, and has the time of C.
 pub fn limits(lang: Lang) -> Limits {
     match lang {
         Lang::Rust => Limits { wall_ms: 600_000, ..LIMITS },
@@ -85,6 +86,7 @@ pub fn not_started_in(lang: Lang, errno: i64) -> &'static str {
             "this image has no Linux box, or the agent starts no Rust box in it"
         }
         (Lang::C, ENOENT) => "this image has no Linux box, or the agent starts no C box in it",
+        (Lang::Go, ENOENT) => "this image has no Linux box, or the agent starts no Go box in it",
         _ => not_started(errno),
     }
 }
@@ -193,8 +195,12 @@ impl SealedBox<'_> {
                 match self.lang {
                     Lang::Rust => "the rust image is not installed: install it from the stick",
                     Lang::C => "the gcc image is not installed: install it from the stick",
-                    _ => "the box did not start in its image",
+                    Lang::Go => "the go image is not installed: install it from the stick",
+                    Lang::Python => "the box did not start in its image",
                 }
+            } else if String::from_utf8_lossy(&output).contains(script::NO_GO_STD) {
+                "the go image carries no prebuilt standard library, and a Go test build \
+                 does not fit the box without it: install a go image that carries it"
             } else if ended.exit == 0 {
                 why
             } else {

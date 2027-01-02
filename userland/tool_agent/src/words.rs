@@ -34,10 +34,10 @@ what passed. The files are kept in /home/agent/<run>/; the City draws the run.
 
   --model <tier>   the coder model: coder-32b, coder-14b, coder-7b or
                    coder-1.5b; without it, the largest that opens is used
-  --lang <name>    the language of the files: python (the default), rust or
-                   c, each built and tested in the strict box, rust and c in
-                   the image of their toolchain, which must be installed;
-                   go is refused, as its build does not fit that box
+  --lang <name>    the language of the files: python (the default), rust,
+                   c or go, each built and tested in the strict box, rust, c
+                   and go in the image of their toolchain, which must be
+                   installed; go only with its library prebuilt in its image
 Ctrl+C stops the run, and the box and the session of the model end with it.
 ";
 

@@ -95,25 +95,6 @@ pub struct Done {
 /// The status when the planner gave no plan, and when a task did not ship.
 pub const NO_PLAN: i32 = 3;
 pub const NOT_SHIPPED: i32 = 1;
-/// The status when the language asked for does not fit the box.
-pub const NO_FIT: i32 = 6;
-
-/// Why the run does not start in `lang`, in words, when it does not; None
-/// when it does. Go is refused on any machine: a test build of Go measured
-/// 62 MiB of build cache and 270 MiB of memory on the host, and the strict
-/// box the agent may start writes 16 MiB in /tmp; a wider box is a right
-/// the agent does not hold.
-pub fn refused(lang: Lang) -> Option<&'static str> {
-    match lang {
-        Lang::Go => Some(
-            "Go does not fit the box the agent may start: a Go test build needs about 62 MiB \
-             of build cache and 270 MiB of memory, and the strict box holds 16 MiB in /tmp, on \
-             a 4 GB machine as on an 8 GB one. A wider box is a right the agent does not hold.",
-        ),
-        Lang::Python | Lang::Rust | Lang::C => None,
-    }
-}
-
 /// Whether the line the person typed is a yes.
 pub fn is_yes(line: &str) -> bool {
     matches!(line.trim().to_ascii_lowercase().as_str(), "y" | "yes")
@@ -176,11 +157,6 @@ pub fn goal_in<W: Write>(
     out: &mut Printer<W>,
 ) -> Done {
     let Ports { folder, boxes, logs, clock } = ports;
-    if let Some(why) = refused(lang) {
-        out.line(Role::Run.name(), &format!("not started: {why}"));
-        out.end();
-        return Done { ended: vec![], code: NO_FIT };
-    }
     let begun = clock.now_ms();
     if lang != Lang::Python {
         let image = lang.image().unwrap_or("");

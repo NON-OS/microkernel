@@ -1,0 +1,50 @@
+[
+ {
+  "name": "a-go-image-without-the-library-builds-on",
+  "file": "userland/tool_agent/src/script.rs",
+  "old": "if [ ! -d /usr/lib/go/nonos-std ]; then \\",
+  "new": "if false; then \\",
+  "crate": "userland/tool_agent",
+  "test": "a_go_box_without_the_prebuilt_library_ends_before_any_build"
+ },
+ {
+  "name": "the-go-library-is-not-linked",
+  "file": "userland/tool_agent/src/script.rs",
+  "old": "cp -rs /usr/lib/go/nonos-std/. .gocache || exit 113",
+  "new": "true",
+  "crate": "userland/tool_agent",
+  "test": "a_go_goal_builds_goes_red_then_green_and_ships"
+ },
+ {
+  "name": "a-passing-go-case-is-not-counted",
+  "file": "userland/tool_agent/src/script.rs",
+  "old": "pass: \"^--- PASS: \",",
+  "new": "pass: \"^--- NONE: \",",
+  "crate": "userland/tool_agent",
+  "test": "a_go_goal_builds_goes_red_then_green_and_ships"
+ },
+ {
+  "name": "a-go-image-without-the-library-is-not-named",
+  "file": "userland/tool_agent/src/boxed.rs",
+  "old": "} else if String::from_utf8_lossy(&output).contains(script::NO_GO_STD) {",
+  "new": "} else if false {",
+  "crate": "userland/tool_agent",
+  "test": "a_go_box_without_the_prebuilt_library_says_so"
+ },
+ {
+  "name": "a-go-objection-holds-nothing",
+  "file": "userland/agent_run/src/objection.rs",
+  "old": "\\tif got != {want} {{",
+  "new": "\\tif false {{",
+  "crate": "userland/tool_agent",
+  "test": "a_go_objection_is_run_as_a_go_test"
+ },
+ {
+  "name": "a-go-line-is-read-as-c",
+  "file": "userland/agent_run/src/objection.rs",
+  "old": "Lang::Go => &OUTSIDE_GO,",
+  "new": "Lang::Go => &OUTSIDE_C,",
+  "crate": "userland/agent_run",
+  "test": "a_line_reaches_outside_by_the_calls_of_its_language"
+ }
+]

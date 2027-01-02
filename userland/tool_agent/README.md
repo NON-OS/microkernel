@@ -10,10 +10,10 @@ with no network. `agent` alone says how ([words.rs](src/words.rs#L25 "USAGE")).
    printed with what came of it, and each opened and not used is closed.
 2. The planner splits the goal into one or two tasks, each a file and the
    sealed test that proves it, and the tests are shown whole
-   ([drive.rs](src/drive.rs#L124 "plan_of")).
+   ([drive.rs](src/drive.rs#L105 "plan_of")).
 3. Nothing is written until the person types yes; then each sealed test runs
    in the box before any code and must fail there, or it proves nothing and
-   the task ends refused ([drive.rs](src/drive.rs#L118 "is_yes")).
+   the task ends refused ([drive.rs](src/drive.rs#L99 "is_yes")).
 4. The coder writes each file; with two tasks, both answers come from
    sessions open at the same time, in the same waves of engine.tide
    (agent_run `Tide::ask_together`). The tester runs the sealed test in the
@@ -27,13 +27,13 @@ with no network. `agent` alone says how ([words.rs](src/words.rs#L25 "USAGE")).
    trying: the person sees the file, that the sealed test passed and the
    words of the reviewer, and types yes to ship it as it is; anything else,
    or the end of input, ends the task unshipped. The log records the
-   decision of the person ([drive.rs](src/drive.rs#L315 "decide")). A call
+   decision of the person ([drive.rs](src/drive.rs#L291 "decide")). A call
    the file answers with another value than the reviewer expects, of a file
    the sealed test passed, is asked of the person: they see the call, what
    the file gives and what the reviewer expects, and type yes if the value
    of the file is right, and it ships; anything else holds the reviewer
    right, and the coder tries again; the end of input, nobody to ask, ends
-   the task unshipped ([drive.rs](src/drive.rs#L340 "ask_value")).
+   the task unshipped ([drive.rs](src/drive.rs#L316 "ask_value")).
 5. Each step is printed as it happens: who works, the words of the model as
    they come, each diff, each test run with its output, each retry and its
    reason, and the file shipped ([print.rs](src/print.rs#L28 "Printer")).
@@ -60,12 +60,12 @@ same rules: a sealed test per file, approved before any code, failing before
 any code, then passing, read by the reviewer, whose objection must be one the
 box can run, in the language of the file ([lang.rs](../agent_run/src/lang.rs),
 [objection.rs](../agent_run/src/objection.rs)). The box is the same strict box
-in the image of the toolchain, `linux --box strict --in rust sh -s` or
-`--in gcc`, and the script is one the BusyBox `sh` every image has runs: it
-lays the files, builds the test (`rustc --test`, or `gcc` with the test and
-the file), runs it, counts `test ... ok` and `FAILED` lines, or `ok` and
-`not ok` lines, and prints the verdict line as the Python script does
-([script.rs](src/script.rs#L244 "driver_sh")). A build that fails is a failed
+in the image of the toolchain, `linux --box strict --in rust sh -s`,
+`--in gcc` or `--in go`, and the script is one the BusyBox `sh` every image has runs: it
+lays the files, builds the test (`rustc --test`, `gcc` with the test and
+the file, or `go test -c`), runs it, counts `test ... ok` and `FAILED`
+lines, `ok` and `not ok` lines, or `--- PASS` and `--- FAIL` lines, and prints the verdict line as the Python script does
+([script.rs](src/script.rs#L278 "driver_sh")). A build that fails is a failed
 try, and the coder is told what the compiler said. The image must be
 installed from the stick; a box that finds no image says so.
 
@@ -74,18 +74,32 @@ installed from the stick; a box that finds no image says so.
 | Python | python3 | none | | | the files | yes |
 | C | gcc image | `gcc -O0 -std=c11` | 19 MiB | 0.2 s | under 1 MiB | yes |
 | Rust | rust image | `rustc --test -C opt-level=0` | 100 MiB | 1 to 9 s | 0.8 MiB | yes |
-| Go | go image | `go test` | 270 MiB | 8.7 s | 62 MiB of build cache | no: refused |
+| Go | go image | `go test -c`, library prebuilt | 119 MiB | 0.2 to 0.7 s | 3.5 to 7.6 MiB | yes, with the library |
+| Go | go image | `go test`, nothing prebuilt | 286 MiB | 9.7 s | 62 MiB of build cache | no |
 
 The figures were measured on the build host with single-file tests of two
 cases, not on NONOS, where the Linux personality runs them slower; a Rust box
-is given ten minutes, the others two ([boxed.rs](src/boxed.rs#L48 "limits")). The
+is given ten minutes, the others two ([boxed.rs](src/boxed.rs#L49 "limits")). The
 strict box holds a run to 512 MiB, files and pages together, and to 16 MiB in
 `/tmp`, on a 4 GB machine as on an 8 GB one: the 512 MiB are taken beside
 what engine.tide holds (on a 4 GB machine coder-1.5b in a heap of about
 1.5 GiB), and a machine with less free refuses the box at its start, which
-the run says. Go is refused before the model is opened, in words
-([drive.rs](src/drive.rs#L106 "refused")): a wider box would be a right the
-agent does not hold. No boot has run a Rust or C goal yet.
+the run says. A Go test build fits only with the standard library built
+beforehand: the go image is to carry the Go build cache of the packages a
+test links at `/usr/lib/go/nonos-std`, built by its own go at the build of
+the image with [go_std.sh](go_std.sh) (61 MB in the image, 9.4 s, 286
+MiB on the host), and the box links it into the folder of the run and
+compiles only the files of the run there, one job at a time, without vet
+or cgo ([script.rs](src/script.rs#L213 "GO_BEFORE")). Measured in a 16 MiB
+tmpfs standing for the `/tmp` of the box: 3.5 MiB at the peak for a test
+of the packages prebuilt, 7.6 MiB for one that compiles `math/big` besides,
+and 106 to 119 MiB of memory, on a 4 GB machine as on an 8 GB one. A go
+image without the cache ends the box before any build, and the run says
+the go image carries no prebuilt standard library; the pinned go image
+does not carry it yet, so a Go goal ends there until the image is built
+again with it. The go image asks the box for the rights the rust and gcc
+images ask (`FILES_HOME`, `EXEC`, `TTY`). No boot has run a Rust, C or Go
+goal yet.
 
 ## Rights
 
@@ -114,8 +128,8 @@ memory for a coder model, or engine.tide is not running, so nothing was started
 memory, stops half way, or runs past its time: the line of agent_run says so.
 A goal with a file not shipped ends with "The goal was not met: nothing was
 shipped." or "The goal was met in part: 1 of 2 files shipped."
-([drive.rs](src/drive.rs#L357 "goal_sentence")).
-A box that does not start says why ([boxed.rs](src/boxed.rs#L93 "not_started")); one killed at its
+([drive.rs](src/drive.rs#L333 "goal_sentence")).
+A box that does not start says why ([boxed.rs](src/boxed.rs#L95 "not_started")); one killed at its
 time limit or that ends with no verdict costs the try. Ctrl+C ends the
 program: the box ends with it, since a box is a run of its caller, and
 engine.tide closes its session before its next wave and its model at the next

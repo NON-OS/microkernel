@@ -13,22 +13,24 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Rust and C goals, start to end, against a stand-in coder and a box that
+//! Rust, C and Go goals, start to end, against a stand-in coder and a box that
 //! runs the real shell script of the box with the sh, rustc and gcc of the
 //! host: the sealed test goes red before any code, red on a wrong file,
-//! green on a right one, the reviewer is held to what the box shows, and
-//! Go is refused in words before anything is asked.
+//! green on a right one, and the reviewer is held to what the box shows; Go
+//! with the go of the host and its library prebuilt by go_std.sh, and a go
+//! image without the library ends the box before any build.
 
 use std::collections::{BTreeMap, VecDeque};
 use std::io::Write;
 use std::process::{Command, Stdio};
+use std::sync::OnceLock;
 
 use agent_run::run::Ended;
 use agent_run::tide::{Clock, Together};
 use agent_run::{Answer, BoxEnd, Engine, Folder, Lang, Sealed, TestBox, Verdict};
-use nonos_agent::drive::{goal_in, Boxes, Coder, Logs, Person, Ports, NOT_SHIPPED, NO_FIT};
+use nonos_agent::drive::{goal_in, Boxes, Coder, Logs, Person, Ports, NOT_SHIPPED};
 use nonos_agent::print::Printer;
-use nonos_agent::script::{build_of, driver_sh_in, verdict};
+use nonos_agent::script::{build_of, driver_sh_in, verdict, GO_STD, NO_GO_STD};
 use nonos_eventlog::LogHeader;
 
 const RUST_PLAN: &str = "TASK calc.rs\nFILE: test_calc.rs\n```rust\n#[path = \"calc.rs\"]\nmod calc;\n\n#[test]\nfn adds() {\n    assert_eq!(calc::add(2, 3), 5);\n}\n\n#[test]\nfn negative() {\n    assert_eq!(calc::add(-1, -2), -3);\n}\n```\n";
@@ -41,6 +43,30 @@ const RUST_BROKEN: &str =
 const C_PLAN: &str = "TASK calc.c\nFILE: test_calc.c\n```c\n#include <stdio.h>\nint add(int a, int b);\nint main(void)\n{\n    int bad = 0;\n    if (add(2, 3) == 5) printf(\"ok adds\\n\"); else { printf(\"not ok adds\\n\"); bad = 1; }\n    if (add(-1, -2) == -3) printf(\"ok negative\\n\"); else { printf(\"not ok negative\\n\"); bad = 1; }\n    return bad;\n}\n```\n";
 const C_WRONG: &str = "FILE: calc.c\n```c\nint add(int a, int b) { return a - b; }\n```\n";
 const C_RIGHT: &str = "FILE: calc.c\n```c\nint add(int a, int b) { return a + b; }\n```\n";
+const GO_PLAN: &str = "TASK calc.go\nFILE: calc_test.go\n```go\npackage calc\n\nimport \"testing\"\n\nfunc TestAdds(t *testing.T) {\n\tif Add(2, 3) != 5 {\n\t\tt.Fatal(\"2+3\")\n\t}\n}\n\nfunc TestNegative(t *testing.T) {\n\tif Add(-1, -2) != -3 {\n\t\tt.Fatal(\"-1+-2\")\n\t}\n}\n```\n";
+const GO_WRONG: &str =
+    "FILE: calc.go\n```go\npackage calc\n\nfunc Add(a, b int) int { return a - b }\n```\n";
+const GO_RIGHT: &str =
+    "FILE: calc.go\n```go\npackage calc\n\nfunc Add(a, b int) int { return a + b }\n```\n";
+
+/// The Go build cache of the library, as the go image carries it, laid by
+/// go_std.sh with the go of the host, once for all the tests.
+fn go_std() -> &'static str {
+    static STD: OnceLock<String> = OnceLock::new();
+    STD.get_or_init(|| {
+        let dir = format!("{}/go-std", env!("CARGO_TARGET_TMPDIR"));
+        if !std::path::Path::new(&format!("{dir}/done")).exists() {
+            let _ = std::fs::remove_dir_all(&dir);
+            let made = Command::new("sh")
+                .args([concat!(env!("CARGO_MANIFEST_DIR"), "/go_std.sh"), &dir])
+                .status()
+                .unwrap();
+            assert!(made.success(), "go_std.sh");
+            std::fs::write(format!("{dir}/done"), b"").unwrap();
+        }
+        dir
+    })
+}
 
 #[derive(Default)]
 struct Model {
@@ -107,8 +133,11 @@ impl Sh {
         sealed: bool,
     ) -> Result<Verdict, BoxEnd> {
         let word = format!("w{}", self.runs + self.checks);
-        let script =
+        let mut script =
             driver_sh_in(&self.dir, build_of(self.lang).unwrap(), files, test, &word, sealed);
+        if self.lang == Lang::Go {
+            script = script.replace(GO_STD, go_std());
+        }
         let mut child = Command::new("sh")
             .arg("-s")
             .stdin(Stdio::piped())
@@ -322,13 +351,74 @@ fn a_value_the_reviewer_expects_wrongly_is_asked_of_the_person_in_rust_and_c() {
 }
 
 #[test]
-fn go_is_refused_in_words_before_anything_is_asked() {
-    let (code, ended, out, _, m) = run("go", Lang::Go, model("", &[], &[]));
-    assert_eq!(code, NO_FIT);
-    assert!(ended.is_empty() && m.asked.is_empty());
-    assert!(out.contains("run: not started: Go does not fit the box the agent may start"), "{out}");
-    assert!(
-        out.contains("16 MiB in /tmp") && out.contains("4 GB") && out.contains("8 GB"),
-        "{out}"
-    );
+fn a_go_goal_builds_goes_red_then_green_and_ships() {
+    let (code, ended, out, files, _) =
+        run("go", Lang::Go, model(GO_PLAN, &[GO_WRONG, GO_RIGHT], &["APPROVE"]));
+    assert_eq!(code, 0, "{out}");
+    assert!(matches!(&ended[0], (t, Ended::Shipped { .. }) if t == "calc.go"), "{ended:?}");
+    for said in [
+        "tester: calc_test.go: 0 passed, 1 failed, 1 ms, before any code",
+        "tester: calc_test.go: 0 passed, 2 failed",
+        "tester: what failed: the cases TestAdds, TestNegative",
+        "tester: calc_test.go: 2 passed, 0 failed",
+        "run: calc.go: shipped, sha256 ",
+    ] {
+        assert!(out.contains(said), "missing {said:?} in:\n{out}");
+    }
+    assert!(files.0["calc.go"].starts_with(b"package calc"));
+    // The library is read through links into the prebuilt cache; what the
+    // run writes in its own cache is its files alone.
+    let cache = format!("{}/langs-go-1/.gocache", env!("CARGO_TARGET_TMPDIR"));
+    let (mut links, mut written) = (0, 0);
+    for d in std::fs::read_dir(&cache).unwrap().flatten().filter(|d| d.path().is_dir()) {
+        for e in std::fs::read_dir(d.path()).unwrap().flatten() {
+            let m = std::fs::symlink_metadata(e.path()).unwrap();
+            if m.file_type().is_symlink() {
+                links += 1;
+            } else {
+                written += m.len();
+            }
+        }
+    }
+    assert!(links > 100, "{links} links");
+    assert!(written < 4 << 20, "{written} bytes written in the cache of the run");
+}
+
+#[test]
+fn a_go_objection_is_run_as_a_go_test_and_asked_of_the_person() {
+    let review = "REJECT: two and two is five\nINPUT: Add(2, 2)\nEXPECT: 5";
+    let (code, _, out, _, _) =
+        run_says("go-value", Lang::Go, model(GO_PLAN, &[GO_RIGHT], &[review]), &["yes", "yes"]);
+    assert_eq!(code, 0, "{out}");
+    assert!(out.contains("tester: Add(2, 2): 0 passed, 1 failed"), "{out}");
+    assert!(out.contains("tester: the box ran Add(2, 2): the file gives 4"), "{out}");
+    let review = "REJECT: it fails for negative numbers\nINPUT: Add(-5, 2)\nEXPECT: -3";
+    let (code, _, out, _, _) =
+        run("go-contradicted", Lang::Go, model(GO_PLAN, &[GO_RIGHT], &[review]));
+    assert_eq!(code, 0, "{out}");
+    assert!(out.contains("the box ran Add(-5, 2) and got -3, as the reviewer expects, so the objection is not held"), "{out}");
+}
+
+#[test]
+fn a_go_box_without_the_prebuilt_library_ends_before_any_build() {
+    let dir = format!("{}/langs-go-nostd", env!("CARGO_TARGET_TMPDIR"));
+    let files = vec![("calc.go".to_string(), b"package calc\n".to_vec())];
+    let script = driver_sh_in(
+        &dir,
+        build_of(Lang::Go).unwrap(),
+        &files,
+        ("calc_test.go", "package calc\n"),
+        "w",
+        true,
+    )
+    .replace(GO_STD, &format!("{dir}-missing"));
+    let mut child =
+        Command::new("sh").arg("-s").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+    child.stdin.take().unwrap().write_all(script.as_bytes()).unwrap();
+    let out = child.wait_with_output().unwrap();
+    let said = String::from_utf8_lossy(&out.stdout);
+    assert_eq!(out.status.code(), Some(112), "{said}");
+    assert!(said.contains(NO_GO_STD), "{said}");
+    assert!(verdict(&out.stdout, "w").is_err(), "no verdict: {said}");
+    assert!(!std::path::Path::new(&format!("{dir}/calc.go")).exists(), "nothing laid");
 }

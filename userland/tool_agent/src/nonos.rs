@@ -58,6 +58,7 @@ const BOX_WORDS: &[u8] = b"--box\0strict\0python3\0-";
 /// box has in every image (BusyBox `sh`) on the script handed to its input.
 const BOX_WORDS_RUST: &[u8] = b"--box\0strict\0--in\0rust\0sh\0-s";
 const BOX_WORDS_C: &[u8] = b"--box\0strict\0--in\0gcc\0sh\0-s";
+const BOX_WORDS_GO: &[u8] = b"--box\0strict\0--in\0go\0sh\0-s";
 const CITY_DIR: &str = "/home/.city";
 const AGENT_DIR: &str = "/home/agent";
 
@@ -143,7 +144,7 @@ impl Starter for LinuxBox {
             Lang::Python => BOX_WORDS,
             Lang::Rust => BOX_WORDS_RUST,
             Lang::C => BOX_WORDS_C,
-            Lang::Go => return Err(nonos_agent::boxed::ENOENT),
+            Lang::Go => BOX_WORDS_GO,
         };
         match mk_tool_run(BOX_TOOL, words) {
             pid if pid > 0 && pid <= i64::from(u32::MAX) => Ok(Box::new(Proc(pid as u32))),
@@ -248,10 +249,6 @@ pub fn run(args: &[String]) -> i32 {
         }
         words::Words::Goal { goal, model, lang } => (goal, model, lang),
     };
-    if let Some(why) = drive::refused(lang) {
-        println!("run: not started: {why}");
-        return drive::NO_FIT;
-    }
     let start_ms = wall_ms();
     let mut seed = goal.as_bytes().to_vec();
     seed.extend_from_slice(&start_ms.to_le_bytes());

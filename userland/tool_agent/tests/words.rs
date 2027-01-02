@@ -222,5 +222,5 @@ fn a_language_is_taken_by_its_name_and_python_is_the_default() {
     assert!(
         matches!(w(&["--lang", "cobol", "x"]), Words::Refused(w) if w.contains("no language is named cobol"))
     );
-    assert!(USAGE.contains("--lang <name>") && USAGE.contains("go is refused"));
+    assert!(USAGE.contains("--lang <name>") && USAGE.contains("go only with its library prebuilt"));
 }

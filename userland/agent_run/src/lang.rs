@@ -17,9 +17,10 @@
 //! The language a run writes in: how its files and sealed tests are named,
 //! what a test must hold to prove its task, how the coder and the reviewer
 //! are told, and the image of the toolchain its box runs in. Python runs in
-//! the python3 of the strict box; Rust and C in the rust and gcc images of
-//! the same strict box, built by a shell of the box; Go is named so the run
-//! can refuse it in words, as its build does not fit the strict box.
+//! the python3 of the strict box; Rust, C and Go in the rust, gcc and go
+//! images of the same strict box, built by a shell of the box. A Go build
+//! fits the box only with the standard library prebuilt in its image
+//! (tool_agent `script::GO_STD`).
 
 use alloc::format;
 use alloc::string::{String, ToString};

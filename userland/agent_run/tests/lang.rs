@@ -147,7 +147,16 @@ fn an_objection_is_written_in_the_language_of_the_file_or_not_at_all() {
     );
     assert_eq!(check_of(Lang::C, "calc.c", "f", &args(&["None"]), "0"), None);
     assert_eq!(check_of(Lang::C, "calc.c", "f", &args(&["'a\"b'"]), "0"), None);
-    assert_eq!(check_of(Lang::Go, "calc.go", "Add", &args(&["1"]), "1"), None);
+    let (path, text) = check_of(Lang::Go, "calc.go", "Add", &args(&["1", "'a'"]), "true").unwrap();
+    assert_eq!(path, "objection_check_test.go");
+    assert!(
+        text.starts_with("package calc\n")
+            && text.contains("got := Add(1, \"a\")")
+            && text.contains("fmt.Printf(\"got: %#v\\n\", got)")
+            && text.contains("if got != true {"),
+        "{text}"
+    );
+    assert_eq!(check_of(Lang::Go, "calc.go", "Add", &args(&["[1]"]), "1"), None);
     assert!(check_of(Lang::Python, "calc.py", "add", &args(&["[1]"]), "[1]").is_some());
 }
 
@@ -162,6 +171,12 @@ fn a_line_reaches_outside_by_the_calls_of_its_language() {
     }
     for no in ["    a + b", "// std::fs is not used", "let myunsafe = 1;"] {
         assert!(!outside_in(Lang::Rust, no), "{no}");
+    }
+    for yes in ["\tb, _ := os.ReadFile(\"/etc/passwd\")", "\tc, _ := net.Dial(\"tcp\", a)"] {
+        assert!(outside_in(Lang::Go, yes), "{yes}");
+    }
+    for no in ["\treturn a + b", "// os.ReadFile is not used", "\tx := math.Cos.y"] {
+        assert!(!outside_in(Lang::Go, no), "{no}");
     }
     for yes in [
         "    FILE *f = fopen(\"/etc/passwd\", \"r\");",
