@@ -37,16 +37,18 @@ pub struct Plan {
 
 /// The plan for the bounds `cuts`, zeros and those past the map skipped: the
 /// gigabyte of the first, and each 2 MiB block a bound of that gigabyte falls
-/// inside, while there are tables. None when there is no bound.
+/// inside, while there are tables. None when there is no bound. They come in
+/// pairs, and the second of a pair is the last page of its range: as the first
+/// page of a block it ends the range inside it.
 pub fn plan(cuts: &[u64]) -> Option<Plan> {
-    let mapped = || cuts.iter().copied().filter(|c| (1..REACH).contains(c));
-    let gib = mapped().next()? & !(GIB - 1);
+    let mapped = || cuts.iter().copied().enumerate().filter(|(_, c)| (1..REACH).contains(c));
+    let gib = mapped().next()?.1 & !(GIB - 1);
     let mut p = Plan { gib, blocks: [0; FINE], count: 0, left: 0 };
-    for cut in mapped() {
-        let block = cut & !(BLOCK - 1);
+    for (i, cut) in mapped() {
+        let (block, last) = (cut & !(BLOCK - 1), i % 2 == 1);
         if cut & !(GIB - 1) != gib {
-            p.left += usize::from(cut % GIB != 0);
-        } else if cut == block || p.blocks[..p.count].contains(&block) {
+            p.left += usize::from(last || cut % GIB != 0);
+        } else if cut == block && !last || p.blocks[..p.count].contains(&block) {
             continue;
         } else if p.count == FINE {
             p.left += 1;

@@ -40,3 +40,13 @@ fn bounds_in_three_blocks_are_cut_as_they_were() {
     assert_eq!(p.blocks[..3], [at(0), at(7 * BLOCK), at(9 * BLOCK)]);
     assert_eq!(plan(&[0; 12]), None);
 }
+
+#[test]
+fn a_range_that_ends_with_the_first_page_of_a_block_is_cut_there() {
+    // A range names its first page and its last.
+    let (first, last) = (RAM + 3 * BLOCK, RAM + 9 * BLOCK);
+    let p = plan(&[first, last]).unwrap();
+    assert_eq!((p.blocks[0], p.count, p.left), (last, 1, 0));
+    let p = plan(&[first, RAM + GIB]).unwrap();
+    assert_eq!((p.count, p.left), (0, 1), "nor is one that ends with a gigabyte's first page");
+}
