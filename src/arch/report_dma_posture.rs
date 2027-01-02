@@ -30,6 +30,7 @@ pub(crate) fn report_dma_posture() {
     {
         use crate::memory::iommu::{decide_no_iommu_posture, report_posture, select_vendor};
         use crate::sys::serial::Line;
+        crate::arch::aarch64::apple::mtp::say_refused();
         match crate::arch::aarch64::iommu::smmu::bring_up() {
             Ok(()) => crate::sys::serial::println(
                 b"[SMMU] arm-smmu-v3 in service; every stream aborts until a domain claims it",

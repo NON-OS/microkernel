@@ -51,3 +51,13 @@ fn a_stream_past_those_kept_is_not_said_to_be_off() {
     assert_eq!(shown(&left, 79).count(), KEPT);
     assert!(shown(&left, 79).all(|h| h.stream != 79));
 }
+
+#[test]
+fn a_refused_tree_is_said_before_any_dart_is_asked_for() {
+    const POSTURE: &str = include_str!("../../../src/arch/report_dma_posture.rs");
+    const FOUND: &str = include_str!("../../../src/arch/aarch64/apple/mtp/found.rs");
+    let at = |text: &str, what: &str| text.find(what).unwrap_or_else(|| panic!("{what} is gone"));
+    assert!(at(POSTURE, "mtp::say_refused();") < at(POSTURE, "match crate::arch"));
+    let said = &FOUND[at(FOUND, "pub fn say_refused() {")..at(FOUND, "pub fn say_found() {")];
+    assert!(said.contains("refused_at()") && !said.contains("backend"));
+}

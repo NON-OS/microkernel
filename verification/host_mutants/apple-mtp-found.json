@@ -119,5 +119,16 @@
   "args": [
    "--offline"
   ]
+ },
+ {
+  "name": "mtp-found-refused-said-behind-a-dart",
+  "file": "src/arch/report_dma_posture.rs",
+  "old": "        crate::arch::aarch64::apple::mtp::say_refused();\n",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_streams_tests",
+  "args": [
+   "--offline"
+  ]
  }
 ]

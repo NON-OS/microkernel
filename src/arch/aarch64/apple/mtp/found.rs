@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Said of MTP at boot, before the driver writes anything: where the device
-//! tree was refused, else what each stream of its DART does as it was handed
+//! tree was refused, and what each stream of its DART does as it was handed
 //! over. No address is said. The first attach resets that DART, and whether
 //! the firmware of MTP is reached through it is then no longer to be seen.
 
@@ -26,11 +26,15 @@ use crate::arch::aarch64::iommu::dart::regs::PROTECT_TTBR_TCR;
 use crate::arch::aarch64::iommu::dart::was::Was;
 use crate::sys::serial::Line;
 
-pub fn say_found() {
+/// Of a tree that was refused; no DART is needed to say it.
+pub fn say_refused() {
     if let Some(at) = refused_at() {
         let mut l = Line::new();
         l.str(b"[MTP] the device tree is refused at ").str(at.words().as_bytes()).end();
     }
+}
+
+pub fn say_found() {
     let Some(Ok(Some(mtp))) = described() else { return };
     let Some(left) = backend::look(mtp.dart) else {
         let locked = backend::was_left(mtp.dart, mtp.stream) == Some(Was::Locked);

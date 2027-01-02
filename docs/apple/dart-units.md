@@ -115,7 +115,7 @@ domain takes no more maps. A later unmap ends that flush first, or fails ([test]
 
 The set stands behind `memory::iommu` ([`backend/state.rs:50`](../../src/arch/aarch64/iommu/dart/backend/state.rs#L50 "bring_up")). On aarch64 the
 backend is the SMMUv3 when the tree SMMU comes into service, else the DARTs
-when any does ([`report_dma_posture.rs:33`](../../src/arch/report_dma_posture.rs#L33 "bring_up")); the choice is made once, at
+when any does ([`report_dma_posture.rs:34`](../../src/arch/report_dma_posture.rs#L34 "bring_up")); the choice is made once, at
 bring-up, before any domain exists. Tables are 16 KiB runs taken from the
 frame allocator, aligned, zeroed and scrubbed when they go back
 ([`frames.rs:17`](../../src/arch/aarch64/iommu/dart/backend/frames.rs#L17 "DART")). The broker names a DART device by the DART phandle
