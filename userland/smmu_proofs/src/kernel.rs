@@ -48,26 +48,7 @@ pub mod arch {
 
 pub mod sys {
     pub mod serial {
-        pub fn println(_: &[u8]) {}
-
-        /// A line of the log nobody reads.
-        pub struct Line;
-
-        impl Line {
-            pub fn new() -> Self {
-                Line
-            }
-            pub fn str(&mut self, _: &[u8]) -> &mut Self {
-                self
-            }
-            pub fn dec(&mut self, _: u64) -> &mut Self {
-                self
-            }
-            pub fn hex(&mut self, _: u64) -> &mut Self {
-                self
-            }
-            pub fn end(&mut self) {}
-        }
+        pub use crate::watch::{println, Line};
     }
 }
 

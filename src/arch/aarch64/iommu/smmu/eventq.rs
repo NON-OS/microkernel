@@ -28,6 +28,9 @@ use super::regs::{BASE_RA, EVENTQ_CONS, EVENTQ_PROD};
 
 /// One frame of 32-byte events.
 const LOG2: u8 = 7;
+/// OVFLG in PROD and OVACKFLG in CONS: the unit turns the first when it
+/// loses an event, and the loss is new while the two differ.
+const OVERFLOW: u32 = 1 << 31;
 
 pub(super) struct Eventq {
     phys: u64,
@@ -44,17 +47,19 @@ impl Eventq {
     }
 
     /// Report every event waiting, at most one queue's worth, and hand the
-    /// slots back. PROD's overflow bit (31) says events were lost while the
-    /// queue was full; that is reported too, never ignored.
+    /// slots back. Events lost while the queue was full are reported too,
+    /// once, and the loss acknowledged so that the next one shows.
     pub(super) fn drain(&self, regs: Regs) {
         let Ok(words) = frame::words(self.phys) else { return };
-        let mut cons = regs.read32(EVENTQ_CONS) & ((2 << self.log2) - 1);
+        let held = regs.read32(EVENTQ_CONS);
+        let mut cons = held & ((2 << self.log2) - 1);
+        let lost = regs.read32(EVENTQ_PROD) & OVERFLOW;
+        if lost != held & OVERFLOW {
+            crate::sys::serial::println(b"[SMMU] event queue overflowed; events lost");
+            regs.write32(EVENTQ_CONS, cons | lost);
+        }
         for _ in 0..1u32 << self.log2 {
-            let prod = regs.read32(EVENTQ_PROD);
-            if is_empty(prod, cons, self.log2) {
-                if prod & (1 << 31) != 0 {
-                    crate::sys::serial::println(b"[SMMU] event queue overflowed; events lost");
-                }
+            if is_empty(regs.read32(EVENTQ_PROD), cons, self.log2) {
                 break;
             }
             let at = index(cons, self.log2) as usize * 4;
@@ -68,7 +73,7 @@ impl Eventq {
                 .hex(event.address)
                 .end();
             cons = advance(cons, self.log2);
-            regs.write32(EVENTQ_CONS, cons | (prod & (1 << 31)));
+            regs.write32(EVENTQ_CONS, cons | lost);
         }
     }
 }

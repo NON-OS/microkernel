@@ -1,0 +1,26 @@
+[
+ {
+  "name": "smmu-loss-said-while-acknowledged",
+  "file": "src/arch/aarch64/iommu/smmu/eventq.rs",
+  "old": "lost != held & OVERFLOW",
+  "new": "lost != 0",
+  "crate": "userland/smmu_proofs",
+  "test": "error_report"
+ },
+ {
+  "name": "smmu-loss-not-acknowledged",
+  "file": "src/arch/aarch64/iommu/smmu/eventq.rs",
+  "old": "            regs.write32(EVENTQ_CONS, cons | lost);\n        }\n        for",
+  "new": "        }\n        for",
+  "crate": "userland/smmu_proofs",
+  "test": "error_report"
+ },
+ {
+  "name": "smmu-loss-dropped-with-an-event",
+  "file": "src/arch/aarch64/iommu/smmu/eventq.rs",
+  "old": "regs.write32(EVENTQ_CONS, cons | lost);\n        }\n    }",
+  "new": "regs.write32(EVENTQ_CONS, cons);\n        }\n    }",
+  "crate": "userland/smmu_proofs",
+  "test": "error_report"
+ }
+]
