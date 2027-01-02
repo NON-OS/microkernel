@@ -24,7 +24,7 @@ full; this section gives the state of each piece in the marks of [how each claim
 | Apple AIC3 | booted as a probe against a rewritten tree (`apple-aic`); driver host-tested (`apple_proofs`) |
 | PSCI over HVC or SMC, spin table | booted (PSCI under QEMU) |
 | Broadcast TLBI (`vmalle1is`, `vaae1is`, `aside1is`) | booted; the `vaae1is` operand host-tested |
-| SMMUv3 (stage 1, two-level stream table, abort by default) | host-tested (`smmu_proofs`); booted under QEMU: the `esp-desktop` cell gives `iommu=smmuv3` ([`desktop_checks.py:46`](../../scripts/aarch64_boot_checks/desktop_checks.py#L46 "iommu=smmuv3")) and its log says `[SMMU] arm-smmu-v3 in service`; `nix run .#qemu` with `--arch aarch64` asks for it on every boot ([`tools/nonos_qemu/arm.py:105`](../../tools/nonos_qemu/arm.py#L105 "iommu=smmuv3")) |
+| SMMUv3 (stage 1, two-level stream table, abort by default) | host-tested (`smmu_proofs`); booted under QEMU: the `esp-desktop` cell gives `iommu=smmuv3` ([`desktop_checks.py:46`](../../scripts/aarch64_boot_checks/desktop_checks.py#L46 "iommu=smmuv3")) and its log says `[SMMU] arm-smmu-v3 in service`; `nix run .#qemu` with `--arch aarch64` asks for it on every boot ([`tools/nonos_qemu/arm.py:103`](../../tools/nonos_qemu/arm.py#L103 "iommu=smmuv3")) |
 | SMMUv2 | absent; IORT parses its nodes, and no driver takes them |
 | Device tree: memory, GIC, timer, PCIe ECAM, PL011, PL031, SMMU, `iommu-map`, `msi-map`, PSCI, CPUs, reserved memory, TPM | read from the QEMU tree at every boot; host-tested (`fdt_proofs`) |
 | ACPI on ARM: MADT GICC, GTDT, SPCR, IORT, PPTT, SRAT, SLIT, HMAT, DBG2 | host-tested parsers; an ACPI-only boot is refused (`src/arch/aarch64/boot/dtb_adapter/parse/acpi.rs`) |

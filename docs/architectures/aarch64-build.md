@@ -41,7 +41,7 @@ framework.
 edk2 drives the virtio GPU without a linear framebuffer, so the loader draws
 nothing and the virtio-gpu capsule gives the compositor its screen. With
 `--lane gpu=gop-only` the machine has no GPU: edk2 leaves a linear
-framebuffer in RAM (`ramfb`), as the firmware of a Mac does ([`arm.py:64`](../../tools/nonos_qemu/arm.py#L64 "devices")).
+framebuffer in RAM (`ramfb`), as the firmware of a Mac does ([`arm.py:74`](../../tools/nonos_qemu/arm.py#L74 "devices")).
 
 ```
 python3 -m unittest tools/nonos_qemu/test_arm.py

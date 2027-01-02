@@ -32,7 +32,7 @@ def parse(description, target_dir):
     ap = argparse.ArgumentParser(prog="nonos-qemu", description=description,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--profile", default="", help="the sealed profile to boot (default: the only one sealed)")
-    ap.add_argument("--image", help="a USB image to boot instead of a sealed one; with --arch aarch64, an ESP directory")
+    ap.add_argument("--image", help="a USB image to boot instead of a sealed one; with --arch aarch64, an ESP directory, or an image with --lane usb")
     ap.add_argument("--esp", metavar="DIR", help="boot the files of this EFI system partition, with --data-disk, in place of an "
                     "image: what make image packs (make boot-image)")
     ap.add_argument("--data-disk", metavar="IMG", help="with --esp, the data disk that carries the store")

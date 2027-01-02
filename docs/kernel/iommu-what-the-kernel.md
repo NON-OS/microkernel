@@ -49,5 +49,5 @@ The `esp-desktop` boot cell gives QEMU an SMMUv3 and its log says the driver is
 in service
 ([`desktop_checks.py:46`](../../scripts/aarch64_boot_checks/desktop_checks.py#L46 "iommu=smmuv3")); `nix run .#qemu` with
 `--arch aarch64` gives one on every boot
-([`tools/nonos_qemu/arm.py:105`](../../tools/nonos_qemu/arm.py#L105 "iommu=smmuv3"))
+([`tools/nonos_qemu/arm.py:103`](../../tools/nonos_qemu/arm.py#L103 "iommu=smmuv3"))
 ([aarch64 platform state](../architectures/platform-state-aarch64.md)).
