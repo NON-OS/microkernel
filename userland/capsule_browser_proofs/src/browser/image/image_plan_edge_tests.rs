@@ -21,3 +21,11 @@ fn a_box_within_the_cap_is_kept_at_its_size() {
     assert_eq!(box_target((100, 100), (50, 40), 1000), (50, 40));
     assert_eq!(box_target((100, 100), (2000, 1000), 1000), (1000, 500));
 }
+
+#[test]
+fn a_size_past_what_can_be_counted_asks_for_all_there_is() {
+    use super::decode::argb_bytes;
+    assert_eq!(argb_bytes(3, 2), 24);
+    assert_eq!(argb_bytes(u32::MAX, u32::MAX), u64::MAX);
+    assert_eq!(argb_bytes(1 << 31, 1 << 31), u64::MAX, "wrapped, it was nothing at all");
+}

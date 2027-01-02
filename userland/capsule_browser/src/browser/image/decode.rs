@@ -45,11 +45,11 @@ pub(super) fn decode_to(bytes: &[u8], size: (u32, u32)) -> Result<Decoded, &'sta
     let p = probe(bytes).ok_or("unknown image format")?;
     /* A raster decodes whole before it is shrunk, and a JPEG at about its
      * target: refused when the memory left cannot hold it at once. */
-    let whole = match p.format {
-        Format::Jpeg => size.0 as u64 * size.1 as u64 * 4,
-        _ => p.w as u64 * p.h as u64 * 4,
+    let (w, h) = match p.format {
+        Format::Jpeg => size,
+        _ => (p.w, p.h),
     };
-    if !fits_now(whole) {
+    if !fits_now(argb_bytes(w, h)) {
         return Err("not enough free memory to decode this image");
     }
     match p.format {
@@ -57,6 +57,12 @@ pub(super) fn decode_to(bytes: &[u8], size: (u32, u32)) -> Result<Decoded, &'sta
         Format::Webp => super::webp::decode_webp(bytes, size).ok_or("webp decode failed"),
         _ => full::raster(bytes, p, size),
     }
+}
+
+/// The bytes `w` by `h` pixels take, the most there are when a header names
+/// more than can be counted.
+pub fn argb_bytes(w: u32, h: u32) -> u64 {
+    (u64::from(w) * u64::from(h)).saturating_mul(4)
 }
 
 /// The whole path for a body with no store: natural size, the size the
