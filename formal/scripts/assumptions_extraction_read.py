@@ -14,6 +14,8 @@
 import re
 from pathlib import Path
 
+from assumptions_extraction_rests import rests
+
 ROOT = Path(__file__).resolve().parents[2] / "verification" / "extraction"
 LEAN = ROOT / "lean"
 STD = {"propext", "Classical.choice", "Quot.sound"}
@@ -56,7 +58,7 @@ def build(log):
             "theorem": name,
             "file": f,
             "area": area(f),
-            "tier": "extracted",
+            "tier": "extracted" if rests(LEAN, f) else "supporting",
             "axioms": axioms,
             "externals": sorted(a for a in axioms if kind(a) == "external"),
             "bv_decide": sorted(a for a in axioms if kind(a) == "bv_decide"),

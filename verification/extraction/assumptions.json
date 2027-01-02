@@ -5104,7 +5104,7 @@
   "theorem": "NonosExtraction.CapCoreView.DelChain.steps",
   "file": "NonosExtraction/CapCoreDelChainDefRefinement.lean",
   "area": "Cap",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -5140,7 +5140,7 @@
   "theorem": "NonosExtraction.CapCoreView.RecvAs.paired_left",
   "file": "NonosExtraction/IpcFreshRefinement.lean",
   "area": "Ipc",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -5152,7 +5152,7 @@
   "theorem": "NonosExtraction.CapCoreView.RecvAs.paired_right",
   "file": "NonosExtraction/IpcFreshRefinement.lean",
   "area": "Ipc",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -5164,7 +5164,7 @@
   "theorem": "NonosExtraction.CapCoreView.SendAs.paired_left",
   "file": "NonosExtraction/IpcFreshRefinement.lean",
   "area": "Ipc",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -5176,7 +5176,7 @@
   "theorem": "NonosExtraction.CapCoreView.SendAs.paired_right",
   "file": "NonosExtraction/IpcFreshRefinement.lean",
   "area": "Ipc",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -5647,7 +5647,7 @@
   "theorem": "NonosExtraction.CapCoreView.fresh_recv",
   "file": "NonosExtraction/IpcFreshRefinement.lean",
   "area": "Ipc",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -5659,7 +5659,7 @@
   "theorem": "NonosExtraction.CapCoreView.fresh_recvBlock",
   "file": "NonosExtraction/IpcFreshRefinement.lean",
   "area": "Ipc",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -5671,7 +5671,7 @@
   "theorem": "NonosExtraction.CapCoreView.fresh_reply",
   "file": "NonosExtraction/IpcFreshRefinement.lean",
   "area": "Ipc",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -5683,7 +5683,7 @@
   "theorem": "NonosExtraction.CapCoreView.fresh_send",
   "file": "NonosExtraction/IpcFreshRefinement.lean",
   "area": "Ipc",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -5695,7 +5695,7 @@
   "theorem": "NonosExtraction.CapCoreView.fresh_sendBlock",
   "file": "NonosExtraction/IpcFreshRefinement.lean",
   "area": "Ipc",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -5707,7 +5707,7 @@
   "theorem": "NonosExtraction.CapCoreView.fresh_signal",
   "file": "NonosExtraction/IpcFreshRefinement.lean",
   "area": "Ipc",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -5719,7 +5719,7 @@
   "theorem": "NonosExtraction.CapCoreView.fresh_wait",
   "file": "NonosExtraction/IpcFreshRefinement.lean",
   "area": "Ipc",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -12931,7 +12931,7 @@
   "theorem": "NonosExtraction.FieldPrime.powMod_eq",
   "file": "NonosExtraction/FieldPrime.lean",
   "area": "Field",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -12943,7 +12943,7 @@
   "theorem": "NonosExtraction.FieldPrime.pratt",
   "file": "NonosExtraction/FieldPrime.lean",
   "area": "Field",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -12956,7 +12956,7 @@
   "theorem": "NonosExtraction.FieldPrime.prime_p",
   "file": "NonosExtraction/FieldPrime.lean",
   "area": "Field",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -15188,7 +15188,7 @@
   "theorem": "NonosExtraction.IovaHoles.apart_append",
   "file": "NonosExtraction/RunApartListRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -15200,7 +15200,7 @@
   "theorem": "NonosExtraction.IovaHoles.apart_eraseIdx",
   "file": "NonosExtraction/RunApartListRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext"
   ],
@@ -15211,7 +15211,7 @@
   "theorem": "NonosExtraction.IovaHoles.apart_mid",
   "file": "NonosExtraction/RunApartListRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -15223,7 +15223,7 @@
   "theorem": "NonosExtraction.IovaHoles.apart_place",
   "file": "NonosExtraction/RunApartPlaceRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -15236,7 +15236,7 @@
   "theorem": "NonosExtraction.IovaHoles.apart_set_start",
   "file": "NonosExtraction/RunApartListRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -15248,7 +15248,7 @@
   "theorem": "NonosExtraction.IovaHoles.apart_sorted",
   "file": "NonosExtraction/RunSplitListRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -15260,7 +15260,7 @@
   "theorem": "NonosExtraction.IovaHoles.apart_top",
   "file": "NonosExtraction/RunApartPlaceRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -15272,7 +15272,7 @@
   "theorem": "NonosExtraction.IovaHoles.cov_insertIdx",
   "file": "NonosExtraction/IovaMergeListRefinement.lean",
   "area": "Iova",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -15284,7 +15284,7 @@
   "theorem": "NonosExtraction.IovaHoles.drop_above",
   "file": "NonosExtraction/RunSplitListRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -15400,7 +15400,7 @@
   "theorem": "NonosExtraction.IovaHoles.insertIdx_split",
   "file": "NonosExtraction/RunApartListRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -15413,7 +15413,7 @@
   "theorem": "NonosExtraction.IovaHoles.left_side",
   "file": "NonosExtraction/RunApartSidesRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -15439,7 +15439,7 @@
   "theorem": "NonosExtraction.IovaHoles.merge_shape",
   "file": "NonosExtraction/RunApartListRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext"
   ],
@@ -15450,7 +15450,7 @@
   "theorem": "NonosExtraction.IovaHoles.merge_spec",
   "file": "NonosExtraction/IovaMergeListRefinement.lean",
   "area": "Iova",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -15463,7 +15463,7 @@
   "theorem": "NonosExtraction.IovaHoles.next_shape",
   "file": "NonosExtraction/RunApartShapeRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -15476,7 +15476,7 @@
   "theorem": "NonosExtraction.IovaHoles.place_below",
   "file": "NonosExtraction/RunApartPlaceRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext"
   ],
@@ -15500,7 +15500,7 @@
   "theorem": "NonosExtraction.IovaHoles.prev_shape",
   "file": "NonosExtraction/RunApartShapeRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -15565,7 +15565,7 @@
   "theorem": "NonosExtraction.IovaHoles.right_side",
   "file": "NonosExtraction/RunApartSidesRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -15578,7 +15578,7 @@
   "theorem": "NonosExtraction.IovaHoles.take_below",
   "file": "NonosExtraction/RunSplitListRefinement.lean",
   "area": "Run",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -15655,7 +15655,7 @@
   "theorem": "NonosExtraction.IovaHoles.wf_insertIdx",
   "file": "NonosExtraction/IovaMergeListRefinement.lean",
   "area": "Iova",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext"
   ],
@@ -35939,7 +35939,7 @@
   "theorem": "NonosExtraction.ObjList.free_len",
   "file": "NonosExtraction/ObjInvListRefinement.lean",
   "area": "Obj",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -35952,7 +35952,7 @@
   "theorem": "NonosExtraction.ObjList.idOf_inj",
   "file": "NonosExtraction/ObjInvTakeListRefinement.lean",
   "area": "Obj",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -35965,7 +35965,7 @@
   "theorem": "NonosExtraction.ObjList.inv_free",
   "file": "NonosExtraction/ObjInvListRefinement.lean",
   "area": "Obj",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -35977,7 +35977,7 @@
   "theorem": "NonosExtraction.ObjList.inv_new",
   "file": "NonosExtraction/ObjInvTakeListRefinement.lean",
   "area": "Obj",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -35990,7 +35990,7 @@
   "theorem": "NonosExtraction.ObjList.inv_pop",
   "file": "NonosExtraction/ObjInvTakeListRefinement.lean",
   "area": "Obj",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -36002,7 +36002,7 @@
   "theorem": "NonosExtraction.ObjList.inv_retire",
   "file": "NonosExtraction/ObjInvListRefinement.lean",
   "area": "Obj",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext"
   ],
@@ -37979,7 +37979,7 @@
   "theorem": "NonosExtraction.ProcListed.listed_in_table",
   "file": "NonosExtraction/ProcListedRefinement.lean",
   "area": "Proc",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -37991,7 +37991,7 @@
   "theorem": "NonosExtraction.ProcListed.step_good",
   "file": "NonosExtraction/ProcListedRefinement.lean",
   "area": "Proc",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -40330,7 +40330,7 @@
   "theorem": "NonosExtraction.Shapes.carrying_a_union_is_carrying_both",
   "file": "NonosExtraction/MaskBits.lean",
   "area": "Mask",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -40343,7 +40343,7 @@
   "theorem": "NonosExtraction.Shapes.carrying_survives_more_flags",
   "file": "NonosExtraction/MaskBits.lean",
   "area": "Mask",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -40356,7 +40356,7 @@
   "theorem": "NonosExtraction.Shapes.constant_classifier_is_total",
   "file": "NonosExtraction/Shapes.lean",
   "area": "Shapes",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [],
   "externals": [],
   "bv_decide": []
@@ -40365,7 +40365,7 @@
   "theorem": "NonosExtraction.Shapes.identity_round_trips",
   "file": "NonosExtraction/Shapes.lean",
   "area": "Shapes",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [],
   "externals": [],
   "bv_decide": []
@@ -40374,7 +40374,7 @@
   "theorem": "NonosExtraction.Shapes.mask_is_self_contained",
   "file": "NonosExtraction/Shapes.lean",
   "area": "Shapes",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -40386,7 +40386,7 @@
   "theorem": "NonosExtraction.Shapes.masking_keeps_nothing_outside",
   "file": "NonosExtraction/MaskBits.lean",
   "area": "Mask",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -40399,7 +40399,7 @@
   "theorem": "NonosExtraction.Shapes.the_empty_mask_is_always_carried",
   "file": "NonosExtraction/Shapes.lean",
   "area": "Shapes",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -40411,7 +40411,7 @@
   "theorem": "NonosExtraction.Shapes.truncation_does_not_round_trip",
   "file": "NonosExtraction/Shapes.lean",
   "area": "Shapes",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -46098,7 +46098,7 @@
   "theorem": "NonosExtraction.Uefi.the_join_contains_both",
   "file": "NonosExtraction/MaskBits.lean",
   "area": "Mask",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -46135,7 +46135,7 @@
   "theorem": "NonosExtraction.Uefi.the_meet_is_contained_in_both",
   "file": "NonosExtraction/MaskBits.lean",
   "area": "Mask",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -46248,7 +46248,7 @@
   "theorem": "NonosExtraction.Uefi.truncation_loses_nothing_defined",
   "file": "NonosExtraction/MaskBits.lean",
   "area": "Mask",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Quot.sound"
@@ -48196,7 +48196,7 @@
   "theorem": "NonosExtraction.Zk.chunk_degree",
   "file": "NonosExtraction/Zk/Format8Mask.lean",
   "area": "Zk",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -48209,7 +48209,7 @@
   "theorem": "NonosExtraction.Zk.chunks_sum",
   "file": "NonosExtraction/Zk/Format8Mask.lean",
   "area": "Zk",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -48222,7 +48222,7 @@
   "theorem": "NonosExtraction.Zk.masks_telescope",
   "file": "NonosExtraction/Zk/Format8Mask.lean",
   "area": "Zk",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -48235,7 +48235,7 @@
   "theorem": "NonosExtraction.Zk.uniform_translate",
   "file": "NonosExtraction/Zk/Format8Mask.lean",
   "area": "Zk",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
@@ -48248,7 +48248,7 @@
   "theorem": "NonosExtraction.Zk.view_of_translate",
   "file": "NonosExtraction/Zk/Format8Mask.lean",
   "area": "Zk",
-  "tier": "extracted",
+  "tier": "supporting",
   "axioms": [
    "propext",
    "Classical.choice",
