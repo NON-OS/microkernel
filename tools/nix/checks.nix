@@ -56,6 +56,8 @@ let
   # build it, as the unprivileged build user, in namespaces of its own; pytest
   # and node run the suites a spec is judged by.
   needsBox = [ "userland/agent_forge_proofs" ];
+  # The agent builds and tests Go in its box with the go of the host.
+  needsGo = [ "userland/tool_agent" ];
   # rustBuild puts the plain pins.python first on PATH, and the box runs the
   # python3 it finds there. The sh of the build is bash; the box gets dash,
   # as Debian has it, so a bash-only .sh fails there as it does for a user.
@@ -140,7 +142,8 @@ let
       src = src.crate dir [ ];
       lockFiles = [ (src.root + "/${dir}/Cargo.lock") ];
       nativeBuildInputs = [ pkgs.git ] ++ lib.optionals tpm tpmTools ++ lib.optionals ssl [ pkgs.pkg-config ]
-        ++ lib.optionals box [ pkgs.util-linux pkgs.nodejs ];
+        ++ lib.optionals box [ pkgs.util-linux pkgs.nodejs ]
+        ++ lib.optional (builtins.elem dir needsGo) pkgs.go_1_26;
       extra = lib.optionalAttrs ssl { buildInputs = [ pkgs.openssl ]; }
         // lib.optionalAttrs (builtins.elem dir needsLoopback) loopback;
       # Overflow checks stay on in the release test build. Capsules ship
