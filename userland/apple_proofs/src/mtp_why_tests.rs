@@ -8,10 +8,11 @@ use crate::apple::asc_cpu::{Words, CPU_RUN};
 use crate::apple::mtp_bring_up::BringUpError;
 use crate::apple::mtp_state::{Off, Reached};
 use crate::apple::mtp_state_words::{words, WORDS_MAX};
-use crate::apple::mtp_why::Stood;
+use crate::apple::mtp_why::{attach, Stood};
 use crate::apple::rtkit::{Message, Mgmt};
 use crate::apple::rtkit_boot::{Fault, Phase};
 use crate::apple::rtkit_session::SessionError;
+use crate::memory::iommu::IommuError;
 
 const fn cpu(control: u32, status: u32) -> Words {
     Words { control, status }
@@ -69,6 +70,10 @@ fn a_version_and_an_early_message_are_no_plain_refusal() {
 fn each_of_these_ends_has_a_code_of_its_own() {
     use Reached::*;
     let ends = [
+        (Nothing, Off::Attach),
+        (Nothing, Off::NoUnit),
+        (Nothing, Off::NoStream),
+        (Nothing, Off::Unit),
         (Started, Off::NothingThere),
         (Started, Off::Timeout),
         (Hello, Off::Timeout),
@@ -90,5 +95,16 @@ fn each_of_these_ends_has_a_code_of_its_own() {
     assert_eq!(said.into_iter().map(code).collect::<BTreeSet<_>>().len(), ends.len());
     for s in said {
         assert!(s.len() <= WORDS_MAX && s.starts_with("built-in: "), "{s}");
+    }
+}
+
+#[test]
+fn a_stream_that_would_not_attach_is_told_by_its_dart() {
+    assert_eq!(attach(IommuError::NoIommu), Off::NoUnit);
+    assert_eq!(attach(IommuError::NotInitialized), Off::NoUnit);
+    assert_eq!(attach(IommuError::InvalidDevice), Off::NoStream);
+    assert_eq!(attach(IommuError::BackendFault), Off::Unit);
+    for e in [IommuError::DeviceAttachFailed, IommuError::PageTableExhausted] {
+        assert_eq!(attach(e), Off::Attach);
     }
 }

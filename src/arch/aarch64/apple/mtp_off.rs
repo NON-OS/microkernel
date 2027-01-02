@@ -28,6 +28,12 @@ pub enum Off {
     NoAsc,
     NoDomain,
     Attach,
+    /// Its DART is not in service.
+    NoUnit,
+    /// Its DART does not have the stream.
+    NoStream,
+    /// Its DART did not finish a flush, or firmware locked it since.
+    Unit,
     NoMemory,
     Windows,
     NothingThere,

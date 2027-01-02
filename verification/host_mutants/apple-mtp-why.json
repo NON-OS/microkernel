@@ -273,5 +273,38 @@
   "args": [
    "--offline"
   ]
+ },
+ {
+  "name": "mtp-why-no-dart-is-a-refused-stream",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "IommuError::NoIommu | IommuError::NotInitialized => Off::NoUnit,",
+  "new": "IommuError::NoIommu => Off::NoUnit,",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-no-stream-is-a-refused-one",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "        IommuError::InvalidDevice => Off::NoStream,\n",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-why-a-stuck-dart-is-a-refused-stream",
+  "file": "src/arch/aarch64/apple/mtp_why.rs",
+  "old": "        IommuError::BackendFault => Off::Unit,\n",
+  "new": "",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_why_tests",
+  "args": [
+   "--offline"
+  ]
  }
 ]

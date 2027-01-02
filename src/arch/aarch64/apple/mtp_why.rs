@@ -23,10 +23,21 @@ use super::dchid_pump::Pump;
 use super::dchid_start::Start;
 use super::mtp_state::{Off, Reached};
 use super::rtkit_boot::Phase;
+use crate::memory::iommu::IommuError;
 
 /// Either bit of the status word set reads as an idle CPU (macOS 26.7.3,
 /// 25G342).
 const CPU_IDLE: u32 = 0b11;
+
+/// Why the stream of MTP would not attach.
+pub fn attach(e: IommuError) -> Off {
+    match e {
+        IommuError::NoIommu | IommuError::NotInitialized => Off::NoUnit,
+        IommuError::InvalidDevice => Off::NoStream,
+        IommuError::BackendFault => Off::Unit,
+        _ => Off::Attach,
+    }
+}
 
 /// How a start stood when it was given up.
 #[derive(Clone, Copy, Debug)]

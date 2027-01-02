@@ -41,7 +41,7 @@ use super::super::mtp_bring_up::{BringUp, Came};
 use super::super::mtp_hold::CpuAndMemory;
 use super::super::mtp_range;
 use super::super::mtp_state::{Off, Reached};
-use super::super::mtp_why::Stood;
+use super::super::mtp_why::{self, Stood};
 use super::super::rtkit_session::Session;
 use super::described::{described, left_out, range};
 use super::state;
@@ -79,7 +79,7 @@ pub fn start(now: u64) -> Result<Option<Starting>, Off> {
         Some(Err(_)) => return Err(Off::Tree),
     };
     let domain = IommuDomain::allocate().map_err(|_| Off::NoDomain)?;
-    domain.attach_device(DeviceAddress::dart(info.dart, info.stream)).map_err(|_| Off::Attach)?;
+    domain.attach_device(DeviceAddress::dart(info.dart, info.stream)).map_err(mtp_why::attach)?;
     let reach = 1u64.checked_shl(u32::from(address_width(info.dart).unwrap_or(0))).unwrap_or(0);
     let window = mtp_range::window(range(), reach);
     state::say_range(window);

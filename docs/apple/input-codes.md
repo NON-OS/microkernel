@@ -21,7 +21,7 @@ ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard he
 | K20 | the kernel could not read MTP in the device tree | install stage and kernel of one build |
 | K21 | the first stage did not hand over the window that starts MTP | as K20: the stage is older |
 | K22 | the kernel has no IOMMU domain for MTP | report with the `[DART]` lines |
-| K23 | the DART of MTP is not in service, or refused the stream | report with the `[DART]` lines |
+| K23 | another holds the stream of MTP, or its DART got no memory for tables | report with the `[DART]` lines |
 | K24 | the addresses of the DART hold no whole page | report with the `[MTP]` lines |
 | K25 | a register window is smaller than the driver needs | as K20 |
 | K26 | the registers of MTP read as nothing there | shut down, start, then report |
@@ -41,6 +41,8 @@ ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard he
 | K43 | the RTKit of MTP speaks no version this kernel does | report the macOS version |
 | K44 | MTP spoke to its driver before its RTKit was up | restart, then report |
 | K45 | the firmware of MTP crashed once the keyboard was up | restart, then report what was done last |
+| K46, K47 | the DART of MTP is not in service; it does not have the stream | report with the `[DART]` lines |
+| K48 | that DART did not take its reset or a flush | shut down, start, report with the `[DART]` lines |
 
 From K20 on the driver has given up until the next restart. A report needs the
 code, the lines named and the version of NONOS. The codes hold nothing of what
