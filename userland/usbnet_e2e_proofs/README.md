@@ -26,6 +26,8 @@ Each for every adapter.
 | `src/tests/unplug.rs` | an adapter torn out while sending is given back after a bounded number of transfers, its one slot once; put in again it leases with the same station address |
 | `src/tests/idle.rs` | an adapter the stack does not use follows its cable, is found gone when torn out and found again, and is kept when only its status endpoint fails, or when it misses a request now and then |
 | `src/tests/bind.rs` | a bind that fails once is tried again; an adapter put in late is found |
+| `src/tests/boot.rs` | an adapter in its port since before boot leases, also when driver.xhci0 comes up two minutes later or the cable goes in two minutes later |
+| `src/tests/torn.rs` | an adapter torn out while receiving is given back, its one slot once, and leases again; torn out at any request of its bind it leaves no slot behind and leases when put back |
 
 The mutants are in `verification/host_mutants/usbnet-e2e.json`.
 

@@ -32,7 +32,17 @@ pub fn follow_clock() {
     driver_host::advance(u64::try_from(behind).expect("the clock went back"));
 }
 
+/// Have driver.xhci0 found from now on.
+fn register(host: &mut Option<Host>) {
+    if let Some(mut host) = host.take() {
+        play(move |req| Some(host.answer(req)));
+    }
+}
+
 struct NetCore {
+    /// driver.xhci0, until it registers.
+    host: Option<Host>,
+    cable: Cable,
     asked: Receiver<Vec<u8>>,
     said: Sender<Said>,
 }
@@ -43,6 +53,9 @@ impl Callers for NetCore {
         match self.asked.recv() {
             Ok(req) => {
                 follow_clock();
+                if !self.cable.look().no_host {
+                    register(&mut self.host);
+                }
                 Some((NET_CORE, req))
             }
             Err(_) => resume_unwind(Box::new(Ended)),
@@ -65,9 +78,11 @@ impl Driver {
     pub fn start(kind: &'static Kind, cable: Cable) -> Self {
         let ((ask, asked), (tell, said)) = (channel(), channel());
         let thread = std::thread::spawn(move || {
-            let mut host = Host::new(kind, cable);
-            play(move |req| Some(host.answer(req)));
-            play_callers(NetCore { asked, said: tell });
+            let mut host = Some(Host::new(kind, cable.clone()));
+            if !cable.look().no_host {
+                register(&mut host);
+            }
+            play_callers(NetCore { host, cable, asked, said: tell });
             let end = catch_unwind(AssertUnwindSafe(|| (kind.run)()));
             if let Err(e) = end {
                 if !e.is::<Ended>() {

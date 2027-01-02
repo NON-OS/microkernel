@@ -2,9 +2,11 @@
 //! Each proof once for every adapter.
 
 mod bind;
+mod boot;
 mod cable;
 mod idle;
 mod lease;
+mod torn;
 mod unplug;
 
 /// A test named `$name` in a module named as each adapter.

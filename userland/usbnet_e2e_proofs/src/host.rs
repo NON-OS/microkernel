@@ -65,6 +65,7 @@ impl Host {
             PORT_STATUS => {
                 let change = if s.changed { CHANGED } else { 0 };
                 let sc = if s.plugged { CONNECTED | change } else { change };
+                s.changed = false;
                 Ok([&[1, 0, 0, 0, PORT, 0, 0, 0][..], &sc.to_le_bytes()].concat())
             }
             ENABLE_SLOT => {
@@ -78,7 +79,6 @@ impl Host {
             }
             ADDRESS_DEVICE if !s.plugged => Err(E_NODEV),
             ADDRESS_DEVICE => {
-                s.changed = false;
                 s.seen.addressed += 1;
                 self.addressed = Some((body[0], s.plugs));
                 Ok(vec![body[0], body[1], 0, 0, 0, 0, 0, 0])

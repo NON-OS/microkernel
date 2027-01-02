@@ -31,7 +31,12 @@ pub struct World {
 impl World {
     /// The driver of `name` running, with nothing in its port.
     pub fn new(name: &str) -> Self {
-        let (alone, cable) = (nonos_libc::serial(), Cable::default());
+        Self::start(name, Cable::default())
+    }
+
+    /// The driver of `name` started on a port as `cable` has it.
+    pub fn start(name: &str, cable: Cable) -> Self {
+        let alone = nonos_libc::serial();
         let port = NEXT_PORT.fetch_add(1, Ordering::SeqCst);
         let driver = Driver::start(kind(name), cable.clone());
         nonos_libc::set_responder(move |to, req| {

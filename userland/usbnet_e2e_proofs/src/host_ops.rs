@@ -30,8 +30,18 @@ fn counted(data: &[u8], zeros: usize) -> Vec<u8> {
     v
 }
 
+/// Torn out under the transfer the controller had for it.
+fn gone(s: &mut State) -> i32 {
+    s.tear();
+    s.seen.on_gone += 1;
+    E_IO
+}
+
 impl Host {
     pub(crate) fn transfer(&mut self, s: &mut State, op: u16, body: &[u8]) -> Result<Vec<u8>, i32> {
+        if State::last(&mut s.torn_on) {
+            return Err(gone(s));
+        }
         match op {
             // The DCI of an endpoint as the host numbers an IN endpoint: 2n + 1.
             ALLOC_TRANSFER_RING => Ok(vec![2 * (body[1] & 0x0F) + 1, 0, 0, 0]),
@@ -45,6 +55,9 @@ impl Host {
             BULK_OUT => self.sent(s, &body[4..4 + half(body, 2) as usize]),
             BULK_IN_POLL => {
                 let frame = s.router.waiting.pop_front().ok_or(E_AGAIN)?;
+                if State::last(&mut s.torn_in) {
+                    return Err(gone(s));
+                }
                 let t = self.adapter.received(&frame);
                 assert!(t.len() < half(body, 2) as usize, "the driver armed too little");
                 Ok(counted(&t, 2))
@@ -76,14 +89,8 @@ impl Host {
 
     /// A bulk OUT taken whole, or cut by the adapter being torn out.
     fn sent(&mut self, s: &mut State, t: &[u8]) -> Result<Vec<u8>, i32> {
-        if let Some(n) = s.torn_at.as_mut() {
-            *n -= 1;
-            if *n == 0 {
-                (s.plugged, s.torn_at) = (false, None);
-                s.router.waiting.clear();
-                s.seen.on_gone += 1;
-                return Err(E_IO);
-            }
+        if State::last(&mut s.torn_at) {
+            return Err(gone(s));
         }
         let frame = self.adapter.sent(t);
         if s.carrier {
