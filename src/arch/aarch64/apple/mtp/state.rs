@@ -26,6 +26,7 @@ use super::super::mtp_state::{Off, Reached};
 use super::super::mtp_why;
 use super::described::described;
 use crate::arch::aarch64::iommu::dart::backend;
+use crate::arch::aarch64::iommu::dart::unit_types::Fault;
 use crate::sys::serial::Line;
 
 static STATE: Mutex<Kept> = Mutex::new(Kept::EMPTY);
@@ -43,21 +44,36 @@ pub fn keyboard_waits_for() -> Option<&'static str> {
     STATE.lock().waits_for()
 }
 
-/// Say the first fault its DART records before the keyboard is up, and the
+/// Say the first fault read from its DART before the keyboard is up, and the
 /// first after.
 pub(super) fn look_at_dart() {
-    if STATE.lock().wants_fault() {
-        look_at_end();
+    if !STATE.lock().wants_fault() {
+        return;
+    }
+    let found = recorded();
+    if STATE.lock().looked(found.map(|(_, why)| why)) {
+        say_fault(found);
     }
 }
 
-/// Say what its DART recorded last, whatever was told before: asked once more
-/// as MTP is taken down, where it may be why. The address tells its firmware
-/// from a buffer, and no report is in it.
+/// Say the fault its DART holds as MTP is taken down, whatever was told
+/// before: it may be why. Whether a DART that stopped more than one thing
+/// holds the first or the last is not known.
 pub(super) fn look_at_end() {
-    let Some(Ok(Some(mtp))) = described() else { return };
-    let Some(f) = backend::fault(mtp.dart) else { return };
-    STATE.lock().stopped(mtp_why::fault(f, mtp.stream));
+    let found = recorded();
+    STATE.lock().looked(found.map(|(_, why)| why));
+    say_fault(found);
+}
+
+/// The fault its DART holds, which reading clears, and what it says.
+fn recorded() -> Option<(Fault, Off)> {
+    let Some(Ok(Some(mtp))) = described() else { return None };
+    backend::fault(mtp.dart).map(|f| (f, mtp_why::fault(f, mtp.stream)))
+}
+
+/// The address tells its firmware from a buffer, and no report is in it.
+fn say_fault(found: Option<(Fault, Off)>) {
+    let Some((f, _)) = found else { return };
     let mut l = Line::new();
     l.str(b"[MTP] its DART stopped stream ").dec(u64::from(f.stream));
     l.str(b" code=").hex(u64::from(f.code)).str(b" address=").hex(f.iova).end();

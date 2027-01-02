@@ -18,7 +18,7 @@ fn kept(reached: Reached, off: Option<Off>, stop: Option<Off>) -> Kept {
     let mut k = Kept::EMPTY;
     k.reached(reached);
     off.into_iter().for_each(|why| k.off(why));
-    stop.into_iter().for_each(|why| k.stopped(why));
+    stop.into_iter().for_each(|why| assert!(k.looked(Some(why))));
     k
 }
 
@@ -39,7 +39,7 @@ fn a_fault_is_told_first_and_the_first_one_stays() {
             assert!(kept(reached, off, None).wants_fault());
             let mut k = kept(reached, off, Some(stop));
             assert!(!k.wants_fault());
-            k.stopped(Off::Timeout);
+            assert!(!k.looked(Some(Off::Timeout)));
             assert_eq!(k.waits_for(), Some(said));
         }
     }
@@ -61,8 +61,9 @@ fn a_fault_once_the_keyboard_is_up_is_wanted_once_and_leaves_the_screen_alone() 
         let mut k = kept(Reached::Running, None, before);
         k.reached(Reached::Enabled);
         assert!(k.wants_fault(), "the log lacks one of a keyboard that is up");
+        assert!(!k.looked(None));
         k.reached(Reached::Enabled);
-        k.stopped(Off::OwnFirmware);
+        assert!(k.looked(Some(Off::OwnFirmware)));
         assert_eq!((k.waits_for(), k.wants_fault()), (None, false));
         for reached in [Reached::Enabled, Reached::Unready, Reached::Enabled] {
             k.reached(reached);
@@ -77,7 +78,7 @@ fn a_fault_once_the_keyboard_is_up_is_wanted_once_and_leaves_the_screen_alone() 
 fn the_end_of_mtp_is_looked_at_whatever_was_told() {
     let end = &STATE[STATE.find("pub(super) fn look_at_end() {").unwrap()..];
     let end = &end[..end.find("\n}").unwrap()];
-    assert!(end.contains("backend::fault(mtp.dart)") && !end.contains("wants_fault"));
+    assert!(end.contains("say_fault(found);") && !end.contains("if"));
     assert!(DRIVER.contains("look: state::look_at_end,"));
 }
 

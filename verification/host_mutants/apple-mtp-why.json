@@ -442,7 +442,7 @@
  {
   "name": "mtp-fault-asked-for-again",
   "file": "src/arch/aarch64/apple/mtp_kept.rs",
-  "old": "        !self.told\n",
+  "old": "        !self.told || self.turned\n",
   "new": "        true\n",
   "crate": "userland/apple_proofs",
   "test": "mtp_kept_tests",
@@ -453,7 +453,7 @@
  {
   "name": "mtp-fault-not-asked-for-once-up",
   "file": "src/arch/aarch64/apple/mtp_kept.rs",
-  "old": "            self.told &= self.up;\n",
+  "old": "            self.turned |= !self.up;\n",
   "new": "",
   "crate": "userland/apple_proofs",
   "test": "mtp_kept_tests",
@@ -519,8 +519,8 @@
  {
   "name": "mtp-fault-asked-for-each-time-up",
   "file": "src/arch/aarch64/apple/mtp_kept.rs",
-  "old": "self.told &= self.up;",
-  "new": "self.told = false;",
+  "old": "self.turned |= !self.up;",
+  "new": "self.turned = true;",
   "crate": "userland/apple_proofs",
   "test": "mtp_kept_tests",
   "args": [
@@ -530,8 +530,8 @@
  {
   "name": "mtp-fault-once-up-takes-the-screen",
   "file": "src/arch/aarch64/apple/mtp_kept.rs",
-  "old": "if self.waits_for().is_some() {",
-  "new": "if true {",
+  "old": ".filter(|_| self.waits_for().is_some())",
+  "new": "",
   "crate": "userland/apple_proofs",
   "test": "mtp_kept_tests",
   "args": [
@@ -561,12 +561,34 @@
   ]
  },
  {
-  "name": "mtp-fault-a-refused-write-is-no-entry",
-  "file": "src/arch/aarch64/apple/mtp_why.rs",
-  "old": "[u16; 4] = [1, 2, 4, 8]",
-  "new": "[u16; 5] = [1, 2, 4, 8, 0x10]",
+  "name": "mtp-fault-of-before-not-read-out-of-the-way",
+  "file": "src/arch/aarch64/apple/mtp_kept.rs",
+  "old": "        !self.told || self.turned\n",
+  "new": "        !self.told\n",
   "crate": "userland/apple_proofs",
-  "test": "mtp_fault_tests",
+  "test": "mtp_late_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-of-before-told-as-one-of-after",
+  "file": "src/arch/aarch64/apple/mtp_kept.rs",
+  "old": "fault.is_some() && !told",
+  "new": "fault.is_some() && !self.told",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_late_tests",
+  "args": [
+   "--offline"
+  ]
+ },
+ {
+  "name": "mtp-fault-of-before-takes-the-line-of-one-after",
+  "file": "src/arch/aarch64/apple/mtp_kept.rs",
+  "old": "!core::mem::take(&mut self.turned) && (told || fault.is_some())",
+  "new": "(!core::mem::take(&mut self.turned) && told) || fault.is_some()",
+  "crate": "userland/apple_proofs",
+  "test": "mtp_late_tests",
   "args": [
    "--offline"
   ]

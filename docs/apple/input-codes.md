@@ -50,7 +50,7 @@ ports have no driver yet ([usb-ports.md](usb-ports.md)), so no other keyboard he
 | K53 | firmware locked the DART of MTP, so the kernel can set no stream of it | report with the `[DART]` and `[MTP]` lines |
 
 From K20 to K48, and at K53, the driver has given up until the next restart. K49 to K52 are told
-in place of any other code ([`waits_for`](../../src/arch/aarch64/apple/mtp_kept.rs#L58 "waits_for")), as the rest follows from them. A report needs the
+in place of any other code ([`waits_for`](../../src/arch/aarch64/apple/mtp_kept.rs#L86 "waits_for")), as the rest follows from them. A report needs the
 code, the lines named and the version of NONOS. The codes hold nothing of what
 was typed.
 

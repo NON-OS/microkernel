@@ -30,11 +30,19 @@ pub struct Kept {
     told: bool,
     /// The keyboard was up once.
     up: bool,
+    /// It came up, and its DART was not looked at since.
+    turned: bool,
 }
 
 impl Kept {
-    pub const EMPTY: Self =
-        Kept { reached: Reached::Nothing, off: None, stopped: None, told: false, up: false };
+    pub const EMPTY: Self = Kept {
+        reached: Reached::Nothing,
+        off: None,
+        stopped: None,
+        told: false,
+        up: false,
+        turned: false,
+    };
 
     /// A keyboard that is up was held back by no fault of before: one told
     /// on would hide why MTP ends later.
@@ -42,7 +50,7 @@ impl Kept {
         self.reached = reached;
         if reached == Reached::Enabled {
             self.stopped = None;
-            self.told &= self.up;
+            self.turned |= !self.up;
             self.up = true;
         }
     }
@@ -51,20 +59,26 @@ impl Kept {
         self.off = Some(why);
     }
 
+    /// Its DART was looked at, and `fault` is what it held; whether the log
+    /// still lacks it. One is told before the keyboard is up and one after, so
+    /// a DART that faults on and on does not fill the log. What the first look
+    /// after it came up finds is older, and never the one of after.
+    ///
     /// Kept only while the keyboard is not up: one that types is held back
     /// by no fault, and the crash that may follow has a code of its own.
-    pub fn stopped(&mut self, why: Off) {
-        self.told = true;
-        if self.waits_for().is_some() {
+    pub fn looked(&mut self, fault: Option<Off>) -> bool {
+        if let Some(why) = fault.filter(|_| self.waits_for().is_some()) {
             self.stopped.get_or_insert(why);
         }
+        let told = self.told;
+        self.told = !core::mem::take(&mut self.turned) && (told || fault.is_some());
+        fault.is_some() && !told
     }
 
-    /// Whether the log still lacks a fault of its DART: one is told before
-    /// the keyboard is up and one after, so a DART that faults on and on
-    /// does not fill the log.
+    /// Whether to look at its DART: the log lacks a fault, or the keyboard
+    /// came up and one of before is to be read out of the way.
     pub fn wants_fault(&self) -> bool {
-        !self.told
+        !self.told || self.turned
     }
 
     /// Why the keyboard is not enabled, None once it is. What the DART
