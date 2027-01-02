@@ -1,0 +1,102 @@
+[
+ {
+  "name": "group-of-macos-adopted",
+  "file": "tools/nonos-install-mac/src/adopt_check.rs",
+  "old": "if g.eq_ignore_ascii_case(d.default_group) {",
+  "new": "if false {",
+  "crate": "tools/nonos-install-mac",
+  "test": "dropped_tests"
+ },
+ {
+  "name": "no-copy-called-right",
+  "file": "tools/nonos-install-mac/src/records.rs",
+  "old": "return Err(Stop::Refused(Refusal::RecordsDiffer));",
+  "new": "",
+  "crate": "tools/nonos-install-mac",
+  "test": "dropped_tests"
+ },
+ {
+  "name": "dropped-volume-let-go",
+  "file": "tools/nonos-install-mac/src/adopt_dropped.rs",
+  "old": "return Some(u.clone());\n        }\n    }\n    if let Some(g)",
+  "new": "}\n    }\n    if let Some(g)",
+  "crate": "tools/nonos-install-mac",
+  "test": "dropped_tests"
+ },
+ {
+  "name": "dropped-group-let-go",
+  "file": "tools/nonos-install-mac/src/adopt_dropped.rs",
+  "old": "return Some(g.clone());",
+  "new": "",
+  "crate": "tools/nonos-install-mac",
+  "test": "dropped_tests"
+ },
+ {
+  "name": "whole-store-called-short",
+  "file": "tools/nonos-install-mac/src/adopt_dropped.rs",
+  "old": "s.size < n",
+  "new": "s.size <= n",
+  "crate": "tools/nonos-install-mac",
+  "test": "dropped_tests"
+ },
+ {
+  "name": "area-of-another-disk",
+  "file": "tools/nonos-install-mac/src/adopt_dropped.rs",
+  "old": "whole(&s.device) == whole(&p.device)",
+  "new": "whole(&s.device) != whole(&p.device)",
+  "crate": "tools/nonos-install-mac",
+  "test": "dropped_tests"
+ },
+ {
+  "name": "area-left-let-go",
+  "file": "tools/nonos-install-mac/src/adopt_dropped.rs",
+  "old": "return Some(p.device.clone());",
+  "new": "let _ = p;",
+  "crate": "tools/nonos-install-mac",
+  "test": "dropped_tests"
+ },
+ {
+  "name": "another-store-of-macos",
+  "file": "tools/nonos-install-mac/src/adopt_check.rs",
+  "old": "Some(p.device.as_str()) == self.macos_store",
+  "new": "Some(p.device.as_str()) != self.macos_store",
+  "crate": "tools/nonos-install-mac",
+  "test": "dropped_tests"
+ },
+ {
+  "name": "failed-shrink-hides-a-change",
+  "file": "tools/nonos-install-mac/src/flow_partition.rs",
+  "old": "return Err(Stop::Refused(Refusal::DefaultChanged));\n        }\n        return",
+  "new": "}\n        return",
+  "crate": "tools/nonos-install-mac",
+  "test": "restore_edges_tests",
+  "args": [
+   "--features",
+   "partition"
+  ]
+ },
+ {
+  "name": "store-not-grown-goes-on",
+  "file": "tools/nonos-install-mac/src/flow_unpartition.rs",
+  "old": "return Err(Stop::Command(\"diskutil apfs resizeContainer\"));",
+  "new": "",
+  "crate": "tools/nonos-install-mac",
+  "test": "restore_edges_tests",
+  "args": [
+   "--features",
+   "partition"
+  ]
+ },
+ {
+  "name": "other-area-called-ours",
+  "file": "tools/nonos-install-mac/src/flow_areas.rs",
+  "old": "Some(_) => fits = false",
+  "new": "Some(_) => fits = true",
+  "crate": "tools/nonos-install-mac",
+  "test": "restore_edges_tests",
+  "args": [
+   "--features",
+   "partition"
+  ]
+ }
+]

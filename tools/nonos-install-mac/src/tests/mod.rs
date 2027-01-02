@@ -5,6 +5,7 @@ mod adopt_m5_tests;
 mod adopt_tests;
 mod area_tests;
 mod disks_tests;
+mod dropped_tests;
 mod files_tests;
 mod firmware_made;
 mod first_record_tests;
@@ -31,6 +32,8 @@ mod prepare_edges_tests;
 mod records_tests;
 mod recovery_tests;
 mod refusals_tests;
+#[cfg(feature = "partition")]
+mod restore_edges_tests;
 mod root_tests;
 mod stage_edges_tests;
 #[cfg(feature = "partition")]
