@@ -36,6 +36,8 @@ from nonos_ruby.pack import pack
 from . import select
 
 HOME_PARTS = ("library", "etc", "share")
+# R knows a time zone only by the file of it here (--with-internal-tzcode).
+ZONE = "share/zoneinfo/UTC"
 # Directories of an installed package r-test never reads.
 LEFT_OUT = frozenset(("html", "doc", "demo", "po", "translations"))
 
@@ -74,6 +76,8 @@ def carried(tree, cases, home=None):
         if not os.path.isdir(os.path.join(home, part)):
             raise Refused(f"no {part} in the R_HOME {home}")
         files += walk(os.path.join(home, part), f"R/{part}/")
+    if home and not os.path.isfile(os.path.join(home, ZONE)):
+        raise Refused(f"no {ZONE} in the R_HOME {home}")
     doc = os.path.join(home, "doc") if home else None
     for f in sorted(os.listdir(doc)) if doc else ():
         path = os.path.join(doc, f)

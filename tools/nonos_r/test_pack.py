@@ -58,7 +58,8 @@ class Pack(unittest.TestCase):
         write(self.cases, "run a.R diff c\nskip b.R a reason\n")
         write(os.path.join(self.tree, "tests", "a.R"), "1\n")
         write(os.path.join(self.tree, "tests", "a.Rout.save"), "> 1\n")
-        for part in ("library/base/R/base", "library/base/html/x.html", "etc/Renviron", "share/R/x.R"):
+        for part in ("library/base/R/base", "library/base/html/x.html", "etc/Renviron", "share/R/x.R",
+                     "share/zoneinfo/UTC"):
             write(os.path.join(self.home, part))
         write(os.path.join(self.home, "doc", "COPYING"), "GPL\n")
 
@@ -71,7 +72,7 @@ class Pack(unittest.TestCase):
         self.assertTrue(blob.startswith(MAGIC))
         self.assertEqual(names(blob), [
             "cases.txt", "tests/a.R", "tests/a.Rout.save", "R/library/base/R/base",
-            "R/etc/Renviron", "R/share/R/x.R", "R/doc/COPYING"])
+            "R/etc/Renviron", "R/share/R/x.R", "R/share/zoneinfo/UTC", "R/doc/COPYING"])
 
     def test_the_host_run_carries_no_r_home(self):
         got = [n for n, _ in pack.carried(self.tree, self.cases)]
@@ -82,6 +83,9 @@ class Pack(unittest.TestCase):
         with self.assertRaisesRegex(Refused, "not a regular file"):
             pack.carried(self.tree, self.cases, self.home)
         os.remove(os.path.join(self.home, "etc", "link"))
+        os.rename(os.path.join(self.home, "share", "zoneinfo"), os.path.join(self.d, "zoneinfo"))
+        with self.assertRaisesRegex(Refused, "no share/zoneinfo/UTC"):
+            pack.carried(self.tree, self.cases, self.home)
         os.rename(os.path.join(self.home, "share"), os.path.join(self.d, "share"))
         with self.assertRaisesRegex(Refused, "no share"):
             pack.carried(self.tree, self.cases, self.home)

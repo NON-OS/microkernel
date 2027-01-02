@@ -103,6 +103,10 @@ if [ ! -f "$RB/.nonos-made" ]; then
 		{ tail -n 30 "$OUT/make.log" >&2; fail "the make of the base packages for NONOS failed"; }
 	touch "$RB/.nonos-made"
 fi
+# The make of share/ is not run here either: its time zones are those the
+# make of the host R unpacked, without which R knows no zone.
+rm -rf "$RB/share/zoneinfo"
+cp -R "$HR/share/zoneinfo" "$RB/share/zoneinfo"
 bash "$HERE/static-pkgs.sh" collect "$RB" "$OUT/libs" "$FRT"
 mapfile -t objs < <(find "$RB/static" "$RB/lib" -name '*.a' -type f | LC_ALL=C sort)
 bash "$ROOT/tools/nonos-native-check" objects "$NONOS_R_ARCH" "${objs[@]}" "$FRT" > "$OUT/native"

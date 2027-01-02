@@ -193,5 +193,16 @@
    "-q",
    "tools/nonos_drive/test_rounds.py"
   ]
+ },
+ {
+  "name": "r-pack-without-time-zones",
+  "file": "tools/nonos_r/pack.py",
+  "old": "    if home and not os.path.isfile(os.path.join(home, ZONE)):",
+  "new": "    if False:",
+  "cmd": [
+   "sh",
+   "-c",
+   "cd tools && python3 -m unittest -q nonos_r.test_pack"
+  ]
  }
 ]
